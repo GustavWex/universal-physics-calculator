@@ -1212,6 +1212,240 @@
   ]
  },
  {
+  "id": "2024-12-training-da",
+  "title": "December 2024 training exam (Danish)",
+  "questions": [
+   {
+    "n": 1,
+    "type": "single",
+    "cont": false,
+    "text": "Uafhængige observationer af en ny elbil har fundet, at den vejer 𝑚𝑚 = (1.7 ± 0.1)⋅ 103 kg og at\ndens maksimale acceleration er 𝑎𝑎 = 12 ± 1 m/s2\n.\nHvad er den maksimale kraft, motoren kan levere?\nA) 141 ± 1 N\nB) 20 ± 2 N\nC) 20.4 ± 0.2 kN\nD) 20 ± 2 kN\nE) 20400.00 ± 0.08 N\nF) 40 ± 2 kN\nG) 140 ± 30 kN\nH) 20.4 ± 2.1 kN\nI) 20. ±2.1 kN\nJ) Ved ikke\nSide 3 af 21",
+    "key": [
+     "H"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 2,
+    "type": "single",
+    "cont": false,
+    "text": "En vanvidsbilist kører af vejen med en fart af 220 km/t ud over en blød pløjemark. Bilen kommer til\nstandsning 4.60 sekunder efter første kontakt med marken. Hvis accelerationen antages at være\nkonstant, hvor langt kommer bilen da i dette tidsrum?\nA) 70.8 m\nB) 103. m\nC) 141. m\nD) 195. m\nE) 253. m\nF) 281. m\nG) 379. m\nH) 506. m\nI) 708. m\nJ) 1.01 km\nK) Ved ikke\n\nSide 4 af 21",
+    "key": [
+     "C"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 3,
+    "type": "single",
+    "cont": false,
+    "text": "Figuren nedenfor viser hastigheden for et legeme som funktion af tiden. Til tiden 𝑡𝑡 = 0 s har\nlegemet positionen, 𝑥𝑥 = 10.0 m.\nHvad er positionen, 𝑥𝑥, af legemet til tiden, 𝑡𝑡 = 10 s?\nA) 𝑥𝑥 = 30.0 m\nB) 𝑥𝑥 = 33.0 m\nC) 𝑥𝑥 = 38.0 m\nD) 𝑥𝑥 = 45.0 m\nE) 𝑥𝑥 = 47.0 m\nF) 𝑥𝑥 = 51.0 m\nG) 𝑥𝑥 = 58.0 m\nH) 𝑥𝑥 = 60.0 m\nI) 𝑥𝑥 = 68.0 m\nJ) Ved ikke\n\nSide 5 af 21",
+    "key": [
+     "I"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 4,
+    "type": "single",
+    "cont": false,
+    "text": "I figuren nedenfor er vist skrå kast uden luftmodstand. Startfarten er 10 m/s, 11 m/s eller 12 m/s og\nstartvinklen er 40°, 50° eller 60°.\nEt af de viste skrå kasts nedslagspunkt er markeret med en rød cirkel.\nHvilken startfart og startvinkel har dette skrå kast?\nA) 10 m/s og 40°\nB) 10 m/s og 50°\nC) 10 m/s og 60°\nD) 11 m/s og 40°\nE) 11 m/s og 50°\nF) 11 m/s og 60°\nG) 12 m/s og 40°\nH) 12 m/s og 50°\nI) 12 m/s og 60°\nJ) Ved ikke\n\nSide 6 af 21",
+    "key": [
+     "F"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 5,
+    "type": "multiple",
+    "cont": false,
+    "text": "En kasse trækkes op ad et glat, skråplan med en konstant kraft, 𝑇𝑇\n�⃗\n.\nHvilke af de viste kræfter (A-G) skal indgå i et kraftdiagram for kassen?\nA) A\nB) B\nC) C\nD) D\nE) E\nF) F\nG) G\nH) Ved ikke\n\n𝑇𝑇\n�⃗\n\nC\nE\nA\nG\nF\nD\nB\nSide 7 af 21",
+    "key": [
+     "B",
+     "D",
+     "G"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 6,
+    "type": "single",
+    "cont": false,
+    "text": "En skihopper med massen 95.3 kg inkl. ski og påklædning, starter sit spring i hvile på toppen af en\nskihopbakke, og lander 130 højdemeter nede med en fart på 28.0 m/s ved nedslaget. Hvor meget\nvarmeenergi, Ev er blevet genereret af luftmodstand og glidefriktion i skihopperens bevægelse frem\ntil nedslagsøjeblikket? Tyngdeaccelerationen kan sættes til g=9.81 m/s2 på hopbakken.\nA) Ev = 37.4 kJ\nB) Ev = 54.6 kJ\nC) Ev = 84.2 kJ\nD) Ev = 98.7 kJ\nE) Ev = 121. kJ\nF) Ev = 159. kJ\nG) Ev = 178. kJ\nH) Ved ikke\nSide 8 af 21",
+    "key": [
+     "C"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 7,
+    "type": "multiple",
+    "cont": false,
+    "text": "En elastikspringer er forbundet til en bro ved hjælp af et elastisk tov. Tovets ustrakte længde er 𝑙𝑙=\n20 m. Elastikspringeren lader sig falde fra broen og er i frit fald indtil hun har faldet en afstand 𝑙𝑙,\nhvorefter tovet begynder at strækkes og bremser faldet. Der kan ses bort fra luftmodstand og\nfriktion.\nFiguren viser forskellige energier som funktion af den tilbagelagte faldlængde 𝑥𝑥 fra broen (𝑥𝑥 regnes\npositiv nedad) fra starten af faldet indtil det laveste punkt, elastikspringeren når.\nHvilke energier kan de fire kurver (i), (ii), (iii), og (iv) repræsentere?\nA) (i) repræsenterer gravitationel potentiel energi\nB) (ii) repræsenterer gravitationel potentiel energi\nC) (iii) repræsenterer gravitationel potentiel energi\nD) (i) repræsenterer elastisk potentiel energi\nE) (ii) repræsenterer elastisk potentiel energi\nF) (iii) repræsenterer elastisk potentiel energi\nG) (ii) repræsenterer kinetisk energi\nH) (iii) repræsenterer kinetisk energi\nI) (iv) repræsenterer kinetisk energi\nJ) (ii) repræsenterer total mekanisk energi.\nK) (iii) repræsenterer total mekanisk energi.\nL) (iv) repræsenterer total mekanisk energi.\nM) Ved ikke.\n\nSide 9 af 21",
+    "key": [
+     "A",
+     "E",
+     "H",
+     "L"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 8,
+    "type": "single",
+    "cont": false,
+    "text": "En skiløber bevæger sig med konstant fart ned ad en bakke med konstant hældning på 21.3 grader i\nforhold til vandret. Skiløberens masse inkl. ski og øvrigt udstyr er 100. kg. Den kinematiske\nfriktionskoefficient mellem sne og ski er 0.100. Tyngdeaccelerationen kan sættes til g=9.81 m/s2\n.\nHvad er størrelsen af den kraft Fl som luftmodstanden udøver på skiløberen?\nA) Fl =113. N\nB) Fl =118. N\nC) Fl =258. N\nD) Fl =265. N\nE) Fl =334. N\nF) Fl =345. N\nG) Fl =701. N\nH) Fl =723. N\nI) Fl =883. N\nJ) Fl =903. N\nK) Ved ikke\nSide 10 af 21",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 9,
+    "type": "single",
+    "cont": false,
+    "text": "To ens kasser med masse 𝑀𝑀 = 10 kg er forbundet via masse- og friktionsløse trisser med en snor, i\nhvilken der hænger et lod med masse 𝑚𝑚 = 2.0 kg, som vist på figuren. Overfladen under kasserne\ner ru, med kinetisk friktionskoefficient 𝜇𝜇.\nKasserne glider og loddet bevæger sig nedad med konstant hastighed. Hvad er\nfriktionskoefficienten 𝜇𝜇?\nA) 10\nB) 5.0\nC) 1.4\nD) 0.90\nE) 0.50\nF) 0.20\nG) 0.10\nH) Ved ikke\n\nSide 11 af 21",
+    "key": [
+     "G"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 10,
+    "type": "single",
+    "cont": false,
+    "text": "En planetforsker fra DTU mener at have opdaget en ny planet i et fjernt planetsystem. Planeten har\nmassen 𝑚𝑚 = 5.97⋅ 1024 kg og er i cirkulært kredsløb omkring en stjerne. Omløbstiden er 1039 døgn.\nStjernen har massen 𝑀𝑀 = 2.43⋅ 1029 kg.\nHvad er afstanden fra planeten til stjernen?\nA) 5.27⋅ 106 km\nB) 9.62⋅ 106 km\nC) 11.5⋅ 106 km\nD) 32.6⋅ 106 km\nE) 50.0⋅ 106 km\nF) 74.3⋅ 106 km\nG) 126⋅ 106 km\nH) 149⋅ 106 km\nI) 188⋅ 106 km\nJ) 275⋅ 106 km\nK) Ved ikke\nSide 12 af 21",
+    "key": [
+     "H"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 11,
+    "type": "single",
+    "cont": false,
+    "text": "Et lod med massen 𝑚𝑚 = 1.00 kg hænger i en snor\nsom over en masseløs, friktionsfri trisse er\nforbundet til aksen af en solid cylinder der ruller på\net skråplan. Skråplanet danner en vinkel 𝜃𝜃= 30°\nmed vandret. Cylinderen har samme masse som\nloddet og radius 𝑟𝑟 = 8 cm.\nLoddet slippes nu fra hvile. Hvad er klodsens fart\nnår denne er faldet en distance d= 10 cm?\nA) 0.42 m\ns\nB) 0.57 m\ns\nC) 0.63 m\ns\nD) 0.68 m\ns\nE) 0.71 m\ns\nF) 0.77 m\ns\nG) 0.81 m\ns\nH) 1.26 m\ns\nI) Ved ikke\n\nSide 13 af 21",
+    "key": [
+     "C"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 12,
+    "type": "single",
+    "cont": false,
+    "text": "En homogen skive med inertimoment, 𝐼𝐼1, er placeret på en vandret,\nglat overflade. Skiven roterer med en vinkelhastighed, 𝜔𝜔1.\nEn anden skive med inertimoment, 𝐼𝐼2, der ikke roterer, falder ned på\nden første skive. Efter et kort tidsrum roterer de to skriver med den\nfælles vinkelhastighed, 𝜔𝜔2 =\n3\n5\n𝜔𝜔1.\nHvad er inertimomentet, 𝐼𝐼2?\nA) 𝐼𝐼2 =\n1\n2\n𝐼𝐼1\nB) 𝐼𝐼2 =\n1\n3\n𝐼𝐼1\nC) 𝐼𝐼2 =\n1\n4\n𝐼𝐼1\nD) 𝐼𝐼2 =\n2\n3\n𝐼𝐼1\nE) 𝐼𝐼2 =\n3\n4\n𝐼𝐼1\nF) 𝐼𝐼2 =\n2\n5\n𝐼𝐼1\nG) 𝐼𝐼2 =\n3\n5\n𝐼𝐼1\nH) 𝐼𝐼2 =\n4\n5\n𝐼𝐼1\nI) 𝐼𝐼2 =\n5\n3\n𝐼𝐼1\nJ) Ved ikke\n\n𝐼𝐼1\n𝐼𝐼2\n𝜔𝜔1\nSide 14 af 21",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 13,
+    "type": "single",
+    "cont": false,
+    "text": "En vanddråbe på 8.0 mg falder fra en sky 1.0 km oppe og bremses af friktion fra luften. Vi antager\nen konstant luftmodstand der påvirker regndråben på 1.4∙ 10−4 N.\nHvor meget opvarmes regndråben af friktionen?\nA) 0.5 K\nB) 1.1 K\nC) 2.9 K\nD) 3.1 K\nE) 3.4 K\nF) 4.2 K\nG) 6.3 K\nH) 10.7 K\nI) Ved ikke\nSide 15 af 21",
+    "key": [
+     "F"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 14,
+    "type": "single",
+    "cont": false,
+    "text": "En cylinder med et stempel er fyldt med en idealgas ved 20 °C. Du skubber nu stemplet ind\nlangsomt, så temperaturen af gassen ikke ændrer sig. I denne proces udføres et arbejde på 560 J på\ngassen.\nHvad er ændringen i entropi af gassen i denne proces?\nA) 1.91 J/K\nB) −1.91 J/K\nC) 8.6 J/K\nD) −8.6 J/K\nE) 9.9 J/K\nF) −9.9 J/K\nG) 28.0 J/K\nH) −28.0 J/K\nI) Ved ikke\nSide 16 af 21",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 15,
+    "type": "multiple",
+    "cont": false,
+    "text": "En termodynamisk kredsproces forløber som vist i\ndiagrammet til højre. Gassen er en monoatomisk\nidealgas med 1.3 mol. Processen cd er en adiabat og\nda en isoterm.\nVed hvilke processer tilføres/fjernes der varme?\nA) For ab er 𝑄𝑄 > 0.\nB) For ab er 𝑄𝑄 < 0.\nC) For bc er 𝑄𝑄 > 0.\nD) For bc er 𝑄𝑄 < 0.\nE) For cd er 𝑄𝑄 > 0.\nF) For cd er 𝑄𝑄 < 0.\nG) For da er 𝑄𝑄 > 0.\nH) For da er 𝑄𝑄 < 0.\nI) Ved ikke\n\nSide 17 af 21",
+    "key": [
+     "B",
+     "C",
+     "H"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 16,
+    "type": "single",
+    "cont": true,
+    "text": "I punktet a er volumen 𝑉𝑉𝑎𝑎 = 1.10 L og temperaturen 𝑇𝑇𝑎𝑎 = 77.0 ∘C, i punktet b er temperaturen 𝑇𝑇𝑏𝑏 =\n17.0 ∘C, og i punktet c er 𝑇𝑇𝑐𝑐 = 62.0 ∘C, hvad er da volumet i punktet c?\nA) 1.38 L\nB) 1.27 L\nC) 3.95 L\nD) 4.01 L\nE) 5.17 L\nF) 6.45 L\nG) 7.30 L\nH) 8.16 L\nI) Ved ikke\nSide 18 af 21",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 17,
+    "type": "single",
+    "cont": true,
+    "text": "Hvad er volumenet i punktet d?\nA) 1.16 L\nB) 2.27 L\nC) 1.19 L\nD) 2.36 L\nE) 0.92 L\nF) 1.14 L\nG) 2.54 L\nH) 1.23 L\nI) 3.41 L\nJ) Ved ikke\nSide 19 af 21",
+    "key": [
+     "C"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 18,
+    "type": "multiple",
+    "cont": false,
+    "text": "Fire numerisk lige store punktladninger er\nplaceret i et kvadrats hjørner i x-y planet, som\nvist på figuren. De to røde punktladninger på\nx-aksen har hver den positive ladning q, de to\nblå punktladninger på y-aksen har hver den\nnegative ladning –q.\nNulpunktet for den elektrostatiske potentielle\nenergi sættes i det uendelig fjerne.\nHvilke af følgende udsagn er korrekte:\nA) Det elektriske felt er nul i punktet (0,0)\nB) Det elektriske felt er nul i alle punkter på x-aksen\nC) Det elektriske felt er nul i alle punkter på y-aksen\nD) Den samlede elektrostatiske kraft på ladning 1 er rettet i x-aksens retning (mod højre)\nE) Den samlede elektrostatiske kraft på ladning 2 er rettet i y-aksens retning (lige op)\nF) Den potentielle energi af ladningskonfigurationen er positiv\nG) Den potentielle energi af ladningskonfigurationen er nul\nH) Ved ikke\n\nSide 20 af 21",
+    "key": [
+     "A",
+     "D"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 19,
+    "type": "single",
+    "cont": false,
+    "text": "I en kvadratisk strømkreds med sidelængde 𝑎𝑎 = 30.0 cm løber strømmen 𝑖𝑖 = 3.00 A.\nI en lang lige ledning løber strømmen 𝐼𝐼 = 7.00 A.\nStrømkredsen placeres i en afstand ℎ= 10.0 cm fra ledningen, som vist på figuren, således at\nstrømkredsen er over ledningen i papirets plan og at to af siderne i strømkredsen er parallelle med\nledningen og to af siderne er vinkelrette på ledningen.\nHvad er den samlede kraft på strømkredsen?\nA) 1.26 ∙ 10−5 N, nedadrettet\nB) 1.89∙ 10−6 N, nedadrettet\nC) 3.15 ∙ 10−6 N, nedadrettet\nD) 9.45 ∙ 10−6 N, nedadrettet\nE) 1.26 ∙ 10−5 N, opadrettet\nF) 1.89∙ 10−6 N, opadrettet\nG) 3.15 ∙ 10−6 N, opadrettet\nH) 9.45 ∙ 10−6 N, opadrettet\nI) Ved ikke\n\nSide 21 af 21",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 20,
+    "type": "single",
+    "cont": false,
+    "text": "En klor-ion (Cl-) bevæger sig med hastigheden 𝑣𝑣 =\n2.76 ∙ 104 m/s ind i et område på 5 cm × 10 cm med\net homogent magnetfelt på 1 T vinkelret på området\nsom vist på figuren (magnetfeltet peger ind i papirets\nplan).\nKlor-ionen har ladningen e = −1.602 ∙ 10−19 C og\nmassen 35 AMU. 1 AMU = 1.661 ∙ 10−27 kg.\nI hvilket punkt forlader klor-ionen igen området?\nA) I punktet A\nB) I punktet B\nC) I punktet C\nD) I punktet D\nE) I punktet E\nF) I punktet F\nG) I punktet G\nH) I punktet H\nI) Ved ikke",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": true
+   }
+  ]
+ },
+ {
   "id": "2024-05",
   "title": "May 2024",
   "questions": [
@@ -1560,6 +1794,184 @@
   ]
  },
  {
+  "id": "2017-05-da",
+  "title": "May 2017 (Danish)",
+  "questions": [
+   {
+    "n": 1,
+    "type": "single",
+    "cont": false,
+    "text": "Øverste figur viser hastigheden af et objekt som funktion af tid. De fire resterende figurer viser\nacceleration som funktion af tid. Hvilken figur viser accelerationen af objektet?\nA) Figur A\nB) Figur B\nC) Figur C\nD) Figur D\nE) Ingen af disse\nF) Ved ikke\n\nHastighed\nFigur A Figur B\nFigur C Figur D\nSide 3 af 16",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 2,
+    "type": "single",
+    "cont": false,
+    "text": "Vi betragter en bils bevægelse mens den kører på en retlinjet vej. Bilens starthastighed er 𝑣𝑣1 og\ndens sluthastighed er 𝑣𝑣2.\nUnder hvilke forudsætninger gælder det at gennemsnitshastigheden 𝑣𝑣̅ er lig med gennemsnittet af\nstart- og sluthastigheden, dvs. er givet ved 𝑣𝑣̅ =\n1\n2 (𝑣𝑣1 + 𝑣𝑣2)?\nA) Det gælder kun hvis bevægelsen er med konstant acceleration.\nB) Det gælder ikke for vilkårlige bevægelser, men det gælder for bevægelse med konstant\nacceleration og for nogle bevægelser med ikke-konstant acceleration.\nC) Det gælder for alle mulige bevægelser.\nD) Ved ikke\nSide 4 af 16",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 3,
+    "type": "single",
+    "cont": false,
+    "text": "Du er som astronaut landet på en ukendt planet. Ved hjælp af dit rumskibs bane om planeten, har du\ntidligere bestemt massen af planeten til 1.07∙ 1024 kg.\nDu vil nu også gerne bestemme planetens radius. Du løfter derfor en sten 1.80 m lodret op over\nplanetens overflade og slipper den fra hvile. Den rammer jorden 0.87 s senere.\nHvad er radius af planeten?\nA) 𝑅𝑅 = 2.36∙ 106 m\nB) 𝑅𝑅 = 3.87∙ 106 m\nC) 𝑅𝑅 = 2.70∙ 106 m\nD) 𝑅𝑅 = 4.37∙ 106 m\nE) Ved ikke\nSide 5 af 16",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 4,
+    "type": "single",
+    "cont": false,
+    "text": "En person trækker en række kasser, der hver har massen 20 kg, langs et vandret underlag. Den\nkinematiske friktionskoefficient mellem kasserne og underlaget er 0.1. Kasserne er indbyrdes\nforbundet med en vandret snor. Personen trækker i den forreste kasse med en kraft af størrelsen 105\nN i en retning der danner en vinkel på 30° med vandret\nHvad er det maksimale antal kasser personen kan trække langs underlaget?\nA) 1 kasse\nB) 2 kasser\nC) 3 kasser\nD) 4 kasser\nE) 5 kasser\nF) 6 kasser\nG) Ved ikke\n\n30°\nSide 6 af 16",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 5,
+    "type": "single",
+    "cont": false,
+    "text": "En person har et 100 g lod der er fastgjort til enden af en 1.5 m lang snor. Personen trækker i snoren\nså loddet udfører en vandret, jævn cirkelbevægelse. Loddets fart er 5.5 m/s. Størrelsen af\nsnorkraften er 2.4 N.\nHvilken vinkel danner snoren med lodret (vinkel A i figuren)?\nA) 25°\nB) 54°\nC) 66°\nD) 85°\nE) Ved ikke\n\nSide 7 af 16",
+    "key": [
+     "C"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 6,
+    "type": "multiple",
+    "cont": false,
+    "text": "To klodser med masserne 𝑀𝑀 (lille klods) og 2𝑀𝑀 (stor klods) ligger i hvile på et vandret, glat bord.\nDe to klodser er forbundet med en sammenpresset fjeder. Fjederen udvider sig nu og accelererer de\nto klodser.\nHvilke(t) af følgende udsagn er korrekt(e)?\nA) De to klodser modtager samme mængde impuls/bevægelsesmængde fra fjederen.\nB) Den store klods modtager en større mængde impuls fra fjederen end den lille klods.\nC) Den lille klods modtager en større mængde impuls fra fjederen end den store klods.\nD) De to klodser modtager samme kinetiske energi fra fjederen.\nE) Den lille klods modtager mere kinetisk energi fra fjederen end den store klods.\nF) Den store klods modtager mere kinetisk energi fra fjederen end den lille klods.\nG) Ved ikke\nSide 8 af 16",
+    "key": [
+     "A",
+     "E"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 7,
+    "type": "single",
+    "cont": false,
+    "text": "To klodser A og B bevæger sig på et glat bord langs en ret linje mod hinanden. Klodserne har\nsamme fart u. Klods A har massen m og bevæger sig mod højre (positiv retning), mens klods B har\nmassen 4m og bevæger sig mod venstre. På fronten af hver klods sidder en lerklump, der sikrer, at\nklodserne kolliderer i et fuldstændig uelastisk stød.\nKlodsernes samlede kinetiske energi efter stødet udgør følgende brøkdel af klodsernes samlede\nkinetiske energi før stødet:\nA) 0\nB) 9\n25\nC) 1\nD) 1\n4\nE) 9\n10\nF) Ved ikke\nSide 9 af 16",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 8,
+    "type": "single",
+    "cont": false,
+    "text": "Et fysisk pendul bestående af en lodret tynd stang med massen 𝑚𝑚 og længden 𝐿𝐿 og en vandret tynd\nstang ligeledes med massen 𝑚𝑚 og længden 𝐿𝐿 er ophængt i punktet A som vist på figuren. Pendulet\nforetager svingninger med en lille vinkel omkring lodret.\nHvad er inertimomentet af det fysiske pendul med hensyn til punktet 𝐴𝐴?\nA) 𝐼𝐼 =\n5\n12\n𝑚𝑚𝐿𝐿2\nB) 𝐼𝐼 =\n1\n6\n𝑚𝑚𝐿𝐿2\nC) 𝐼𝐼 =\n17\n12\n𝑚𝑚𝐿𝐿2\nD) 𝐼𝐼 =\n7\n6\n𝑚𝑚𝐿𝐿2\nE) Ved ikke\n\nA\n𝐿𝐿\n\n𝑚𝑚\n𝑚𝑚\n\n𝐿𝐿\nSide 10 af 16",
+    "key": [
+     "C"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 9,
+    "type": "single",
+    "cont": true,
+    "text": "Hvad er svingningsperioden for pendulet?\nA) 𝑇𝑇 = 2𝜋𝜋� 1\n18\n𝐿𝐿\n𝑔𝑔\nB) 𝑇𝑇 = 2𝜋𝜋�17\n18\n𝐿𝐿\n𝑔𝑔\nC) 𝑇𝑇 = 2𝜋𝜋�17\n9\n𝐿𝐿\n𝑔𝑔\nD) 𝑇𝑇 = 2𝜋𝜋�1\n9\n𝐿𝐿\n𝑔𝑔\nE) Ved ikke\nSide 11 af 16",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 10,
+    "type": "single",
+    "cont": false,
+    "text": "En homogen cylinder med massen 𝑚𝑚1 = 1000 kg og radius 𝑅𝑅 = 0.05 m er ophængt i et\ngnidningsfrit leje gennem cylinderens centrale akse markeret med A (se figuren). Cylinderen er i et\nlodret plan og aksen er vandret. En riffelkugle med massen 𝑚𝑚2 = 0.01 kg og den vandrette\nhastighed 𝑣𝑣\n⃗ skydes ind i cylinderen og borer sig meget hurtigt fast i kanten som vist på figuren.\nLige efter sammenstødet, som foregår meget hurtigt, er vinkelhastigheden af systemet\ncylinder+kugle 𝜔𝜔0 = 0.12 s−1 som regnes positivt i omløbsretningen mod højre. Kuglen når en\nmaksimal højde over startpositionen, karakteriseret ved vinklen 𝜃𝜃 (se figuren).\nHvad er farten af kuglen lige inden den rammer cylinderen?\nA) 𝑣𝑣 = 600 ms−1\nB) 𝑣𝑣 = 300 ms−1\nC) 𝑣𝑣 = 60 ms−1\nD) 𝑣𝑣 = 30 ms−1\nE) Ved ikke\n\nR\n\nFør sammenstød\n𝑚𝑚1\n𝑚𝑚2, 𝑣𝑣\n⃗\n\nR\nLige efter sammenstød\n\n𝜔𝜔0\n\nA\n\nA\n\nR\n\nA\n\nVed maksimal højde\n\n𝜃𝜃\nSide 12 af 16",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 11,
+    "type": "single",
+    "cont": true,
+    "text": "Hvad er vinklen 𝜃𝜃, idet kuglen når sin maksimale højde?\nA) 123°\nB) 56.6°\nC) 147°\nD) 33.4°\nE) Ved ikke\nSide 13 af 16",
+    "key": [
+     "C"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 12,
+    "type": "single",
+    "cont": true,
+    "text": "Hvad er vinkelaccelerationen, 𝛼𝛼max, idet kuglen når den maksimale højde?\nA) 𝛼𝛼max =−\n𝑚𝑚2𝑔𝑔 sin 𝜃𝜃\n𝑅𝑅�1\n2\n𝑚𝑚1+𝑚𝑚2�\nB) 𝛼𝛼max = + 𝑚𝑚2𝑔𝑔 sin 𝜃𝜃\n𝑅𝑅�1\n2\n𝑚𝑚1+𝑚𝑚2�\nC) 𝛼𝛼max =−\n𝑚𝑚2𝑔𝑔 cos 𝜃𝜃\n𝑅𝑅�1\n2\n𝑚𝑚1+𝑚𝑚2�\nD) 𝛼𝛼max = + 𝑚𝑚2𝑔𝑔 cos 𝜃𝜃\n𝑅𝑅�1\n2\n𝑚𝑚1+𝑚𝑚2�\nE) 𝛼𝛼max =−\n2𝑚𝑚2𝑔𝑔 sin 𝜃𝜃\n𝑅𝑅𝑚𝑚1\nF) Ved ikke\nSide 14 af 16",
+    "key": [
+     "A"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 13,
+    "type": "single",
+    "cont": false,
+    "text": "En metalstang med længden 𝐿𝐿 = 𝐿𝐿1 + 𝐿𝐿2 og tværsnitsareal 5 cm2 består af et stykke kobber med\nlængden 𝐿𝐿1 = 0.40 m og et stykke aluminium med længden 𝐿𝐿2 = 0.50 m. Kobberenden er i\ntermisk kontakt med flydende kvælstof, som har temperaturen 77 K (nitrogens kogepunkt).\nAluminiumsenden befinder sig i luft med temperaturen 25 ℃. Varmeledningskoefficienten for\nkobber og aluminium er henholdsvis 386 W/(K⋅ m) og 220 W/(K⋅ m). Der ses bort fra\nvarmetransport til omgivelserne og fra strålingsvarme. Fordampningsvarmen af kvælstof er 200\nkJ/kg. Hvor meget nitrogen fordamper i løbet af 60 s på grund af varmeledning gennem\nmetalstangen?\nA) 16 g\nB) 11 g\nC) 22 g\nD) 10 g\nE) Ved ikke\nSide 15 af 16",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 14,
+    "type": "multiple",
+    "cont": false,
+    "text": "𝑛𝑛 mol af en to-atomig ideal gas med tryk 𝑝𝑝1 og volumen 𝑉𝑉1 befinder sig i en lukket beholder.\nGassen gennemgår nu to processer. Først udfører gassen en isobar proces hvor volumen fordobles,\nog dernæst udføres en proces hvor trykket afhænger lineært af volumen. Slutvolumen er 3𝑉𝑉1 og\nsluttrykket er 2𝑝𝑝1.\nHvilke(t) af følgende udsagn er korrekte?\nA) Gassen udfører under de to processer arbejdet 𝑊𝑊=\n5\n2 𝑝𝑝1𝑉𝑉1.\nB) Temperaturen lige efter den isobare proces er 𝑇𝑇 = 2 𝑝𝑝1𝑉𝑉1\n𝑛𝑛𝑅𝑅.\nC) Temperaturen i sluttilstanden er 𝑇𝑇 = 3 𝑝𝑝1𝑉𝑉1\n𝑛𝑛𝑅𝑅.\nD) Temperaturen i sluttilstanden er 𝑇𝑇 = 6 𝑝𝑝1𝑉𝑉1\n𝑛𝑛𝑅𝑅.\nE) Temperaturen i sluttilstanden kan ikke beregnes, da den lineære proces hverken er isoterm,\nisobar, isochor eller adiabatisk.\nF) Under den isobare proces får gassen tilført varmen 5\n2 𝑝𝑝1𝑉𝑉1.\nG) Under den isobare proces får gassen tilført varmen 7\n2 𝑝𝑝1𝑉𝑉1.\nH) Ved ikke\n\n𝑝𝑝\n2𝑉𝑉1\n𝑉𝑉1\n2𝑝𝑝1\n𝑝𝑝1\n𝑉𝑉\n3𝑉𝑉1\np\nV\nSide 16 af 16",
+    "key": [
+     "A",
+     "B",
+     "D",
+     "G"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 15,
+    "type": "multiple",
+    "cont": false,
+    "text": "En varmemaskine udfører en Otto kredsproces. Kredsprocessen indeholder to isochore delprocesser\nog to adiabatiske delprocesser. I figuren nedenfor er kredsprocessen vist i et diagram, der viser\ntemperatur og entropi under kredsprocessen.\nHvilke(t) af følgende udsagn er korrekt(e)?\nA) Processen 𝑎𝑎 → 𝑏𝑏 er adiabatisk.\nB) Processen 𝑏𝑏 → 𝑐𝑐 er isochor.\nC) Processen 𝑐𝑐 → 𝑑𝑑 er isochor.\nD) Processen 𝑑𝑑 → 𝑎𝑎 er adiabatisk.\nE) I processen 𝑎𝑎 → 𝑏𝑏 reduceres volumen.\nF) I processen 𝑏𝑏 → 𝑐𝑐 udveksles der ikke varme med omgivelserne.\nG) I processen 𝑐𝑐 → 𝑑𝑑 reduceres volumen.\nH) I processen 𝑑𝑑 → 𝑎𝑎 afgives der varme til omgivelserne.\nI) Ved ikke",
+    "key": [
+     "A",
+     "B",
+     "E",
+     "H"
+    ],
+    "lang": false,
+    "figure": true
+   }
+  ]
+ },
+ {
   "id": "2017-08",
   "title": "August 2017",
   "questions": [
@@ -1728,6 +2140,183 @@
     "type": "single",
     "cont": true,
     "text": "The volume in state a is 1.0 L, and in state b it is 1.5 L. The cyclic process shown in the pV-\ndiagram operates between a minimum and a maximum temperature. How effective could an optimal\ntheoretical process be between these two temperatures?\nA) 0.33\nB) 0.46\nC) 0.72\nD) 0.64\nE) Don’t know",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": false
+   }
+  ]
+ },
+ {
+  "id": "2017-08-da",
+  "title": "August 2017 (Danish)",
+  "questions": [
+   {
+    "n": 1,
+    "type": "single",
+    "cont": false,
+    "text": "En bil kører på en retlinjet vej. Bilen starter fra hvile med at accelerere med konstant acceleration 𝑎𝑎\ni et tidsrum. Dernæst træder chaufføren på bremsen og bilen bremser helt op. Under opbremsningen\ner størrelsen af den konstante acceleration 2𝑎𝑎. Hele bevægelsen tager tiden 𝑇𝑇. Hvor langt har bilen\nbevæget sig under bevægelsen?\nA) 1\n2\n𝑎𝑎𝑇𝑇2\nB) 1\n3\n𝑎𝑎𝑇𝑇2\nC) 1\n4\n𝑎𝑎𝑇𝑇2\nD) 𝑎𝑎𝑇𝑇2\nE) 2𝑎𝑎𝑇𝑇2\nF) 3𝑎𝑎𝑇𝑇2\nG) 4𝑎𝑎𝑇𝑇2\nH) Ved ikke\nSide 3 af 14",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 2,
+    "type": "multiple",
+    "cont": false,
+    "text": "To partikler starter i samme position til samme tidspunkt og bevæger sig langs en ret linje. Figuren\nviser de to partiklers position som funktion af tiden.\nHvilke(t) af følgende udsagn er korrekt(e)?\nTil tiden 𝑡𝑡0\nA) har begge partikler samme fart.\nB) har begge partikler samme hastighed.\nC) har begge partikler samme position.\nD) har begge partikler tilbagelagt samme strækning i tidsrummet fra 0 til 𝑡𝑡0.\nE) har begge partikler samme gennnemsnitshastighed i tidsrummet fra 0 til 𝑡𝑡0.\nF) Ved ikke\nx\nt\n𝑡𝑡0\n0\n\nSide 4 af 14",
+    "key": [
+     "C",
+     "E"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 3,
+    "type": "single",
+    "cont": false,
+    "text": "Et lille projektil med massen 𝑚𝑚 tabes fra et fly der flyver med den vandrette hastighed 𝑣𝑣. Når\nprojektilet tabes befinder flyet sig i højden ℎ over jorden. Vi ser bort fra luftmodstand.\nDen vandrette afstand 𝐿𝐿 fra det punkt på jordoverfladen over hvilket projektilet tabes til det punkt\nhvor projektilet rammer jorden er givet ved\nA) 𝐿𝐿 =\n1\n2 𝑔𝑔𝑡𝑡2\nB) 𝐿𝐿 = 𝑣𝑣 �2ℎ\n𝑔𝑔 �2\nC) 𝐿𝐿 = 2𝑚𝑚𝑣𝑣�2ℎ\n𝑔𝑔\nD) 𝐿𝐿 = 𝑣𝑣�2ℎ\n𝑔𝑔\nE) Ved ikke\nSide 5 af 14",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 4,
+    "type": "single",
+    "cont": false,
+    "text": "To lodder med forskellige masser (𝑀𝑀 > 𝑚𝑚) er forbundet med en snor\nder løber over en friktionsfri, masseløs trisse. Når systemet slippes fra\nhvile vil lodderne begynde at accelerere. Systemet er vist i figuren til\nhøjre.\nNedenfor er vist fire forskellige par af kraftdiagrammer for de to\nlodder.\nHvilket par af kraftdiagrammer svarer bedst til situationen hvor\nlodderne bevæger sig?\nA) A\nB) B\nC) C\nD) D\nE) Ved ikke\n\nA\n\nD\n\nC\n\nB\n\nSide 6 af 14",
+    "key": [
+     "C"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 5,
+    "type": "single",
+    "cont": false,
+    "text": "En vandtønde fyldes med vand fra et nedløbsrør med en konstant\nvæskestrøm på 3.2⋅ 10−4 m3/s. Der er imidlertid kommet et lille\ncirkulært hul i bunden af beholderen med radius 0.50 cm, hvor\nvandet strømmer ud igen, som vist i a). Vandtønden har en diameter,\nsom er meget større end hullet, så man kan regne med at hastigheden\ni overfladen af vandet er 0.0 m/s. Hvor højt vil vandet stå i\nvandtønden i ligevægt?\nA) ℎ1 = 0.84 m\nB) ℎ1 = 1.1 m\nC) ℎ1 = 0.21 m\nD) ℎ1 = 0.0 m\nE) Ved ikke\n\nSide 7 af 14",
+    "key": [
+     "A"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 6,
+    "type": "multiple",
+    "cont": false,
+    "text": "En lille perle med massen 𝑚𝑚 kan glide rundt i bunden af en beholder med vandret, glat bund.\nBunden af beholderen er cirkulær med radius 𝑅𝑅. Beholderens sider hælder udad, som det ses til\nvenstre nedenfor. Situationen set fra siden er vist herunder til højre. Der knipses til perlen og den\nbevæger sig rundt i en vandret, jævn cirkelbevægelse. Da perlen er i kontakt med bunden påvirkes\nden herfra af en normalkraft 𝑛𝑛1 og da den er i kontakt med siden af beholderen påvirkes den herfra\naf en normalkraft 𝑛𝑛2.\nDet antages nu, at perlen bevæger sig rundt med farten 𝑣𝑣.\nHvilke(n) af følgende ligning(er) er korrekt(e)?\nA) 𝑛𝑛1 = 𝑚𝑚𝑔𝑔\nB) 𝑛𝑛2 = 𝑚𝑚\n𝑣𝑣2\n𝑅𝑅\nC) 𝑛𝑛1 + 𝑛𝑛2 sin 𝜃𝜃= 𝑚𝑚𝑔𝑔\nD) 𝑛𝑛1 + 𝑛𝑛2 cos 𝜃𝜃= 𝑚𝑚𝑔𝑔\nE) 𝑛𝑛2 + 𝑛𝑛1 sin 𝜃𝜃= 𝑚𝑚\n𝑣𝑣2\n𝑅𝑅\nF) 𝑛𝑛2 + 𝑛𝑛1 cos 𝜃𝜃= 𝑚𝑚\n𝑣𝑣2\n𝑅𝑅\nG) 𝑛𝑛2 cos 𝜃𝜃= 𝑚𝑚\n𝑣𝑣2\n𝑅𝑅\nH) 𝑛𝑛2 sin 𝜃𝜃= 𝑚𝑚\n𝑣𝑣2\n𝑅𝑅\nI) Ved ikke\n\n𝜃𝜃\n\nSide 8 af 14",
+    "key": [
+     "C",
+     "G"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 7,
+    "type": "multiple",
+    "cont": false,
+    "text": "Vi betragter to fysiske situationer. I den første situation har vi en person der startende fra hvile\nbegynder at løbe vandret på jorden. I den anden situation har vi en person der starter fra hvile og\nbegynder at svømme i vandet. Personen der løber er i kontakt med jorden og svømmeren er i\nkontakt med vandet.\nHvilke(t) af følgende udsagn er korrekt(e)?\nA) Løberen og jorden modtager samme størrelse impuls fra deres vekselvirkning.\nB) Løberen modtager en større mængde impuls end jorden fra deres vekselvirkning.\nC) Jorden modtager en større mængde impuls end løberen fra deres vekselvirkning.\nD) Svømmeren og vandet modtager samme størrelse impuls fra deres vekselvirkning.\nE) Svømmeren modtager en større mængde impuls end vandet fra deres vekselvirkning.\nF) Vandet modtager en større mængde impuls end svømmeren fra deres vekselvirkning.\nG) Løberen og jorden modtager lige meget kinetisk energi fra deres vekselvirkning.\nH) Løberen modtager mere kinetisk energi end jorden fra deres vekselvirkning.\nI) Jorden modtager mere kinetisk energi end løberen fra deres vekselvirkning.\nJ) Svømmeren og vandet modtager lige meget kinetisk energi fra deres vekselvirkning.\nK) Svømmeren modtager mere kinetisk energi end vandet fra deres vekselvirkning.\nL) Vandet modtager mere kinetisk energi end svømmeren fra deres vekselvirkning.\nM) Ved ikke\nSide 9 af 14",
+    "key": [
+     "A",
+     "D",
+     "H",
+     "K"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 8,
+    "type": "single",
+    "cont": false,
+    "text": "To klodser A og B bevæger sig på et glat bord langs en ret linje mod hinanden. Klodserne har\nsamme fart u. Klods A har massen m og bevæger sig mod højre (positiv retning), mens klods B har\nmassen 4m og bevæger sig mod venstre. På fronten af hver klods sidder en fjeder, der sikrer, at\nklodserne kolliderer i et elastisk stød.\nHastighederne af klodserne 𝑣𝑣A og 𝑣𝑣B efter stødet er\nA) 𝑣𝑣A =−\n11\n5\n𝑢𝑢 og 𝑣𝑣B =−\n1\n5\n𝑢𝑢\nB) 𝑣𝑣A = 0 og 𝑣𝑣B = 0\nC) 𝑣𝑣A =−\n23\n17\n𝑢𝑢 og 𝑣𝑣A =−\n7\n17\n𝑢𝑢\nD) 𝑣𝑣A =−𝑢𝑢 og 𝑣𝑣B = 𝑢𝑢\nE) Ved ikke\nSide 10 af 14",
+    "key": [
+     "A"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 9,
+    "type": "single",
+    "cont": false,
+    "text": "I en simpel model af et barn på en gynge består gyngen\naf to parallelle stænger med længde L. Gyngen roterer\ngnidningsfrit om en akse O gennem stængernes\nendepunkter. Barnet sidder på et sæde, hvis masse man\nkan se bort fra, og man kan også se bort fra stængernes\nmasse. Barnet har massen 𝑀𝑀, og kan betragtes som en\nhomogen stang med længden 𝐿𝐿/3, placeret parallelt\nmed gyngens stænger og med den ene ende på sædet (se\nfigur). Inertimomentet for stangen (barnet) mht.\nrotationsaksen er 𝐼𝐼O =\n19\n27\n𝑀𝑀𝐿𝐿2\n.\nGyngen med barnet trækkes væk fra ligevægtsstillingen\nog slippes. Da gyngen med barnet slippes, er\nmassemidtpunktet det lodrette stykke ℎ højere end\nmassemidtpunktets position, når gyngen med barnet passerer sin laveste stilling.\nHvad er kraften på lejet i O, når gyngen med barnet passerer sin laveste stilling?\nA) 𝑀𝑀𝑔𝑔 �1 + 12ℎ\n5𝐿𝐿 �\nB) 𝑀𝑀𝑔𝑔 �1 + 2𝑔𝑔ℎ\n𝐿𝐿 �\nC) 𝑀𝑀𝑔𝑔\nD) 𝑀𝑀𝑔𝑔 �1 + 45\n19\nℎ\n𝐿𝐿�\nE) Ved ikke\n\n𝜃𝜃\n\n𝐿𝐿\n\n𝐿𝐿\n3\n\nO\nSide 11 af 14",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 10,
+    "type": "single",
+    "cont": false,
+    "text": "En tynd homogen pind med massen 𝑚𝑚 og længden 𝐿𝐿 er lejret i et gnidningsfrit leje i punktet A.\nPinden støttes af en finger. Fingeren virker med en konstant, vandret kraft 𝐹𝐹\n⃗\npå pinden, som danner\nvinklen 𝜃𝜃 med lodret. Se figuren.\nHvad er størrelsen af kraften, 𝐹𝐹?\nA) 1\n2\n𝑚𝑚𝑔𝑔\nB) 𝑚𝑚𝑔𝑔 tan 𝜃𝜃\nC) 𝑚𝑚𝑔𝑔\nD) 1\n2\n𝑚𝑚𝑔𝑔 tan 𝜃𝜃\nE) Ved ikke\n\nA\n\n𝐿𝐿\n𝑚𝑚\n\n𝜃𝜃\n\nSide 12 af 14",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 11,
+    "type": "single",
+    "cont": true,
+    "text": "Fingeren fjernes nu og stangen begynder at svinge. Hvilken af figurerne angiver det korrekte forløb\nfor vinkelaccelerationen af stangen som funktion af vinkel?\nA) Figur A\nB) Figur B\nC) Figur C\nD) Figur D\nE) Ingen af disse\nF) Ved ikke\n\nFigur A Figur B\nFigur C\nFigur D\nSide 13 af 14",
+    "key": [
+     "A"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 12,
+    "type": "single",
+    "cont": false,
+    "text": "pV-diagrammet viser en cyklisk proces for en enatomig\nidealgas. Processen består af fire delprocesser, som\nforegår i den rækkefølge, der er indikeret på figuren,\nstartende i tilstand, a. Det oplyses, at der gælder følgende\nfor temperaturen: 𝑇𝑇b = 𝑇𝑇c og 𝑇𝑇d ≠ 𝑇𝑇a. Der udveksles ikke\nvarme med omgivelserne i processen 𝑑𝑑 → 𝑎𝑎.\nHvilken er den korrekte rækkefølge af processerne?\nA) Isobar, isoterm, isochor, adiabat\nB) Isobar, isoterm, isochor, isoterm\nC) Isochor, isoterm, isobar, adiabat\nD) Isobar, adiabat, isochor, isoterm\nE) Ved ikke",
+    "key": [
+     "A"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 13,
+    "type": "single",
+    "cont": true,
+    "text": "Idealgassen indeholder 1.50 mol. Hvis temperaturen i tilstand b er 120 °C og gassen i tilstand c har\net volumen på 2.50 L, hvad er så trykket i tilstand c?\nA) 1.96∙ 106 Pa\nB) 0.599∙ 106 Pa\nC) 1960 Pa\nD) 598 Pa\nE) Ved ikke\n\nSide 14 af 14",
+    "key": [
+     "A"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 14,
+    "type": "multiple",
+    "cont": true,
+    "text": "Ved hvilke(n) proces(ser) tilføjes der varme til systemet?\nA) 𝑎𝑎 → 𝑏𝑏\nB) 𝑏𝑏 → 𝑐𝑐\nC) 𝑐𝑐 → 𝑑𝑑\nD) 𝑑𝑑 → 𝑎𝑎\nE) Ved ikke",
+    "key": [
+     "A",
+     "B"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 15,
+    "type": "single",
+    "cont": true,
+    "text": "Volumen i tilstand a er 1.0 L, og i tilstand b er det 1.5 L. Den cykliske proces vist i pV-diagrammet\nopererer mellem en minimum- og en maksimumtemperatur. Hvor effektivt kunne en optimal\nteoretisk proces mellem de to samme temperaturer have været?\nA) 0.33\nB) 0.46\nC) 0.72\nD) 0.64\nE) Ved ikke",
     "key": [
      "D"
     ],

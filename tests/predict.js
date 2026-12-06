@@ -12,7 +12,12 @@ function predict(app, text, type){
   const mx = Math.max(...sc.map(r => r.conf));
   if(mx < 0.3) return { why: "no option matched (best " + Math.round(100 * mx) + " %)", tool: hits[0].t.id, tools: hits.slice(0, 3).map(h => h.t.id) };
   let pick = sc.filter(r => r.conf >= 0.3 && r.conf >= 0.6 * mx).map(r => r.o.label);
-  if(type === "single") pick = sc.filter(r => r.conf === mx).slice(0, 1).map(r => r.o.label);
+  if(type === "single"){
+    const tops = sc.filter(r => Math.abs(r.conf - mx) < 1e-6);
+    /* the same number in two options (only "up" or "down" differs): a coin flip, not an answer */
+    if(tops.length > 1) return { why: "tie between " + tops.map(r => r.o.label).join(", ") + " (needs the figure or the text)", tool: hits[0].t.id };
+    pick = tops.slice(0, 1).map(r => r.o.label);
+  }
   return { pick, tool: hits[0].t.id, conf: mx };
 }
 module.exports = { predict };

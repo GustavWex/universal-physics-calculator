@@ -17,6 +17,8 @@ double-click it.
   `280 km/h`, `0.13 mC`, `5.97 ⋅1024 kg`, `20.0 ℃`), places them in the right boxes using the words
   around each number, and solves. Phrases such as *from rest*, *slides down*, *boil*, *diatomic*,
   *2 engines, each …* and *halfway up* are understood.
+- **Danish or English.** Unit words such as `km/t`, `sekunder`, `grader`, `døgn` and `højdemeter` are
+  read as units, and the Danish phrasing of the exam (til standsning, ned ad en bakke) is understood.
 - **Paste the answer options too.** `A) 0.75 m  B) 1.00 m …` (one per line or inline) are split off
   the question, and each option gets a confidence score: how closely it matches a value the best
   tools compute, allowing for the option's rounding. Opposite-sign traps are flagged, and several
@@ -26,13 +28,14 @@ double-click it.
   (`m` / `s` → `m/s`, `kJ` / `kg⋅K` → `kJ/(kg⋅K)`), lost exponents (`5.97 ⋅1024` → `5.97×10^24`),
   stacked fractions in the options, page footers, and the Danish half of a bilingual question.
 - **Practice on past exams.** The Practice tab holds the 2017, 2024, 2025 and 2026 sets with their
-  answer keys. Tick an answer, press Check, keep a running score, or send the question to the
+  answer keys; the December 2024 training exam and the 2017 exams are there in English and in Danish. Tick an answer, press Check, keep a running score, or send the question to the
   calculator to see what it would pick.
 - **Questions with a graph.** The graph reader (Kinematics tab) takes a screenshot of the graph: paste
   it (also straight into the question box), click two ticks on each axis, click the corners of the curve.
   It gives slopes, areas and values the way the graph asks: distance from v–t, velocity from a–t,
   impulse from F–t, work and heat for every step of a pV cycle (and whether it is an engine or a
-  refrigerator), launch speed and angle from a trajectory. Corner points can also be typed.
+  refrigerator), launch speed and angle from a trajectory. Corner points can also be typed. Only the
+  boxes the chosen kind of graph uses are shown, named in its own quantities (p₀ for F–t, x₀ for v–t, …).
 - **Type the symbols you know.** Write `m = 70 kg, v1 = 45 km/h, v2 = 30 km/h, dh = 5 m` and the app
   finds the formulas that contain those symbols, solves for what is missing and shows the most likely
   answer. Add `W = ?` to say what you want.
@@ -81,16 +84,21 @@ Symbol font), read it from the screen instead. All of these run offline.
   with `swiftc -O tools/ocr-screenshot.swift -o ocr-screenshot`, run `./ocr-screenshot`, drag a box,
   and the text is on the clipboard. Bind it to a key with a Shortcuts "Run Shell Script" action.
 
-Plain copy-paste plus the cleanup is still the better default: on the past exams it gets 29 questions
-right against 14 when the same pages are read by screenshot.
+Plain copy-paste plus the cleanup is still the better default: on the past exams it got 29 questions
+right against 14 when the same pages were read by screenshot.
 
 ## Tests
 
 `node tests/run.js` pastes every past exam question (exactly as macOS Preview copies it) into the
 question search and grades the letters it picks against the key; `-v` lists every question, and an
 exam id (`2026-06`) runs one set. `node tests/figures.js` checks the graph reader on five figure
-questions, with the points read off each figure. Today: 29 right, 1 partly right, 2 wrong. The other 100 are left
-unanswered on purpose: they need a figure, are statement questions, or the tools do not reach them yet.
+questions, with the points read off each figure. Today, over 182 questions in eleven sets (the training
+exam and the two 2017 exams counted once in English and once in Danish): 48 right, 1 partly right,
+2 wrong. The other 131 are
+left unanswered on purpose: they need a figure, are statement questions, or the tools do not reach
+them yet. Two options with the same number (only "up" or "down" differs) count as unanswered, not as
+a lucky guess. Options written with an uncertainty (`20.4 ± 2.1 kN`) are also judged on the ±: the
+uncertainties given in the question are propagated through the calculation.
 
 `node tests/generated.js` runs 118 exam-style questions written for testing (not from a real
 exam), covering every tab: a first set of 76 and a second set of 42 written afterwards to check

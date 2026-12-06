@@ -78,14 +78,18 @@ for m in re.finditer(r"^Question (\d+)\.([\s\S]*?)(?=^Question \d+\.|\Z)", tr, r
     good = [o[0] for o in opts if re.match(r"[A-L]\) ", o) and re.search(r"\(correct\)", o.split("\n\n")[0][:400], re.I)]
     if good: trk[int(m.group(1))] = sorted(set(good))
 add("2024-12-training", "December 2024 training exam", "202412 English - Training exam.pdf", trk)
+# the same training exam in Danish (DTU Learn, "Eksamenstræning 2025"): same questions, same key
+add("2024-12-training-da", "December 2024 training exam (Danish)", "Eksamenstræning/Eksamenstræning_Fysik_PG_10060_2025.pdf", trk)
 add("2024-05", "May 2024", "202405 English - Exam.pdf",
     key_lines(key_section(text("202405 English - Answers extra.pdf"), "Answers to Summer Exam", "Answers to Summer Test"), r"^Question (\d+):[ \t]*(.*)$"))
 for ym, ttl in (("201705", "May 2017"), ("201708", "August 2017")):
     t = text(f"Gamle eksamenssæt/{ym} English - Answers extra.pdf")
     t = t.split("SHORT SOLUTIONS", 2)
     head = t[0] + (t[1].split("\n1. ")[0] if len(t) > 1 else "")
-    add(ym[:4] + "-" + ym[4:], ttl, f"Gamle eksamenssæt/{ym} English - Exam.pdf",
-        key_lines(text(f"Gamle eksamenssæt/{ym} English - Answers extra.pdf").split("Solutions on the next page")[0].split("\n1. The")[0], r"^(\d+)\.[ \t]*([A-L](?:\s*\+\s*[A-L])*)\s*$"))
+    k17 = key_lines(text(f"Gamle eksamenssæt/{ym} English - Answers extra.pdf").split("Solutions on the next page")[0].split("\n1. The")[0], r"^(\d+)\.[ \t]*([A-L](?:\s*\+\s*[A-L])*)\s*$")
+    add(ym[:4] + "-" + ym[4:], ttl, f"Gamle eksamenssæt/{ym} English - Exam.pdf", k17)
+    # the same exam in Danish: same questions, same key
+    add(ym[:4] + "-" + ym[4:] + "-da", ttl + " (Danish)", f"Gamle eksamenssæt/{ym} Dansk - Eksamen.pdf", k17)
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 json.dump(EX, open(OUT, "w"), ensure_ascii=False, indent=1)
