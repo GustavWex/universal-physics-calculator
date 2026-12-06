@@ -17,6 +17,20 @@ double-click it.
   `280 km/h`, `0.13 mC`, `5.97 ⋅1024 kg`, `20.0 ℃`), places them in the right boxes using the words
   around each number, and solves. Phrases such as *from rest*, *slides down*, *boil*, *diatomic*,
   *2 engines, each …* and *halfway up* are understood.
+- **Options written with symbols.** `I = 2mg Bl`, `1/3 aT2`, `T = 2π√m k`: each option is read as a
+  formula (the PDF loses the fraction bars, so `mg Bl` is read as mg/(Bl)) and checked by putting test
+  numbers in for the symbols and solving the same situation with the tools. Natural-scale questions are
+  checked by the units of each option.
+- **Worked situations and statement questions.** Two-step questions the single tools do not reach
+  (ice melting in water, a ball thrown up and one dropped, the centre of mass of pushed blocks, energy
+  shared after a split, a mass whirled on a fibre) are worked out directly. Statement questions are
+  judged by physics rules: equal impulses in an interaction, entropy in reversible and free expansions,
+  the signs of Q, W and ΔU in each gas process, a throw with air resistance, a charge moving along a wire,
+  whether an engine or refrigerator can work within the Carnot limits, and whether a new measurement agrees
+  with an earlier series.
+- **Says when the figure is needed.** When the data are in a figure, a table or the previous question,
+  the app says so instead of guessing, and points to the graph reader. A follow-on question with no set-up
+  of its own ("What is the period of the pendulum?") is flagged so you paste the previous question too.
 - **Danish or English.** Unit words such as `km/t`, `sekunder`, `grader`, `døgn` and `højdemeter` are
   read as units, and the Danish phrasing of the exam (til standsning, ned ad en bakke) is understood.
 - **Paste the answer options too.** `A) 0.75 m  B) 1.00 m …` (one per line or inline) are split off
@@ -66,7 +80,7 @@ double-click it.
 | Induction | Faraday with changing B, flux change, motional emf, generator, induced electric field, transformer and DC motor, Lenz's law |
 
 135 tools in all, tested against questions from the 2017, 2024, 2025 and 2026 exam sets and
-118 exam-style practice questions.
+209 exam-style practice questions.
 
 ## How to use
 
@@ -93,10 +107,11 @@ right against 14 when the same pages were read by screenshot.
 question search and grades the letters it picks against the key; `-v` lists every question, and an
 exam id (`2026-06`) runs one set. `node tests/figures.js` checks the graph reader on five figure
 questions, with the points read off each figure. Today, over 182 questions in eleven sets (the training
-exam and the two 2017 exams counted once in English and once in Danish): 48 right, 1 partly right,
-2 wrong. The other 131 are
-left unanswered on purpose: they need a figure, are statement questions, or the tools do not reach
-them yet. Two options with the same number (only "up" or "down" differs) count as unanswered, not as
+exam and the two 2017 exams counted once in English and once in Danish): 95 right, 1 partly right,
+none wrong. Each of the 86 left unanswered is flagged as needing its figure, its data table or the
+previous question (a follow-on question with no set-up of its own). `node tests/followon.js` pastes each
+follow-on question together with the questions before it, as the app asks: 1 is then answered right
+and the other 7 are flagged as needing the figure of the question they continue. Two options with the same number (only "up" or "down" differs) count as unanswered, not as
 a lucky guess. Options written with an uncertainty (`20.4 ± 2.1 kN`) are also judged on the ±: the
 uncertainties given in the question are propagated through the calculation.
 
@@ -104,6 +119,13 @@ uncertainties given in the question are propagated through the calculation.
 exam), covering every tab: a first set of 76 and a second set of 42 written afterwards to check
 that fixes for the first set carry over. Each answer is computed in the file from the physics, and
 the options are the answer plus five typical slips (×2, ×½, ×√2, ÷√2, ×3). Today: all 118 right.
+
+`node tests/exam_style.js` runs 91 more questions in the exam's own mix: numbers, options with
+symbols, statements, several correct answers, Danish, and questions that need their figure (these
+count as handled when the app says so and does not guess). The second batch of 30 was written after
+the first was tuned, to see how the fixes carry over: it scored 53 % blind (16 of 30, 4 wrong) and
+97 % after fixing the general causes. A third batch of 20, written after that, scored 80 % blind (16 of 20, 1 wrong) and 100 % after
+fixing the causes. Today: all 91 handled, none wrong.
 
 `python3 tools/build_exams.py <exam folder> ./pdftext` (after `swiftc -O tools/pdftext.swift -o pdftext`) rebuilds `data/exams.json` from the PDFs, and
 `python3 tools/embed_exams.py` copies it into the HTML.

@@ -1,23 +1,38 @@
 /* What the calculator would pick for a pasted question: clean the text, split off the
-   options, rank the tools, score each option. Shared by run.js and generated.js. */
+   options, try the worked situations, formula options and statement rules first, then
+   rank the tools and score each option. Shared by run.js and generated.js. */
 "use strict";
+function pickFrom(sc, type){
+  const mx = Math.max(...sc.map(r => r.conf));
+  if(mx < 0.3) return null;
+  if(type === "single"){
+    const tops = sc.filter(r => Math.abs(r.conf - mx) < 1e-6);
+    if(tops.length > 1) return { tie: tops.map(r => r.o.label) };
+    return { pick: [tops[0].o.label], conf: mx };
+  }
+  return { pick: sc.filter(r => r.conf >= 0.3 && r.conf >= 0.75 * mx).map(r => r.o.label), conf: mx };
+}
 function predict(app, text, type){
   const clean = app.cleanPaste ? app.cleanPaste(text) : text;
   const sp = app.splitOptions(clean);
-  if(!sp.opts.length) return { why: "no options found" };
+  const fig = app.needsFigure ? app.needsFigure(sp.stem, sp.opts) : null;
+  const figWhy = fig ? "needs the " + fig.kind + ": " + fig.why : null;
+  if(!sp.opts.length) return { why: figWhy || "no options found", figure: !!fig };
   const qty = app.extractQty(sp.stem), hits = app.rankText(sp.stem, qty).slice(0, 7);
-  if(!hits.length) return { why: "no tool" };
-  const sc = app.scoreOptions(sp.opts, hits, qty, sp.stem).filter(r => r.conf !== null);
-  if(!sc.length) return { why: "options are not numbers", tool: hits[0].t.id };
-  const mx = Math.max(...sc.map(r => r.conf));
-  if(mx < 0.3) return { why: "no option matched (best " + Math.round(100 * mx) + " %)", tool: hits[0].t.id, tools: hits.slice(0, 3).map(h => h.t.id) };
-  let pick = sc.filter(r => r.conf >= 0.3 && r.conf >= 0.6 * mx).map(r => r.o.label);
-  if(type === "single"){
-    const tops = sc.filter(r => Math.abs(r.conf - mx) < 1e-6);
-    /* the same number in two options (only "up" or "down" differs): a coin flip, not an answer */
-    if(tops.length > 1) return { why: "tie between " + tops.map(r => r.o.label).join(", ") + " (needs the figure or the text)", tool: hits[0].t.id };
-    pick = tops.slice(0, 1).map(r => r.o.label);
+  if(app.solveExtra){
+    let ex = null; try { ex = app.solveExtra(sp.stem, sp.opts, qty, hits); } catch(e){ ex = null; }
+    if(ex){
+      const p = pickFrom(ex.grades.filter(g => g.conf !== null), type);
+      if(p && p.pick) return { pick: p.pick, tool: "extra:" + ex.method, conf: p.conf };
+    }
   }
-  return { pick, tool: hits[0].t.id, conf: mx };
+  if(!hits.length) return { why: figWhy || "no tool", figure: !!fig };
+  const sc = app.scoreOptions(sp.opts, hits, qty, sp.stem).filter(r => r.conf !== null);
+  if(!sc.length) return { why: figWhy || "options are not numbers", tool: hits[0].t.id, figure: !!fig };
+  const p = pickFrom(sc, type);
+  if(!p) return { why: figWhy || "no option matched (best " + Math.round(100 * Math.max(...sc.map(r => r.conf))) + " %)", tool: hits[0].t.id, figure: !!fig };
+  /* the same number in two options (only "up" or "down" differs): a coin flip, not an answer */
+  if(p.tie) return { why: "tie between " + p.tie.join(", ") + " (needs the figure or the text)", tool: hits[0].t.id, figure: !!fig };
+  return { pick: p.pick, tool: hits[0].t.id, conf: p.conf };
 }
 module.exports = { predict };
