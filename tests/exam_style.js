@@ -543,6 +543,745 @@ B) Force B
 C) Force C
 D) They are equal`, ["B"]],
 ];
+/* a fourth batch, on topics the first three covered less, written and run blind once */
+const W = [
+  ["num", "single", `A 2.0 kg block of wood with density 600 kg/m³ floats in water with density 1000 kg/m³. What volume of the block is below the water surface?
+A) 1.2 L
+B) 2.0 L
+C) 3.3 L
+D) 4.0 L
+E) 6.0 L`, ["B"]],
+  ["num", "single", `Water flows at 2.0 m/s in a pipe with diameter 4.0 cm. The pipe narrows to a diameter of 2.0 cm. What is the speed of the water in the narrow part?
+A) 1.0 m/s
+B) 2.8 m/s
+C) 4.0 m/s
+D) 8.0 m/s
+E) 16 m/s`, ["D"]],
+  ["num", "single", `A large open water tank has a small hole 1.8 m below the water surface. With what speed does the water leave the hole?
+A) 3.0 m/s
+B) 4.2 m/s
+C) 5.9 m/s
+D) 8.4 m/s
+E) 18 m/s`, ["C"]],
+  ["num", "single", `What is the absolute pressure at a depth of 25 m in sea water with density 1025 kg/m³? The air pressure at the surface is 101.3 kPa.
+A) 101 kPa
+B) 252 kPa
+C) 353 kPa
+D) 455 kPa
+E) 2.5 MPa`, ["C"]],
+  ["num", "single", `A solid sphere starts from rest and rolls without slipping down an incline. The height of the incline is 1.5 m. What is the speed of the sphere at the bottom?
+A) 3.8 m/s
+B) 4.6 m/s
+C) 5.4 m/s
+D) 6.5 m/s
+E) 7.7 m/s`, ["B"]],
+  ["num", "single", `A figure skater spins at 2.0 rev/s with moment of inertia 3.0 kg·m². She pulls in her arms so that the moment of inertia becomes 1.2 kg·m². What is her new rate of rotation?
+A) 0.80 rev/s
+B) 2.0 rev/s
+C) 3.2 rev/s
+D) 5.0 rev/s
+E) 7.5 rev/s`, ["D"]],
+  ["num", "single", `A 1.0 kg ball moving at 6.0 m/s collides elastically head-on with a 2.0 kg ball at rest. What is the speed of the 2.0 kg ball after the collision?
+A) 2.0 m/s
+B) 3.0 m/s
+C) 4.0 m/s
+D) 6.0 m/s
+E) 8.0 m/s`, ["C"]],
+  ["num", "single", `A planet moves in a circular orbit around the Sun with a radius 4 times the radius of the Earth's orbit. What is its orbital period?
+A) 2 years
+B) 4 years
+C) 8 years
+D) 16 years
+E) 64 years`, ["C"]],
+  ["num", "single", `A parallel-plate capacitor has plates of area 0.020 m² separated by 1.0 mm of air. It is connected to a 12 V battery. What is the charge on the plates?
+A) 0.18 nC
+B) 1.1 nC
+C) 2.1 nC
+D) 4.2 nC
+E) 21 nC`, ["C"]],
+  ["num", "single", `A coil with 200 turns and area 0.010 m² is in a magnetic field perpendicular to the coil. The field increases uniformly from 0 to 0.50 T in 0.10 s. What is the induced emf?
+A) 0.050 V
+B) 1.0 V
+C) 5.0 V
+D) 10 V
+E) 50 V`, ["D"]],
+  ["num", "single", `A 0.50 m long metal rod moves at 4.0 m/s perpendicular to a uniform magnetic field of 0.30 T. The velocity is perpendicular to the rod. What emf is induced between the ends of the rod?
+A) 0.15 V
+B) 0.38 V
+C) 0.60 V
+D) 1.2 V
+E) 6.7 V`, ["C"]],
+  ["num", "single", `A window pane has area 1.0 m² and thickness 4.0 mm. The thermal conductivity of glass is 0.80 W/(m·K). The inside surface is at 20 °C and the outside surface at 0 °C. What is the heat flow through the pane?
+A) 64 W
+B) 400 W
+C) 1.6 kW
+D) 4.0 kW
+E) 16 kW`, ["D"]],
+  ["num", "single", `A black sphere with radius 0.10 m has the temperature 500 K. How much power does it radiate? (emissivity 1)
+A) 35 W
+B) 111 W
+C) 445 W
+D) 890 W
+E) 3.5 kW`, ["C"]],
+  ["num", "single", `1.0 kg of ice at 0 °C melts to water at 0 °C. The latent heat of fusion is 334 kJ/kg. What is the change in entropy of the ice?
+A) 0.82 kJ/K
+B) 1.22 kJ/K
+C) 3.34 kJ/K
+D) 12.2 kJ/K
+E) 334 kJ/K`, ["B"]],
+  ["num", "single", `A 0.50 kg piece of iron (specific heat 450 J/(kg·K)) at 200 °C is dropped into 2.0 kg of water at 20 °C. What is the final temperature? Ignore heat loss to the surroundings.
+A) 22 °C
+B) 25 °C
+C) 30 °C
+D) 45 °C
+E) 110 °C`, ["B"]],
+  ["num", "single", `3.0 mol of an ideal gas has the pressure 2.0 atm and the temperature 300 K. What is its volume?
+A) 12 L
+B) 25 L
+C) 37 L
+D) 74 L
+E) 110 L`, ["C"]],
+  ["num", "single", `What is the rms speed of nitrogen molecules (N2, molar mass 28 g/mol) at 300 K?
+A) 299 m/s
+B) 422 m/s
+C) 517 m/s
+D) 731 m/s
+E) 1034 m/s`, ["C"]],
+  ["num", "single", `En bil med massen 1200 kg kører med 25 m/s gennem et sving med radius 50 m på en vandret vej. Hvor stor en friktionskraft skal vejen give bilen?
+A) 3.8 kN
+B) 7.5 kN
+C) 12 kN
+D) 15 kN
+E) 30 kN`, ["D"]],
+  ["num", "single", `A 70 kg person stands on a scale in an elevator that accelerates upward at 2.0 m/s². What does the scale read?
+A) 547 N
+B) 687 N
+C) 700 N
+D) 827 N
+E) 967 N`, ["D"]],
+  ["num", "single", `A 0.50 kg mass on a spring with spring constant 200 N/m oscillates with amplitude 0.10 m. What is its maximum speed?
+A) 0.50 m/s
+B) 1.0 m/s
+C) 2.0 m/s
+D) 4.0 m/s
+E) 20 m/s`, ["C"]],
+  ["sym", "single", `What is the escape speed v from the surface of a planet with mass M and radius R?
+A) v = √GM R
+B) v = √2GM R
+C) v = 2GM R
+D) v = √GM 2R
+E) v = GM R2`, ["B"]],
+  ["sym", "single", `A particle with charge q and mass m starts from rest and is accelerated through a potential difference V. What is its final speed v?
+A) v = qV m
+B) v = √qV m
+C) v = √2qV m
+D) v = 2qV m
+E) v = √qV 2m`, ["C"]],
+  ["stat", "multiple", `An ideal gas expands isothermally. Which statements are correct?
+A) The internal energy of the gas is unchanged.
+B) Heat is added to the gas.
+C) The gas does positive work.
+D) The temperature of the gas increases.
+E) No heat is exchanged.`, ["A", "B", "C"]],
+  ["fig", "single", `The pV-diagram below shows a cyclic process. How much work does the gas do during one cycle?
+A) 100 J
+B) 200 J
+C) 300 J
+D) 400 J`, ["B"]],
+  ["fig", "single", `The figure shows the position of a particle as a function of time. At which of the marked times is the speed largest?
+A) t1
+B) t2
+C) t3
+D) t4`, ["C"]],
+];
+/* a fifth batch: options with symbols and statements only, written and run blind once */
+const V = [
+  ["sym", "single", `A simple pendulum has length L. What is its period T for small oscillations?
+A) T = 2π√g L
+B) T = 2π√L g
+C) T = π√L g
+D) T = 2πLg
+E) T = 2π√2L g`, ["B"]],
+  ["sym", "single", `A ball is thrown straight up with speed v0. How high does it rise?
+A) h = v0 2g
+B) h = v02 g
+C) h = v02 2g
+D) h = 2v02 g
+E) h = v02 4g`, ["C"]],
+  ["sym", "single", `A projectile is launched with speed v0 at 45° above the horizontal on level ground. What is its range R?
+A) R = v02 2g
+B) R = v02 g
+C) R = 2v02 g
+D) R = v0 g
+E) R = √2v02 g`, ["B"]],
+  ["sym", "single", `A mass m on a string of length L moves in a horizontal circle on a frictionless table with speed v. What is the tension T in the string?
+A) T = mv L
+B) T = mv2 L
+C) T = mv2 2L
+D) T = mL v2
+E) T = 2mv2 L`, ["B"]],
+  ["sym", "single", `A solid cylinder of mass m rolls without slipping with speed v. What is its total kinetic energy K?
+A) K = 1/2 mv2
+B) K = 3/4 mv2
+C) K = mv2
+D) K = 1/4 mv2
+E) K = 7/10 mv2`, ["B"]],
+  ["sym", "single", `A block of mass m slides with speed v on a frictionless surface into a spring with spring constant k. What is the maximum compression x of the spring?
+A) x = v√k m
+B) x = v√m k
+C) x = mv k
+D) x = v√m 2k
+E) x = v2 m k`, ["B"]],
+  ["sym", "single", `A long straight wire carries the current I. What is the magnitude of the magnetic field B at the distance r from the wire?
+A) B = μ0I 4πr2
+B) B = μ0I 2r
+C) B = μ0I 2πr
+D) B = μ0I πr
+E) B = 2μ0I r`, ["C"]],
+  ["sym", "single", `A particle with charge q and mass m moves with speed v perpendicular to a uniform magnetic field B. What is the radius r of its circular path?
+A) r = qB mv
+B) r = mv qB
+C) r = mq vB
+D) r = mv2 qB
+E) r = 2mv qB`, ["B"]],
+  ["sym", "single", `A satellite moves in a circular orbit with radius r around a planet with mass M. What is its orbital period T?
+A) T = 2π√r3 GM
+B) T = 2π√GM r3
+C) T = 2πr GM
+D) T = √r3 GM
+E) T = 2π√r2 GM`, ["A"]],
+  ["sym", "single", `A cart with mass m moving with speed v collides with a cart of mass 2m at rest. The carts stick together. What is their common speed u after the collision?
+A) u = v
+B) u = v/2
+C) u = v/3
+D) u = 2v/3
+E) u = v/4`, ["C"]],
+  ["sym", "single", `n moles of a monatomic ideal gas are heated at constant volume so that the temperature rises by ΔT. How much heat Q is added?
+A) Q = nRΔT
+B) Q = 3/2 nRΔT
+C) Q = 5/2 nRΔT
+D) Q = 1/2 nRΔT
+E) Q = 3nRΔT`, ["B"]],
+  ["sym", "single", `En kasse med massen m glider ned ad et skråplan med hældningsvinklen θ. Der er ingen friktion. Hvad er kassens acceleration a?
+A) a = g cos θ
+B) a = g sin θ
+C) a = g tan θ
+D) a = g
+E) a = mg sin θ`, ["B"]],
+  ["sym", "single", `A box slides down an incline with angle θ. The coefficient of kinetic friction is μ. What is the acceleration a of the box?
+A) a = g(sin θ + μ cos θ)
+B) a = g(sin θ − μ cos θ)
+C) a = g(cos θ − μ sin θ)
+D) a = g sin θ
+E) a = μg cos θ`, ["B"]],
+  ["sym", "single", `A capacitor with capacitance C is charged to the voltage V. How much energy U is stored in it?
+A) U = CV
+B) U = 1/2 CV
+C) U = 1/2 CV2
+D) U = CV2
+E) U = 2CV2`, ["C"]],
+  ["sym", "single", `A current I runs through a resistor with resistance R. What power P is dissipated?
+A) P = IR
+B) P = I2R
+C) P = I R
+D) P = IR2
+E) P = 1/2 I2R`, ["B"]],
+  ["sym", "single", `A stone falls from rest through the height h. What is its speed v just before it hits the ground? Ignore air resistance.
+A) v = gh
+B) v = √gh
+C) v = √2gh
+D) v = 2gh
+E) v = √gh 2`, ["C"]],
+  ["sym", "single", `Two point charges, each with charge Q, are at the distance d from each other. What is the magnitude of the force F between them?
+A) F = Q2 4πε0d
+B) F = Q2 4πε0d2
+C) F = Q 4πε0d2
+D) F = 2Q2 4πε0d2
+E) F = Q2 2πε0d2`, ["B"]],
+  ["sym", "single", `A body with mass m hangs from a vertical spring with spring constant k. How much is the spring stretched, x, in equilibrium?
+A) x = k mg
+B) x = mg k
+C) x = mgk
+D) x = m k
+E) x = 2mg k`, ["B"]],
+  ["stat", "multiple", `A car drives around a circular track with constant speed. Which statements are correct?
+A) The speed of the car is constant.
+B) The velocity of the car is constant.
+C) The acceleration points toward the centre of the circle.
+D) The net force on the car is zero.
+E) The acceleration is zero.`, ["A", "C"]],
+  ["stat", "multiple", `A proton moves parallel to a uniform magnetic field. Which statements are correct?
+A) The magnetic force on the proton is zero.
+B) The speed of the proton is unchanged.
+C) The proton moves in a circle.
+D) The magnetic force points along the field.`, ["A", "B"]],
+];
+/* a sixth batch: varied wording, Danish decimal commas, rpm, kWh, eV, uncertainties; run blind once */
+const U = [
+  ["num", "single", `A wheel with radius 15 cm turns at 1200 rpm. What is the speed of a point on the rim?
+A) 3.0 m/s
+B) 9.4 m/s
+C) 19 m/s
+D) 38 m/s
+E) 180 m/s`, ["C"]],
+  ["num", "single", `A 2.0 kW heater is on for 3.0 hours. How much energy does it use?
+A) 0.67 kWh
+B) 1.5 kWh
+C) 5.0 kWh
+D) 6.0 kWh
+E) 22 kWh`, ["D"]],
+  ["num", "single", `An electron starts from rest and is accelerated through a potential difference of 100 V. What is its final speed?
+A) 4.2×10^5 m/s
+B) 1.9×10^6 m/s
+C) 5.9×10^6 m/s
+D) 8.4×10^6 m/s
+E) 3.5×10^13 m/s`, ["C"]],
+  ["num", "single", `A car drives at 90 km/h and brakes with a constant deceleration of 6.0 m/s². How long is the braking distance?
+A) 26 m
+B) 38 m
+C) 52 m
+D) 104 m
+E) 675 m`, ["C"]],
+  ["num", "single", `A cyclist and bicycle with a total mass of 80 kg ride up a 5.0° hill at a constant 15 km/h. How much power goes to lifting the cyclist against gravity?
+A) 100 W
+B) 190 W
+C) 285 W
+D) 570 W
+E) 3270 W`, ["C"]],
+  ["num", "single", `Hvad er overtrykket 10 m under vandoverfladen i en sø?
+A) 9.8 kPa
+B) 49 kPa
+C) 98 kPa
+D) 199 kPa
+E) 980 kPa`, ["C"]],
+  ["num", "single", `Et pendul har længden 0,80 m. Hvad er svingningstiden for små udsving?
+A) 0,90 s
+B) 1,27 s
+C) 1,79 s
+D) 2,54 s
+E) 5,6 s`, ["C"]],
+  ["num", "single", `A copper wire with cross-sectional area 1.0 mm² carries a current of 3.0 A. Copper has 8.5×10^28 free electrons per m³. What is the drift speed of the electrons?
+A) 0.022 mm/s
+B) 0.11 mm/s
+C) 0.22 mm/s
+D) 2.2 mm/s
+E) 22 mm/s`, ["C"]],
+  ["num", "single", `A 6.0 Ω resistor and a 3.0 Ω resistor are connected in parallel. What is the equivalent resistance?
+A) 0.50 Ω
+B) 2.0 Ω
+C) 4.5 Ω
+D) 9.0 Ω
+E) 18 Ω`, ["B"]],
+  ["num", "single", `A heat pump has a coefficient of performance of 3.5 and uses 2.0 kW of electric power. How much heat does it deliver to the house per second?
+A) 0.57 kW
+B) 1.5 kW
+C) 5.5 kW
+D) 7.0 kW
+E) 9.0 kW`, ["D"]],
+  ["num", "single", `0.50 kg of water at 20 °C is heated until it has all boiled away at 100 °C. The latent heat of vaporization is 2.26 MJ/kg. How much heat is needed?
+A) 0.17 MJ
+B) 1.13 MJ
+C) 1.30 MJ
+D) 2.43 MJ
+E) 2.60 MJ`, ["C"]],
+  ["num", "single", `What is the average translational kinetic energy of a gas molecule at 300 K?
+A) 4.1×10^-21 J
+B) 6.2×10^-21 J
+C) 1.2×10^-20 J
+D) 3.7×10^3 J
+E) 2.5×10^3 J`, ["B"]],
+  ["num", "single", `A rectangle has the length l = 2.00 ± 0.02 m and the width w = 1.50 ± 0.03 m. The uncertainties are independent. What is the area with its uncertainty?
+A) 3.00 ± 0.05 m²
+B) 3.00 ± 0.07 m²
+C) 3.00 ± 0.09 m²
+D) 3.0 ± 0.3 m²
+E) 3.50 ± 0.05 m²`, ["B"]],
+  ["num", "single", `The gravitational acceleration is measured five times: 9.7, 9.9, 9.8, 10.0 and 9.6 m/s². What are the mean and the standard deviation of the measurements?
+A) 9.80 ± 0.07 m/s²
+B) 9.80 ± 0.16 m/s²
+C) 9.80 ± 0.20 m/s²
+D) 9.80 ± 0.40 m/s²
+E) 9.70 ± 0.16 m/s²`, ["B"]],
+  ["num", "single", `A force of 30 N acts perpendicular to a wrench at 0.40 m from the bolt. What is the torque?
+A) 7.5 N·m
+B) 12 N·m
+C) 30 N·m
+D) 75 N·m
+E) 120 N·m`, ["B"]],
+  ["num", "single", `An astronaut has a mass of 70 kg. The free-fall acceleration on the Moon is 1.62 m/s². What is the astronaut's weight on the Moon?
+A) 43 N
+B) 113 N
+C) 270 N
+D) 687 N
+E) 1134 N`, ["B"]],
+  ["num", "single", `A 0.15 kg ball arrives at 40 m/s and is hit straight back at 30 m/s. What is the magnitude of the impulse on the ball?
+A) 1.5 N·s
+B) 4.5 N·s
+C) 6.0 N·s
+D) 10.5 N·s
+E) 14 N·s`, ["D"]],
+  ["num", "single", `A 3.0 kg body at rest explodes into two pieces. A 1.0 kg piece moves off at 12 m/s. What is the speed of the 2.0 kg piece?
+A) 3.0 m/s
+B) 4.0 m/s
+C) 6.0 m/s
+D) 12 m/s
+E) 24 m/s`, ["C"]],
+  ["num", "single", `A box is pushed 10 m across a floor by a 50 N force directed 30° below the horizontal. How much work does the force do?
+A) 250 J
+B) 433 J
+C) 500 J
+D) 866 J
+E) 1000 J`, ["B"]],
+  ["num", "single", `An engine delivers 30 kW of mechanical power while it uses fuel at a rate of 100 kW. What is its efficiency?
+A) 3.3 %
+B) 30 %
+C) 70 %
+D) 77 %
+E) 130 %`, ["B"]],
+];
+/* a seventh batch: mostly Danish, with symbols and statements; run blind once */
+const T7 = [
+  ["num", "single", `En sten kastes lodret op med farten 15 m/s. Hvor højt kommer den op?
+A) 5,7 m
+B) 7,6 m
+C) 11 m
+D) 15 m
+E) 23 m`, ["C"]],
+  ["num", "single", `En bil accelererer jævnt fra 0 til 100 km/t på 8,0 s. Hvad er bilens acceleration?
+A) 1,7 m/s²
+B) 3,5 m/s²
+C) 6,9 m/s²
+D) 12,5 m/s²
+E) 28 m/s²`, ["B"]],
+  ["num", "single", `En kasse på 25 kg trækkes hen ad et vandret gulv med en vandret kraft på 100 N. Den kinetiske friktionskoefficient er 0,30. Hvad er kassens acceleration?
+A) 0,53 m/s²
+B) 1,1 m/s²
+C) 2,9 m/s²
+D) 4,0 m/s²
+E) 6,9 m/s²`, ["B"]],
+  ["num", "single", `En satellit kredser i en cirkulær bane 2000 km over Jordens overflade. Jordens masse er 5,97·10^24 kg og radius 6,37·10^6 m. Hvad er satellittens fart?
+A) 4,9 km/s
+B) 6,9 km/s
+C) 7,9 km/s
+D) 9,8 km/s
+E) 14 km/s`, ["B"]],
+  ["num", "single", `En modstand på 47 Ω forbindes til en spænding på 12 V. Hvilken effekt afsættes i modstanden?
+A) 0,26 W
+B) 3,1 W
+C) 3,9 W
+D) 12 W
+E) 564 W`, ["B"]],
+  ["num", "single", `2,0 mol idealgas har temperaturen 27 °C og volumenet 40 L. Hvad er trykket?
+A) 11 kPa
+B) 62 kPa
+C) 125 kPa
+D) 250 kPa
+E) 1,2 MPa`, ["C"]],
+  ["num", "single", `En fjeder med fjederkonstanten 250 N/m strækkes 8,0 cm. Hvor meget energi er oplagret i fjederen?
+A) 0,40 J
+B) 0,80 J
+C) 1,6 J
+D) 10 J
+E) 20 J`, ["B"]],
+  ["num", "single", `En proton bevæger sig med farten 3,0·10^5 m/s vinkelret på et magnetfelt på 0,20 T. Hvor stor er den magnetiske kraft på protonen?
+A) 4,8·10^-15 N
+B) 9,6·10^-15 N
+C) 1,9·10^-14 N
+D) 3,2·10^-20 N
+E) 6,0·10^4 N`, ["B"]],
+  ["num", "single", `Et lod på 0,40 kg hænger i en fjeder og svinger med perioden 0,80 s. Hvad er fjederkonstanten?
+A) 3,1 N/m
+B) 12 N/m
+C) 25 N/m
+D) 49 N/m
+E) 99 N/m`, ["C"]],
+  ["num", "single", `En Carnotmaskine arbejder mellem temperaturerne 500 °C og 20 °C. Hvad er dens virkningsgrad?
+A) 4 %
+B) 38 %
+C) 62 %
+D) 96 %
+E) 100 %`, ["C"]],
+  ["num", "single", `Hvor meget varme skal der til for at opvarme 3,0 kg aluminium fra 20 °C til 80 °C? Den specifikke varmekapacitet for aluminium er 900 J/(kg·K).
+A) 54 kJ
+B) 162 kJ
+C) 216 kJ
+D) 324 kJ
+E) 753 kJ`, ["B"]],
+  ["num", "single", `En bold med massen 0,50 kg slippes og falder 12 m. Hvad er boldens kinetiske energi lige før den rammer jorden? Se bort fra luftmodstand.
+A) 6,0 J
+B) 29 J
+C) 59 J
+D) 118 J
+E) 589 J`, ["C"]],
+  ["num", "single", `A 1500 kg car rounds a flat curve with radius 40 m. The coefficient of static friction between tyres and road is 0.60. What is the largest speed the car can have without skidding?
+A) 4.9 m/s
+B) 9.4 m/s
+C) 15 m/s
+D) 24 m/s
+E) 236 m/s`, ["C"]],
+  ["num", "single", `A copper wire is 2.0 m long and has a diameter of 0.50 mm. The resistivity of copper is 1.7×10^-8 Ω·m. What is the resistance of the wire?
+A) 0.043 Ω
+B) 0.087 Ω
+C) 0.17 Ω
+D) 0.69 Ω
+E) 68 Ω`, ["C"]],
+  ["num", "single", `A 10 μF capacitor is charged to 50 V. How much energy is stored in it?
+A) 0.25 mJ
+B) 0.50 mJ
+C) 6.3 mJ
+D) 12.5 mJ
+E) 25 mJ`, ["D"]],
+  ["sym", "single", `En bil med massen m kører over toppen af en bakke med krumningsradius R. Farten er v. Hvor stor er normalkraften N fra vejen på bilen på toppen?
+A) N = mg
+B) N = m(g + v2/R)
+C) N = m(g − v2/R)
+D) N = mv2/R
+E) N = m(v2/R − g)`, ["C"]],
+  ["sym", "single", `n mol idealgas udvider sig isotermt ved temperaturen T fra volumenet V til 2V. Hvor meget arbejde W udfører gassen?
+A) W = nRT
+B) W = nRT ln 2
+C) W = 2nRT
+D) W = nRT/2
+E) W = 3/2 nRT`, ["B"]],
+  ["sym", "single", `En partikel med ladningen q accelereres fra hvile gennem spændingsforskellen U. Hvad er partiklens kinetiske energi K bagefter?
+A) K = qU
+B) K = qU/2
+C) K = 2qU
+D) K = q/U
+E) K = qU2`, ["A"]],
+  ["stat", "multiple", `En idealgas komprimeres isotermt. Hvilke udsagn er korrekte?
+A) Gassens indre energi er uændret.
+B) Gassen afgiver varme til omgivelserne.
+C) Gassen udfører et positivt arbejde.
+D) Gassens temperatur stiger.`, ["A", "B"]],
+  ["stat", "multiple", `The north pole of a bar magnet is pushed toward a closed conducting loop. Which statements are correct?
+A) A current is induced in the loop.
+B) The induced current makes the loop repel the magnet.
+C) The induced current makes the loop attract the magnet.
+D) No current is induced, because the magnet does not touch the loop.`, ["A", "B"]],
+];
+/* an eighth batch: statement questions with several correct answers; run blind once */
+const S8 = [
+  ["stat", "multiple", `An ideal gas expands adiabatically. Which statements are correct?
+A) No heat is exchanged with the surroundings.
+B) The temperature of the gas decreases.
+C) The internal energy of the gas increases.
+D) The gas does positive work.`, ["A", "B", "D"]],
+  ["stat", "multiple", `An ideal gas expands at constant pressure. Which statements are correct?
+A) The temperature of the gas increases.
+B) Heat is added to the gas.
+C) The gas does positive work.
+D) The internal energy of the gas is unchanged.`, ["A", "B", "C"]],
+  ["stat", "multiple", `An ideal gas in a closed rigid container is heated. Which statements are correct?
+A) The gas does no work.
+B) The heat added equals the increase in internal energy.
+C) The pressure decreases.
+D) The pressure increases.`, ["A", "B", "D"]],
+  ["stat", "multiple", `A ball is thrown at an angle above the horizontal. Ignore air resistance. Which statements are correct at the highest point of the path?
+A) The vertical velocity is zero.
+B) The acceleration is zero.
+C) The speed is zero.
+D) The acceleration is g, directed downward.`, ["A", "D"]],
+  ["stat", "multiple", `Two balls of different mass are dropped from the same height at the same time. Ignore air resistance. Which statements are correct?
+A) Both have the same constant acceleration.
+B) Their speed increases as they fall.
+C) The heavier ball reaches the ground first.
+D) Both reach the ground at the same time.`, ["A", "B", "D"]],
+  ["stat", "multiple", `A satellite moves in a circular orbit around the Earth. Which statements are correct?
+A) The speed of the satellite is constant.
+B) Gravity does no work on the satellite.
+C) The net force on the satellite is zero.
+D) The astronauts are weightless because there is no gravity in orbit.`, ["A", "B"]],
+  ["stat", "multiple", `Heat flows from a hot body to a cold body in contact with it. Which statements are correct?
+A) The total entropy increases.
+B) The entropy of the hot body decreases.
+C) The total entropy is unchanged.
+D) The entropy of the cold body decreases.`, ["A", "B"]],
+  ["stat", "multiple", `Two balls collide elastically. Which statements are correct?
+A) The total momentum is conserved.
+B) The total kinetic energy is conserved.
+C) The balls stick together.
+D) Some kinetic energy is converted to heat.`, ["A", "B"]],
+  ["stat", "multiple", `Two carts collide and stick together (a perfectly inelastic collision). Which statements are correct?
+A) The total momentum is conserved.
+B) The total kinetic energy is conserved.
+C) The carts move with the same velocity after the collision.
+D) Some kinetic energy is converted to other forms.`, ["A", "C", "D"]],
+  ["stat", "multiple", `Two different resistors are connected in series to a battery. Which statements are correct?
+A) The current is the same in both resistors.
+B) The voltage is the same across both resistors.
+C) The equivalent resistance is larger than each of the resistances.
+D) The equivalent resistance is smaller than the smallest resistance.`, ["A", "C"]],
+  ["stat", "multiple", `Two different resistors are connected in parallel to a battery. Which statements are correct?
+A) The voltage is the same across both resistors.
+B) The equivalent resistance is smaller than the smallest resistance.
+C) The current is the same in both resistors.
+D) The equivalent resistance is larger than the largest resistance.`, ["A", "B"]],
+  ["stat", "multiple", `A solid metal sphere carries a net charge and is in electrostatic equilibrium. Which statements are correct?
+A) The electric field inside the metal is zero.
+B) All the excess charge is on the surface.
+C) The electric potential is the same everywhere in the sphere.
+D) The electric field inside the metal points radially outward.`, ["A", "B", "C"]],
+  ["stat", "multiple", `An electron is released from rest in a uniform electric field. Which statements are correct?
+A) It accelerates in the direction opposite to the field.
+B) It accelerates in the direction of the field.
+C) Its electric potential energy decreases.
+D) Its speed stays constant.`, ["A", "C"]],
+  ["stat", "multiple", `A mass on a spring oscillates in simple harmonic motion. Which statements are correct when the mass passes the equilibrium position?
+A) The speed is at its maximum.
+B) The acceleration is zero.
+C) The acceleration is at its maximum.
+D) The spring force is at its maximum.`, ["A", "B"]],
+  ["stat", "multiple", `A pendulum swings back and forth. Which statements are correct when the bob passes the lowest point?
+A) The speed is at its maximum.
+B) The tension in the string equals mg.
+C) The tension in the string is larger than mg.
+D) The acceleration is zero.`, ["A", "C"]],
+];
+/* a ninth batch: statement questions worded differently (Danish and English); run blind once */
+const S9 = [
+  ["stat", "multiple", `En idealgas opvarmes ved konstant tryk. Hvilke udsagn er korrekte?
+A) Gassen udfører et positivt arbejde.
+B) Gassens indre energi er uændret.
+C) Der tilføres varme til gassen.
+D) Gassens temperatur falder.`, ["A", "C"]],
+  ["stat", "multiple", `A gas is compressed slowly while it is kept at constant temperature. Which statements are correct?
+A) The internal energy of the gas is unchanged.
+B) Heat is removed from the gas.
+C) The pressure of the gas increases.
+D) The gas does positive work.`, ["A", "B", "C"]],
+  ["stat", "multiple", `En bold kastes skråt op. Se bort fra luftmodstand. Hvilke udsagn gælder i banens højeste punkt?
+A) Den lodrette hastighed er nul.
+B) Accelerationen er nul.
+C) Farten er nul.
+D) Den vandrette hastighed er den samme som ved udkastet.`, ["A", "D"]],
+  ["stat", "multiple", `A hammer and a feather are dropped at the same time on the Moon, where there is no air. Which statements are correct?
+A) They reach the ground at the same time.
+B) The hammer reaches the ground first.
+C) Both have the same acceleration.
+D) The feather falls with constant speed.`, ["A", "C"]],
+  ["stat", "multiple", `The International Space Station moves in a circular orbit around the Earth. Which statements are correct?
+A) Its speed is constant.
+B) The net force on it is zero.
+C) Its acceleration points toward the centre of the Earth.
+D) Gravity does no work on it.`, ["A", "C", "D"]],
+  ["stat", "multiple", `A hot cup of coffee is placed on a table in a cold room and cools down. Which statements are correct?
+A) The entropy of the coffee decreases.
+B) The entropy of the room increases.
+C) The total entropy of coffee and room decreases.
+D) The total entropy of coffee and room increases.`, ["A", "B", "D"]],
+  ["stat", "multiple", `To vogne støder sammen og hænger sammen bagefter. Hvilke udsagn er korrekte?
+A) Den samlede impuls er bevaret.
+B) Den samlede kinetiske energi er bevaret.
+C) Vognene har samme hastighed efter stødet.
+D) Noget af den kinetiske energi omdannes til varme.`, ["A", "C", "D"]],
+  ["stat", "multiple", `Three identical light bulbs are connected in parallel to a battery. Which statements are correct?
+A) The voltage across each bulb is the same.
+B) The current through each bulb is the same.
+C) The equivalent resistance is smaller than the resistance of one bulb.
+D) The equivalent resistance is three times that of one bulb.`, ["A", "B", "C"]],
+  ["stat", "multiple", `A proton is released from rest in a uniform electric field. Which statements are correct?
+A) It accelerates in the direction of the field.
+B) It accelerates opposite to the direction of the field.
+C) Its kinetic energy increases.
+D) Its electric potential energy increases.`, ["A", "C"]],
+  ["stat", "multiple", `Et lod hænger i en fjeder og svinger op og ned. Hvilke udsagn gælder, når loddet passerer ligevægtsstillingen?
+A) Farten er størst.
+B) Accelerationen er nul.
+C) Accelerationen er størst.
+D) Farten er nul.`, ["A", "B"]],
+];
+/* a tenth batch: mixed, after all the fixes above; run blind once */
+const B10 = [
+  ["num", "single", `A pendulum bob is released from rest 45 cm above its lowest point. What is its speed at the lowest point?
+A) 1.5 m/s
+B) 2.1 m/s
+C) 3.0 m/s
+D) 4.2 m/s
+E) 8.8 m/s`, ["C"]],
+  ["num", "single", `A simple pendulum is 0.25 m long. What is its frequency for small oscillations?
+A) 0.16 Hz
+B) 0.50 Hz
+C) 1.0 Hz
+D) 2.0 Hz
+E) 6.3 Hz`, ["C"]],
+  ["num", "single", `The Moon has mass 7.35×10^22 kg and radius 1.737×10^6 m. What is the free-fall acceleration at its surface?
+A) 0.81 m/s²
+B) 1.6 m/s²
+C) 3.3 m/s²
+D) 9.8 m/s²
+E) 2.8×10^-3 m/s²`, ["B"]],
+  ["num", "single", `A stone with volume 2.0 L is completely submerged in water. What is the buoyant force on it?
+A) 2.0 N
+B) 9.8 N
+C) 20 N
+D) 39 N
+E) 2.0 kN`, ["C"]],
+  ["num", "single", `A flat circular coil has 200 turns and radius 5.0 cm. It carries a current of 2.0 A. What is the magnetic field at the centre of the coil?
+A) 0.025 mT
+B) 1.6 mT
+C) 2.5 mT
+D) 5.0 mT
+E) 10 mT`, ["D"]],
+  ["num", "single", `A uniform magnetic field of 1.2 T is perpendicular to a flat loop with area 0.040 m². What is the magnetic flux through the loop?
+A) 0.024 Wb
+B) 0.048 Wb
+C) 0.096 Wb
+D) 0.48 Wb
+E) 30 Wb`, ["B"]],
+  ["num", "single", `A battery with emf 12 V and internal resistance 2.0 Ω is connected to a 4.0 Ω resistor. What is the current?
+A) 1.0 A
+B) 2.0 A
+C) 3.0 A
+D) 6.0 A
+E) 9.0 A`, ["B"]],
+  ["num", "single", `A gas at the constant pressure 2.0×10^5 Pa expands from 2.0 L to 5.0 L. How much work does the gas do?
+A) 60 J
+B) 400 J
+C) 600 J
+D) 1000 J
+E) 6.0×10^5 J`, ["C"]],
+  ["num", "single", `A gas at 1.0 atm and 300 K is compressed to half its volume and heated to 600 K. What is its new pressure?
+A) 0.5 atm
+B) 1.0 atm
+C) 2.0 atm
+D) 4.0 atm
+E) 8.0 atm`, ["D"]],
+  ["sym", "single", `A ball of mass m on a string of length L is swung in a vertical circle. What is the smallest speed v the ball can have at the top of the circle with the string still taut?
+A) v = gL
+B) v = √gL
+C) v = √2gL
+D) v = √5gL
+E) v = 2gL`, ["B"]],
+  ["sym", "single", `A block of mass m is pushed against a spring with spring constant k so that the spring is compressed by x. It is released on a frictionless horizontal surface. What is the speed v of the block when it leaves the spring?
+A) v = x√k m
+B) v = x√m k
+C) v = kx m
+D) v = x√2k m
+E) v = x k m`, ["A"]],
+  ["sym", "single", `What is the moment of inertia I of a thin uniform rod of mass M and length L about an axis through one end, perpendicular to the rod?
+A) I = 1/12 ML2
+B) I = 1/3 ML2
+C) I = 1/2 ML2
+D) I = ML2
+E) I = 2/3 ML2`, ["B"]],
+  ["num", "single", `En elkedel på 2,0 kW opvarmer 1,5 kg vand fra 20 °C til 100 °C. Hvor lang tid tager det? Se bort fra varmetab.
+A) 63 s
+B) 126 s
+C) 251 s
+D) 502 s
+E) 1,7 s`, ["C"]],
+  ["stat", "multiple", `En satellit bevæger sig i en cirkulær bane om Jorden. Hvilke udsagn er korrekte?
+A) Farten er konstant.
+B) Den resulterende kraft på satellitten er nul.
+C) Accelerationen peger mod Jordens centrum.
+D) Hastigheden er konstant.`, ["A", "C"]],
+  ["fig", "single", `In the circuit shown in the figure, what is the current through the resistor R2?
+A) 0.5 A
+B) 1.0 A
+C) 1.5 A
+D) 2.0 A`, ["B"]],
+];
 function run(verbose, set, name){
   const app = load();
   const tot = {}, rows = [];
@@ -567,14 +1306,14 @@ function run(verbose, set, name){
   console.log(`${name}: ${handled} of ${set.length} handled (${Math.round(100 * handled / set.length)} %): ${right} answered right, ${handled - right} figure questions flagged, ${wrong} wrong.`);
   return { handled, n: set.length, wrong };
 }
-module.exports = { X, Y, Z };
+module.exports = { X, Y, Z, W, V, U, T7, S8, S9, B10 };
 if(require.main === module){
-  const v = process.argv.includes("-v"), only = process.argv.find(a => a === "first" || a === "hold-out" || a === "third");
+  const v = process.argv.includes("-v"), only = process.argv.find(a => a === "first" || a === "hold-out" || a === "third" || a === "fourth" || a === "fifth" || a === "sixth" || a === "seventh" || a === "eighth" || a === "ninth" || a === "tenth");
   let wrong = 0, h = 0, n = 0;
-  for(const [set, name, key] of [[X, "Exam-style set", "first"], [Y, "Hold-out set", "hold-out"], [Z, "Third set", "third"]]){
+  for(const [set, name, key] of [[X, "Exam-style set", "first"], [Y, "Hold-out set", "hold-out"], [Z, "Third set", "third"], [W, "Fourth set", "fourth"], [V, "Fifth set", "fifth"], [U, "Sixth set", "sixth"], [T7, "Seventh set", "seventh"], [S8, "Eighth set", "eighth"], [S9, "Ninth set", "ninth"], [B10, "Tenth set", "tenth"]]){
     if(only && only !== key) continue;
     const r = run(v, set, name); wrong += r.wrong; h += r.handled; n += r.n;
   }
-  if(!only) console.log(`All three: ${h} of ${n} handled (${Math.round(100 * h / n)} %).`);
+  if(!only) console.log(`All ten: ${h} of ${n} handled (${Math.round(100 * h / n)} %).`);
   if(wrong > (+process.env.MAX_WRONG || Infinity)) process.exit(1);
 }

@@ -26,11 +26,16 @@ double-click it.
   shared after a split, a mass whirled on a fibre) are worked out directly. Statement questions are
   judged by physics rules: equal impulses in an interaction, entropy in reversible and free expansions,
   the signs of Q, W and ΔU in each gas process, a throw with air resistance, a charge moving along a wire,
-  whether an engine or refrigerator can work within the Carnot limits, and whether a new measurement agrees
-  with an earlier series.
+  whether an engine or refrigerator can work within the Carnot limits, whether a new measurement agrees
+  with an earlier series, and standard situations (a projectile at its highest point, free fall, a circular
+  orbit, heat flow and entropy, elastic and sticking collisions, series and parallel circuits, a conductor in
+  equilibrium, a charge released in a field, a spring or pendulum at equilibrium, turning point or lowest point).
 - **Says when the figure is needed.** When the data are in a figure, a table or the previous question,
   the app says so instead of guessing, and points to the graph reader. A follow-on question with no set-up
   of its own ("What is the period of the pendulum?") is flagged so you paste the previous question too.
+- **Sketches the answer when the options are drawings.** For force diagrams on an incline, two loads over
+  a pulley, a car's acceleration on a curve, whether a car turns, and the a(t) graph for F = k·t, the app
+  draws what the right answer must look like from the text, to compare with the figure (`node tests/sketches.js`).
 - **Danish or English.** Unit words such as `km/t`, `sekunder`, `grader`, `døgn` and `højdemeter` are
   read as units, and the Danish phrasing of the exam (til standsning, ned ad en bakke) is understood.
 - **Paste the answer options too.** `A) 0.75 m  B) 1.00 m …` (one per line or inline) are split off
@@ -46,6 +51,8 @@ double-click it.
   calculator to see what it would pick.
 - **Questions with a graph.** The graph reader (Kinematics tab) takes a screenshot of the graph: paste
   it (also straight into the question box), click two ticks on each axis, click the corners of the curve.
+  The image says what the next click is, a magnifier follows the cursor, placed points can be dragged,
+  and Undo (or Backspace) steps back. The kind of graph (v–t, a–t, F–x, pV, …) is picked from the question's wording.
   It gives slopes, areas and values the way the graph asks: distance from v–t, velocity from a–t,
   impulse from F–t, work and heat for every step of a pV cycle (and whether it is an engine or a
   refrigerator), launch speed and angle from a trajectory. Corner points can also be typed. Only the
@@ -80,7 +87,7 @@ double-click it.
 | Induction | Faraday with changing B, flux change, motional emf, generator, induced electric field, transformer and DC motor, Lenz's law |
 
 135 tools in all, tested against questions from the 2017, 2024, 2025 and 2026 exam sets and
-209 exam-style practice questions.
+334 exam-style practice questions.
 
 ## How to use
 
@@ -120,12 +127,17 @@ exam), covering every tab: a first set of 76 and a second set of 42 written afte
 that fixes for the first set carry over. Each answer is computed in the file from the physics, and
 the options are the answer plus five typical slips (×2, ×½, ×√2, ÷√2, ×3). Today: all 118 right.
 
-`node tests/exam_style.js` runs 91 more questions in the exam's own mix: numbers, options with
-symbols, statements, several correct answers, Danish, and questions that need their figure (these
-count as handled when the app says so and does not guess). The second batch of 30 was written after
-the first was tuned, to see how the fixes carry over: it scored 53 % blind (16 of 30, 4 wrong) and
-97 % after fixing the general causes. A third batch of 20, written after that, scored 80 % blind (16 of 20, 1 wrong) and 100 % after
-fixing the causes. Today: all 91 handled, none wrong.
+`node tests/exam_style.js` runs 216 more questions in the exam's own mix, in ten batches: numbers,
+options with symbols, statements, several correct answers, Danish, uncertainties, and questions that
+need their figure (these count as handled when the app says so and does not guess). Each batch after
+the first was written after the earlier ones were tuned and run once blind, to see how the fixes carry
+over. Blind scores: 53 % (16 of 30), 80 % (16 of 20), 76 % (19 of 25), 40 % (8 of 20, symbol options
+only), 60 % (12 of 20, unusual wording and units) 75 % (15 of 20, mostly Danish, none wrong), 7 % (1 of 15, statement questions with several
+correct answers) 60 % (6 of 10, statements worded differently, 1 wrong) and 87 % (13 of 15, mixed, none wrong); each went to 100 % after fixing the general causes
+(a function name such as `sin θ` taking the symbol after it, `ΔT` and `current I` read as symbols,
+μ₀, ε₀ and R as constants, "each with charge Q", "a cart of mass 2m", numbers stated next to the
+symbols, "from V to 2V"). Today: all 216 handled, none wrong. Run one batch with `first`, `hold-out`,
+`third`, `fourth`, `fifth`, `sixth`, `seventh`, `eighth`, `ninth` or `tenth`.
 
 `python3 tools/build_exams.py <exam folder> ./pdftext` (after `swiftc -O tools/pdftext.swift -o pdftext`) rebuilds `data/exams.json` from the PDFs, and
 `python3 tools/embed_exams.py` copies it into the HTML.
