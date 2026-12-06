@@ -1,0 +1,1739 @@
+[
+ {
+  "id": "2026-06",
+  "title": "June 2026",
+  "questions": [
+   {
+    "n": 1,
+    "type": "single",
+    "cont": false,
+    "text": "Svarer du på den danske eller engelske version?\nA) Dansk\nB) Engelsk\nDo you answer the Danish or the English version?\nA) Danish\nB) English",
+    "key": null,
+    "lang": true,
+    "figure": false
+   },
+   {
+    "n": 2,
+    "type": "single",
+    "cont": false,
+    "text": "En cykel bevæger sig med konstant hastighed 𝑣𝑣 = 6.00 m/s og en motorcykel bevæger sig med\nkonstant acceleration 𝑎𝑎 = 0.500 m/s2 (se figuren). Begge har samme position til tiden til tiden 𝑡𝑡 =\n0 s, og motorcyklen starter fra hvile.\nA bicycle moves with constant velocity 𝑣𝑣 = 6.00 m/s and a motorcycle moves with constant\nacceleration 𝑎𝑎 = 0.500 m/s2 (see the figure). Both are at the same position at the time 𝑡𝑡 = 0 s, and\nthe motorcycle starts from rest.\nTil hvilket tidspunkt, 𝑡𝑡 > 0 s, har cyklen og motorcyklen samme position?\nAt what time, 𝑡𝑡 > 0 s, are the bicycle and motorcycle at the same position?\nA) 𝑡𝑡 = 14 s\nB) 𝑡𝑡 = 16 s\nC) 𝑡𝑡 = 18 s\nD) 𝑡𝑡 = 20 s\nE) 𝑡𝑡 = 22 s\nF) 𝑡𝑡 = 24 s\nG) 𝑡𝑡 = 26 s\nH) 𝑡𝑡 = 28 s\nI) 𝑡𝑡 = 30 s",
+    "key": [
+     "F"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 3,
+    "type": "multiple",
+    "cont": false,
+    "text": "En legetøjsraket sendes op med lodret startfart 𝑣𝑣0 = 20.0 m/s.\nA toy rocket is launched with a vertical speed 𝑣𝑣0 = 20.0 m/s .\nTil hvilke tidspunkter, 𝑡𝑡 > 0 s, har legetøjsraketten farten 10.0 m/s.\nAt what times, 𝑡𝑡 > 0 s, does the toy rocket have the speed 10.0 m/s.\nA) 𝑡𝑡 = 0.75 s\nB) 𝑡𝑡 = 0.92 s\nC) 𝑡𝑡 = 1.02 s\nD) 𝑡𝑡 = 2.04 s\nE) 𝑡𝑡 = 3.05 s\nF) 𝑡𝑡 = 4.11 s\nG) 𝑡𝑡 = 5.12 s\nH) 𝑡𝑡 = 6.56 s",
+    "key": [
+     "C",
+     "E"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 4,
+    "type": "single",
+    "cont": false,
+    "text": "En bueskytte skyder til måls med bue og pil. Pilen sendes vandret afsted i afstanden 𝐿𝐿 fra\nmålskiven. Pilen rammer målskiven i afstanden ℎ fra sigtelinjen (stiplet linje på tegningen).\nAn archer shoots at a target with a bow and arrow. The arrow is launched horizontally at a distance\n𝐿𝐿 from the target. The arrow hits the target at the distance ℎ from the line of sight (dashed line in\nthe drawing).\nHvad var startfarten 𝑣𝑣0?\nWhat was the initial speed 𝑣𝑣0?\nA) ℎ𝑔𝑔𝐿𝐿\nB) ℎ�𝑔𝑔\n𝐿𝐿\nC) 𝑔𝑔𝐿𝐿\n2ℎ\nD) �𝑔𝑔𝐿𝐿2\n2ℎ\nE) ℎ\n𝐿𝐿2\nF) 𝐿𝐿�𝑔𝑔\nℎ\nG) � 2ℎ\n𝑔𝑔𝐿𝐿2\nH) � ℎ\n𝑔𝑔𝐿𝐿2",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 5,
+    "type": "single",
+    "cont": false,
+    "text": "En bil kører på en vandret, cirkelformet vej. Til et bestemt\ntidspunkt har bilen en hastighed, som vist i figuren. Til dette\ntidspunkt trykker chaufføren på bremsen.\nI figuren er indtegnet otte sorte vektorer, der repræsenterer\nforskellige accelerationer.\nA car is driving on a horizontal, circular road. At a certain\ntime, the car has a velocity as shown in the figure. At this\nposition, the driver presses the brake.\nThe figure shows eight black vectors representing different\naccelerations.\nHvilken vektor svarer bedst til bilens acceleration?\nWhich vector corresponds best to the car's acceleration?\nA) A\nB) B\nC) C\nD) D\nE) E\nF) F\nG) G\nH) H",
+    "key": [
+     "E"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 6,
+    "type": "single",
+    "cont": false,
+    "text": "I et eksperiment måles svingningstiden for penduler med små udsving med forskellige snorlængder.\nFor små udsving er svingningstiden givet ved 𝑇𝑇 = 2𝜋𝜋�𝑙𝑙\n𝑔𝑔, hvor 𝑙𝑙 er længden af snoren. Nedenfor er\nangivet måleværdier for samhørende værdier af længden i meter og svingningstiden i sekunder.\nIn an experiment, the periods of pendulums with small oscillations and different lengths are\nmeasured. For small oscillations, the period is given by 𝑇𝑇 = 2𝜋𝜋�𝑙𝑙\n𝑔𝑔, where 𝑙𝑙 is the length of the\nstring. Below are measurement values for corresponding values of the length in meters and the\nperiod in seconds.\nLav en regressionsanalyse med data for at bestemme en værdi og usikkerhed for\ntyngdeaccelerationen.\nPerform a regression analysis with the data to determine value and uncertainty for the acceleration\ndue to gravity.\nA) 𝑔𝑔= 9.58 ± 0.31 m/s2\nB) 𝑔𝑔= 9.58 ± 0.27 m/s2\nC) 𝑔𝑔= 9.58 ± 0.43 m/s2\nD) 𝑔𝑔= 9.58 ± 0.16 m/s2\nE) 𝑔𝑔= 9.58 ± 0.13 m/s2\nF) 𝑔𝑔= 9.6 ± 0.2 m/s2\nG) 𝑔𝑔= 9.68 ± 0.24 m/s2\nH) 𝑔𝑔= 9.68 ± 0.6 m/s2\nI) 𝑔𝑔= 9.68 ± 0.12 m/s2",
+    "key": [
+     "I"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 7,
+    "type": "single",
+    "cont": false,
+    "text": "En kasse er placeret på en ru, vandret overflade. En vandret kraft, 𝐹𝐹 = 𝑘𝑘 ∙ 𝑡𝑡, påvirker kassen.\nFiguren viser seks forskellige grafer for kassens accelerationen.\nA box is placed on a rough, horizontal surface. A horizontal force, 𝐹𝐹 = 𝑘𝑘 ∙ 𝑡𝑡, is applied to the box.\nThe figure below shows six different graphs of the box’s acceleration.\nHvilken graf viser bedst kassens accelerationen?\nWhich graph best represents the acceleration of the box?\nA) A\nB) B\nC) C\nD) D\nE) E\nF) F",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 8,
+    "type": "multiple",
+    "cont": false,
+    "text": "Du kaster en bold lodret op i luften fra starthøjden ℎ0, så den når højden ℎ. Bolden falder derefter\nned igen og når på et tidspunkt starthøjden.\nHvilke af følgende udsagn er korrekte, hvis luftmodstand inkluderes?\nA) Den tid det tager at stige er den samme som den tid det tager at falde\nB) Den tid det tager at falde er længere end den tid det tager at stige\nC) Den tid det tager at stige er længere end den tid det tager at falde\nD) Størrelsen af acceleration på vej op er større end på vej ned\nE) Størrelsen af acceleration på vej op er den samme som på vej ned\nF) Størrelsen af acceleration på vej op er mindre end på vej ned\nYou throw a ball vertically upward from the starting height ℎ0 so that it reaches the height ℎ. The\nball then falls back down and eventually returns to its initial height.\nWhich of the following statements are correct if air resistance is included?\nA) The time it takes to rise is the same as the time it takes to fall\nB) The time it takes to fall is longer than the time it takes to rise\nC) The time it takes to rise is longer than the time it takes to fall\nD) The magnitude of the acceleration on the way up is greater than on the way down\nE) The magnitude of the acceleration on the way up is the same as on the way down\nF) The magnitude of the acceleration on the way up is less than on the way down",
+    "key": [
+     "B",
+     "D"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 9,
+    "type": "single",
+    "cont": false,
+    "text": "En cyklist leverer en effekt på 300 Watt. Antag, at cyklisten kører med konstant fart, og at den\neneste modstandskraft er fra luftmodstanden, 𝐹𝐹luft =\n1\n2 𝐶𝐶𝐶𝐶𝐶𝐶𝑣𝑣2\n, hvor 1\n2 𝐶𝐶𝐶𝐶𝐶𝐶= 0.15 kg/m.\nHvor lang tid tager det cyklisten at cykle fra København til DTU (10 km)?\nA cyclist produces a power of 300 Watts. Assume that the cyclist rides at constant speed, and that\nthe only resistive force is air resistance, 𝐹𝐹air =\n1\n2 𝐶𝐶𝐶𝐶𝐶𝐶𝑣𝑣2\n, where 1\n2 𝐶𝐶𝐶𝐶𝐶𝐶= 0.15 kg/m.\nHow long does it take the cyclist to ride from Copenhagen to DTU (10 km)?\nA) 10 min.\nB) 11 min.\nC) 12 min.\nD) 13 min.\nE) 14 min.\nF) 15 min.\nG) 16 min.\nH) 17 min.",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 10,
+    "type": "single",
+    "cont": false,
+    "text": "To kasser støder sammen på et vandret, glat bord. Den første kasse har massen 𝑚𝑚1 = 2.0 kg, og den\nhar hastigheden 𝑣𝑣1 = 3.0 m/s før stødet. Den anden kasse har massen 𝑚𝑚2 = 1.5 kg, og den har\nhastigheden 𝑣𝑣2 =−1.0 m/s før stødet. Efter stødet har den første kasse hastigheden 𝑢𝑢1 = 1.0 m/s.\nTwo boxes collide on a horizontal, smooth table. The first box has mass 𝑚𝑚1 = 2.0 kg and velocity\n𝑣𝑣1 = 3.0 m/s before the collision. The second box has mass 𝑚𝑚2 = 1.5 kg, and it has velocity 𝑣𝑣2 =\n−1.0 m/s before the collision. After the collision, the first box has the velocity 𝑢𝑢1 = 1.0 m/s.\nHvad er hastigheden, 𝑢𝑢2 , af den anden kasse efter kollisionen?\nWhat is the velocity, 𝑢𝑢2, of the second box after the collision?\nA) 𝑢𝑢2 =−0.43 𝑚𝑚\ns\nB) 𝑢𝑢2 =−1.0 𝑚𝑚\ns\nC) 𝑢𝑢2 = 1.0 𝑚𝑚\ns\nD) 𝑢𝑢2 = 5.0 𝑚𝑚\ns\nE) 𝑢𝑢2 = 3.4 𝑚𝑚\ns\nF) 𝑢𝑢2 = 1.7 𝑚𝑚\ns\nG) 𝑢𝑢2 =−3.4 𝑚𝑚\ns\nH) 𝑢𝑢2 = 3.6 𝑚𝑚\ns",
+    "key": [
+     "F"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 11,
+    "type": "multiple",
+    "cont": false,
+    "text": "I figuren nedenfor er der vist fire forskellige konfigurationer af roterende legemer. De store sorte\npunkter er partikler med massen 𝑚𝑚. De sorte linjer er masseløse stænger. De små sorte punkter er\nrotationsakser vinkelret på papirets plan.\nIn the figure below, four different configurations of rotating bodies are shown. The large black dots\nare particles with the mass 𝑚𝑚. The black lines are massless bars. The small black dots are axes of\nrotation perpendicular to the plane of the paper.\nHvilke ligheder/uligheder gælder for inertimomenterne?\nWhich equalities/inequalitites are valid for the moments of inertia?\nA) 𝐼𝐼A > 𝐼𝐼B\nB) 𝐼𝐼A < 𝐼𝐼B\nC) 𝐼𝐼C > 𝐼𝐼D\nD) 𝐼𝐼C < 𝐼𝐼D\nE) 𝐼𝐼A > 𝐼𝐼C\nF) 𝐼𝐼A = 𝐼𝐼C\nG) 𝐼𝐼B > 𝐼𝐼D\nH) 𝐼𝐼B < 𝐼𝐼C",
+    "key": [
+     "A",
+     "D",
+     "F",
+     "H"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 12,
+    "type": "single",
+    "cont": false,
+    "text": "En tynd, homogen, vandret stang har længden 𝐿𝐿 og massen 𝑀𝑀 balancerer på et drejepunkt. En lille\nkugle med massen 𝑚𝑚 slippes fra hvile fra højden ℎ. Kuglen rammer den ene ende af stangen.\nStødet er fuldstændig uelastisk og kuglen sidder efterfølgende fast på stangen.\nA thin, uniform, horizontal rod of length 𝐿𝐿 and mass 𝑀𝑀 balances on a pivot. A small ball of mass\n𝑚𝑚 is dropped from rest from a height ℎ and hits one end of the rod. The collision is completely\ninelastic, and the ball sticks to the rod.\n𝑔𝑔= 9.82 m/s2\nHvad er vinkelhastigheden, 𝜔𝜔, af systemet umiddelbart efter stødet?\nWhat is the angular velocity, 𝜔𝜔, of the system immediately after the collision?\nA) 𝜔𝜔 = 0.215 rad/s\nB) 𝜔𝜔 = 0.330 rad/s\nC) 𝜔𝜔 = 0.404 rad/s\nD) 𝜔𝜔 = 0.495 rad/s\nE) 𝜔𝜔 = 0.827 rad/s\nF) 𝜔𝜔 = 0.991 rad/s\nG) 𝜔𝜔 = 1.49 rad/s\nH) 𝜔𝜔 = 2.36 rad/s",
+    "key": [
+     "F"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 13,
+    "type": "multiple",
+    "cont": false,
+    "text": "En gruppe forskere opdager et nyt materiale med med en meget stor stress faktor (𝜎𝜎) på 2500 MPa\nog en densitet på 2 g\ncm3 . Hvis dette materiale anvendes som et tyndvægget svinghjul, hvilke af disse\nteknologier til energilagring vil svinghjulet kunne udkonkurere?\nA group of researchers discovers a new material with a very high stress factor (𝜎𝜎) 2500 MPa and a\ndensity of 2 g\ncm3. If this material is used as a thin-walled flywheel, which of these energy storage\ntechnologies can the flywheel outcompete?\nType Energy density [MJ/kg]\nLead acid batteries 0.079\nNickel cadmium batteries 0.158\nLithium ion batteries 0.468\nLithium sulfur batteries 0.792\nGasoline combustion 45.8\nA) Lead acid batteries\nB) Nickel cadmium batteries\nC) Lithium ion batteries\nD) Lithium sulfur batteries\nE) Gasoline combustion",
+    "key": [
+     "A",
+     "B",
+     "C"
+    ],
+    "lang": false,
+    "figure": false
+   }
+  ]
+ },
+ {
+  "id": "2025-12",
+  "title": "December 2025",
+  "questions": [
+   {
+    "n": 1,
+    "type": "",
+    "cont": false,
+    "text": "Svarer du på den danske eller engelske version?\nA) Dansk\nB) Engelsk\nDo you answer the Danish or the English version?\nA) Danish\nB) English",
+    "key": null,
+    "lang": true,
+    "figure": false
+   },
+   {
+    "n": 2,
+    "type": "single",
+    "cont": false,
+    "text": "Et legeme starter fra hvile og har i 1.00 s en acceleration på 1.00 m/s2\n. Derefter har legemet\naccelerationen 0.500 m/s2 i 1.00 s.\nA body starts from rest and has an acceleration of 1.00 m/s2 for 1.00 s. Then the body has an\nacceleration of 0.500 m/s2 for 1.00 s.\nHvor langt bevæger legemet sig i løbet af de 2.00 s?\nHow far does the object move during the 2.00 s?\nA) 0.75 m\nB) 1.00 m\nC) 1.25 m\nD) 1.50 m\nE) 1.75 m\nF) 2.00 m\nG) 2.25 m\nH) 2.50 m",
+    "key": null,
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 3,
+    "type": "single",
+    "cont": false,
+    "text": "Et legeme har til et tidspunkt hastigheden 𝑣𝑣\n⃗\n1 og til en senere tidspunkt\nhar det hastigheden 𝑣𝑣\n⃗\n2. Hastighederne er vist i figuren til højre.\nA body at one point has a velocity. 𝑣𝑣\n⃗\n1, and at a later time it has a\nvelocity, 𝑣𝑣\n⃗\n2. The velocities are shown in the figure to the right.\nFiguren nedenfor viser otte forskellige retninger.\nThe figure below shows eight different directions.\nHvilken retning har den gennemsnitlige acceleration i tidsrummet?\nWhat is the direction of the average acceleration in the time interval?\nA) A\nB) B\nC) C\nD) D\nE) E\nF) F\nG) G\nH) H",
+    "key": null,
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 4,
+    "type": "single",
+    "cont": false,
+    "text": "Den elektriske modstand af en ledning, 𝑅𝑅, kan beregnes med formlen 𝑅𝑅 = 𝜌𝜌\n𝑙𝑙\n𝐴𝐴\nhvor 𝜌𝜌 er\nresistiviteten, 𝑙𝑙 er længden og 𝐴𝐴 er tværsnitsarealet. De relative usikkerheder på resistivitet, længde\nog areal er 1 %, 2 % og 2 %. Usikkerhederne er uafhængige.\nThe electrical resistance of a wire, 𝑅𝑅, can be calculated using the formula 𝑅𝑅 = 𝜌𝜌\n𝑙𝑙\n𝐴𝐴\nwhere 𝜌𝜌 is the\nresistivity, 𝑙𝑙 is the length and 𝐴𝐴 is the cross-sectional area. The relative uncertainties of resistivity,\nlength and area are 1%, 2%, and 2%. The uncertainties are independent.\nHvad er den relative usikkerhed på modstanden som beregnet med formlen?\nWhat is the relative uncertainty of the resistance as calculated with the formula?\nA) 𝛿𝛿𝛿𝛿\n𝛿𝛿 = 1 %\nB) 𝛿𝛿𝛿𝛿\n𝛿𝛿 = 2 %\nC) 𝛿𝛿𝛿𝛿\n𝛿𝛿 = 3 %\nD) 𝛿𝛿𝛿𝛿\n𝛿𝛿 = 4 %\nE) 𝛿𝛿𝛿𝛿\n𝛿𝛿 = 5 %\nF) 𝛿𝛿𝛿𝛿\n𝛿𝛿 = 6 %\nG) 𝛿𝛿𝛿𝛿\n𝛿𝛿 = 7 %\nH) 𝛿𝛿𝛿𝛿\n𝛿𝛿 = 8 %",
+    "key": null,
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 5,
+    "type": "multiple",
+    "cont": false,
+    "text": "I et eksperiment måler tre instrumenter, A, B og C, den samme fysiske størrelse gentagne gange.\nIn an experiment, three instruments, A, B, and C, measure the same physical quantity repeatedly.\nEt pålideligt instrument, A, måler følgende måleserie:\nA reliable instrument, A, measures the following data series:\n1.1 1.2 1.1 1.2 1.0\nEt instrument, B, måler følgende måleserie:\nAn instrument, B, measures the following data series:\n1.8 0.73 0.42 1.5 1.7\nEt instrument, C, måler følgende måleserie:\nAn instrument, C, measures the following data series:\n1.05 2.2 0.40 1.25 0.60 0.50 1.7\nHvilke af følgende udsagn er korrekte?\nWhich of the following statements are correct?\nA) B har en systematisk usikkerhed/fejl / B has a systematic uncertainty/error\nB) C har en systematisk usikkerhed/fejl / C has a systematic uncertainty/error\nC) B har større systematisk usikkerhed end C / B has a larger systematic uncertainty than C\nD) C har større systematisk usikkerhed end B / C has a larger systematic uncertainty than B\nE) B har større tilfældig usikkerhed end A / B has a larger random uncertainty than A\nF) C har mindre tilfældig usikkerhed end A / C has a smaller random uncertainty than A",
+    "key": null,
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 6,
+    "type": "multiple",
+    "cont": false,
+    "text": "En kasse befinder sig på en ru, skrå overflade. Der trækkes i kassen med en vandret, konstant kraft\n𝐹𝐹\n⃗\n. Når der trækkes i kassen accelererer den ned ad skråplanet.\nA box is on a rough, sloping surface. The box is pulled with a horizontal, constant force, 𝐹𝐹\n⃗\n. When\nthe box is pulled, it accelerates down the incline.\nI figuren til højre er vist en række pile der repræsenterer kræfter.\nIn the figure to the right, several arrows representing forces are\nshown.\nHvilke af de viste kræfter skal medtages i et kraftdiagram for\nkassen?\nWhich of the shown forces should be included in a free-body\ndiagram for the box?\nA) A\nB) B\nC) C\nD) D\nE) E\nF) F\nG) G\nH) H",
+    "key": null,
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 7,
+    "type": "single",
+    "cont": false,
+    "text": "En Airbus 330 står stille på en startbane. Flyveren er fuldt lastet og vejer 242 tons. Den har 2\nmotorer, der hver yder en kraft på 200 kN. I det vi ser bort fra alle andre kræfter end motorerne,\nhvor lang skal landingsbanen været hvis flyet skal have en fart på 280 km/h for at kunne lette.\nAn Airbus A330 is stationary on a runway. The aircraft is fully loaded and weighs 242 tons. It has 2\nengines, each providing a force of 200 kN. Ignoring all other forces except the engines, how long\nmust the runway be if the plane needs a speed of 280 km/h to take off?\nA) 2500 m\nB) 1830 m\nC) 1250 m\nD) 2100 m\nE) 3660 m\nF) 1150 m\nG) 4200 m\nH) 5100 m",
+    "key": null,
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 8,
+    "type": "single",
+    "cont": false,
+    "text": "En cyklist kører med 45.0 km/h på en vej (situationen til venstre). Cykel og cyklist har den samlede\nmasse 70.0 kg. Cyklisten stopper med at træde i pedalerne (positionen vist til venstre) og cyklen\nruller herefter op ad en bakke og ender i den viste position til højre. I denne position er farten 30.0\nkm/h. Højdeforskellen mellem de to viste positioner er 5.00 m. Det blæser kraftigt og cyklisten har\nmedvind. Tyngdeaccelerationen sættes til 𝑔𝑔= 9.82 m/s2\n.\nA cyclist is driving at 45.0 km/h on a road (situation on the left). The bike and the cyclist have a\ncombined mass of 70.0 kg. The cyclist stops pedaling (position shown on the left), and the bike then\nrolls up a hill and ends up in the position shown on the right. In this position, the speed is 30.0\nkm/h. The difference in altitude between the two positions shown is 5.00 m. The wind is strong, and\nthe cyclist has a tailwind. The acceleration of gravity is set to 𝑔𝑔= 9.82 m/s2\n.\nHvad er det arbejde, 𝑊𝑊, som vinden har udført på cykel og cyklist?\nWhat is the work, 𝑊𝑊, the wind has done on the bicycle and the cyclist?\nA) 𝑊𝑊= 399 J\nB) 𝑊𝑊=−399 J\nC) 𝑊𝑊= 2.34 kJ\nD) 𝑊𝑊=−2.34 kJ\nE) 𝑊𝑊= 3.44 kJ\nF) 𝑊𝑊=−3.44 kJ\nG) 𝑊𝑊= 6.48 kJ\nH) 𝑊𝑊=−6.48 kJ",
+    "key": null,
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 9,
+    "type": "multiple",
+    "cont": false,
+    "text": "Hvilke par af kræfter leverer det største kraftmoment på det cirkulære objekt? Retningen af de skrå\nkræfter danner vinklen 45° med vandret. Du kan vælge flere svar.\nWhich pairs of forces deliver the largest torque on the circular object? The direction of the oblique\nforces forms an angle of 45° with the horizontal. You can choose several answers.\nA) A\nB) B\nC) C\nD) D\nE) E\nF) F\nG) G\nH) H",
+    "key": null,
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 10,
+    "type": "single",
+    "cont": false,
+    "text": "Et køleskab (fryser) kører med en effekt 𝑃𝑃 = 150 W og har en 𝐾𝐾𝛿𝛿 = COP = 2.50. Vandets\nspecifikke varmekapacitet er 𝑐𝑐 = 4.186 kJ\nkg⋅K. og den latente smeltevarme er 𝐿𝐿𝑓𝑓 = 334 kJ\nkg.\nA refrigerator (freezer) operates at a power 𝑃𝑃 = 150 W and has a 𝐾𝐾𝛿𝛿 = COP = 2.50 The water\nspecific heat is 𝑐𝑐 = 4.186 kJ\nkg⋅K and the latent heat of freezing is 𝐿𝐿𝑓𝑓 = 334 kJ\nkg .\nHvor lang tid tager det at fryse 1.00 liter vand fra 𝑇𝑇 = 20.0 ℃ ?\nHow long does it take to completely freeze 1.00 liter of water from 𝑇𝑇 = 20.0 ℃ ?\nA) 14.8 min\nB) 22.3 min\nC) 18.6 min\nD) 9.5 min\nE) 30.3 min\nF) 15.1 min\nG) 46.4 min\nH) 3.7 min",
+    "key": null,
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 11,
+    "type": "single",
+    "cont": false,
+    "text": "I lufthavnen, hvor trykket er 𝑝𝑝= 1.0 atm, køber du fra køledisken en afkølet snack med temperaturen\n𝑇𝑇 = 10 °C i en lukket pose med volumen 𝑉𝑉= 250 mL, hvis primære indhold kan antages at være en\nidealgas. Senere, under flyvningen, ser du at posen har udvidet sit volumen til 𝑉𝑉= 350 mL. Du\nregistrerer, at temperaturen i kabinen er 𝑇𝑇 = 22 °C. Hvad er trykket i kabinen?\nAt the airport, where the pressure is 𝑝𝑝 = 1.0 atm, you buy a chilled snack from the refrigerated\ncounter with a temperature of 𝑇𝑇 = 10 °C in a sealed bag with a volume of 𝑉𝑉 = 250 mL, whose\nprimary contents can be assumed to be an ideal gas. Later, during the flight, you see that the bag has\nexpanded to a volume of 𝑉𝑉 = 350 mL. You note that the temperature in the cabin is 𝑇𝑇 = 22 °C.\nWhat is the pressure in the cabin?\nA) 0.51 atm\nB) 0.63 atm\nC) 0.74 atm\nD) 0.81 atm\nE) 0.92 atm\nF) 1.13 atm\nG) 1.33 atm\nH) 1.57 atm",
+    "key": null,
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 12,
+    "type": "multiple",
+    "cont": false,
+    "text": "A og B er to identiske beholdere. A indeholder 5 mol H2 og B indeholder 10 mol O2. Begge gasser\nhar samme temperatur og de antages at være idealgasser.\nA and B are two identical containers. A contains 5 moles H2 and B contains 10 moles O2. Both\ngases have the same temperature, and they are assumed to be ideal gases.\nHvilke udsagn er korrekte?\nWhich statements are correct?\nA) 𝑣𝑣rms,A > 𝑣𝑣rms,B\nB) 𝑣𝑣rms,A = 𝑣𝑣rms,B\nC) 𝑣𝑣rms,A < 𝑣𝑣rms,B\nD) 𝑝𝑝A > 𝑝𝑝B\nE) 𝑝𝑝A = 𝑝𝑝B\nF) 𝑝𝑝A < 𝑝𝑝B\nG) 𝐸𝐸int,A > 𝐸𝐸int,B\nH) 𝐸𝐸int,A = 𝐸𝐸int,B\nI) 𝐸𝐸int,A < 𝐸𝐸int,B",
+    "key": null,
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 13,
+    "type": "multiple",
+    "cont": false,
+    "text": "En idealgas kan udvide sig fra en tilstand A til en tilstand B (isobar proces), til en tilstand C\n(isoterm proces) eller til en tilstand D (adiabatisk proces).\nAn ideal gas can expand from state A to state B (isobaric process), to state C (isothermal process),\nor to state D (adiabatic process).\nHvad gælder om tilvæksten i indre energi ved processerne?\nWhat can be said about the increase in internal energy by the processes?\nA) ∆𝐸𝐸AB > 0\nB) ∆𝐸𝐸AB = 0\nC) ∆𝐸𝐸AB < 0\nD) ∆𝐸𝐸AC > 0\nE) ∆𝐸𝐸AC = 0\nF) ∆𝐸𝐸AC < 0\nG) ∆𝐸𝐸AD > 0\nH) ∆𝐸𝐸AD = 0\nI) ∆𝐸𝐸AD < 0",
+    "key": null,
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 14,
+    "type": "multiple",
+    "cont": false,
+    "text": "En varmepumpe tilføres arbejdet 𝑊𝑊 > 0, mens den modtager varmen 𝑄𝑄C > 0 og afleverer varmen\n𝑄𝑄H > 0.\nA heat pump is supplied with the work 𝑊𝑊 > 0, while it receives the heat 𝑄𝑄C > 0, and delivers the\nheat 𝑄𝑄H > 0.\nHvilke af følgende udsagn kan være korrekte?\nWhich of the following statements can be correct?\nA) 𝑄𝑄H > 𝑄𝑄C\nB) 𝑄𝑄H < 𝑄𝑄C\nC) 𝑄𝑄H > 𝑊𝑊\nD) 𝑄𝑄H < 𝑊𝑊\nE) 𝑄𝑄C > 𝑊𝑊\nF) 𝑄𝑄C < 𝑊𝑊\nG) 𝑄𝑄C = 𝑊𝑊\nH) 𝑄𝑄C = 𝑄𝑄H\nI) 𝑄𝑄H = 𝑊𝑊\nJ) 𝑄𝑄C + 𝑄𝑄H = 𝑊𝑊",
+    "key": null,
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 15,
+    "type": "multiple",
+    "cont": false,
+    "text": "En termodynamisk proces for en idealgas 𝐴𝐴 → 𝐵𝐵 → 𝐶𝐶 → 𝐷𝐷 → 𝐴𝐴 er skitseret i et pV-diagram\nnedenfor.\nA thermodynamic process for an ideal gas 𝐴𝐴 → 𝐵𝐵 → 𝐶𝐶 → 𝐷𝐷 → 𝐴𝐴 is sketched in a pV-diagram below.\nHvilke(t) af følgende udsagn er korrekt?\nA) Ændringen i den indre energi for hele kredsprocessen er nul (Δ𝐸𝐸 = 0).\nB) Den samlede tilførte varme fra omgivelserne til systemet for hele kredsprocessen er nul\n(𝑄𝑄= 0).\nC) Det samlede arbejde systemet udfører på omgivelserne for hele kredsprocessen er nul\n(𝑊𝑊= 0).\nD) Arbejdet systemet udfører på omgivelserne i delprocessen 𝐴𝐴 → 𝐵𝐵 er positivt (𝑊𝑊𝐴𝐴𝐴𝐴 > 0).\nE) Varmen systemet modtager fra omgivelserne i delprocessen 𝐵𝐵 → 𝐶𝐶 er positiv (𝑄𝑄𝐴𝐴𝐵𝐵 > 0).\nF) Ændringen i systemets entropi i delprocessen 𝐷𝐷 → 𝐴𝐴 er positiv (Δ𝑆𝑆𝐷𝐷𝐴𝐴 > 0).\nG) Kredsprocessen vil kunne anvendes i en kølemaskine.\nH) Kredsprocessen vil kunne anvendes i en varmemaskine.\nWhich of the following statements are correct?\nA) The change in internal energy for the entire cyclic process is zero (Δ𝐸𝐸 = 0).\nB) The total heat supplied from the surroundings to the system for the entire cyclic process is\nzero (𝑄𝑄= 0).\nC) The total work the system does on the surroundings for the entire cyclic process is zero\n(𝑊𝑊= 0).\nD) The work the system does on the surroundings in the subprocess 𝐴𝐴 → 𝐵𝐵 is positive\n(𝑊𝑊𝐴𝐴𝐴𝐴 > 0).\nE) The heat the system receives from the surroundings in the subprocess 𝐵𝐵 → 𝐶𝐶 is positive\n(𝑄𝑄𝐴𝐴𝐵𝐵 > 0).\nF) The change in the system’s entropy in the subprocess 𝐷𝐷 → 𝐴𝐴 is positive (Δ𝑆𝑆𝐷𝐷𝐴𝐴 > 0).\nG) The cyclic process could be used in a refrigerator.\nH) The cyclic process could be used in a heat engine.",
+    "key": null,
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 16,
+    "type": "multiple",
+    "cont": false,
+    "text": "En lille bold med massen 𝑚𝑚 = 53 g har en elektrisk ladning, 𝑞𝑞= 0.13 mC. Bolden starter fra hvile\nog falder højden ℎ= 20 cm i tidsrummet 𝑡𝑡 = 0.65 s. Bolden falder i et konstant elektrisk felt, 𝐸𝐸\n�⃗\n.\nI det følgende er 𝑎𝑎 accelerationen af bolden og 𝑣𝑣 er farten af bolden after 0.65 s.\nA small ball with a mass of 𝑚𝑚 = 53 g has an electric charge, 𝑞𝑞= 0.13 mC. The ball starts from rest\nand falls a height. ℎ= 20 cm in time 𝑡𝑡 = 0.65 s. The ball falls in a constant electric field, 𝐸𝐸\n�⃗\n.\nIn the following 𝑎𝑎 is the acceleration of the ball, and 𝑣𝑣 is the speed of the ball after 0.65 s.\nHvad er acelerationen og slutfarten af kuglen?\nWhat is the acceleration and the final speed of the ball?\nA) 𝑎𝑎 = 0.47 m/s2\nB) 𝑎𝑎 = 0.95 m/s2\nC) 𝑎𝑎 = 1.3 m/s2\nD) 𝑎𝑎 = 1.9 m/s2\nE) 𝑣𝑣 = 0.17 m/s\nF) 𝑣𝑣 = 0.38 m/s\nG) 𝑣𝑣 = 0.51 m/s\nH) 𝑣𝑣 = 0.62 m/s",
+    "key": null,
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 17,
+    "type": "single",
+    "cont": true,
+    "text": "Hvilke af følgede udsagn er korrekte?\nWhich of the following statements are correct?\nA) Det elektriske felt peger ned ad / The electric field is directed downwards\nB) Det elektriske felt peger op ad / The electric field is directed upwards\nC) Det elektriske felt har størrelsen nul / The electrical field has magnitude zero",
+    "key": null,
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 18,
+    "type": "single",
+    "cont": true,
+    "text": "Hvilke af følgede udsagn er korrekte?\nWhich of the following statements are correct?\nA) �𝐸𝐸\n�⃗�= 2.4 V/m\nB) �𝐸𝐸\n�⃗�= 1.7 kV/m\nC) �𝐸𝐸\n�⃗�= 3.6 kV/m\nD) �𝐸𝐸\n�⃗�= 23 kV/m\nE) �𝐸𝐸\n�⃗�= 35 kV/m\nF) �𝐸𝐸\n�⃗�= 39 kV/m",
+    "key": null,
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 19,
+    "type": "multiple",
+    "cont": false,
+    "text": "Hvilke(t) udsagn gælder i punktet i centrum af den ligesidede trekant, der udspændes af de tre\nfastholdte punktladninger skitseret nedenfor? Nulpunktet for elektrisk potential og potentiel energi\nsættes uendelig langt væk.\nWhich statement(s) apply at the point in the center of the equilateral triangle spanned by the three\nfixed point charges sketched below? The zero point for electric potential and potential energy is set\ninfinitely far away.\nA) Det elektriske potential er positivt\nB) Det elektriske potentials gradient er nul\nC) Det elektriske felt peger nedad\nD) Det vil kræve et ydre arbejde 𝑊𝑊 > 0 at placere en negativ punktladning i punktet\nE) Gradienten af den elektriske potentielle energi peger nedad\nF) Lægges en negativ punktladning i punktet vil den påvirkes af en opadrettet kraft\nA) The electric potential is positive\nB) The gradient of the electric potential is zero\nC) The electric field points downward\nD) It would require external work 𝑊𝑊 > 0 to place a negative point charge at the point\nE) The gradient of the electric potential energy points downward\nF) If a negative point charge is placed at the point, it will experience an upward force",
+    "key": null,
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 20,
+    "type": "single",
+    "cont": false,
+    "text": "Fire lange lige ledninger sidder arrangeret i et firkantet mønster\nsom vist på figureren til højre. Strømmens retning og størrelse i tre\naf ledningerne er indikeret på figuren.\nFour long straight wires are arranged in a square pattern as shown\nin the figure to the right. The direction and magnitude of the\ncurrent in three of the wires are indicated in the figure.\nHvad skal størrelsen og retningen af strømmen i ledning 4 være for\nat sikre at magnetfeltet er nul i midten af firkanten (indikeret med\nx)?\nWhat should be the magnitude and direction of the current in wire 4 to ensure that the magnetic\nfield is zero in the center of the square (indicated by x)?\nA) 3 A pegende mod højre / 3 A directed towards the right\nB) 3 A pegende mod venstre / 3 A directed towards the left\nC) 1 A pegende mod højre / 1 A directed towards the right\nD) 1 A pegende mod venstre / 1 A directed towards the left\nE) 8 A pegende mod højre / 8 A directed towards the right\nF) 8 A pegende mod venstre / 8 A directed towards the left\nG) 5 A pegende mod højre / 5 A directed towards the right\nH) 5 A pegende mod venstre / 5 A directed towards the left",
+    "key": null,
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 21,
+    "type": "multiple",
+    "cont": false,
+    "text": "En elektrisk ladet partikel starter nederst i figuren med hastighed rettet\nop ad. Der er intet magnetfelt under det to markerede firkanter. I det\nnederste firkantede område er der et homogent magnetfelt, 𝐵𝐵\n�⃗\n1, der peger\nind i papirets plan. I det øverste firkantede område er der et andet\nhomogent magnetfelt, 𝐵𝐵\n�⃗\n2. Magnetfeltet 𝐵𝐵\n�⃗\n2 peger enten ind i planen eller\nud af planen.\nDen fuldt optrukne kurve er partiklens bane.\nAn electrically charged particle starts at the bottom of the figure with a\nvelocity directed upwards. There is no magnetic field below the two\nmarked squares. In the lower square area, there is a homogeneous\nmagnetic field, 𝐵𝐵\n�⃗\n1, pointing into the plane of the paper. In the upper\nsquare area, there is another homogeneous magnetic field, 𝐵𝐵\n�⃗\n2. The\nmagnetic field 𝐵𝐵\n�⃗\n2 points either into the plane or out of the plane. The\nfully drawn curve represents the particle's path.\nA) Partiklen har en positiv ladning / The particle has a positive\ncharge\nB) Partiklen har en negativ ladning / The particle has a negative\ncharge\nC) 𝐵𝐵\n�⃗\n2 peger ind i papirets plan / 𝐵𝐵\n�⃗\n2 is directed into the plane\nD) 𝐵𝐵\n�⃗\n2 peger ud af papirets plan / 𝐵𝐵\n�⃗\n2 is directed out of the plane",
+    "key": null,
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 22,
+    "type": "single",
+    "cont": true,
+    "text": "Hvad er korrekt?\nWhich is correct?\nA) � 𝐵𝐵\n�⃗\n1� > � 𝐵𝐵\n�⃗\n2�\nB) � 𝐵𝐵\n�⃗\n1�= � 𝐵𝐵\n�⃗\n2�\nC) � 𝐵𝐵\n�⃗\n1� < � 𝐵𝐵\n�⃗\n2�",
+    "key": null,
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 23,
+    "type": "multiple",
+    "cont": false,
+    "text": "En kvadratisk leder med sidelængden 𝑎𝑎 = 10.0 cm er placeret i et homogent magnetfelt pegende ind\ni planet som skitseret nedenfor. Modstanden i lederen er 𝑅𝑅 = 35.0 mΩ. Magnetfeltstyrken 𝐵𝐵 øges\nmed tiden fra 𝑡𝑡 > 0 ved 𝐵𝐵(𝑡𝑡) = (0.21 T)∙ (2 + 𝜔𝜔𝑡𝑡), hvor 𝜔𝜔 = 6.0 s-1\n.\nA square conductor with side length 𝑎𝑎 = 10.0 cm is placed in a uniform magnetic field pointing into\nthe plane as sketched below. The resistance of the conductor is 𝑅𝑅 = 35.0 mΩ. The magnetic field\nstrength 𝐵𝐵 increases with time for 𝑡𝑡 > 0 according to 𝐵𝐵(𝑡𝑡) = (0.21 T)∙ (2 + 𝜔𝜔𝑡𝑡), where 𝜔𝜔 =\n6.0 s-1\n.\nHvilke(t) udsagn gælder?\nWhich statement(s) apply?\nA) Der induceres en strøm i urets retning\nB) Der induceres en strøm mod urets retning\nC) Fordobles sidelængden 𝑎𝑎 bliver den inducerede elektromotoriske kraft (emf) dobbelt så stor\nD) Fordobles sidelængden 𝑎𝑎 bliver den inducerede elektromotoriske kraft (emf) fire gange så\nstor\nE) Fordobles modstanden 𝑅𝑅 bliver den inducerede elektromotoriske kraft (emf) halvt så stor\nF) Fordobles modstanden 𝑅𝑅 bliver den inducerede elektromotoriske kraft (emf) en fjerdedel så\nstor\nA) A current is induced in the clockwise direction\nB) A current is induced in the counterclockwise direction\nC) If the side length 𝑎𝑎 is doubled, the induced electromotive force (emf) becomes twice as large\nD) If the side length 𝑎𝑎 is doubled, the induced electromotive force (emf) becomes four times as\nlarge\nE) If the resistance 𝑅𝑅 is doubled, the induced electromotive force (emf) becomes half as large\nF) If the resistance 𝑅𝑅 is doubled, the induced electromotive force (emf) becomes one-quarter as\nlarge",
+    "key": null,
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 24,
+    "type": "single",
+    "cont": true,
+    "text": "Hvad er den inducerede strøm til tiden 𝑡𝑡 = 1.00 s?\nWhat is the induced current at time 𝑡𝑡 = 1.00 s?\nA) 162. mA\nB) 179. mA\nC) 360. mA\nD) 494. mA\nE) 508. mA\nF) 618. mA\nG) 856. mA\nH) 937. mA",
+    "key": null,
+    "lang": false,
+    "figure": false
+   }
+  ]
+ },
+ {
+  "id": "2025-06",
+  "title": "June 2025",
+  "questions": [
+   {
+    "n": 1,
+    "type": "",
+    "cont": false,
+    "text": "Svarer du på den danske eller engelske version?\nA) Dansk\nB) Engelsk\nDo you answer the Danish or the English version?\nA) Danish\nB) English\nSide/Page 3 af/of 26",
+    "key": null,
+    "lang": true,
+    "figure": false
+   },
+   {
+    "n": 2,
+    "type": "single",
+    "cont": false,
+    "text": "En studerende måler en ny prøve med en masse på 20.6 g. Tidligere på ugen er en serie af ens\nprøver målt på hhv. 20.1 g, 20.2 g, 20.5 g og 19.8 g.\nKan vi antage af den nye prøve har samme masse som de tidligere prøver?\nA) Ja\nB) Måske\nC) Nej\nA student measures a new sample with a mass of 20.6 g. Earlier this week, similar samples were\nmeasured at 20.1 g, 20.2 g, 20.5 g and 19.8 g, respectively.\nCan we assume that the new sample has the same mass as the previous samples?\nA) Yes\nB) Maybe\nC) No\nSide/Page 4 af/of 26",
+    "key": [
+     "A"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 3,
+    "type": "single",
+    "cont": false,
+    "text": "Svingningstiden, 𝑇, for et system afhænger af en parameter 𝑘. Målinger med forskellige værdier af\nparameteren 𝑘 har givet følgende data:\nk = np.array([1.2,1.5,2.2,2.4,3.4])\nT = np.array([2.56,2.29,1.89,1.81,1.52])\nSvingningstiden er proportional med 𝑘𝛼\n.\nHvad er værdien af 𝛼?\nThe oscillation time, 𝑇 , of a system depends on a parameter 𝑘. Measurements with different values\nof the parameter have yielded the following data:\nk = np.array([1.2,1.5,2.2,2.4,3.4])\nT = np.array([2.56,2.29,1.89,1.81,1.52])\nThe oscillation time is proportional to 𝑘𝛼\n.\nWhat is the value of 𝛼?\nA) 𝛼 = −0.10\nB) 𝛼 = −0.20\nC) 𝛼 = −0.30\nD) 𝛼 = −0.40\nE) 𝛼 = −0.50\nF) 𝛼 = −0.60\nG) 𝛼 = −0.70\nH) 𝛼 = −0.80\nI) 𝛼 = −0.90\nJ) 𝛼 = −1.0\nSide/Page 5 af/of 26",
+    "key": [
+     "E"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 4,
+    "type": "single",
+    "cont": false,
+    "text": "En bold kastes lodret op fra jordens overflade, med startfarten 50 m/s. Samtidig slippes en anden\nbold fra højden 100 m over den første bold.\nI hvilken højde mødes de to bolde?\nA ball is thrown vertically from the ground, with a starting speed of 50 m/s. At the same time,\nanother ball is dropped from a height of 100 m above the first ball.\nAt what height do the two balls meet?\nA) 17.0 m\nB) 28.9 m\nC) 36.2 m\nD) 36.9 m\nE) 49.1 m\nF) 52.6 m\nG) 53.3 m\nH) 80.0 m\nI) 80.4 m\nJ) 97.8 m\nSide/Page 6 af/of 26",
+    "key": [
+     "I"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 5,
+    "type": "single",
+    "cont": false,
+    "text": "Vandet i en flod bevæger sig med hastigheden 𝑣0. En båd kan sejle på floden med en hastighed 𝑣\nrelativt til vandets hastighed. Det tager båden tiden 𝑇 at tilbagelægge en strækning 𝐿, når bådens\nhastighed er i samme retning som vandets hastighed. Når båden sejler tilbage til udgangspunktet,\nmod vandets hastighed, tager det tiden 2𝑇 at tilbagelægge strækningen 𝐿.\nHvad er bådens hastighed, 𝑣?\nThe water in a river moves at the velocity 𝑣0. A boat can sail on the river at a velocity 𝑣 relative to\nthe velocity of the water. It takes the boat time 𝑇 to cover a distance when the boat's velocity is in\nthe same direction as the velocity of the water. When the boat sails back to the starting point,\nagainst the velocity of the water, it takes time 2𝑇 to cover the distance.\nWhat is the speed of the boat, 𝑣?\nA) 𝑣 = 4𝑣0\nB) 𝑣 = 3𝑣0\nC) 𝑣 = 2𝑣0\nD) 𝑣 = 𝑣0\nE) 𝑣 =\n1\n2\n𝑣0\nF) 𝑣 =\n1\n3\n𝑣0\nG) 𝑣 =\n1\n4\n𝑣0\nSide/Page 7 af/of 26",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 6,
+    "type": "single",
+    "cont": false,
+    "text": "En fugl flyver med konstant vandret hastighed i en stor højde, dykker ned, og flyver derefter med\nkonstant vandret hastighed lavt over jorden. Hvilken af nedenstående grafer kan beskrive fuglens\nlodrette accelerationskomposant ay igennem hele denne bevægelse, i et koordinatsystem hvor y-\naksen er rettet opad?\nA bird flies at a constant horizontal speed at a high altitude, dives down, and then flies at a constant\nhorizontal speed low above the ground. Which of the graphs below can describe the bird's vertical\nacceleration component ay throughout this movement, in a coordinate system where the y-axis is\ndirected upwards?\nMuligheder er A-H (ikke vist, kan afklikkes i mc formular)\nOptions are A-H (not shown, can be clicked off in mc form)\n\nSide/Page 8 af/of 26",
+    "key": [
+     "C"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 7,
+    "type": "single",
+    "cont": false,
+    "text": "En centrifuge roterer 10000 omdrejninger/minut, og centripetalaccelerationen yderst på rotoren er\n8500 gange tyngdeaccelerationen.\nHvad er rotorens radius?\nA centrifuge rotates 10000 rpm, and the centripetal acceleration at the outermost point on the rotor\nis 8500 times the acceleration of gravity.\nWhat is the radius of rotor?\nA) 0.021 mm\nB) 7.8 mm\nC) 7.6 cm\nD) 15.2 cm\nE) 30. cm\nF) 2.6 m\nG) 74. m\nH) 0.27 km\nI) 0.55 km\nSide/Page 9 af/of 26",
+    "key": [
+     "C"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 8,
+    "type": "single",
+    "cont": false,
+    "text": "To identiske klodser hver med massen m=1.0 kg står ovenpå hinanden på et glat underlag. Der er\nfriktion mellem klodserne, med statisk og kinetisk friktionskoefficient mS=0.80, og mK=0.50\nhenholdsvis. Der trækkes i den øverste klods med en vandret kraft af størrelsen F= 20. N.\nHvad bliver accelerationen af de to klodsers fælles massemidtpunkt?\nTwo identical blocks, each with a mass of m=1.0 kg, stand on top of each other on a smooth\nsurface. There is friction between the blocks, with static and kinetic friction coefficients mS=0.80,\nand mK=0.50, respectively. We pull on the top block with a horizontal force of the size F= 20. N.\nWhat will be the acceleration of the two blocks' common center of mass?\nA) 20. m/s2\nB) 15. m/s2\nC) 12. m/s2\nD) 10. m/s2\nE) 7.0 m/s2\nF) 5.1 m/s2\nG) 2.1 m/s2\nH) 0.18 m/s2\nSide/Page 10 af/of 26",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 9,
+    "type": "single",
+    "cont": false,
+    "text": "En curlingsten skubbes af en person og stenen glider hen over isen indtil den står stille.\nA curling stone is pushed by a person and the stone slides across the ice until it comes to a\nstandstill.\nHvad er den kinematiske friktionskoefficient mellem sten og is?\nWhat is the kinematic coefficient of friction between rock and ice?\nA) 𝜇k ≅ 0.01\nB) 𝜇k ≅ 0.02\nC) 𝜇k ≅ 0.03\nD) 𝜇k ≅ 0.04\nE) 𝜇k ≅ 0.05\nF) 𝜇k ≅ 0.06\nG) 𝜇k ≅ 0.07\nH) 𝜇k ≅ 0.08\nI) 𝜇k ≅ 0.09\n\nSide/Page 11 af/of 26",
+    "key": [
+     "A"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 10,
+    "type": "single",
+    "cont": false,
+    "text": "Et pendul består af en snor med længden 𝑅 og et lod med massen 𝑚 fastgjort til enden af snoren.\nSnoren er fastgjort til et loft. Til at begynde er snoren lodret og loddet har den vandrette hastighed\n𝑣. Værdier er angivet i figuren.\nA pendulum consists of a string with the length 𝑅 and a weight with the mass 𝑚 attached to the end\nof the string. The string is attached to the ceiling. To begin with, the string is vertical, and the\nweight has horizontal speed 𝑣. Values are given in the figure.\nHvad er størrelsen af snorkraften når snoren er vandret?\nWhat is the magnitude of the string force when the string is horizontal?\nA) 𝑇 = 0.0 N\nB) 𝑇 = 9.82 N\nC) 𝑇 = 21.7 N\nD) 𝑇 = 32.1 N\nE) 𝑇 = 44.0 N\nF) 𝑇 = 80.4 N\nG) 𝑇 = 98.2 N\nH) 𝑇 = 132. N\n\nSide/Page 12 af/of 26",
+    "key": [
+     "F"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 11,
+    "type": "single",
+    "cont": false,
+    "text": "To blokke, A og B, hviler på et glat, vandret bord med en let fjeder presset imellem dem (se\nfiguren). Fjederen er ikke fastgjort til nogen af blokkene. Blokkene skubbes sammen og frigøres fra\nhvile, så snart fjederen er komprimeret. Blok A har en masse på 2.00 kg. Blok B har en masse på\n6.00 kg. Efter at fjederen har udvidet sig fuldt ud og er faldet væk, observeres blok B at bevæge sig\nmod højre med en hastighed på 1.00 m/s.\nHvad er farten af blok A umiddelbart efter, at fjederen mister kontakten med blokkene?\nTwo blocks, A and B rest on a smooth, horizontal table with a light spring compressed between\nthem (see the figure). The spring is not attached to either block. The blocks are pushed together and\nreleased from rest as soon as the spring is compressed. Block A has a mass of 2.00 kg. Block B has\na mass of 6.00 kg. After the spring has fully expanded and fallen away, Block B is observed to\nmove toward the right with a speed of 1.00 m/s.\nWhat is the speed of Block A speed immediately after the spring loses contact with the blocks?\nA) 0 m/s\nB) 1 m/s\nC) 2 m/s\nD) 3 m/s\nE) 4 m/s\nF) 5 m/s\nG) 6 m/s\nH) 9 m/s\nI) 12 m/s\n\nSide/Page 13 af/of 26",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 12,
+    "type": "single",
+    "cont": false,
+    "text": "En blanding af deuterium ( ) og tritium ( ) opvarmes til 200 millioner grader i en\nfusionsreaktor. Ved denne temperatur kan deuterium og tritium fusionere til en helium-ion (\nbestående af 2 protoner og 2 neutroner) og en fri neutron.\nVed fusionen frigives en stor mængde energi (Efusion=17.6MeV hvor 1 eV = 1.602x10-19 Joule) i\nform af kinetisk energi, der fordeles mellem helium-ionen og neutronen.\nAntag at massen af helium er nøjagtigt 4 gange større end neutronens masse og at vi kan se bort fra\ndeuteriums og tritiums hastigheder før fusion.\nHvordan fordeler den kinetiske energi sig mellem helium-ionen og neutronen?\nA) Helium-ionen får 50% og neutron 50%\nB) Helium-ionen får 80% og neutron 20%\nC) Helium-ionen får 25% og neutron 75%\nD) Helium-ionen får 20% og neutron 80%\nE) Helium-ionen får 75% og neutron 25%\nF) Helium-ionen får 65% og neutron 35%\nG) Helium-ionen får 55% og neutron 45%\nA mixture of deuterium ( ) and tritium ( ) is heated to 200 million degrees in a fusion reactor.\nAt this temperature, deuterium and tritium can fuse into a helium ion ( consisting of 2 protons\nand 2 neutrons) and a free neutron.\nDuring fusion, a large amount of energy is released (Efusion=17.6MeV where 1 eV = 1.602x10-19\nJoules) in the form of kinetic energy, which is distributed between the helium ion and the neutron.\nAssuming that the mass of helium is exactly 4 times greater than the mass of the neutron, and that\nwe can disregard the velocities of deuterium and tritium before fusion.\nHow is the kinetic energy distributed between the helium ion and the neutron?\nA) The helium ion gets 50% and the neutron 50%\nB) The helium ion gets 80% and the neutron 20%\nC) The helium ion gets 25% and the neutron 75%\nD) The helium ion gets 20% and the neutron 80%\nE) The helium ion gets 75% and the neutron 25%\nF) The helium ion gets 65% and the neutron 35%\nG) The helium ion gets 55% and the neutron 45%\n\nSide/Page 14 af/of 26",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 13,
+    "type": "multiple",
+    "cont": false,
+    "text": "En bowlingkugle er lige sluppet med vandret hastighed og\nuden rotation. Kuglen begynder at glide på en vandret, ru\noverflade. Kuglen bevæger sig mod højre og påvirkes af en\ntyngdekraft, en normalkraft og en friktionskraft. Der er vist et\nkraftdiagram for bowlingkuglen nedenfor. I det følgende er 𝑣\nhastigheden, 𝜔 er vinkelhastigheden og 𝑟 er radius.\nA bowling ball has just been released at a horizontal speed\nand without rotation. The ball will begin to slide on a\nhorizontal, rough surface. The ball moves to the right and is\naffected by a gravitational force, a normal force and a\nfrictional force. A force diagram for the bowling ball is shown\nbelow. In the following 𝑣 is the velocity, 𝜔 is the angular\nvelocity, and 𝑟 is the radius.\nHvilke af følgende udsagn er korrekte, kort efter at bowlingkuglen er sluppet?\nA) Accelerationen er positiv.\nB) Accelerationen er negativ.\nC) Vinkelaccelerationen er positiv.\nD) Vinkelaccelerationen er negativ.\nE) Friktionskraften er en statisk friktion.\nF) Friktionskraften er en kinematisk friktion.\nG) Der gælder for bevægelsen at 𝑣 = +𝑟𝜔\nH) Der gælder for bevægelsen at 𝑣 = −𝑟𝜔\nI) Der gælder ikke for bevægelsen at 𝑣 = ±𝑟𝜔\nWhich of the following statements is correct shortly after the bowling ball has been released?\nA) The accelerationen is positive.\nB) The acceleration is negative.\nC) The angular acceleration is positive.\nD) The angular acceleration is negative.\nE) The frictional force is static friction.\nF) The frictional force is kinetic friction.\nG) The movement is based on 𝑣 = +𝑟𝜔\nH) The movement is based on 𝑣 = −𝑟𝜔\nI) The movement does not obey 𝑣 = ±𝑟𝜔\n\nSide/Page 15 af/of 26",
+    "key": [
+     "B",
+     "C",
+     "F",
+     "I"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 14,
+    "type": "single",
+    "cont": false,
+    "text": "Du vil koge vand 2.3 L vand på et gasblus der leverer 1.5 kW. Vandet starter fra 15. C og har en\nspecifik varmekapacitet på 4190. J/(kgK).\nHvor lang tid tager det at koge vandet?\nYou want to boil 2.3 L of water on a gas stove that delivers 1.5 kW. The water starts from 15. C\nand has a specific heat capacity of 4190. J/(kgK).\nHow long does it take to boil the water?\nA) 7.1 min\nB) 4.3 min\nC) 5.2 min\nD) 11.3 min\nE) 0.13 min\nF) 3.9 min\nG) 9.1 min\nH) 6.4 min\nI) 14.7 min\nSide/Page 16 af/of 26",
+    "key": [
+     "G"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 15,
+    "type": "single",
+    "cont": false,
+    "text": "Du vil koge vand i en gryde. Varmen overføres fra en kogeplade med en diameter på 10 cm. Din\ngryde er af stål med en termisk ledningsevne på 50.2 W/(mK) og har en tykkelse af bunden på 2.00\ncm. Gryden og kogepladen har samme radius. Kogepladen er 150. C og vandet er 25.0 C.\nHvor meget varme overføres til vandet per sekund lige når du sætter gryden på komfuret?\nYou want to boil water in a saucepan. The heat is transferred from a 10 cm diameter hob. Your pot\nis made of steel with a thermal conductivity of 50.2 W/(mK) and has a thickness of the base of 2.00\ncm. The pot and hob have the same radius. The hob is 150. C and the water is  C\nHow much heat is transferred to the water per second right when you put the pot on the stove?\nA) 3523 W\nB) 2464 W\nC) 9857 W\nD) 314.5 W\nE) 98.57 W\nF) 1121 W\nG) 5499 W\nH) 2286 W\nSide/Page 17 af/of 26",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 16,
+    "type": "multiple",
+    "cont": false,
+    "text": "En maskine gennemgår en kredsproces (A→B→C→D→A) for\nen ideal gas, som vist i et 𝑝𝑉-diagram i figuren til højre.\nI det følgende betegner 𝑊 > 0 et arbejde udført af gassen og\n𝑄 > 0 betegner varme tilført gassen.\nHvilke af følgende udsagn om kredsprocessen/delprocesserne er\nkorrekte?\nAn device goes through a cyclic process (A→B→C→D→A)\nfor an ideal gas, as shown in a 𝑝𝑉-diagram in the figure on the right.\nIn the following, 𝑊 > 0 is work done by the gas, and 𝑄 > 0 denotes heat supplied to the gas.\nWhich of the following statements about the cyclic process/sub-processes is correct?\nA) Maskinen er en varmemaskine / The device is a heat engine\nB) Maskine er en kølemaskine / The device is a refrigerator\nC) 𝑊BC > 0\nD) 𝑊BC < 0\nE) 𝑊DA > 0\nF) 𝑊DA < 0\nG) 𝑄AB > 0\nH) 𝑄AB < 0\nI) 𝑄CD > 0\nJ) 𝑄CD < 0\n\nA\nB\n\nC\n\nD\nSide/Page 18 af/of 26",
+    "key": [
+     "B",
+     "C",
+     "F",
+     "H",
+     "I"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 17,
+    "type": "single",
+    "cont": false,
+    "text": "Antag nu at gassen i systemet i forrige opgave har temperaturen 𝑇B = 45.0 °C i punktet B.\nHvad er temperaturen i punktet D?\nNow, suppose that the gas in the system in the previous task has the temperature 𝑇B = 45.0 °C at\npoint B.\nWhat is the temperature at point D?\nA) 𝑇D = −194. °C\nB) 𝑇D = −77.0 °C\nC) 𝑇D = 180. °C\nD) 𝑇D = 366. °C\nE) 𝑇D = 517. °C\nF) 𝑇D = 781. °C\nG) 𝑇D = 999. °C\nH) 𝑇D = 1272. °C\nI) 𝑇D = 1409. °C\nSide/Page 19 af/of 26",
+    "key": [
+     "G"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 18,
+    "type": "single",
+    "cont": false,
+    "text": "Du spiller rundbold en sommerdag med 20.0 C. Når du rammer bolden med battet deformeres\nbolden en smule.\nVi antager at bolden indeholder luft med =1.40 og volumenet af bolden bliver 10.0 % mindre\nunder slaget. Processen antages at være adiabatisk.\nHvad bliver den nye temperatur inde i bolden?\nYou are playing roundball on a summer's day with 20.0 °C. When you hit the ball with the bat, the\nball deforms slightly.\nWe assume that the ball contains air with = and the volume of the ball becomes 10.0% smaller\nduring the stroke. The process is assumed to be adiabatic.\nWhat will be the new temperature inside the ball?\nA) 20.9 C\nB) 35.8 C\nC) 20.0 C\nD) 15.8 C\nE) 32.6 C\nF) 23.2 C\nG) 45.4 C\nH) 12.3 C\nSide/Page 20 af/of 26",
+    "key": [
+     "E"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 19,
+    "type": "multiple",
+    "cont": false,
+    "text": "En skematisk repræsentation af en termodynamisk anordning er skitseret her.\nDet oplyses at 𝑇h = 500 K, 𝑇c = 300 K, 𝑄h = 100 kJ, 𝑊 = 20 kJ.\nHvilke af følgende udsagn er korrekte?\nA schematic representation of a thermodynamic device is outlined here.\nIt is given that 𝑇h = 500 K, 𝑇c = 300 K, 𝑄h = 100 kJ, 𝑊 = 20 kJ.\nWhich of the following statements is correct?\nA) Anordningen kan være en varmemaskine med teoretisk maksimal virkningsgrad 𝑒 = 0.2\nB) Anordningen kan være en varmemaskine med teoretisk maksimal virkningsgrad 𝑒 = 0.4\nC) Anordningen kan være en varmemaskine med teoretisk maksimal virkningsgrad 𝑒 = 1.0\nD) Anordningen kan være en kølemaskine med teoretisk maksimal virkningsgrad 𝐾R = 1.0\nE) Anordningen kan være en kølemaskine med teoretisk maksimal virkningsgrad 𝐾R = 1.5\nF) Kølemaskine med teoretisk maksimal virkningsgrad 𝐾R = 4.0\nG) |𝑄c| = 20 kJ\nH) |𝑄c| = 80 kJ\nI) |𝑄c| = 120 kJ\nA) The device can function as a heat engine with theoretical maximum efficiency 𝑒 = 0.2\nB) The device can function as a heat engine with theoretical maximum efficiency 𝑒 = 0.4\nC) The device can function as a heat engine with theoretical maximum efficiency 𝑒 = 1.0\nD) The device can function as a refrigerator with theoretical maximum efficiency 𝐾R = 1.0\nE) The device can function as a refrigerator with theoretical maximum efficiency 𝐾R = 1.5\nF) Refrigerator with theoretical maximum efficiency 𝐾R = 4.0\nG) |𝑄c| = 20 kJ\nH) |𝑄c| = 80 kJ\nI) |𝑄c| = 120 kJ\n\nSide/Page 21 af/of 26",
+    "key": [
+     "B",
+     "H"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 20,
+    "type": "single",
+    "cont": false,
+    "text": "En ladet partikel med massen m=50. g og ladning q=1.0 mC befinder sig halvvejs oppe i et rum af\nhøjden h=2.5 m som vist på figuren. Rummets gulv er isolerende og dækket af en homogen\nladningstæthed af størrelsen s =5.0 mC/m2. Det elektriske felt fra gulvet kan regnes som om gulvets\nudstrækning er uendeligt stor. Tyngdeaccelerationen sættes til 9.8 m/s2. Partiklen slippes fra hvile.\nHvilket af nedenstående udsagn er korrekt? (K er den kinetiske energi)\nA charged particle with the mass m=50. g and charge q=1.0 mC is halfway up in a room of height,\nh=2.5 m as shown in the figure. The floor of the room is insulating and covered with a\nhomogeneous charge density of size s =5.0 mC/m2\n. The electric field from the floor can be\nreckoned as if the floor extends infinitely in the horizontal plane. The acceleration of gravity is set\nto 9.8 m/s2\n. The particle is released from rest.\nWhich of the following statements is correct? (K is the kinetic energy)\nA) Partikel rammer gulv med K=0.26 J / Particle hits floor with K=0.26 J\nB) Partikel rammer gulv med K=0.35 J / Particle hits floor with K=0.35 J\nC) Partikel rammer gulv med K=0.61 J / Particle hits floor with K=0.61 J\nD) Partikel rammer gulv med K=0.97 J / Particle hits floor with K=0.97 J\nE) Partikel rammer gulv med K=1.3 J / Particle hits floor with K=1.3 J\nF) Partikel falder nedad, men afbøjes / Particle falls, but is deflected\nG) Partiklen hænger stille / Partical hangs at rest\nH) Partikel rammer loft med K=0.093 J / Particle hits ceiling with K=0.093 J\nI) Partikel rammer loft med K=0.35 J / Particle hits ceiling with K=0.35 J\nJ) Partikel rammer loft med K=0.71 J / Particle hits ceiling with K=0.71 J\n\nh\nh/2\ns\n\nq\nSide/Page 22 af/of 26",
+    "key": [
+     "A"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 21,
+    "type": "multiple",
+    "cont": false,
+    "text": "En proton, med ladningen +𝑒, og en ukendt elementarpartikel, enten en proton, neutron eller\nelektron, fastlåses i en afstand 𝑑 fra hinanden som skitseret nedenfor. En elektron placeres nu med\nlige stor afstand til de første to partikler, og med en vinkel på 45° til dem begge.\nHvad er de mulige retning af den samlede kraft på elektronen?\nA proton, with the charge +𝑒, and an unknown elementary particle, either a proton, neutron or\nelectron, are fixed at a distance of 𝑑 from each other as outlined below. An electron is now placed\nat an equal distance to the first two particles, and at an angle 45° to both.\nWhat are the possible directions of the total force on the electron?\nA) A\nB) B\nC) C\nD) D\nE) E\nF) F\nG) G\nH) H\n\nSide/Page 23 af/of 26",
+    "key": [
+     "E",
+     "F",
+     "G"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 22,
+    "type": "multiple",
+    "cont": false,
+    "text": "Figuren nedenfor viser en række elektriske\nfeltlinjer (orange). Alle feltlinjerne peger enten\nmod højre eller også peger alle feltlinjer mod\nvenstre.\nI figuren er markeret en række punkter, A, B, C\nog D. Størrelsen af det elektrisk felt i A er 𝐸(A)\nog det elektriske potentiale i A er 𝑉(A), og\nligeledes for de andre punkter.\nEn positivt ladet partikel placeres i hvile i punktet\nP og bevæger sig derefter langs den stiplede linje.\nHvilke af følgende udsag er korrekte?\nThe figure below shows a series of electric field lines (orange). All the field lines either point to the\nright or all the field lines point to the left.\nIn the figure are marked several points, A, B, C and D. The magnitude of the electric field in A is\n𝐸(A) and the electric potential in A is 𝑉(A). Similarly, for the other points.\nA positively charged particle is placed at rest at the point P and then moves along the dotted line.\nWhich of the following statements is correct?\nA) De elektriske feltlinjer peger mod højre./The electric field lines point to the right.\nB) De elektriske feltlinjer peger mod venstre./The electric field lines point to the left.\nC) 𝐸(A) > 𝐸(B).\nD) 𝐸(A) < 𝐸(B).\nE) 𝐸(A) = 𝐸(B).\nF) 𝐸(C) > 𝐸(D).\nG) 𝐸(C) < 𝐸(D).\nH) 𝐸(C) = 𝐸(D).\nI) 𝑉(C) > 𝑉(D).\nJ) 𝑉(C) < 𝑉(D).\nK) 𝑉(C) = 𝑉(D).\n\nSide/Page 24 af/of 26",
+    "key": [
+     "A",
+     "E",
+     "G",
+     "I"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 23,
+    "type": "single",
+    "cont": false,
+    "text": "En elektron bevæger sig på et bestemt tidspunkt parallelt med en strømførende ledning, i retning\nmodsat strømretningen.\nHvordan vil det magnetiske felt fra ledningen i dette øjeblik påvirke elektronens bevægelse?\nA) Elektronen afbøjes mod venstre, set i bevægelsesretningen\nB) Elektronen afbøjes mod højre set i bevægelsesretningen\nC) Elektronen afbøjes væk fra ledningen\nD) Elektronen afbøjes ind mod ledningen\nE) Elektronens bevægelsesretning er uændret, men farten vokser\nF) Elektronens bevægelsesretning er uændret, men farten aftager\nG) Elektronens hastighedsvektor er uændret\nAn electron moves at a certain point in time parallel to a current-carrying wire, in the direction\nopposite to the direction of the current.\nHow will the magnetic field from the wire at this moment affect the movement of the electron?\nA) The electron is deflected to the left, seen in the direction of movement\nB) The electron is deflected to the right, seen in the direction of movement\nC) The electron is deflected away from the wire\nD) The electron is deflected towards the wire\nE) The direction of the electron's movement is unchanged, but the speed increases\nF) The direction of movement of the electron is unchanged, but the speed decreases\nG) The velocity vector of the electron is unchanged\nSide/Page 25 af/of 26",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 24,
+    "type": "multiple",
+    "cont": false,
+    "text": "En ledende ring befinder sig i et rumligt homogent men tidsligt varierende magnetisk felt vinkelret\npå den viste plan. Til at begynde med er feltet nul. Et plot af strømmen i ringen som funktion af\ntiden er vist til højre. Strømmen regnes positiv når den løber mod uret på figuren til venstre.\nHvilke af nedenstående udsagn er korrekte?\nA) Det magnetiske felt i slutsituationen (grøn trekant) peger ud af figurens plan\nB) Det magnetiske felt i slutsituationen peger ind i figurens plan\nC) Det magnetiske felt i slutsituationen er nul\nD) Det magnetiske felt peger ud af figurens plan i minimumspunktet for strømmen (rød prik)\nE) Det magnetiske felt peger ind i figurens plan i minimumspunktet for strømmen\nF) Det magnetiske felt er nul i minimumspunktet for strømmen\nG) Den magnetiske feltstyrke vokser i minimumspunktet for strømmen\nH) Den magnetiske feltstyrke aftager i minimumspunktet for strømmen\nI) Den magnetiske feltstyrke hverken vokser eller aftager i minimumspunktet for strømmen.\nA conductive ring is located in a spatially homogeneous but temporally varying magnetic field\nperpendicular to the plane shown. To begin with, the field is zero. A plot of the current in the ring\nas a function of time is shown on the right. The current is considered positive when it runs\ncounterclockwise in the figure to the left.\nWhich of the following statements is correct?\nA) The magnetic field in the final situation (green triangle) points out of the plane of the figure\nB) The magnetic field in the final situation points into the plane of the figure\nC) The magnetic field in the final situation is zero\nD) The magnetic field points out of the plane of the figure at the minimum point of the current (red dot)\nE) The magnetic field points into the plane of the figure at the minimum point of the current\nF) The magnetic field is zero in the minimum point of the current\nG) The magnetic field strength grows at the minimum point of the current\nH) The magnetic field strength decreases at the minimum point of current\nI) The magnetic field strength is neither increasing nor decreasing at the minimum point of current.\n\nSide/Page 26 af/of 26",
+    "key": [
+     "B",
+     "E",
+     "H"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 25,
+    "type": "multiple",
+    "cont": false,
+    "text": "Et ledende rektangel befinder sig i et inhomogent magnetisk felt rettet ud af den viste plan. En\nstrøm løber rundt i lederen mod uret som vist med orange pile. Det magnetiske felt er konstant i x-\nretningen, men vokser i y-retningen. Strømkredsen påvirkes af tyngdekraften (rettet nedad i y-\nretningen) og vekselvirkningen mellem strøm og magnetfelt, men ikke af andre kræfter.\nStrømkredsen slippes fra hvile, og observeres at falde nedefter.\nHvilke af nedenstående udsagn er korrekte?\nA) Strømkredsen falder med en acceleration større end tyngdeaccelerationen, g.\nB) Strømkredsen falder med en acceleration mindre end tyngdeaccelerationen, g.\nC) Strømkredsen falder med accelerationen g\nD) Induktion (Faraday’s lov) får strømstyrken til at vokse når kredsen begynder at falde\nE) Induktion får strømstyrken til at aftage når kredsen begynder at falde\nF) Induktion ændrer ikke på strømstyrken\nA conductive rectangle is in an inhomogeneous magnetic field directed out of the plane shown. A\ncurrent runs around in the conductor counterclockwise as shown by the orange arrows. The\nmagnetic field is constant in x, but grows with y. The circuit is affected by gravity (acting\ndownward in the y-direction) and the interaction between current and magnetic field, but not by\nother forces. The circuit is released from rest and observed to fall downwards.\nWhich of the following statements is correct?\nA) The circuit decreases with an acceleration greater than the acceleration of gravity, g.\nB) The circuit decreases with an acceleration less than the acceleration of gravity, g.\nC) The circuit decreases with the acceleration g\nD) Induction (Faraday's law) causes the amperage to increase when the circuit starts to drop\nE) Induction causes the amperage to decrease when the circuit begins to drop\nF) Induction does not change the current\ny\n\nx\ny",
+    "key": [
+     "B",
+     "D"
+    ],
+    "lang": false,
+    "figure": false
+   }
+  ]
+ },
+ {
+  "id": "2024-12",
+  "title": "December 2024",
+  "questions": [
+   {
+    "n": 1,
+    "type": "single",
+    "cont": false,
+    "text": "A car is driving at time 𝑡 = 0 s with a velocity 𝑣 on a straight road. At time 𝑡 = 2 s, the car begins\nto brake, and at time 𝑡 = 8 s, the car comes to a complete stop. The car's acceleration is shown in\nthe figure below.\nWhat was the car's velocity 𝑣 at 𝑡 = 0 s?\nA) 𝑣 = −18 m/s\nB) 𝑣 = −12 m/s\nC) 𝑣 = −9 m/s\nD) 𝑣 = −6 m/s\nE) 𝑣 = −3 m/s\nF) 𝑣 = 3 m/s\nG) 𝑣 = 6 m/s\nH) 𝑣 = 9 m/s\nI) 𝑣 = 12 m/s\nJ) 𝑣 = 18 m/s",
+    "key": [
+     "H"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 2,
+    "type": "single",
+    "cont": false,
+    "text": "Two objects travel the same distance, 𝐿 = 10.00 ± 0.10 m. Both objects move at a constant\nvelocity. The first object travels the distance in 𝑡 = 2 s, while the second object travels the distance\nin 𝑡 = 5 s. The times have been determined with high precision, so their uncertainties can be\nignored.\nWhat is the uncertainty on the average velocity of the two objects?\nA) 𝛿𝑣̅ = 0.020 s\nB) 𝛿𝑣̅ = 0.021 s\nC) 𝛿𝑣̅ = 0.025 s\nD) 𝛿𝑣̅ = 0.027 s\nE) 𝛿𝑣̅ = 0.030 s\nF) 𝛿𝑣̅ = 0.035 s\nG) 𝛿𝑣̅ = 0.050 s\nH) 𝛿𝑣̅ = 0.054 s\nI) 𝛿𝑣̅ = 0.069 s\nJ) 𝛿𝑣̅ = 0.075 s",
+    "key": [
+     "F"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 3,
+    "type": "multiple",
+    "cont": false,
+    "text": "To determine the structure of a model that includes speed, 𝑣, and gravitational acceleration, 𝑔,\namong the independent variables, one aims to identify the natural time and length scales.\nWhich of the following expressions are natural scales for time or length?\nA) 1\n𝑣𝑔\nB) 𝑔\n𝑣\nC) 𝑔2\n𝑣\nD) 𝑣\n𝑔\nE) 𝑔𝑣\nF) 𝑣𝑔2\nG) 𝑔𝑣2\nH) 𝑣2\n𝑔",
+    "key": [
+     "D",
+     "H"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 4,
+    "type": "single",
+    "cont": false,
+    "text": "A ruler with a length of 1.00 m oscillates with an amplitude of 45.0°. The ruler is fixed to a\nhorizontal axis of rotation at one end. Use the gravitational acceleration 𝑔 = 9.82 m/s2\n.\nThe oscillations of the ruler can be described by 𝑑𝜃\n𝑑𝑡\n= 𝜔 and 𝑑𝜔\n𝑑𝑡\n= −\n3𝑔\n2𝑙\nsin 𝜃.\nWhat is the oscillation period of the ruler?\nA) 𝑇 = 1.40 s\nB) 𝑇 = 2.00 s\nC) 𝑇 = 1.22 s\nD) 𝑇 = 3.35 s\nE) 𝑇 = 1.64 s\nF) 𝑇 = 2.80 s\nG) 𝑇 = 1.70 s\nH) 𝑇 = 3.40 s\nI) 𝑇 = 4.37 s",
+    "key": [
+     "G"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 5,
+    "type": "single",
+    "cont": false,
+    "text": "A block with mass 𝑚1 is placed on a horizontal table.\nThe table has a rough surface. Initially, the block\nmoves to the right, and after some time, it begins to\nmove to the left. The block remains on the table\nthroughout the motion. The block is connected via a\nstring, which passes over a massless, frictionless\npulley, to a hanging mass 𝑚2.\nThe figure below shows six different graphs of acceleration as a function of time. The acceleration\nis considered positive to the right.\nWhich graph does best describe the block's acceleration?\nA) A\nB) B\nC) C\nD) D\nE) E\nF) F",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 6,
+    "type": "single",
+    "cont": false,
+    "text": "An elevator accelerates upwards with acceleration 𝑎. The elevator has a mass\n𝑀, and inside the elevator, there are two people, each with a mass 𝑚. The\nmagnitude of the tension pulling the elevator upwards is 𝑇2.\nWhen one person accelerates with the elevator at the same acceleration 𝑎,\nthe magnitude of the tension is 𝑇1.\nWhat is 𝑇2− 𝑇1?\nA) 𝑇2− 𝑇1 = 𝑚𝑔\nB) 𝑇2− 𝑇1 = 𝑚𝑎\nC) 𝑇2− 𝑇1 = 2𝑚𝑔\nD) 𝑇2− 𝑇1 = 2𝑚𝑎\nE) 𝑇2− 𝑇1 = 𝑚(𝑎 − 𝑔)\nF) 𝑇2− 𝑇1 = 𝑚(𝑔 − 𝑎)\nG) 𝑇2− 𝑇1 = 𝑚(𝑎 + 𝑔)\nH) 𝑇2− 𝑇1 = 2𝑚(𝑎 − 𝑔)\nI) 𝑇2− 𝑇1 = 2𝑚(𝑔 − 𝑎)\nJ) 𝑇2− 𝑇1 = 2𝑚(𝑎 + 𝑔)\n\n𝑇2",
+    "key": [
+     "G"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 7,
+    "type": "multiple",
+    "cont": false,
+    "text": "Two people, A and B, hold each end of a horizontal spring. In the initial situation (shown at the top\nof the figure below), the spring force is zero. The spring has a spring constant 𝑘. Person A now moves\na distance ∆𝑥A > 0, and simultaneously person B moves a distance ∆𝑥B > 0. A and B are now\nstationary.\nIn the final situation (shown at the bottom of the figure above), it holds that:\nA) A is affected by a force with a magnitude of 𝑘∆𝑥A.\nB) B is affected by a force with a magnitude of 𝑘∆𝑥A.\nC) A is affected by a force with a magnitude of 𝑘∆𝑥B.\nD) B is affected by a force with a magnitude of 𝑘∆𝑥B.\nE) A is affected by a force with a magnitude of 𝑘(∆𝑥A + ∆𝑥B).\nF) B is affected by a force with a magnitude of 𝑘(∆𝑥A + ∆𝑥B).\n\n∆𝑥A ∆𝑥B\nA B",
+    "key": [
+     "E",
+     "F"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 8,
+    "type": "single",
+    "cont": false,
+    "text": "A spaceship with a mass of 𝑚 = 7500 kg and a speed of 10 km/h is to dock with a stationary space\nstation with a mass of 𝑀 = 30000 kg.\nWhat is the combined speed of the spaceship and the space station after docking?\nA) They move at 5 km/h\nB) They move at 10 km/h\nC) They move at 15 km/h\nD) They move at 1 km/h\nE) They move at 2 km/h\nF) They move at 2.5 km/h\nG) They do not move",
+    "key": [
+     "E"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 9,
+    "type": "single",
+    "cont": false,
+    "text": "A satellite moves around the Earth in an elliptical orbit. The satellite's position and velocity are\nshown in the figure below at six different points in time.\nAt which of the shown positions A, B, C, D, or E is the Earth located?\nA) A\nB) B\nC) C\nD) D\nE) E\nF) A or E\nG) B or D",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 10,
+    "type": "multiple",
+    "cont": false,
+    "text": "Four identical particles are moving in a plane. At a given moment, their velocity vectors are as shown\nin the figure. The speed at B, C, and D is twice the speed at A.\nThe magnitudes of the particles' angular momenta with respect to the origin (marked with + in the\nfigure) are 𝐿A, 𝐿B, 𝐿C, 𝐿D .\nWhich inequalities apply to the magnitudes of the angular momenta?\nA) 𝐿A > 𝐿B\nB) 𝐿A < 𝐿B\nC) 𝐿A > 𝐿C\nD) 𝐿A < 𝐿C\nE) 𝐿A > 𝐿D\nF) 𝐿A < 𝐿D\nG) 𝐿B > 𝐿C\nH) 𝐿B < 𝐿C\nI) 𝐿B > 𝐿D\nJ) 𝐿B < 𝐿D\nK) 𝐿C > 𝐿D\nL) 𝐿C < 𝐿D",
+    "key": [
+     "B",
+     "C",
+     "F",
+     "G",
+     "J",
+     "L"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 11,
+    "type": "single",
+    "cont": false,
+    "text": "Heat is supplied at a constant rate to a homogeneous substance. The substance is in solid form at the initial\ntime 𝑡 = 0 min. The temperature of the substance as a function of time is shown in the figure below.\nWhen is the substance in pure liquid form?\nA) AB\nB) BC\nC) CD\nD) DE\nE) EF",
+    "key": [
+     "C"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 12,
+    "type": "single",
+    "cont": false,
+    "text": "An ideal gas with 0.0200 mol has a pressure of 1.35 atm, and a volume of 3.20 L. What is the\ntemperature of the gas?\nA) 2633 K\nB) 26.00 K\nC) 168.8 K\nD) 1392 K\nE) 240.4 K\nF) 494.7 K\nG) 4119 K\nH) 3477 K",
+    "key": [
+     "A"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 13,
+    "type": "single",
+    "cont": false,
+    "text": "A typical freezer cools to -18 C from room temperature, 23 C. The freezer uses 60 W and cools at\n192 W.\nHow efficient is it compared to a Carnot refrigerator?\nA) 23 %\nB) 66 %\nC) 69 %\nD) 75 %\nE) 46 %\nF) 90 %\nG) 51 %\nH) 92 %",
+    "key": [
+     "G"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 14,
+    "type": "multiple",
+    "cont": false,
+    "text": "Below is a pV-diagram for an ideal gas undergoing a cyclic process.\nSelect the correct statements.\nA) During AB the gas performs work 𝑊AB > 0\nB) During AB work 𝑊AB < 0 is done on the gas\nC) During BC heat 𝑄BC > 0 is added to the gas\nD) During BC the gas releases heat 𝑄BC < 0\nE) During CD the gas performs work 𝑊CD > 0\nF) During CD work 𝑊CD < 0 is done on the gas\nG) During DA heat 𝑄DA > 0 is added to the gas\nH) During DA the gas releases heat 𝑄DA < 0",
+    "key": [
+     "A",
+     "D",
+     "F",
+     "G"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 15,
+    "type": "single",
+    "cont": false,
+    "text": "A diatomic ideal gas of 0.78 mol at a pressure of 1.5×103 Pa is cooled at constant pressure from\n74°C until it reaches a volume of 0.85 m3. How much heat is added to the gas?\nA) 1.9 kJ\nB) 2.8 kJ\nC) −3.9 kJ\nD) −3.4 kJ\nE) −2.1 kJ\nF) 4.4 kJ\nG) 2.6 kJ\nH) −1.5 kJ",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 16,
+    "type": "single",
+    "cont": false,
+    "text": "A combined engine consists of two heat engines, as shown\nin the figure to the right. Heat is supplied in the form of 𝑄ℎ ,\nand two works are extracted, 𝑊1 and 𝑊2.\nIt is stated that the magnitude of 𝑄ℎ is 1000 J, the magnitude\nof 𝑄𝑐 is 500 J and the magnitude of 𝑄𝑐2 is 300 J.\nWhat is the efficiency of the combined engine?\nA) 𝑒 =\n1\n2\nB) 𝑒 =\n2\n7\nC) 𝑒 =\n3\n7\nD) 𝑒 =\n7\n10\nE) 𝑒 =\n3\n10\nF) 𝑒 =\n1\n4\nG) 𝑒 =\n2\n5\nH) 𝑒 =\n1\n10\nI) 𝑒 =\n2\n3\nJ) 𝑒 =\n9\n10",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 17,
+    "type": "single",
+    "cont": false,
+    "text": "Your refrigerator has broken down, but you're a Do-It-Yourself (DIY) enthusiast. You find your old\nheat pump in the shed and decide to connect it to your refrigerator as a temporary solution.\nIf your heat pump has a coefficient of performance KP of 4.3, what can you expect the coefficient of\nperformance KR to be for your Do-It-Yourself refrigerator?\nA) KR = 4.3\nB) KR = 3.5\nC) KR = 2.0\nD) KR = 5.3\nE) KR = 3.3\nF) KR = 1.3\nG) KR = 2.3\nH) KR = 4.0",
+    "key": [
+     "E"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 18,
+    "type": "multiple",
+    "cont": false,
+    "text": "An ideal gas in a container is slowly compressed using a piston. The temperature does not change.\nThe surroundings can be considered a reservoir. The universe consists of the surroundings and the\nsystem. How does the entropy change?\nA) The entropy of the gas increases.\nB) The entropy of the gas is constant.\nC) The entropy of the gas decreases.\nD) The entropy of the universe increases.\nE) The entropy of the universe is constant.\nF) The entropy of the universe decreases.",
+    "key": [
+     "C",
+     "E"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 19,
+    "type": "single",
+    "cont": false,
+    "text": "Two electrical conductors have circular cross-sections and are made of the same material. Conductor\nA is 10 km long with a diameter of 1 cm, conductor B is 50 km long with a diameter of 2 cm.\nWhat is the ratio of the resistances of the two conductors, RA and RB ?\nA) 𝑅A\n𝑅B\n=\n1\n20\nB) 𝑅A\n𝑅B\n=\n1\n10\nC) 𝑅A\n𝑅B\n=\n1\n5\nD) 𝑅A\n𝑅B\n=\n2\n5\nE) 𝑅A\n𝑅B\n=\n4\n5\nF) 𝑅A\n𝑅B\n=\n5\n4\nG) 𝑅A\n𝑅B\n=\n5\n2\nH) 𝑅A\n𝑅B\n= 5\nI) 𝑅A\n𝑅B\n= 10\nJ) 𝑅A\n𝑅B\n= 20",
+    "key": [
+     "E"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 20,
+    "type": "single",
+    "cont": false,
+    "text": "A block with mass 𝑚 and electric charge 𝑞 > 0 is placed on a horizontal,\nfrictionless table. The situation is shown in the figure to the right, viewed\nfrom above. The block is attached to a point O with a string. The string has\na length 𝑙. A constant electric field is then applied, pointing as shown in the\nfigure. The block starts in the position to the left (the string is shown as a\nsolid line). The dashed straight line indicates the position of the string when\nthe block is first parallel to the electric field. The curved dashed line shows\nthe path the block follows between the two positions.\nWhat is the magnitude of the string tension 𝑇 when the string is first parallel to the electric field?\nA) 𝑇 = 𝑞𝐸\nB) 𝑇 = 2𝑞𝐸\nC) 𝑇 = 3𝑞𝐸\nD) 𝑇 = 4𝑞𝐸\nE) 𝑇 =\n𝑞\n2\n𝐸\nF) 𝑇 =\n𝑞\n3\n𝐸\nG) 𝑇 =\n2𝑞\n3\n𝐸\nH) 𝑇 =\n𝑞\n4\n𝐸",
+    "key": [
+     "C"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 21,
+    "type": "multiple",
+    "cont": false,
+    "text": "An electron performs uniform circular motion around a center C, as shown in the figure.\nWhich of the following fields could cause the motion shown?\nA) Electric field from fixed negative point charge in C\nB) Electric field from fixed positive point charge in C\nC) Electric field from positive infinite planar charge distribution through C\nD) Homogenous electric field out of the plane\nE) Homogenous electric field into the plane\nF) Homogenous magnetic field out of the plane\nG) Homogenous magnetic field into the plane\nH) Homogenous magnetic field directed towards left\nI) Homogenous magnetic field directed towards right\n\n-e\n\nC",
+    "key": [
+     "B",
+     "F"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 22,
+    "type": "single",
+    "cont": false,
+    "text": "Two solenoids with the same radius has the x-axis as common center line, and they carry the\ncurrents I1 and I2, see the figure. The arrow indicates the positive x-direction. What can we state\nabout the total magnetic field from the two solenoids in the point at the x-axis that is exactly in the\nmiddle between the solenoids?\nA) The total field is directed in the positive x-direction\nB) The total field is directed in the negative x-direction\nC) The total field is perpendicular to the x-axis\nD) The total field is zero\nE) The direction of the total field depends on the ratio between I1 and I2",
+    "key": [
+     "E"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 23,
+    "type": "single",
+    "cont": false,
+    "text": "A proton with the charge +e (the elementary charge) and the mass m=1.67·10-27 kg is being\naccelerated from rest over a potential drop of 200 V and then it moves in between two\nhomogeneous planar charge distributions with charge density ±1.00·10-6 C/m2\n. The charge\ndistributions can be assumed to cover an infinite area so edge fields can be neglected. In between\nthe charge distributions there is also a homogenous magnetic field, B, that is directed into the plane\nas shown in the figure.\nWhat magnitude should the B-field have for the proton to move in a straight line between the\nplanes?\nA) B=0.153 T\nB) B=0.288 T\nC) B=0.408 T\nD) B=0.577 T\nE) B=0.815 T\nF) B=0.974 T\nG) B=1.06 T",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 24,
+    "type": "single",
+    "cont": false,
+    "text": "A block with mass 𝑚 is fixed to the ceiling with a string that goes via three massless, frictionless\npulleys. A square current loop with side length 𝑙 is hanging from the lower pulley with the sides\nbeing horizontal and vertical. The loop carries a current 𝐼. The lower part of the current loop is\nplaced in a homogenous magnetic field of magnitude 𝐵 directed into the plane of the screen.\nWhat should the magnitude of the current 𝐼 be so that the mass is in equilibrium?\nA) 𝐼 =\n𝑚𝑔\n𝐵𝑙\nB) 𝐼 =\n2𝑚𝑔\n𝐵𝑙\nC) 𝐼 =\n𝑚𝑔\n2𝐵𝑙\nD) 𝐼 =\n𝑚𝑔𝑙\n𝐵\nE) 𝐼 =\n2𝑚𝑔𝑙\n𝐵\nF) 𝐼 =\n𝑚𝑔𝑙\n2𝐵",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 25,
+    "type": "multiple",
+    "cont": false,
+    "text": "An electron is sent off with direction up. In the shaded\narea, there is a time-varying magnetic field with constant\ndirection. The trajectory of the electron has the shape of\na spiral in the shaded area.\nChoose the correct statements.\nA) The direction of the magnetic field is up.\nB) The direction of the magnetic field is down.\nC) The direction of the magnetic field is out of the\nscreen.\nD) The direction of the magnetic field is into the\nscreen.\nE) The direction of the magnetic field is to the left.\nF) The direction of the magnetic field is to the right.\nG) The magnitude of the magnetic field is increasing with time.\nH) The magnitude of the magnetic field is decreasing with time.",
+    "key": [
+     "D",
+     "G"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 26,
+    "type": "multiple",
+    "cont": false,
+    "text": "A circular current loop is placed in a homogenous magnetic field, B(t), that is perpendicular to the\nplane of your screen, as shown in the figure to the left. B is positive in the direction out of the\nscreen’s plane. The figure to the right shows B as a function of time t. It can be assumed that the\nresistance of the loop is large enough that the current at any time reflects the instant emf.\nWhat can we state about the induced current in the loop at the three times marked A, B, and C?\nA) The current runs clockwise at time A\nB) The current runs anti-clockwise at time A\nC) The current is zero at time A\nD) The current runs clockwise at time B\nE) The current runs anti-clockwise at time B\nF) The current is zero at time B\nG) The current runs clockwise at time C\nH) The current runs anti-clockwise at time C\nI) The current is zero at time C",
+    "key": [
+     "C",
+     "E",
+     "G"
+    ],
+    "lang": false,
+    "figure": true
+   }
+  ]
+ },
+ {
+  "id": "2024-12-training",
+  "title": "December 2024 training exam",
+  "questions": [
+   {
+    "n": 1,
+    "type": "single",
+    "cont": false,
+    "text": "Independent observations of a new electric car have found that it weighs 𝑚𝑚 = (1.7 ± 0.1)⋅ 103 kg\nand that its maximum acceleration is 𝑎𝑎 = 12 ± 1 m/s2\n.\nWhat is the maximum force the engine can deliver?\nA) 141 ± 1 N\nB) 20 ± 2 N\nC) 20.4 ± 0.2 kN\nD) 20 ± 2 kN\nE) 20400.00 ± 0.08 N\nF) 40 ± 2 kN\nG) 140 ± 30 kN\nH) 20.4 ± 2.1 kN\nI) 20. ±2.1 kN\nJ) Don’t know\nPage 3 af 21",
+    "key": [
+     "H"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 2,
+    "type": "single",
+    "cont": false,
+    "text": "A reckless driver veers off the road with a speed of 220 km/h onto a soft plowed field. The car\ncomes to a stop 4.60 seconds after the first contact with the ground. Assuming the acceleration is\nconstant, how far does the car travel during this time period?\nA) 70.8 m\nB) 103. m\nC) 141. m\nD) 195. m\nE) 253. m\nF) 281. m\nG) 379. m\nH) 506. m\nI) 708. m\nJ) 1.01 km\nK) Don’t know\n\nPage 4 af 21",
+    "key": [
+     "C"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 3,
+    "type": "single",
+    "cont": false,
+    "text": "The figure below shows the velocity of an object as a function of time. At time 𝑡𝑡 = 0 s, the object\nis at position, 𝑥𝑥 = 10.0 m.\nWhat is the position, 𝑥𝑥, of the object at time, 𝑡𝑡 = 10 s?\nA) 𝑥𝑥 = 30.0 m\nB) 𝑥𝑥 = 33.0 m\nC) 𝑥𝑥 = 38.0 m\nD) 𝑥𝑥 = 45.0 m\nE) 𝑥𝑥 = 47.0 m\nF) 𝑥𝑥 = 51.0 m\nG) 𝑥𝑥 = 58.0 m\nH) 𝑥𝑥 = 60.0 m\nI) 𝑥𝑥 = 68.0 m\nJ) Don’t know\n\nPage 5 af 21",
+    "key": [
+     "I"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 4,
+    "type": "single",
+    "cont": false,
+    "text": "The figure below illustrates projectile motions without air resistance. The initial velocity is 10 m/s,\n11 m/s, or 12 m/s, and the launch angle is 40°, 50°, or 60°.\nOne of the shown projectiles point of impact is marked with a red circle.\nWhat is the initial velocity and launch angle of this projectile?\nA) 10 m/s and 40°\nB) 10 m/s and 50°\nC) 10 m/s and 60°\nD) 11 m/s and 40°\nE) 11 m/s and 50°\nF) 11 m/s and 60°\nG) 12 m/s and 40°\nH) 12 m/s and 50°\nI) 12 m/s and 60°\nJ) Don’t know\n\nPage 6 af 21",
+    "key": [
+     "F"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 5,
+    "type": "multiple",
+    "cont": false,
+    "text": "A box is being pulled up a smooth inclined plane with a constant force, 𝑇𝑇\n�⃗\n.\nWhich of the displayed forces (A-G) should be included in a force diagram for the box?\nA) A\nB) B\nC) C\nD) D\nE) E\nF) F\nG) G\nH) Don’t know\n\n𝑇𝑇\n�⃗\n\nC\nE\nA\nG\nF\nD\nB\nPage 7 af 21",
+    "key": [
+     "B",
+     "D",
+     "G"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 6,
+    "type": "single",
+    "cont": false,
+    "text": "A ski jumper with a mass of 95.3 kg including skis and clothing starts their jump at rest from the\ntop of a ski jump hill and lands 130 meters below with a velocity of 28.0 m/s at impact. How much\nthermal energy, Ev has been generated by air resistance and sliding friction in the ski jumper's\nmovement up to the moment of impact? The acceleration due to gravity can be set to g=9.81 m/s2\non the ski jump hill.\nA) Ev = 37.4 kJ\nB) Ev = 54.6 kJ\nC) Ev = 84.2 kJ\nD) Ev = 98.7 kJ\nE) Ev = 121. kJ\nF) Ev = 159. kJ\nG) Ev = 178. kJ\nH) Don’t know\nPage 8 af 21",
+    "key": [
+     "C"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 7,
+    "type": "multiple",
+    "cont": false,
+    "text": "A bungee jumper is connected to a bridge by an elastic rope. The unstretched length of the rope is\n𝑙𝑙= 20 m. The jumper lets herself fall from the bridge and is in free fall until she has fallen a\ndistance 𝑙𝑙, after which the rope begins to stretch and slows the fall. Air resistance and friction can\nbe ignored.\nThe figure shows different energies as a function of the fallen distance 𝑥𝑥 from the bridge (positive\ndownward) from the start of the fall until the lowest point reached by the bungee jumper.\nWhich energies can the four curves (i), (ii), (iii), and (iv) represent?\nA) (i) represents gravitational potential energy\nB) (ii) represents gravitational potential energy\nC) (iii) represents gravitational potential energy\nD) (i) represents elastic potential energy\nE) (ii) represents elastic potential energy\nF) (iii) represents elastic potential energy\nG) (ii) represents kinetic energy\nH) (iii) represents kinetic energy\nI) (iv) represents kinetic energy\nJ) (ii) represents total mechanical energy.\nK) (iii) represents total mechanical energy.\nL) (iv) represents total mechanical energy.\nM) Don’t know.\n\nPage 9 af 21",
+    "key": [
+     "A",
+     "E",
+     "H",
+     "L"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 8,
+    "type": "single",
+    "cont": false,
+    "text": "A skier moves with constant velocity down a hill with a constant inclination of 21.3 degrees relative\nto the horizontal. The skier's mass including skis and other equipment is 100. kg. The kinematic\nfriction coefficient between snow and skis is 0.100. The acceleration due to gravity can be set to\ng=9.81 m/s2\n.\nWhat is the magnitude of the force Fl exerted by air resistance on the skier?\nA) Fl =113. N\nB) Fl =118. N\nC) Fl =258. N\nD) Fl =265. N\nE) Fl =334. N\nF) Fl =345. N\nG) Fl =701. N\nH) Fl =723. N\nI) Fl =883. N\nJ) Fl =903. N\nK) Don’t know\nPage 10 af 21",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 9,
+    "type": "single",
+    "cont": false,
+    "text": "Two identical boxes with mass 𝑀𝑀 = 10 kg are connected by massless and frictionless pulleys with\na rope, on which hangs a mass 𝑚𝑚 = 2.0 kg, as shown in the figure. The surface beneath the boxes is\nrough, with a kinetic friction coefficient 𝜇𝜇.\nThe boxes slide, and the mass moves downward at a constant velocity. What is the friction\ncoefficient 𝜇𝜇?\nA) 10\nB) 5.0\nC) 1.4\nD) 0.90\nE) 0.50\nF) 0.20\nG) 0.10\nH) Don’t know\n\nPage 11 af 21",
+    "key": [
+     "G"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 10,
+    "type": "single",
+    "cont": false,
+    "text": "A planetary scientist from DTU believes to have discovered a new planet in a distant planetary\nsystem. The planet has a mass 𝑚𝑚 = 5.97⋅ 1024 kg and is in a circular orbit around a star. The orbital\nperiod is 1039 days.\nThe star has a mass 𝑀𝑀 = 2.43⋅ 1029 kg.\nWhat is the distance from the planet to the star?\nA) 5.27⋅ 106 km\nB) 9.62⋅ 106 km\nC) 11.5⋅ 106 km\nD) 32.6⋅ 106 km\nE) 50.0⋅ 106 km\nF) 74.3⋅ 106 km\nG) 126⋅ 106 km\nH) 149⋅ 106 km\nI) 188⋅ 106 km\nJ) 275⋅ 106 km\nK) Don’t know\nPage 12 af 21",
+    "key": [
+     "H"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 11,
+    "type": "single",
+    "cont": false,
+    "text": "A block with mass 𝑚𝑚 = 1.00 kg hangs on a rope,\nwhich is connected over a massless, frictionless\npulley to the axis of a solid cylinder rolling on an\ninclined plane. The inclined plane forms an angle\n𝜃𝜃= 30° with the horizontal. The cylinder has the\nsame mass as the block and a radius 𝑟𝑟 = 8 cm.\nThe block is now released from rest. What is the\nspeed of the block when it has fallen a distance d=\n10 cm?\nA) 0.42 m\ns\nB) 0.57 m\ns\nC) 0.63 m\ns\nD) 0.68 m\ns\nE) 0.71 m\ns\nF) 0.77 m\ns\nG) 0.81 m\ns\nH) 1.26 m\ns\nI) Don’t know\n\nPage 13 af 21",
+    "key": [
+     "C"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 12,
+    "type": "single",
+    "cont": false,
+    "text": "A homogeneous disk with a moment of inertia, 𝐼𝐼1, is placed on a\nhorizontal, smooth surface. The disk rotates with an angular\nvelocity, 𝜔𝜔1.\nAnother disk with a moment of inertia, 𝐼𝐼2, which is not rotating, falls\nonto the first disk. After a short period of time, the two disks rotate\nwith the common angular velocity, 𝜔𝜔2 =\n3\n5\n𝜔𝜔1.\nWhat is the moment of inertia, 𝐼𝐼2?\nA) 𝐼𝐼2 =\n1\n2\n𝐼𝐼1\nB) 𝐼𝐼2 =\n1\n3\n𝐼𝐼1\nC) 𝐼𝐼2 =\n1\n4\n𝐼𝐼1\nD) 𝐼𝐼2 =\n2\n3\n𝐼𝐼1\nE) 𝐼𝐼2 =\n3\n4\n𝐼𝐼1\nF) 𝐼𝐼2 =\n2\n5\n𝐼𝐼1\nG) 𝐼𝐼2 =\n3\n5\n𝐼𝐼1\nH) 𝐼𝐼2 =\n4\n5\n𝐼𝐼1\nI) 𝐼𝐼2 =\n5\n3\n𝐼𝐼1\nJ) Don’t know\n\n𝐼𝐼1\n𝐼𝐼2\n𝜔𝜔1\nPage 14 af 21",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 13,
+    "type": "single",
+    "cont": false,
+    "text": "A water droplet weighing 8.0 mg falls from a cloud 1.0 km above and is slowed down by air\nfriction. We assume a constant air resistance affecting the raindrop of 1.4∙ 10−4 N.\nHow much does the raindrop warm up due to friction?\nA) 0.5 K\nB) 1.1 K\nC) 2.9 K\nD) 3.1 K\nE) 3.4 K\nF) 4.2 K\nG) 6.3 K\nH) 10.7 K\nI) Don’t know\nPage 15 af 21",
+    "key": [
+     "F"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 14,
+    "type": "single",
+    "cont": false,
+    "text": "A cylinder with a piston is filled with an ideal gas at 20°C. You now slowly push the piston in, so\nthe temperature of the gas does not change. In this process, 560 J of work is done on the gas.\nWhat is the change in entropy of the gas in this process?\nA) 1.91 J/K\nB) −1.91 J/K\nC) 8.6 J/K\nD) −8.6 J/K\nE) 9.9 J/K\nF) −9.9 J/K\nG) 28.0 J/K\nH) −28.0 J/K\nI) Don’t know\nPage 16 af 21",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 15,
+    "type": "multiple",
+    "cont": false,
+    "text": "A thermodynamic cycle proceeds as shown in the\ndiagram to the right. The gas is a monoatomic ideal\ngas with 1.3 mol. Process cd is adiabatic, and\nprocess da is isothermal.\nDuring which processes is heat added/removed?\nA) For ab is 𝑄𝑄 > 0.\nB) For ab is 𝑄𝑄 < 0.\nC) For bc is 𝑄𝑄 > 0.\nD) For bc is 𝑄𝑄 < 0.\nE) For cd is 𝑄𝑄 > 0.\nF) For cd is 𝑄𝑄 < 0.\nG) For da is 𝑄𝑄 > 0.\nH) For da is 𝑄𝑄 < 0.\nI) Don’t know\n\nPage 17 af 21",
+    "key": [
+     "B",
+     "C",
+     "H"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 16,
+    "type": "single",
+    "cont": true,
+    "text": "At point a, the volume is 𝑉𝑉𝑎𝑎 = 1.10 L and the temperature is 𝑇𝑇𝑎𝑎 = 77.0 ∘C. At point b, the temperature is\n𝑇𝑇𝑏𝑏 = 17.0 ∘C, and at point c, 𝑇𝑇𝑐𝑐 = 62.0 ∘C. What is the volume at point c?\nA) 1.38 L\nB) 1.27 L\nC) 3.95 L\nD) 4.01 L\nE) 5.17 L\nF) 6.45 L\nG) 7.30 L\nH) 8.16 L\nI) Don’t know\nPage 18 af 21",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 17,
+    "type": "single",
+    "cont": true,
+    "text": "What is the volume at point d?\nA) 1.16 L\nB) 2.27 L\nC) 1.19 L\nD) 2.36 L\nE) 0.92 L\nF) 1.14 L\nG) 2.54 L\nH) 1.23 L\nI) 3.41 L\nJ) Don’t know\nPage 19 af 21",
+    "key": [
+     "C"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 18,
+    "type": "multiple",
+    "cont": false,
+    "text": "Four equally large point charges are placed in\nthe corners of a square in the x-y plane, as\nshown in the figure to the right. The two red\npoint charges on the x-axis each have the\npositive charge q, and the two blue point\ncharges on the y-axis each have the negative\ncharge –q.\nThe zero value for the electrostatic potential\nenergy is chosen to be infinitely far away.\nWhich of the following statements are correct:\nA) The electric field is zero in the point (0,0)\nB) The electric field is zero for all points at the x-axis\nC) The electric field is zero for all points at the y-axis\nD) The net electrostatic force on charge 1 is directed parallel to the x-axis (towards the right)\nE) The net electrostatic force on charge 2 is directed parallel to the y-axis (straight up)\nF) The potential energy of the charge configuration is positive\nG) The potential energy of the charge configuration is zero\nH) Don’t know\n\nPage 20 af 21",
+    "key": [
+     "A",
+     "D"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 19,
+    "type": "single",
+    "cont": false,
+    "text": "In a square loop with side 𝑎𝑎 = 30.0 cm runs the current 𝑖𝑖 = 3.00 A.\nIn a long straight wire runs the current 𝐼𝐼 = 7.00 A.\nThe current loop is placed distance ℎ= 10.0 cm from the wire, as shown in the figure. The square\nloop is placed above the wire in the plane of the paper with two sides parallel to the wire and two\nsides perpendicular to the wire.\nWhat is the net force on the current loop?\nA) 1.26 ∙ 10−5 N, down\nB) 1.89∙ 10−6 N, down\nC) 3.15 ∙ 10−6 N, down\nD) 9.45 ∙ 10−6 N, down\nE) 1.26 ∙ 10−5 N, up\nF) 1.89∙ 10−6 N, up\nG) 3.15 ∙ 10−6 N, up\nH) 9.45 ∙ 10−6 N, up\nI) Don’t’ know\n\nPage 21 af 21",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 20,
+    "type": "single",
+    "cont": false,
+    "text": "A Chlor-ion (Cl-) moves with the speed\n𝑣𝑣 = 2.76 ∙ 104 m/s into an area of 5 cm × 10 cm\nwith a homogenous magnetic field of 1 T directed\nperpendicular to the area as shown in the figure (the\nmagnetic field points into the plane of the paper).\nThe Chlor-ion has the charge e = −1.602 ∙ 10−19 C\nand the mass 35 AMU. 1 AMU = 1.661 ∙ 10−27 kg.\nAt which point will the Chlor-ion leave the area\nagain?\nA) In point A\nB) In point B\nC) In point C\nD) In point D\nE) In point E\nF) In point F\nG) In point G\nH) In point H\nI) Don’t know",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": true
+   }
+  ]
+ },
+ {
+  "id": "2024-05",
+  "title": "May 2024",
+  "questions": [
+   {
+    "n": 1,
+    "type": "single",
+    "cont": false,
+    "text": "A stone is thrown vertically into the air from a height 1.60 ± 0.05 m above ground and with an\ninitial speed of 4.20 ± 0.05 m/s. The gravitational acceleration is 9.82 ± 0.01 m/s2\n. The\nuncertainties are independent.\nAt what time, 𝑡𝑡, does the rock hit the ground?\nA) 𝑡𝑡 = 1.14 ± 0.01 s\nB) 𝑡𝑡 = 0.73 ± 0.21 s\nC) 𝑡𝑡 = 0.66 ± 0.04 s\nD) 𝑡𝑡 = 1.063 ± 0.035 s\nE) 𝑡𝑡 = 1.2 ± 0.3 s\nF) 𝑡𝑡 =−0.286 ± 0.007 s\nG) 𝑡𝑡 = 1.06 ± 0.0.04 s\nH) 𝑡𝑡 = 0.94 ± 0.08 s\nI) 𝑡𝑡 = 1.141 ± 0.011 s\nJ) Do not know",
+    "key": [
+     "I"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 2,
+    "type": "multiple",
+    "cont": true,
+    "text": "Let 𝛿𝛿𝑡𝑡(ℎ) be the uncertainty contribution from the ℎ on 𝑡𝑡, i.e. 𝛿𝛿𝑡𝑡 = �𝛿𝛿𝑡𝑡(ℎ)2 + 𝛿𝛿𝑡𝑡(𝑣𝑣)2 + 𝛿𝛿𝑡𝑡(𝑔𝑔)2\n.\nHow do the uncertainty contributions from the terms 𝑣𝑣, ℎ and 𝑔𝑔 relate to each other?\nA) 𝛿𝛿𝑡𝑡(ℎ) > 𝛿𝛿𝑡𝑡(𝑣𝑣)\nB) 𝛿𝛿𝑡𝑡(ℎ) < 𝛿𝛿𝑡𝑡(𝑣𝑣)\nC) 𝛿𝛿𝑡𝑡(ℎ) > 𝛿𝛿𝑡𝑡(𝑔𝑔)\nD) 𝛿𝛿𝑡𝑡(ℎ) < 𝛿𝛿𝑡𝑡(𝑔𝑔)\nE) 𝛿𝛿𝑡𝑡(𝑣𝑣) > 𝛿𝛿𝑡𝑡(𝑔𝑔)\nF) 𝛿𝛿𝑡𝑡(𝑣𝑣) < 𝛿𝛿𝑡𝑡(𝑔𝑔)\nG) Do not know",
+    "key": [
+     "B",
+     "C",
+     "E"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 3,
+    "type": "single",
+    "cont": false,
+    "text": "The figure below shows the velocity of a body as a function of time. At time 𝑡𝑡 = 0 s the position of\nthe body is, 𝑥𝑥 = 10.0 m.\nWhat is the position, 𝑥𝑥, of the body at time 𝑡𝑡 = 10 s?\nA) 𝑥𝑥 = 30.0 m\nB) 𝑥𝑥 = 33.0 m\nC) 𝑥𝑥 = 38.0 m\nD) 𝑥𝑥 = 45.0 m\nE) 𝑥𝑥 = 47.0 m\nF) 𝑥𝑥 = 51.0 m\nG) 𝑥𝑥 = 58.0 m\nH) 𝑥𝑥 = 60.0 m\nI) 𝑥𝑥 = 68.0 m\nJ) Do not know",
+    "key": [
+     "I"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 4,
+    "type": "multiple",
+    "cont": false,
+    "text": "A car drives straight ahead on a horizontal road. A situation arises that makes the car accelerate.\nThe figure below shows the velocity and acceleration of the car.\nIn what situations does the car turn?\nA) A\nB) B\nC) C\nD) D\nE) E\nF) F\nG) Do not know\n\nA: 𝑣𝑣\n⃗\n𝑎𝑎\n⃗\n\nB: 𝑣𝑣\n⃗\n𝑎𝑎\n⃗\n\nD: 𝑣𝑣\n⃗\n𝑎𝑎\n⃗\n\nE: 𝑣𝑣\n⃗\n𝑎𝑎\n⃗\n\nC: 𝑣𝑣\n⃗\n𝑎𝑎\n⃗\n\nF: 𝑣𝑣\n⃗\n𝑎𝑎\n⃗",
+    "key": [
+     "C",
+     "D",
+     "E",
+     "F"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 5,
+    "type": "single",
+    "cont": false,
+    "text": "The figure below shows throws without air resistance. The initial speed is 10 m/s, 11 m/s or 12 m/s\nand the initial angles are 40°, 50° and 60°.\nThe point of impact of one of the throws is marked with a red circle.\nWhat is the initial speed and initial angle of this throw?\nA) 10 m/s and 40°\nB) 10 m/s and 50°\nC) 10 m/s and 60°\nD) 11 m/s and 40°\nE) 11 m/s and 50°\nF) 11 m/s and 60°\nG) 12 m/s and 40°\nH) 12 m/s and 50°\nI) 12 m/s and 60°\nJ) Do not know",
+    "key": [
+     "F"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 6,
+    "type": "multiple",
+    "cont": false,
+    "text": "In connection with an experiment, the model 𝑎𝑎 = 𝑓𝑓(𝑚𝑚, 𝑣𝑣, 𝐿𝐿, 𝑔𝑔, 𝐹𝐹) is examined, where 𝑎𝑎 is an\nacceleration, 𝑚𝑚 is a mass, 𝑣𝑣 is a velocity, 𝐿𝐿 is a length, 𝑔𝑔 is the gravitational acceleration, and 𝐹𝐹 is a\nforce.\nWhich of the following are natural scales for length (𝜆𝜆) and time (𝜏𝜏) in the model?\nA) 𝜆𝜆= 𝑣𝑣\nB) 𝜆𝜆= 𝐿𝐿\nC) 𝜆𝜆= 𝑣𝑣𝐿𝐿\nD) 𝜆𝜆=\n𝑣𝑣2\n𝑔𝑔\nE) 𝜏𝜏 =\n𝐿𝐿\n𝑔𝑔\nF) 𝜏𝜏 =\n𝐿𝐿\n𝑣𝑣\nG) 𝜏𝜏 =\n𝑣𝑣\n𝐿𝐿\nH) 𝜏𝜏 = �𝑚𝑚𝐿𝐿\n𝐹𝐹\nI) Do not know",
+    "key": [
+     "B",
+     "D",
+     "F",
+     "H"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 7,
+    "type": "multiple",
+    "cont": false,
+    "text": "A box is pulled up a smooth, inclined plane with a constant force, 𝑇𝑇\n�⃗\n.\nWhich of the forces shown (A-G) must be included in a force diagram for the box?\nA) A\nB) B\nC) C\nD) D\nE) E\nF) F\nG) G\nH) Do not know\n\n𝑇𝑇\n�⃗\n\nC\nE\nA\nG\nF\nD\nB",
+    "key": [
+     "B",
+     "D",
+     "G"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 8,
+    "type": "single",
+    "cont": false,
+    "text": "Three boxes are placed on top of each other. The middle box is pulled by a force, 𝑭𝑭\n��⃗\n, torwards right.\nThe contact surfaces between the three boxes and the substrate are rough. The three boxes\naccelerate to the right like a body, i.e. they do not move in relation to each other.\nHow many forces affect the top box?\nA) 𝑚𝑚1 affected by exactly one force\nB) 𝑚𝑚1 affected by exactly two forces\nC) 𝑚𝑚1 affected by exactly three forces\nD) 𝑚𝑚1 affected by exactly four forces\nE) 𝑚𝑚1 affected by exactly five forces\nF) 𝑚𝑚1 affected by exactly six forces\nG) Do not know\n\n𝑭𝑭\n��⃗\n\n𝑚𝑚1\n𝑚𝑚2\n𝑚𝑚3",
+    "key": [
+     "C"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 9,
+    "type": "single",
+    "cont": true,
+    "text": "How many forces affect the middle box?\nA) 𝑚𝑚2 affected by exactly one force\nB) 𝑚𝑚2 affected by exactly three forces\nC) 𝑚𝑚2 affected by exactly three forces\nD) 𝑚𝑚2 affected by exactly four forces\nE) 𝑚𝑚2 affected by exactly five forces\nF) 𝑚𝑚2 affected by exactly six forces\nG) Do not know",
+    "key": [
+     "F"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 10,
+    "type": "single",
+    "cont": true,
+    "text": "How many forces affect the bottom box?\nA) 𝑚𝑚3 affected by exactly one force\nB) 𝑚𝑚3 affected by exactly two forces\nC) 𝑚𝑚3 affected by exactly three forces\nD) 𝑚𝑚3 affected by exactly four forces\nE) 𝑚𝑚3 affected by exactly five forces\nF) 𝑚𝑚3 affected by exactly six forces\nG) Do not know",
+    "key": [
+     "E"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 11,
+    "type": "single",
+    "cont": false,
+    "text": "Two particles with identical masses, A and B, collide with each other at velocities as shown on the\nleft in the figure below. After the impact, particle A has the velocity as shown to the right in the\nfigure.\nBelow are a number of options for the speed of B after the impact.\nWhich figure shows the velocity of B after the impact?\nA) A\nB) B\nC) C\nD) D\nE) Do not know",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 12,
+    "type": "single",
+    "cont": false,
+    "text": "A box with mass m falls from a standstill and pulls a frictionless pulley which has a mass M that can\nis spun via a string. The string does not slip on the pulley. The positive direction of rotation for the\npulley is given in the figure.\nWhich of the curves below best describes the angular velocity of the pulley as a function of y, the\nvertical position of the box? Note that the y-axis is directed downwards.\nA) A\nB) B\nC) C\nD) D\nE) E\nF) Do not know\n\n𝑦𝑦 𝑦𝑦 𝑦𝑦\n𝜔𝜔 𝜔𝜔 𝜔𝜔\n\n𝜔𝜔 𝜔𝜔\n𝑦𝑦\n𝑦𝑦\nA B C\nD E\n\n𝑦𝑦\n𝑦𝑦= 0\n\n𝑚𝑚\n𝑀𝑀",
+    "key": [
+     "C"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 13,
+    "type": "single",
+    "cont": false,
+    "text": "A homogeneous disc with moments of inertia, 𝐼𝐼1, is located on a\nhorizontal smooth surface. The disk rotates at an angular speed, 𝜔𝜔1.\nAnother disc with moment of inertia, 𝐼𝐼2, that does not rotate, is carefully\nplaced on top of the first disc. After a short period of time, the two disks\nrotate at the common angular velocity, 𝜔𝜔2 =\n3\n5\n𝜔𝜔1.\nWhat is the moment of inertia, 𝐼𝐼2?\nA) 𝐼𝐼2 =\n1\n2\n𝐼𝐼1\nB) 𝐼𝐼2 =\n1\n3\n𝐼𝐼1\nC) 𝐼𝐼2 =\n1\n4\n𝐼𝐼1\nD) 𝐼𝐼2 =\n2\n3\n𝐼𝐼1\nE) 𝐼𝐼2 =\n3\n4\n𝐼𝐼1\nF) 𝐼𝐼2 =\n2\n5\n𝐼𝐼1\nG) 𝐼𝐼2 =\n3\n5\n𝐼𝐼1\nH) 𝐼𝐼2 =\n4\n5\n𝐼𝐼1\nI) 𝐼𝐼2 =\n5\n3\n𝐼𝐼1\nJ) Do not know\n\n𝐼𝐼1\n𝐼𝐼2\n𝜔𝜔1",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 14,
+    "type": "single",
+    "cont": false,
+    "text": "A ball with the mass 𝑚𝑚 = 50 kg is connected by a carbon fiber laminate with the length 𝑅𝑅 = 1.0 m\nand diameter 𝑑𝑑. The ball rotates in a horizontal plane with a constant speed, 𝑣𝑣 = 100 m s⁄. The\ncarbon fiber has a maximum stress factor of 𝜎𝜎𝑚𝑚𝑚𝑚𝑚𝑚 = 1600 MPa, if this is exceeded, the fiber will\nbreak. Stress is defined as force per area, 𝜎𝜎 = 𝐹𝐹/𝐴𝐴.\nWhat is the minimum diameter the fiber should have if it is not to break at this speed?\nA) 𝑑𝑑= 2.0 cm\nB) 𝑑𝑑= 1.0 cm\nC) 𝑑𝑑= 0.50 cm\nD) 𝑑𝑑= 2.0 mm\nE) 𝑑𝑑= 1.0 mm\nF) 𝑑𝑑= 0.5 mm\nG) Do not know\n\nm\n\nm\n\nR\n\nv",
+    "key": [
+     "A"
+    ],
+    "lang": false,
+    "figure": false
+   }
+  ]
+ },
+ {
+  "id": "2017-05",
+  "title": "May 2017",
+  "questions": [
+   {
+    "n": 1,
+    "type": "single",
+    "cont": false,
+    "text": "The top figure shows the velocity of an object as a function of time. The remaining four figures\nshow acceleration as a function of time. Which figure shows the acceleration of the object?\nA) Figure A\nB) Figure B\nC) Figure C\nD) Figure D\nE) None of the above\nF) Don’t know\n\nVelocity\nFigure A Figure B\nFigure C Figure D",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 2,
+    "type": "single",
+    "cont": false,
+    "text": "We consider a car driving along a straight track. The initial velocity of the car is 𝑣1 and its final\nvelocity is 𝑣2.\nUnder which circumstances is it true that the average velocity is equal to the average of the initial\nand final velocities, that is 1\n2 (𝑣1 + 𝑣2)?\nA) It is valid if the motion has constant acceleration.\nB) It is not valid for arbitrary motions, but it is valid for motion with constant acceleration as\nwell as for some motions with non-constant acceleration.\nC) It is valid for arbitrary motions.\nD) Don’t know",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 3,
+    "type": "single",
+    "cont": false,
+    "text": "You are an astronaut on an unknown planet. From the motion of your spacecraft around the planet\nyou have previously established that the mass of the planet is 1.07 ∙ 1024 kg.\nYou now wish to determine the radius of the planet. You lift a stone to a height of 1.80 m vertically\nabove the surface of the planet and let it drop. The stone impacts with the planet 0.87 s later.\nWhat is the radius of the planet?\nA) 𝑅 = 2.36 ∙ 106 m\nB) 𝑅 = 3.87 ∙ 106 m\nC) 𝑅 = 2.70 ∙ 106 m\nD) 𝑅 = 4.37 ∙ 106 m\nE) Don’t know",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 4,
+    "type": "single",
+    "cont": false,
+    "text": "A person pulls a row of boxes, each with a mass of 20 kg, along a horizontal surface. The kinematic\ncoefficient of friction between the boxes and the surface is 0.1. The boxes are connected with\nhorizontal strings. The person pulls the first box with a force of 105 N in a direction with an angle\nof 30 relative to the horizontal.\nWhat is the maximum number of boxes that the person can pull along the surface?\nA) 1 box\nB) 2 boxes\nC) 3 boxes\nD) 4 boxes\nE) 5 boxes\nF) 6 boxes\nG) Don’t know\n\n30°",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 5,
+    "type": "single",
+    "cont": false,
+    "text": "A person holds a string of 1.5 m connected with a mass of 100 g at the end. The person pulls the\nstring so the load performs a uniform horizontal circular motion. The speed of the mass is 5.5 m/s.\nThe magnitude of the string tension is 2.4 N.\nWhat is the magnitude of the angle between the string and vertical (angle A in the figure)?\nA) 25\nB) 54\nC) 66\nD) 85\nE) Don’t know",
+    "key": [
+     "C"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 6,
+    "type": "multiple",
+    "cont": false,
+    "text": "Two masses 𝑀 (small mass) and 2𝑀 (large mass) are at rest on a horizontal table with a smooth\nsurface. The two masses are connected by a compressed spring. The spring is now released and\ncause the two masses to accelerate.\nWhich of the following statements is/are correct?\nA) Both masses receive the same amount of momentum from the spring.\nB) The large mass receives a larger amount of momentum from the spring than the smaller\nmass.\nC) The smaller mass receives a larger amount of momentum from the spring than the larger\nmass.\nD) Both masses receive the same amount of kinetic energy from the spring.\nE) The smaller mass receives more kinetic energy from the spring than the larger mass.\nF) The larger mass receives more kinetic energy from the spring than the smaller mass.\nG) Don’t know",
+    "key": [
+     "A",
+     "E"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 7,
+    "type": "single",
+    "cont": false,
+    "text": "Two masses A and B are moving towards each other along a straight line on a flat frictionless table.\nBoth masses have the same speed u. Mass A is m and moves towards right (positive direction),\nwhile mass B is 4m and moves towards left. Placed on the front of each mass is a piece of clay,\nwhich ensures that when the masses collide it is a fully inelastic collision.\nIf the total kinetic energy before the collisions is Ki and the total kinetic energy after the collisions\nis Kf, what is Kf /Ki?\nA) 0\nB) 9\n25\nC) 1\nD) 1\n4\nE) 9\n10\nF) Don’t know",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 8,
+    "type": "single",
+    "cont": false,
+    "text": "A physical pendulum made of a vertical thin rod with mass 𝑚 and length 𝐿 and a horizontal thin\nrod also with mass 𝑚 and length 𝐿 is hanging from the point A as shown in the figure. The\npendulum performs oscillations with a small angle around the vertical.\nWhat is the moment of inertia of the physical pendulum with respect to the point 𝐴?\nA) 𝐼 =\n5\n12\n𝑚𝐿2\nB) 𝐼 =\n1\n6\n𝑚𝐿2\nC) 𝐼 =\n17\n12\n𝑚𝐿2\nD) 𝐼 =\n7\n6\n𝑚𝐿2\nE) Don’t know\n\nA\n𝐿\n\n𝑚\n𝑚\n\n𝐿",
+    "key": [
+     "C"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 9,
+    "type": "single",
+    "cont": true,
+    "text": "What is the period of the pendulum?\nA) 𝑇 = 2𝜋√ 1\n18\n𝐿\n𝑔\nB) 𝑇 = 2𝜋√17\n18\n𝐿\n𝑔\nC) 𝑇 = 2𝜋√17\n9\n𝐿\n𝑔\nD) 𝑇 = 2𝜋√1\n9\n𝐿\n𝑔\nE) Don’t know",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 10,
+    "type": "single",
+    "cont": false,
+    "text": "A homogeneous cylinder with mass 𝑚1 = 1000 kg and radius 𝑅 = 0.05 m hangs in a frictionless\nbearing through the central axis of the cylinder marked A (see the figure). The cylinder axis extends\nout of the paper. A bullet with mass 𝑚2 = 0.01 kg and horizontal velocity 𝑣\n⃗ is being shot into the\ncylinder and quickly drills into the edge of the cylinder as shown in the figure. Right after the\ncollision, which happens very fast, the angular velocity of the system cylinder+bullet is 𝜔0 =\n0.12 s−1\n, with rotation positive in the right hand direction. The bullet reaches a maximum height\nabove the starting position given by the angle 𝜃 (see the figure).\nWhat is the speed of the bullet just before it hits the cylinder?\nA) 𝑣 = 600 ms−1\nB) 𝑣 = 300 ms−1\nC) 𝑣 = 60 ms−1\nD) 𝑣 = 30 ms−1\nE) Don’t know\n\nR\n\nBefore collision\n𝑚1\n𝑚2, 𝑣\n⃗\n\nR\nRight after collision\n\n𝜔0\n\nA\n\nA\n\nR\n\nA\n\nAt maximum height\n\n𝜃",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 11,
+    "type": "single",
+    "cont": true,
+    "text": "What is the angle 𝜃, when the bullet reaches its maximum height?\nA) 123°\nB) 56.6°\nC) 147°\nD) 33.4°\nE) Don’t know",
+    "key": [
+     "C"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 12,
+    "type": "single",
+    "cont": true,
+    "text": "What is the angular acceleration, 𝛼max, when the bullet reaches its maximum height?\nA) 𝛼max = −\n𝑚2𝑔 sin 𝜃\n𝑅(1\n2\n𝑚1+𝑚2)\nB) 𝛼max = + 𝑚2𝑔 sin 𝜃\n𝑅(1\n2\n𝑚1+𝑚2)\nC) 𝛼max = −\n𝑚2𝑔 cos 𝜃\n𝑅(1\n2\n𝑚1+𝑚2)\nD) 𝛼max = + 𝑚2𝑔 cos 𝜃\n𝑅(1\n2\n𝑚1+𝑚2)\nE) 𝛼max = −\n2𝑚2𝑔 sin 𝜃\n𝑅𝑚1\nF) Don’t know",
+    "key": [
+     "A"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 13,
+    "type": "single",
+    "cont": false,
+    "text": "A metal rod with length 𝐿 = 𝐿1 + 𝐿2 and a cross section area 5 cm2 is composed of a piece of\ncopper with length 𝐿1 = 0.40 m and a piece of aluminum with length 𝐿2 = 0.50 m. The copper\nend is in thermal contact with liquid nitrogen, which has temperature 77 K (nitrogen’s boiling\npoint). The aluminum end is in air with temperature 25 ℃. Coefficient of heat conduction for\ncopper and aluminum are respectively 386 W/(K ⋅ m) and 220 W/(K ⋅ m). Heat transport to the\nsurroundings and heat radiation can be neglected. Heat of vaporization for nitrogen is 200 kJ/kg.\nHow much nitrogen will evaporate during 60 s due to heat conduction through the metal rod?\nA) 16 g\nB) 11 g\nC) 22 g\nD) 10 g\nE) Don’t know",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 14,
+    "type": "multiple",
+    "cont": false,
+    "text": "𝑛 mole of a diatomic ideal gas with pressure 𝑝1 and volume 𝑉1 is enclosed in a closed can. Now the\ngas goes through two processes. First the gas goes through an isobaric process where the volume is\ndoubled, and finally the gas goes through a process where the pressure depends linearly on the\nvolume. The final volume is 3𝑉1 and final pressure is 2𝑝1.\nWhich of the following statements is/are correct?\nA) During the two processes the gas performs the work 𝑊 =\n5\n2 𝑝1𝑉1.\nB) The temperature right after the isobaric process is 𝑇 = 2 𝑝1𝑉1\n𝑛𝑅.\nC) The temperature in the final state is 𝑇 = 3 𝑝1𝑉1\n𝑛𝑅.\nD) The temperature in the final state is 𝑇 = 6 𝑝1𝑉1\n𝑛𝑅.\nE) The temperature in the final state can not be calculated because the linear process is neither\nisotermic, isobaric, isochoric nor adiabatic.\nF) During the isobaric process the gas receives the heat 5\n2 𝑝1𝑉1.\nG) During the isobaric process the gas receives the heat 7\n2 𝑝1𝑉1.\nH) Heat is added to the gas in the linear process.\nI) Don’t know.\n\n𝑉\n2𝑉1\n𝑉1\n2𝑝1\n𝑝1\n𝑝\n3𝑉1",
+    "key": [
+     "A",
+     "B",
+     "D",
+     "G"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 15,
+    "type": "multiple",
+    "cont": false,
+    "text": "A heat enginge performs a cyclic process. The cyclic process contains two isochoric processes and\ntwo adiabatic processes. The figure below shows the cyclic process in a diagram that shows\ntemperature and entropy during the cyclic process.\nWhich of the following statements is/are correct?\nA) Process 𝑎 → 𝑏 is adiabatic.\nB) Process 𝑏 → 𝑐 is isochoric.\nC) Process 𝑐 → 𝑑 is isochoric.\nD) Process 𝑑 → 𝑎 is adiabatic.\nE) During the process 𝑎 → 𝑏 the volume is reduced.\nF) During the process 𝑏 → 𝑐 there is no heat exchange with the surroundings.\nG) During the process 𝑐 → 𝑑 the volume is reduced.\nH) During process 𝑑 → 𝑎 heat is delivered to the surroundings.\nI) Don’t know.",
+    "key": [
+     "A",
+     "B",
+     "E",
+     "H"
+    ],
+    "lang": false,
+    "figure": true
+   }
+  ]
+ },
+ {
+  "id": "2017-08",
+  "title": "August 2017",
+  "questions": [
+   {
+    "n": 1,
+    "type": "single",
+    "cont": false,
+    "text": "A car is traveling on a straight line. The car starts from rest and accelerates with constant\nacceleration a for a period of time. Next, the driver hits the brake and the car comes to a complete\nstop after braking. During braking, the magnitude of the constant acceleration is 2a. The whole\nmovement takes time T. How far has the car moved during the movement?\nA) 1\n2\n𝑎𝑎𝑇𝑇2\nB) 1\n3\n𝑎𝑎𝑇𝑇2\nC) 1\n4\n𝑎𝑎𝑇𝑇2\nD) 𝑎𝑎𝑇𝑇2\nE) 2𝑎𝑎𝑇𝑇2\nF) 3𝑎𝑎𝑇𝑇2\nG) 4𝑎𝑎𝑇𝑇2\nH) Don’t know",
+    "key": [
+     "B"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 2,
+    "type": "multiple",
+    "cont": false,
+    "text": "Two particles start in the same position at the same time and move along a straight line. The figure\nshows the position of the two particles as a function of time.\nWhich of the following statement(s) is/are correct?\nAt time 𝑡𝑡0:\nA) Both particles have the same speed.\nB) Both particles have the same velocity.\nC) Both particles have the same position.\nD) Both particles have traveled the same distance in the period from 0 to 𝑡𝑡0.\nE) Both particles have the same average velocity in the period from 0 to 𝑡𝑡0.\nF) Don’t know\nx\nt\n𝑡𝑡0\n0",
+    "key": [
+     "C",
+     "E"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 3,
+    "type": "single",
+    "cont": false,
+    "text": "A small projectile with a mass m is dropped from a plane flying at a horizontal velocity v. When the\nprojectile is dropped, the plane is at the height h above the ground. Ignore the air resistance.\nThe horizontal distance L from the point on the ground over which the projectile is dropped to the\npoint where the projectile hits the ground is given by\nA) 𝐿𝐿 =\n1\n2 𝑔𝑔𝑡𝑡2\nB) 𝐿𝐿 = 𝑣𝑣 �2ℎ\n𝑔𝑔 �2\nC) 𝐿𝐿 = 2𝑚𝑚𝑣𝑣�2ℎ\n𝑔𝑔\nD) 𝐿𝐿 = 𝑣𝑣�2ℎ\n𝑔𝑔\nE) Don’t know",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 4,
+    "type": "single",
+    "cont": false,
+    "text": "Two loads of different masses (M> m) are connected with a string that\nruns over a frictionless, massless pulley. When the system is released,\nthe loads will begin to accelerate. The system is shown in the figure to\nthe right.\nBelow are four different pairs of free-body diagrams for the two loads.\nWhich pair of free-body diagrams best corresponds to the situation\nrelating to the movement of the loads?\nA) A\nB) B\nC) C\nD) D\nE) Don’t know\n\nA\n\nD\n\nC\n\nB",
+    "key": [
+     "C"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 5,
+    "type": "single",
+    "cont": false,
+    "text": "A water barrel is filled with water from a drain pipe with a constant\nliquid flow rate of 3.2⋅ 10−4 m3/s. However, a small circular hole\nhas been created at the bottom of the container with a radius of 0.50\ncm, where the water flows out again, as shown in a). The water\nbarrel has a diameter that is much larger than the hole, so you can\nassume the velocity at the surface of the water to be 0.0 m / s. How\nhigh will the water level be at equilibrium?\nA) ℎ1 = 0.84 m\nB) ℎ1 = 1.1 m\nC) ℎ1 = 0.21 m\nD) ℎ1 = 0.0 m\nE) Don’t know",
+    "key": [
+     "A"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 6,
+    "type": "multiple",
+    "cont": false,
+    "text": "A small pearl with a mass m can slide around the bottom of a container with a horizontal, smooth\nbottom. The bottom of the container is circular with radius R. The container's sides lean outwards,\nas seen at the left below. The situation from the side is shown below to the right. The pearl is\npushed and it moves around in a horizontal, uniform circular motion. As the pearl is in contact with\nthe bottom, it is influenced by a normal force 𝑛𝑛1 and as it is in contact with the side of the container,\nit is influenced by a normal force 𝑛𝑛2.\nIt is assumed that the pearl moves around the container with a speed v.\nWhich of the following equation(s) is/are correct?\nA) 𝑛𝑛1 = 𝑚𝑚𝑔𝑔\nB) 𝑛𝑛2 = 𝑚𝑚\n𝑣𝑣2\n𝑅𝑅\nC) 𝑛𝑛1 + 𝑛𝑛2 sin 𝜃𝜃= 𝑚𝑚𝑔𝑔\nD) 𝑛𝑛1 + 𝑛𝑛2 cos 𝜃𝜃= 𝑚𝑚𝑔𝑔\nE) 𝑛𝑛2 + 𝑛𝑛1 sin 𝜃𝜃= 𝑚𝑚\n𝑣𝑣2\n𝑅𝑅\nF) 𝑛𝑛2 + 𝑛𝑛1 cos 𝜃𝜃= 𝑚𝑚\n𝑣𝑣2\n𝑅𝑅\nG) 𝑛𝑛2 cos 𝜃𝜃= 𝑚𝑚\n𝑣𝑣2\n𝑅𝑅\nH) 𝑛𝑛2 sin 𝜃𝜃= 𝑚𝑚\n𝑣𝑣2\n𝑅𝑅\nI) Don’t know\n\n𝜃𝜃",
+    "key": [
+     "C",
+     "G"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 7,
+    "type": "multiple",
+    "cont": false,
+    "text": "We consider two physical situations. In the first situation, we have a person starting from rest and\nthen starts to run horizontally on the ground. In the second situation, we have a person starting from\nrest and then starts to swim in the water. The person who runs is in contact with the ground and the\nswimmer is in contact with the water.\nWhich of the following statement(s) is/are correct?\nA) The runner and the ground receive the same magnitude momentum from their interaction.\nB) The runner receives a greater amount of momentum than the ground from their interaction.\nC) The ground receives a greater amount of momentum than the runner from their interaction.\nD) The swimmer and the water receive the same magnitude momentum from their interaction.\nE) The swimmer receives a greater amount of momentum than the water from their interaction.\nF) The water receives a greater amount of momentum than the swimmer from their interaction.\nG) The runner and the ground receive equal amounts of kinetic energy from their interaction.\nH) The runner receives more kinetic energy than the ground from their interaction.\nI) The ground receives more kinetic energy than the runner from their interaction.\nJ) The swimmer and the water receive equal amounts of kinetic energy from their interaction.\nK) The swimmer receives more kinetic energy than the water from their interaction.\nL) The water receives more kinetic energy than the swimmer from their interaction.\nM) Don’t know",
+    "key": [
+     "A",
+     "D",
+     "H",
+     "K"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 8,
+    "type": "single",
+    "cont": false,
+    "text": "Two blocks A and B move on a smooth table along a straight line towards each other. The blocks\nhave the same speed u. Block A has a mass m and moves to the right (positive direction), while\nblock B has the mass 4m and moves to the left. On the front of each block is a spring that ensures\nthat the blocks collide elastically.\nThe velocities of the blocks 𝑣𝑣A and 𝑣𝑣B after the impact is:\nA) 𝑣𝑣A =−\n11\n5\n𝑢𝑢 and 𝑣𝑣B =−\n1\n5\n𝑢𝑢\nB) 𝑣𝑣A = 0 and 𝑣𝑣B = 0\nC) 𝑣𝑣A =−\n23\n17\n𝑢𝑢 and 𝑣𝑣A =−\n7\n17\n𝑢𝑢\nD) 𝑣𝑣A =−𝑢𝑢 and 𝑣𝑣B = 𝑢𝑢\nE) Don’t know\n\n𝜃𝜃\n\n𝐿𝐿\n\n𝐿𝐿\n3\n\nO",
+    "key": [
+     "A"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 9,
+    "type": "single",
+    "cont": false,
+    "text": "In a simple model of a child on a swing, the swing\nconsists of two parallel bars of length L. The swing\nrotates smoothly about an axis O through the ends of\nthe rods. The child is sitting on a seat, whose mass can\nbe ignored, and one can also ignore the masses of the\nrods. The child has a mass M, and can be considered a\nhomogeneous rod of length 𝐿𝐿/3, located parallel to the\nrods of the swing and with one end of the seat (see\nfigure). The moment of inertia of the rod (child) with\nrespect to the axis of rotation is 𝐼𝐼0 =\n19\n27\n𝑀𝑀𝐿𝐿2\n.\nThe swing with the child is pulled away from the\nequilibrium position and released. As the swing is\nreleased, the center of gravity is at a location that is h\nhigher than the center of gravity would be when the\nswing is at its lowest point.\nWhat is the force on the bearing in point O when the swing with the child passes its lowest\nposition?\nA) 𝑀𝑀𝑔𝑔 �1 + 12ℎ\n5𝐿𝐿 �\nB) 𝑀𝑀𝑔𝑔 �1 + 2𝑔𝑔ℎ\n𝐿𝐿 �\nC) 𝑀𝑀𝑔𝑔\nD) 𝑀𝑀𝑔𝑔 �1 + 45\n19\nℎ\n𝐿𝐿�\nE) Don’t know",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 10,
+    "type": "single",
+    "cont": false,
+    "text": "A thin homogeneous stick with a mass m and the length L is attached onto a frictionless bearing at\npoint A. The stick is supported by a finger. The finger acts with a constant horizontal force 𝐹𝐹\n⃗\non the\nstick, which forms an angle θ with the vertical. See the figure.\nWhat is the magnitude of the force, F?\nA) 1\n2\n𝑚𝑚𝑔𝑔\nB) 𝑚𝑚𝑔𝑔 tan 𝜃𝜃\nC) 𝑚𝑚𝑔𝑔\nD) 1\n2\n𝑚𝑚𝑔𝑔 tan 𝜃𝜃\nE) Don’t know\n\nA\n\n𝐿𝐿\n𝑚𝑚\n\n𝜃𝜃",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 11,
+    "type": "single",
+    "cont": true,
+    "text": "The finger is now removed and the stick starts to swing. Which of the figures indicates the correct\npath of angular acceleration of the stick as a function of angle?\nA) Figure A\nB) Figure B\nC) Figure C\nD) Figure D\nE) None of these\nF) Don’t know",
+    "key": [
+     "A"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 12,
+    "type": "single",
+    "cont": false,
+    "text": "The pV-diagram shows a cyclic process for a monoatomic\nideal gas. The process consists of four sub-processes that\ntake place in the order indicated in the figure, starting at\nstate a. It is stated that the following applies to the\ntemperature: 𝑇𝑇b = 𝑇𝑇c and 𝑇𝑇d ≠ 𝑇𝑇a. No heat is exchanged\nwith the environment in the process 𝑑𝑑 → 𝑎𝑎.\nWhat is the correct order of the processes?\nA) Isobaric, isothermal, isochoric, adiabatic\nB) Isobaric, isothermal, isochoric, isothermal\nC) Isochoric, isothermal, isobaric, adiabatic\nD) Isobaric, adiabatic, isochoric, isothermal\nE) Don’t know",
+    "key": [
+     "A"
+    ],
+    "lang": false,
+    "figure": true
+   },
+   {
+    "n": 13,
+    "type": "single",
+    "cont": true,
+    "text": "The ideal gas contains 1.50 mol. If the temperature in state b is 120 ° C and the gas in state c has a\nvolume of 2.50 L, what is then the pressure in state c?\nA) 1.96∙ 106 Pa\nB) 0.599∙ 106 Pa\nC) 1960 Pa\nD) 598 Pa\nE) Don’t know",
+    "key": [
+     "A"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 14,
+    "type": "multiple",
+    "cont": true,
+    "text": "What process(es) add heat to the system?\nA) 𝑎𝑎 → 𝑏𝑏\nB) 𝑏𝑏 → 𝑐𝑐\nC) 𝑐𝑐 → 𝑑𝑑\nD) 𝑑𝑑 → 𝑎𝑎\nE) Don’t know",
+    "key": [
+     "A",
+     "B"
+    ],
+    "lang": false,
+    "figure": false
+   },
+   {
+    "n": 15,
+    "type": "single",
+    "cont": true,
+    "text": "The volume in state a is 1.0 L, and in state b it is 1.5 L. The cyclic process shown in the pV-\ndiagram operates between a minimum and a maximum temperature. How effective could an optimal\ntheoretical process be between these two temperatures?\nA) 0.33\nB) 0.46\nC) 0.72\nD) 0.64\nE) Don’t know",
+    "key": [
+     "D"
+    ],
+    "lang": false,
+    "figure": false
+   }
+  ]
+ }
+]
