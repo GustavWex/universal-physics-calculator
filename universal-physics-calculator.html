@@ -535,6 +535,9 @@ function cleanPaste(raw){
   /* exponents that lost their superscript: "5.97 ⋅1024", "149⋅ 106", "1.6 × 10-19", "2.0 ∙ 10−6" */
   s = s.replace(/(\d)\s*[⋅·∙×x*]\s*10\s*\^?\s*(-?[1-9]\d?)(?![\d.,])/g, "$1×10^$2");
   s = s.replace(/(\d\s*)(m\/s|m|cm|mm|km|kg\/m|g\/cm)([23])(?![\d.,\w])/g, function(m, n, u, e){ return n + u + (e === "2" ? "²" : "³"); });
+  /* typed exponents and two-word units: "m/s^2" -> m/s², "kg m^2" -> kg⋅m², "N s" -> N⋅s, "W/(m K)" -> W/(m⋅K) */
+  s = s.replace(/([A-Za-zΩ)])\^\(?(-?[1-3])\)?(?!\d|\.\d)/g, function(m, u, e){ return u + {"2":"²","3":"³","-1":"⁻¹","-2":"⁻²","-3":"⁻³","1":""}[e]; });
+  s = s.replace(/(\d\s*(?:kg|g|N|Ω|J|A|C|T|W|V|mol))[ \t]+(m²|m|s|K|kg)(?=[\s.,;?)]|$)/g, "$1⋅$2").replace(/\((m|kg|mol)[ \t]+(K|°C)\)/g, "($1⋅$2)");
   s = s.replace(/=\s*-\s*(?=\d)/g, "= -").replace(/=(?=\S)/g, "= ").replace(/(\S)=/g, "$1 =");
   /* both languages pasted: keep the English lines (a Danish-only paste is left as it is) */
   var lines = s.split("\n"), tag = lines.map(langOf);
@@ -896,11 +899,11 @@ function prettyEq(src, t, vals, unk){
 /* ---------- build a tool from its declarative spec ---------- */
 function TOOLDEF(spec){
   var t = {id:spec.id, tab:spec.tab, name:spec.name, lead:spec.lead || "", kw:spec.kw || "", da:spec.da || "",
-    hint:spec.hint || "", note:spec.note || null, picks:spec.picks || [], custom:false, filled:{}, prio:spec.prio || PRIO[spec.id] || 0};
+    hint:spec.hint || "", note:spec.note || null, picks:spec.picks || [], custom:false, filled:{}, prio:spec.prio || PRIO[spec.id] || 0, not:spec.not || null};
   t.vars = spec.v.map(function(a){
     var o = a[3] || {};
-    var v = {k:a[0], name:a[1], kind:a[2], d:o.d || autoDisp(a[0]), al:o.al || [], c:o.c, def:o.def,
-      pos:o.pos, pref:o.pref, u:o.u || KIND[a[2]][0], tip:o.tip || ""};
+    var v = {k:a[0], name:a[1], kind:a[2], d:o.d || autoDisp(a[0]), al:o.al || [], c:o.c, def:a[2] === "angle" && o.def !== undefined ? o.def * Math.PI / 180 : o.def,
+      pos:o.pos, pref:o.pref, out:o.out, u:o.u || KIND[a[2]][0], tip:o.tip || ""};
     if(!KIND[v.kind]) throw new Error("kind " + v.kind + " in " + spec.id);
     return v;
   });
@@ -1270,7 +1273,7 @@ TOOLDEF({id:"fn", tab:"force", name:"Newton's second law and weight",
 
 TOOLDEF({id:"fi", tab:"force", name:"Block on an incline with friction and an applied force",
   lead:"Positive is <b>up the slope</b>. F pulls at angle φ above the slope direction (φ = 0: along the slope; a horizontal push into the slope is φ = −θ). s = +1 if the block slides up, −1 if it slides down; friction always opposes the sliding. Horizontal floor: θ = 0. Constant speed: a = 0.",
-  v:[["m","Mass","mass"],["th","Slope angle","angle",{d:"θ",al:["theta","alpha"]}],["mu","Coefficient of friction","count",{d:"μ",al:["muk","mus"]}],
+  v:[["m","Mass (1 kg if not given: it cancels for a)","mass",{def:1}],["th","Slope angle","angle",{d:"θ",al:["theta","alpha"]}],["mu","Coefficient of friction","count",{d:"μ",al:["muk","mus"]}],
      ["F","Applied force","force",{def:0,al:["T","P","Fl","Fair","Fd"]}],["phi","Angle of F above the slope","angle",{def:0}],
      ["s","Sliding direction (+1 up, −1 down)","count",{def:1}],["a","Acceleration (up the slope +)","acc"],
      ["N","Normal force","force",{al:["n","FN"]}],["f","Friction force (size)","force",{al:["Ff","Fr"]}],G_VAR],
@@ -1397,20 +1400,21 @@ TOOLDEF({id:"ek", tab:"energy", name:"Kinetic, potential and spring energy",
 
 TOOLDEF({id:"ew", tab:"energy", name:"Work–energy theorem with non-conservative work (friction, wind, air drag)",
   lead:"W<sub>nc</sub> = ΔK + ΔU. Δh is the change in height (end minus start). W<sub>nc</sub> &gt; 0: something (a tailwind, a motor) added energy. Heat produced by friction and drag: E<sub>th</sub> = −W<sub>nc</sub>.",
-  v:[["m","Mass","mass"],["v1","Start speed","speed",{al:["v0","vi"]}],["v2","End speed","speed",{al:["v","vf"]}],
-     ["dh","Height change (end − start)","len",{d:"Δh",al:["h"]}],["Wnc","Non-conservative work","energy",{d:"W<sub>nc</sub>",al:["W"]}],
+  v:[["m","Mass (1 kg if not given: it cancels for speeds)","mass",{def:1}],["v1","Start speed","speed",{al:["v0","vi"]}],["v2","End speed","speed",{al:["v","vf"]}],
+     ["dh","Height change Δh = h₂ − h₁","len",{d:"Δh",al:["h"]}],
+     ["h1","Start height","len",{d:"h<sub>1</sub>"}],["h2","End height","len",{d:"h<sub>2</sub>"}],["Wnc","Non-conservative work","energy",{d:"W<sub>nc</sub>",al:["W"]}],
      ["Eth","Thermal energy produced","energy",{d:"E<sub>th</sub>",al:["Q","Ev"]}],G_VAR],
-  eq:["Wnc = 0.5*m*(v2^2 - v1^2) + m*g*dh","Eth = 0 - Wnc"],
-  kw:"work done by the wind, tailwind, headwind, work energy theorem, thermal energy generated, friction work, air resistance work, ski jumper, rolls up a hill, energy lost, energy conservation with friction, stops pedaling",
+  eq:["Wnc = 0.5*m*(v2^2 - v1^2) + m*g*dh","Eth = 0 - Wnc","dh = h2 - h1"],
+  kw:"speed at the bottom, frictionless slope, slides down a frictionless, descending a vertical height, roller coaster, ignoring friction, frictionless track, speed at a height, energy lost to air resistance, mechanical energy lost, work done by the wind, tailwind, headwind, work energy theorem, thermal energy generated, friction work, air resistance work, ski jumper, rolls up a hill, energy lost, energy conservation with friction, stops pedaling",
   da:"arbejde udført af vinden, medvind, modvind, arbejdssætningen, termisk energi, friktionsarbejde, luftmodstand, skihopper, ruller op ad en bakke, energitab, energibevarelse",
   hint:"W_nc = ΔK + ΔU"});
 
 TOOLDEF({id:"eW", tab:"energy", name:"Work by a constant force, and power",
   lead:"W = Fd cosθ, where θ is the angle between the force and the displacement. P = W/t = Fv cosθ.",
   v:[["W","Work","energy",{al:["A","E"]}],["F","Force","force"],["d","Displacement","len",{al:["s","x","L"]}],["th","Angle between F and d","angle",{d:"θ",def:0}],
-     ["t","Time","time"],["P","Power","power"],["v","Speed","speed"]],
-  eq:["W = F*d*cos(th)","P = W/t","P = F*v*cos(th)"],
-  kw:"work done by a force, work, power, force times distance, joule, watt, constant force, angle between force and displacement",
+     ["t","Time","time"],["P","Power","power"],["v","Speed","speed"],["m","Mass lifted at constant speed (F = mg)","mass"],G_VAR],
+  eq:["W = F*d*cos(th)","P = W/t","P = F*v*cos(th)","F = m*g"],
+  kw:"lifts, lifted at constant speed, motor lifts, crane, hoist, raises the load, elevator motor, work done by a force, work, power, force times distance, joule, watt, constant force, angle between force and displacement",
   da:"arbejde, effekt, kraft gange vej, konstant kraft, vinkel mellem kraft og flytning",
   hint:"W = Fd cosθ, P = W/t = Fv"});
 
@@ -1434,9 +1438,10 @@ TOOLDEF({id:"ef", tab:"energy", name:"Sliding to a stop with kinetic friction",
 
 TOOLDEF({id:"es", tab:"energy", name:"Spring launch (energy)",
   lead:"A spring compressed by x launches a mass to speed v (and height h if it climbs). Frictionless.",
-  v:[["k","Spring constant","spring"],["x","Compression","len"],["m","Mass","mass"],["v","Launch speed","speed"],["h","Height gained","len",{def:0}],G_VAR],
-  eq:["0.5*k*x^2 = 0.5*m*v^2 + m*g*h"],
-  kw:"spring launches, compressed spring, spring gun, released spring, how fast after the spring, spring energy into kinetic",
+  v:[["k","Spring constant","spring"],["x","Compression","len"],["m","Mass","mass"],["v","Launch speed","speed"],["h","Height gained","len",{def:0}],
+     ["H","Maximum height (straight up, all spring energy into height)","len",{al:["hmax"]}],G_VAR],
+  eq:["0.5*k*x^2 = 0.5*m*v^2 + m*g*h","0.5*k*x^2 = m*g*H"],
+  kw:"spring launches, launches the ball straight up, how high does the ball rise, compressed spring, spring gun, released spring, how fast after the spring, spring energy into kinetic",
   da:"fjeder skyder, sammenpresset fjeder, fjederkanon, frigives, fjederenergi",
   hint:"½kx² = ½mv² + mgh"});
 
@@ -1498,8 +1503,10 @@ TOOLDEF({id:"mp", tab:"mom", name:"Perfectly inelastic collision (stick together
   lead:"The bodies move together afterwards. Some kinetic energy always becomes heat.",
   v:[["m1","Mass 1","mass",{al:["m"]}],["v1","Velocity 1","speed",{al:["v"]}],["m2","Mass 2","mass",{al:["M"]}],["v2","Velocity 2","speed",{def:0}],
      ["u","Common velocity after","speed",{al:["V","vf"]}],["K0","Kinetic energy before","energy",{d:"K<sub>before</sub>"}],
-     ["K1","Kinetic energy after","energy",{d:"K<sub>after</sub>"}],["fl","Fraction of K lost","ratio",{d:"f<sub>lost</sub>"}]],
-  eq:["(m1 + m2)*u = m1*v1 + m2*v2","K0 = 0.5*m1*v1^2 + 0.5*m2*v2^2","K1 = 0.5*(m1 + m2)*u^2","fl = 1 - K1/K0"],
+     ["K1","Kinetic energy after","energy",{d:"K<sub>after</sub>"}],["fl","Fraction of K lost","ratio",{d:"f<sub>lost</sub>"}],
+     ["dK","Kinetic energy lost (becomes heat)","energy",{d:"ΔK<sub>lost</sub>"}]],
+  eq:["(m1 + m2)*u = m1*v1 + m2*v2","K0 = 0.5*m1*v1^2 + 0.5*m2*v2^2","K1 = 0.5*(m1 + m2)*u^2","fl = 1 - K1/K0","dK = K0 - K1"],
+  not:/(?<!in)(?<!in-)\belastic|elastisk(?<!uelastisk)/,
   kw:"stick together, perfectly inelastic, completely inelastic, docking, docks, clay, combined speed, move together, bullet embeds, fully inelastic",
   da:"hænger sammen, fuldstændig uelastisk, sammenkobling, docke, ler, fælles hastighed, bevæger sig sammen",
   hint:"(m₁ + m₂)u = m₁v₁ + m₂v₂"});
@@ -1509,7 +1516,7 @@ TOOLDEF({id:"me", tab:"mom", name:"Elastic collision in one dimension",
   v:[["m1","Mass 1","mass"],["v1","Velocity 1 before","speed"],["m2","Mass 2","mass"],["v2","Velocity 2 before","speed"],
      ["u1","Velocity 1 after","speed"],["u2","Velocity 2 after","speed"]],
   eq:["u1 = ((m1 - m2)*v1 + 2*m2*v2)/(m1 + m2)","u2 = ((m2 - m1)*v2 + 2*m1*v1)/(m1 + m2)","m1*v1 + m2*v2 = m1*u1 + m2*u2"],
-  nshow:2,
+  nshow:2, not:/inelastic|uelastisk|stick together|hænger sammen/,
   kw:"elastic collision, collide elastically, springs on the front, kinetic energy conserved, bounce off, billiard",
   da:"elastisk stød, støder elastisk, fjedre foran, kinetisk energi bevares, billard",
   hint:"momentum and kinetic energy both conserved"});
@@ -1584,16 +1591,18 @@ TOOLDEF({id:"rt", tab:"rot", name:"Torque and Newton's second law for rotation",
   v:[["tau","Torque","torque",{d:"τ",al:["M"]}],["r","Lever arm (distance to axis)","len",{al:["R","d","L"]}],["F","Force","force"],
      ["phi","Angle between r and F","angle",{d:"φ",def:90}],["I","Moment of inertia","inertia"],["al","Angular acceleration","angacc",{d:"α"}]],
   eq:["tau = r*F*sin(phi)","tau = I*al"],
-  kw:"torque, moment of force, lever arm, angular acceleration from torque, largest torque, pair of forces, kraftmoment",
+  kw:"torque, moment of force, lever arm, force applied to the rim, force applied perpendicular, angular acceleration of the wheel, angular acceleration from torque, largest torque, pair of forces, kraftmoment",
   da:"kraftmoment, moment, arm, vinkelacceleration, største kraftmoment, kraftpar",
   hint:"τ = rF sinφ = Iα"});
 
 TOOLDEF({id:"rk", tab:"rot", name:"Rotational energy, angular momentum and power",
   lead:"K = ½Iω², L = Iω, P = τω. A point mass moving past an axis has L = mvr⊥.",
+  picks:[{label:"Body (sets I = kMR²)", opts:SHAPES}],
   v:[["I","Moment of inertia","inertia"],["w","Angular speed","angvel"],["K","Rotational kinetic energy","energy",{al:["E","Krot"]}],
      ["L","Angular momentum","angmom"],["tau","Torque","torque",{d:"τ"}],["P","Power","power"],["m","Point mass","mass"],["v","Point mass speed","speed"],
-     ["rp","Perpendicular distance r⊥","len",{d:"r<sub>⊥</sub>"}],["Lp","Point mass angular momentum","angmom",{d:"L<sub>p</sub>"}]],
-  eq:["K = 0.5*I*w^2","L = I*w","P = tau*w","Lp = m*v*rp"],
+     ["rp","Perpendicular distance r⊥","len",{d:"r<sub>⊥</sub>"}],["Lp","Point mass angular momentum","angmom",{d:"L<sub>p</sub>"}],
+     ["M","Body mass (disk, sphere, rod...)","mass"],["R","Body radius (rod: length)","len"],["k","Shape factor in I = kMR²","count"]],
+  eq:["K = 0.5*I*w^2","L = I*w","P = tau*w","Lp = m*v*rp","I = k*M*R^2"],
   note:function(){ return ["For a moving particle |L| = m v r⊥, where r⊥ is the shortest distance from the origin to the line of the velocity. A particle moving straight at the origin has L = 0."]; },
   kw:"rotational kinetic energy, angular momentum, power from torque, flywheel energy, angular momentum of particles with respect to the origin",
   da:"rotationsenergi, impulsmoment, drejeimpuls, effekt, impulsmoment i forhold til origo",
@@ -1721,8 +1730,8 @@ TOOLDEF({id:"fl2", tab:"osc", name:"Buoyancy (Archimedes)",
   lead:"The buoyant force is the weight of the displaced fluid. A floating body has the fraction ρ<sub>body</sub>/ρ<sub>fluid</sub> submerged.",
   v:[["Fb","Buoyant force","force",{d:"F<sub>b</sub>"}],["rhof","Fluid density","dens",{d:"ρ<sub>f</sub>",def:1000}],["V","Submerged volume","vol"],
      ["rhob","Body density","dens",{d:"ρ<sub>b</sub>"}],["Vb","Body volume","vol"],["fs","Fraction submerged (floating)","ratio"],
-     ["Wa","Apparent weight (fully submerged)","force"],G_VAR],
-  eq:["Fb = rhof*g*V","fs = rhob/rhof","Wa = (rhob - rhof)*g*Vb"],
+     ["Wa","Apparent weight (fully submerged)","force"],["mb","Body mass","mass",{al:["m"]}],["Fbf","Buoyant force when fully submerged","force"],G_VAR],
+  eq:["Fb = rhof*g*V","fs = rhob/rhof","Wa = (rhob - rhof)*g*Vb","mb = rhob*Vb","Fbf = rhof*g*Vb"],
   kw:"buoyancy, buoyant force, archimedes, floats, submerged, fraction submerged, iceberg, apparent weight",
   da:"opdrift, archimedes, flyder, nedsænket, isbjerg, tilsyneladende vægt",
   hint:"F_b = ρ_f g V"});
@@ -1730,8 +1739,9 @@ TOOLDEF({id:"fl2", tab:"osc", name:"Buoyancy (Archimedes)",
 TOOLDEF({id:"fl3", tab:"osc", name:"Continuity and Bernoulli",
   lead:"A₁v₁ = A₂v₂ and p₁ + ½ρv₁² + ρgy₁ = p₂ + ½ρv₂² + ρgy₂.",
   v:[["A1","Area 1","area"],["v1","Speed 1","speed"],["A2","Area 2","area"],["v2","Speed 2","speed"],["p1","Pressure 1","pres"],["p2","Pressure 2","pres"],
+     ["d1","Diameter 1","len",{d:"d<sub>1</sub>"}],["d2","Diameter 2","len",{d:"d<sub>2</sub>"}],
      ["y1","Height 1","len",{def:0}],["y2","Height 2","len",{def:0}],["rho","Density","dens",{d:"ρ",def:1000}],["Q","Volume flow rate","flow"],G_VAR],
-  eq:["A1*v1 = A2*v2","Q = A1*v1","p1 + 0.5*rho*v1^2 + rho*g*y1 = p2 + 0.5*rho*v2^2 + rho*g*y2"],
+  eq:["A1*v1 = A2*v2","Q = A1*v1","A1 = pi*d1^2/4","A2 = pi*d2^2/4","p1 + 0.5*rho*v1^2 + rho*g*y1 = p2 + 0.5*rho*v2^2 + rho*g*y2"],
   kw:"bernoulli, continuity, pipe narrows, flow rate, volume flow, pressure in a pipe, venturi",
   da:"bernoulli, kontinuitet, rør bliver smallere, volumenstrøm, tryk i et rør",
   hint:"Av = const, p + ½ρv² + ρgy = const"});
@@ -1827,8 +1837,9 @@ TOOLDEF({id:"h1", tab:"heat", name:"Thermal expansion",
     ["Ethanol, β = 1100e-6",{al:null,beta:1100e-6}],["Mercury, β = 180e-6",{al:null,beta:180e-6}],["Gasoline, β = 950e-6",{al:null,beta:950e-6}]]}],
   v:[["al","Linear expansion coefficient","expan",{d:"α"}],["L0","Original length","len",{d:"L<sub>0</sub>"}],["dT","Temperature change","dT",{d:"ΔT"}],
      ["dL","Length change","len",{d:"ΔL"}],["beta","Volume expansion coefficient","expan",{d:"β"}],["V0","Original volume","vol",{d:"V<sub>0</sub>"}],
-     ["dV","Volume change","vol",{d:"ΔV"}],["Y","Young's modulus","stress"],["sigma","Thermal stress","stress",{d:"σ"}]],
-  eq:["dL = al*L0*dT","dV = beta*V0*dT","sigma = Y*al*dT"],
+     ["dV","Volume change","vol",{d:"ΔV"}],["Y","Young's modulus","stress"],["sigma","Thermal stress","stress",{d:"σ"}],
+     ["T1","Start temperature","T"],["T2","End temperature","T"]],
+  eq:["dL = al*L0*dT","dV = beta*V0*dT","sigma = Y*al*dT","dT = T2 - T1"],
   kw:"thermal expansion, expands, length change, linear expansion coefficient, volume expansion, bridge, rail, overflows, heated rod, thermal stress",
   da:"termisk udvidelse, udvider sig, længdeændring, længdeudvidelseskoefficient, rumfangsudvidelse, bro, skinne, løber over",
   hint:"ΔL = αLΔT, ΔV = βVΔT"});
@@ -1850,7 +1861,7 @@ TOOLDEF({id:"h3", tab:"heat", name:"Phase change (latent heat)",
     ["Aluminium melting, 380 kJ/kg",{L:380e3}],["Copper melting, 134 kJ/kg",{L:134e3}],["Mercury boiling, 272 kJ/kg",{L:272e3}]]}],
   v:[["Q","Heat","energy"],["m","Mass","mass"],["L","Latent heat","latent",{u:"kJ/kg"}]],
   eq:["Q = m*L"],
-  kw:"latent heat, melting, freezing, boiling, evaporation, condensation, heat of fusion, heat of vaporization, phase change, melts, plateau in the temperature curve",
+  kw:"melt, to melt, melt the ice, freeze, into steam, turn into steam, vaporize, boil away, latent heat, melting, freezing, boiling, evaporation, condensation, heat of fusion, heat of vaporization, phase change, melts, plateau in the temperature curve",
   da:"latent varme, smeltevarme, fordampningsvarme, smelter, fryser, koger, fordamper, kondenserer, faseovergang",
   hint:"Q = mL"});
 
@@ -1866,6 +1877,8 @@ TOOLDEF({id:"h4", tab:"heat", name:"Heating, boiling or freezing with a power so
   hint:"P·t·K = mcΔT + mL"});
 
 TOOLDEF({id:"h5", tab:"heat", name:"Mixing two bodies (calorimetry, no phase change)",
+  picks:[{label:"Body 1", group:"mat", opts:CSPEC.map(function(o){ return [o[0], o[1].c ? {c1:o[1].c} : {}]; })},
+         {label:"Body 2", group:"mat", opts:CSPEC.map(function(o){ return [o[0], o[1].c ? {c2:o[1].c} : {}]; })}],
   lead:"Heat lost by the hot body = heat gained by the cold one: m₁c₁(T<sub>f</sub> − T₁) + m₂c₂(T<sub>f</sub> − T₂) = 0. If ice melts, use Ice in water instead.",
   v:[["m1","Mass 1","mass"],["c1","Specific heat 1","cspec",{def:4186}],["T1","Temperature 1","T",{u:"°C"}],["m2","Mass 2","mass"],
      ["c2","Specific heat 2","cspec"],["T2","Temperature 2","T",{u:"°C"}],["Tf","Final temperature","T",{u:"°C"}]],
@@ -1881,8 +1894,8 @@ TOOLDEF({id:"h7", tab:"heat", name:"Heat conduction through one or two layers",
     ["Concrete, 0.84",{k1:0.84}],["Water, 0.6",{k1:0.6}],["Wood, 0.12",{k1:0.12}],["Wool, 0.04",{k1:0.04}],["Air, 0.023",{k1:0.023}]]}],
   v:[["k1","Conductivity 1","kcond"],["L1","Thickness 1","len"],["k2","Conductivity 2","kcond",{def:1}],["L2","Thickness 2","len",{def:0}],
      ["A","Area","area"],["d","Diameter (circular area)","len"],["Th","Hot side","T",{u:"°C"}],["Tc","Cold side","T",{u:"°C"}],
-     ["P","Heat flow","power",{al:["H","Q"]}],["Tj","Temperature at the joint","T",{u:"°C"}]],
-  eq:["P*(L1/k1 + L2/k2) = A*(Th - Tc)","A = pi*d^2/4","Tj = Th - P*L1/(k1*A)"],
+     ["P","Heat flow","power",{al:["H","Q"]}],["Tj","Temperature at the joint","T",{u:"°C"}],["dT","Temperature difference across","dT",{d:"ΔT"}]],
+  eq:["P*(L1/k1 + L2/k2) = A*dT","dT = Th - Tc","A = pi*d^2/4","Tj = Th - P*L1/(k1*A)"],
   kw:"heat conduction, thermal conductivity, heat transferred per second, through the bottom of the pot, hob, rod between, insulation, wall, layers, conduction",
   da:"varmeledning, varmeledningsevne, termisk ledningsevne, varme per sekund, gryde, kogeplade, isolering, væg, lag, stang",
   hint:"P = kAΔT/L"});
@@ -1935,10 +1948,10 @@ TOOLDEF({id:"gk", tab:"gas", name:"Kinetic theory: molecular speeds and internal
 TOOLDEF({id:"gv", tab:"gas", name:"Heat capacities of an ideal gas: Cv, Cp, γ",
   lead:"C<sub>V</sub> = (f/2)R, C<sub>p</sub> = C<sub>V</sub> + R, γ = C<sub>p</sub>/C<sub>V</sub>. Heat at constant volume nC<sub>V</sub>ΔT, at constant pressure nC<sub>p</sub>ΔT (= ΔH, the enthalpy change). ΔU = nC<sub>V</sub>ΔT always.",
   picks:FPICK,
-  v:[["f","Degrees of freedom","count"],["Cv","Molar heat capacity, const. V","cmol",{d:"C<sub>V</sub>"}],["Cp","Molar heat capacity, const. p","cmol",{d:"C<sub>p</sub>"}],
+  v:[["T1","Start temperature","T"],["T2","End temperature","T"],["f","Degrees of freedom","count"],["Cv","Molar heat capacity, const. V","cmol",{d:"C<sub>V</sub>"}],["Cp","Molar heat capacity, const. p","cmol",{d:"C<sub>p</sub>"}],
      ["ga","Adiabatic index","count",{d:"γ"}],["n","Amount","amount"],["dT","Temperature change","dT",{d:"ΔT"}],["QV","Heat at constant V","energy",{d:"Q<sub>V</sub>"}],
      ["Qp","Heat at constant p (= ΔH)","energy",{d:"Q<sub>p</sub>"}],["dU","Internal energy change","energy",{d:"ΔU"}]],
-  eq:["Cv = f/2*Rg","Cp = Cv + Rg","ga = Cp/Cv","QV = n*Cv*dT","Qp = n*Cp*dT","dU = n*Cv*dT"],
+  eq:["Cv = f/2*Rg","Cp = Cv + Rg","ga = Cp/Cv","QV = n*Cv*dT","Qp = n*Cp*dT","dU = n*Cv*dT","dT = T2 - T1"],
   kw:"heat capacity at constant volume, constant pressure, cv, cp, gamma, adiabatic index, enthalpy, molar heat capacity, monatomic, diatomic",
   da:"varmekapacitet ved konstant volumen, konstant tryk, gamma, adiabatkonstant, entalpi, molær varmekapacitet, enatomig, toatomig",
   hint:"C_V = (f/2)R, C_p = C_V + R"});
@@ -1958,7 +1971,7 @@ TOOLDEF({id:"giv", tab:"gas", name:"Isochoric process (constant volume)",
   picks:FPICK,
   v:[["n","Amount","amount"],["V","Volume","vol"],["p1","Start pressure","pres"],["p2","End pressure","pres"],["T1","Start temperature","T"],["T2","End temperature","T"],
      ["f","Degrees of freedom","count"],["Q","Heat added (= ΔU)","energy",{al:["dU"]}]],
-  eq:["p1*V = n*Rg*T1","p2*V = n*Rg*T2","Q = f/2*V*(p2 - p1)","Q = f/2*n*Rg*(T2 - T1)"],
+  eq:["p1*V = n*Rg*T1","p2*V = n*Rg*T2","Q = f/2*V*(p2 - p1)","Q = f/2*n*Rg*(T2 - T1)","p1*T2 = p2*T1"],
   kw:"isochoric, constant volume, rigid container, closed can heated, pressure rises with temperature",
   da:"isokor, konstant volumen, stiv beholder, lukket dåse opvarmes, trykket stiger",
   hint:"W = 0, Q = ΔU"});
@@ -1981,7 +1994,7 @@ TOOLDEF({id:"gad", tab:"gas", name:"Adiabatic process (no heat exchange)",
   eq:["ga = (f + 2)/f","T1*V1^(ga - 1) = T2*V2^(ga - 1)","p1*V1^ga = p2*V2^ga","T1^ga*p1^(1 - ga) = T2^ga*p2^(1 - ga)","p1*V1 = n*Rg*T1","p2*V2 = n*Rg*T2",
       "W = (p1*V1 - p2*V2)/(ga - 1)","W = f/2*n*Rg*(T1 - T2)","dU = 0 - W"],
   nshow:4,
-  kw:"adiabatic, no heat exchange, quickly compressed, ball deforms, new temperature inside, gamma 1.40, adiabatic expansion, isentropic",
+  kw:"adiabatic, adiabatically, compressed adiabatically, expands adiabatically, no heat exchange, quickly compressed, ball deforms, new temperature inside, gamma 1.40, adiabatic expansion, isentropic",
   da:"adiabatisk, ingen varmeudveksling, hurtigt komprimeret, bolden deformeres, ny temperatur, adiabatisk udvidelse, isentropisk",
   hint:"pV^γ = const, TV^(γ−1) = const"});
 
@@ -2001,8 +2014,9 @@ TOOLDEF({id:"ehe", tab:"eng", name:"Heat engine and Carnot efficiency",
   v:[["Qh","Heat from the hot reservoir","energy",{d:"Q<sub>h</sub>"}],["Qc","Heat to the cold reservoir","energy",{d:"Q<sub>c</sub>"}],["W","Work out","energy"],
      ["e","Efficiency","ratio",{al:["eta"]}],["Th","Hot temperature","T",{d:"T<sub>h</sub>"}],["Tc","Cold temperature","T",{d:"T<sub>c</sub>"}],
      ["eC","Carnot efficiency","ratio",{d:"e<sub>C</sub>"}],["rc","Fraction of Carnot","ratio",{d:"e/e<sub>C</sub>"}],
-     ["Ph","Heat input rate","power",{d:"P<sub>h</sub>"}],["Pw","Power out","power",{d:"P<sub>W</sub>",al:["P"]}],["t","Time","time"]],
-  eq:["W = Qh - Qc","e = W/Qh","eC = 1 - Tc/Th","rc = e/eC","e = Pw/Ph","W = Pw*t","Qh = Ph*t"],
+     ["Ph","Heat input rate","power",{d:"P<sub>h</sub>"}],["Pw","Power out","power",{d:"P<sub>W</sub>",al:["P"]}],["t","Time","time"],
+     ["Pc","Heat rejected per second (to the cold side)","power",{d:"P<sub>c</sub>"}]],
+  eq:["W = Qh - Qc","e = W/Qh","eC = 1 - Tc/Th","rc = e/eC","e = Pw/Ph","W = Pw*t","Qh = Ph*t","Ph = Pw + Pc"],
   note:function(V){ return V.e !== undefined && V.eC !== undefined && V.e > V.eC + 1e-9 ? ["<span class='warn'>e is above the Carnot limit: impossible (violates the second law).</span>"] : ["No engine between T<sub>h</sub> and T<sub>c</sub> can beat e<sub>C</sub>. A device with e = 1 (all heat to work) is impossible."]; },
   kw:"heat engine, efficiency, carnot, maximum efficiency, theoretical maximum efficiency, power plant, between two reservoirs, hot reservoir, cold reservoir, work output",
   da:"varmemaskine, virkningsgrad, carnot, maksimal virkningsgrad, teoretisk maksimal virkningsgrad, kraftværk, varmt reservoir, koldt reservoir",
@@ -2121,6 +2135,7 @@ TOOLDEF({id:"eLn", tab:"elec", name:"Line charge and charged sphere",
 
 TOOLDEF({id:"eU", tab:"elec", name:"Uniform field: force, acceleration and work",
   lead:"E = ΔV/d, F = qE, a = qE/m. Moving a charge from A to B against the field takes W = q(V<sub>B</sub> − V<sub>A</sub>). Positive charges are pushed toward lower potential.",
+  picks:[{label:"Particle", opts:PARTICLES}],
   v:[["E","Field","efield"],["dV","Potential difference","volt",{d:"ΔV",al:["V","U"]}],["d","Distance along the field","len"],["q","Charge","charge",{u:"µC"}],
      ["F","Force","force"],["m","Mass","mass"],["a","Acceleration","acc"],["W","Work to move the charge","energy"]],
   eq:["E = dV/d","F = q*E","F = m*a","W = q*dV"],
@@ -2212,6 +2227,15 @@ TOOLDEF({id:"cRR", tab:"circ", name:"Ratio of the resistances of two wires",
   kw:"ratio of the resistances, two conductors, same material, circular cross sections, compare resistance",
   da:"forholdet mellem modstandene, to ledere, samme materiale, cirkulært tværsnit",
   hint:"R ∝ L/d²"});
+
+TOOLDEF({id:"cSP", tab:"circ", name:"Resistors in series and in parallel (up to four)",
+  lead:"Series: R = R₁ + R₂ + R₃ + R₄. Parallel: 1/R = 1/R₁ + 1/R₂ + 1/R₃ + 1/R₄. Leave R₃ and R₄ at 0 when there are fewer resistors (0 means: not there). For a mixed network use the Network tool.",
+  v:[["R1","R₁","res"],["R2","R₂","res"],["R3","R₃ (0 = none)","res",{def:0}],["R4","R₄ (0 = none)","res",{def:0}],
+     ["Rs","Equivalent resistance in series","res",{d:"R<sub>series</sub>",out:1}],["Rp","Equivalent resistance in parallel","res",{d:"R<sub>parallel</sub>",out:1}]],
+  eq:["Rs = R1 + R2 + R3 + R4","Rp = 1/(1/R1 + 1/R2 + (R3 > 0 ? 1/R3 : 0) + (R4 > 0 ? 1/R4 : 0))"],
+  kw:"equivalent resistance, resistors in parallel, resistors in series, connected in parallel, connected in series, total resistance, replacement resistance",
+  da:"erstatningsmodstand, parallelforbundne modstande, serieforbundne modstande, forbundet parallelt, forbundet i serie, samlet modstand",
+  hint:"R = ΣRᵢ, 1/R = Σ1/Rᵢ"});
 
 TOOLDEF({id:"cO", tab:"circ", name:"Ohm's law and electric power",
   lead:"V = IR, P = VI = I²R = V²/R, energy E = Pt.",
@@ -3475,6 +3499,7 @@ function rankText(q, qty){
       s += Math.min(2, 0.35 * hit);
       if(hit === qty.filter(function(qq){ return !qq.bare; }).length && hit > 1) s += 0.5;
     }
+    if(e.t.not && e.t.not.test(qn)) s -= 8;
     if(s > 0) out.push({t:e.t, s:s + (e.t.prio || 0), why:why});
   });
   out.sort(function(a, b){ return b.s - a.s; });
@@ -3494,16 +3519,21 @@ function extractQty(text){
     if(ut && !plausibleUnit(ut)) ut = "";
     if(ut){ u = parseUnit(ut); alt = parseUnit(ut, true); if(ut === "C") alt = parseUnit("°C"); }
     if(ut && !u && !alt) ut = "";
+    if(!ut && !m[1]){ var nx = /^\s*(?:to|til|and|og)\s+-?\d+(?:[.,]\d+)?(?:\s*[x×*·⋅]\s*10\^?-?\d+)?\s*([^\s,;:!?]+)/.exec(s.slice(m.index + m[0].length - m[6].length - m[5].length)); if(nx){ var nu = nx[1].replace(/[.,;:)\]]+$/, ""); if(plausibleUnit(nu) && (parseUnit(nu) || parseUnit(nu, true))){ ut = nu; u = parseUnit(ut); alt = parseUnit(ut, true); } } }
     var after = (m[5] + m[6] + s.slice(m.index + m[0].length, m.index + m[0].length + 60));
     /* "8500 times the acceleration of gravity" */
     if(/^\s*(times|gange|x)\s+(the\s+)?(acceleration of gravity|acceleration due to gravity|gravitational acceleration|tyngdeaccelerationen|g\b)/i.test(after)){
       ut = "× g"; u = {f:K.g, d:D(1,0,-2), off:0};
     }
     var bare = !ut && !m[1];
-    var endU = m.index + m[0].length, mult = 1;
+    var po = s.lastIndexOf("(", st), label = "";
+    if(po > -1 && s.indexOf(")", po) > st - 1 && st - po < 120){ var lm = /^\(\s*([^:,()]{2,25}):/.exec(s.slice(po, st)); if(lm) label = " " + lm[1]; }
+    var endU = m.index + m[0].length, mult = 1, aft = ut ? (/[.?!]$/.test(m[6]) ? "" : s.slice(endU, endU + 22)) : s.slice(endU - m[6].length, endU + 22);
+    aft = aft.replace(/\d[\s\S]*$/, "").replace(/[.?!](\s[\s\S]*)?$/, "");
     var sent = s.slice(Math.max(0, st - 120), st).split(/[.!?]\s/).pop();
     var mm = /(\b\d+|\btwo|\bthree|\bfour|\bto|\btre|\bfire)\s+[A-Za-zæøå]+[^.]*\b(each|hver|hvert)\b/i.exec(sent);
     if(mm){ mult = {two:2,three:3,four:4,to:2,tre:3,fire:4}[mm[1].toLowerCase()] || parseInt(mm[1], 10) || 1; }
+    var single = v;
     if(mult > 1 && mult < 20) v *= mult; else mult = 1;
     var half = /halfway|half way|halvvejs|midway/i.test(sent) && u && dimEq(u.d, D(1));
     if(half){ v *= 0.5; }
@@ -3511,8 +3541,8 @@ function extractQty(text){
     var onGas = /(work|arbejde)[^.]{0,25}(done on|udført på|on the gas|på gassen)/i.test(s.slice(Math.max(0, st - 20), endU + 40));
     if(v === 0 && /surface|overflade|vandoverflade/i.test(s.slice(Math.max(0, st - 60), st))) continue;
     out.push({sym:m[1] || "", v:v, u:ut, p:u, p2:alt, txt:(m[1] ? m[1] + " = " : "") + m[2] + (m[4] || "") + (ut ? " " + ut : "") + (mult > 1 ? " × " + mult + " (each)" : "") + (half ? " × ½ (halfway)" : ""),
-      bare:bare, below:below, onGas:onGas, pos:st, ctx:normText(s.slice(Math.max(0, st - 80), st).replace(/^[\s\S]*\d/, "") + " " + s.slice(endU, endU + 22).replace(/\d[\s\S]*$/, "")),
-      near:normText(s.slice(Math.max(0, st - 28), st).replace(/^[\s\S]*\d/, "") + " " + s.slice(endU, endU + 16).replace(/\d[\s\S]*$/, ""))});
+      bare:bare, below:below, onGas:onGas, pos:st, single:mult > 1 ? single : undefined, pre:s.slice(Math.max(0, st - 12), st), ctx:normText(s.slice(Math.max(0, st - 80), st).replace(/^[\s\S]*\d/, "") + " " + aft + label),
+      near:normText(s.slice(Math.max(0, st - 28), st).replace(/^[\s\S]*\d/, "") + " " + aft.slice(0, 16))});
   }
   return out;
 }
@@ -3529,20 +3559,21 @@ function plausibleUnit(ut){
 }
 /* words in a box's name, and the words a question uses for them */
 var SYN = {diameter:"diameter diameteren across", thickness:"thickness thick tykkelse tykkelsen tyk base bottom", radius:"radius radiussen",
-  length:"length long længde længden lang", height:"height high højde højden høj above", distance:"distance afstand afstanden away far apart",
+  length:"length long længde længden lang", height:"height high højde højden høj", distance:"distance afstand afstanden away far apart",
   width:"width wide bredde", area:"area areal", depth:"depth deep dybde", mass:"mass masse weighs vejer heavy", speed:"speed velocity fart hastighed",
-  time:"time tid seconds long takes", temperature:"temperature temperatur", start:"start starts initial initially from fra begin before før first airport køledisken driving left",
-  end:"end ends final after efter later senere until second cabin flight right then afterwards", hot:"hot varm varme hob kogeplade warm high", cold:"cold kold kolde water vandet low cool",
+  time:"time tid seconds long takes", temperature:"temperature temperatur", start:"start starts initial initially from fra begin before før first airport køledisken driving left cliff tower roof bridge balcony",
+  end:"end ends final after efter later senere until second cabin flight right then afterwards when ground", hot:"hot varm varme hob kogeplade warm high", cold:"cold kold kolde water vandet low cool inside remove removes removed indefra fjerner", cop:"cop coefficient performance effektfaktor",
   pressure:"pressure tryk trykket", volume:"volume volumen rumfang", power:"power effekt delivers yder", charge:"charge ladning", current:"current strøm strømmen",
   resistance:"resistance modstand modstanden", force:"force kraft kraften thrust", heat:"heat varme", work:"work arbejde", energy:"energy energi",
   side:"side sidelængde", field:"field felt feltet", angle:"angle vinkel vinklen", efficiency:"efficiency virkningsgrad cop", spring:"spring fjeder",
   wire:"wire ledning ledningen conductor leder", loop:"loop sløjfe", turns:"turns vindinger windings", density:"density densitet massefylde",
-  water:"water vand vandet", ice:"ice is isen", fall:"falls fall falder drop", launch:"launch thrown shot kastes skydes", landing:"lands landing rammer",
-  plate:"plate plade sheet floor gulv", body:"body legeme", rod:"rod stang", string:"string snor rope",
+  water:"water vand vandet", ice:"ice is isen", fall:"falls fall falder drop", launch:"launch thrown shot kastes skydes kicked cliff tower building roof bridge balcony table off", maximum:"maximum max highest top rises rise", change:"change difference drops descends descending descend below lower vertical forskel ændring falder by raising raised rise rises increase increased", central:"central planet earth jorden moon månen sun solen star stjernen",
+  applied:"applied pulled pushed pulls pushes pull push pulling pushing trækker skubber", landing:"lands landing rammer",
+  plate:"plate plade sheet floor gulv", body:"body legeme disk disc wheel cylinder sphere rod ring flywheel hjul skive kugle stang", rod:"rod stang", string:"string snor rope",
   cooling:"cooling cools cool køler køle", electric:"electric uses consumes bruger electricity input", heating:"heating heats deliver delivers delivered varmer afgiver",
-  altitude:"altitude height højde højden above over", hole:"hole hul hullet", coefficient:"coefficient koefficient koefficienten", friction:"friction friktion friktionskoefficient"};
+  altitude:"altitude height højde højden above over surface overfladen", separation:"separation apart distance between afstand", hole:"hole hul hullet", coefficient:"coefficient koefficient koefficienten", friction:"friction friktion friktionskoefficient", emissivity:"emissivity emissivitet emission"};
 var STRONG = {diameter:1, thickness:1, radius:1, length:1, height:1, distance:1, width:1, area:1, depth:1, mass:1, temperature:1, pressure:1,
-  volume:1, angle:1, altitude:1, coefficient:1, friction:1, charge:1, current:1, resistance:1, power:1, turns:1, density:1};
+  volume:1, angle:1, altitude:1, separation:1, coefficient:1, friction:1, charge:1, current:1, resistance:1, power:1, turns:1, density:1};
 function nameWords(v){ return (v.name + " " + v.k).toLowerCase().split(/[^a-zæøå]+/).filter(function(w){ return w.length > 2 && !STOP[w]; }); }
 function ctxScore(v, ctx, common){
   var s = 0, ab = /\((A|B)\)/.exec(v.name);
@@ -3590,7 +3621,19 @@ function matchSym(t, sym, strict){
 }
 var PHRASES = [
   [/from rest|at rest|fra hvile|i hvile|stationary|står stille|released|slippes|dropped|lets go|starts from rest/, [["v0",0],["w0",0],["v1",0]], "notmom"],
-  [/comes? to (a )?(complete )?stop|to a standstill|standser|stops completely|holder stille|bremser op/, [["v",0],["v2",0]]],
+  [/comes? to (a )?(complete )?stop|to a standstill|standser|stops completely|holder stille|bremser op|\bto rest\b|(before|until) (it|they|he|she|the \w+) (stops|stop|comes to rest)|before stopping|til hvile|til standsning|\bstops in\b|\band stops\b/, [["v",0],["v2",0],["w",0]]],
+  [/gauge pressure|overtryk/, [["p0",0]]],
+  [/rests on (a|an|the) [^.]*(incline|slope|ramp|hill)|(is|remains|stays) at rest on|held in place|does not slide|doesn't slide|ligger stille på|glider ikke/, [["a",0]], "force"],
+  [/rests on (a|an|the) [^.]*(incline|slope|ramp|hill)|(is|remains|stays) at rest on|held in place|does not slide|doesn't slide|ligger stille på|glider ikke/, [["s",-1]], "force"],
+  [/\brigid\b|constant volume|fixed volume|fast volumen|konstant volumen|lukket beholder/, [["V1",1],["V2",1]], "#gc", "all"],
+  [/ignoring friction|neglect(ing)? friction|without friction|no friction|frictionless|friction can be (ignored|neglected)|se bort fra friktion|uden friktion|gnidningsfri/, [["Wnc",0]], "energy"],
+  [/(to )?half (of )?(its|the) (original |initial )?volume|volume is halved|halved in volume|halvdelen af (sit|dets|det) (oprindelige )?volumen|volumen halveres/, [["V1",1],["V2",0.5]], "", "all"],
+  [/(to )?twice (its|the) (original |initial )?volume|doubles? (its|the) volume|volume (is )?doubled|fordobler (sit|dets) volumen|dobbelt (så stort )?volumen/, [["V1",1],["V2",2]], "", "all"],
+  [/isotherm|isoterm|constant temperature|konstant temperatur/, [["T1",300],["T2",300]], "#esg", "all"],
+  [/isotherm|isoterm|constant temperature|konstant temperatur/, [["f",3]], "#esg"],
+  [/(to )?(a|one) third of (its|the) (original |initial )?volume|tredjedel af (sit|dets) volumen/, [["V1",1],["V2",1/3]], "", "all"],
+  [/horizontal (floor|surface|table|road|ground|track|ice)|level (floor|ground|road|surface)|vandret (gulv|underlag|bord|vej|flade|is)/, [["th",0]], "force"],
+  [/hits the ground|reaches the ground|to the ground|lands on the ground|rammer jorden|ground level/, [["h2",0]], "energy"],
   [/horizontally|vandret afsted|skydes vandret|kastes vandret|launched horizontally|horizontal velocity/, [["th",0]]],
   [/constant (velocity|speed)|konstant (hastighed|fart)|jævn fart/, [["a",0]]],
   [/down (a|the) (hill|slope|incline|ramp)|slides down|sliding down|glider ned|ned ad (bakken|skråplanet)|accelerates down/, [["s",-1]]],
@@ -3599,10 +3642,10 @@ var PHRASES = [
   [/monatomic|monoatomic|enatomig|en-atomig|\bhelium|\bargon/, [["f",3]], "gas"],
   [/polyatomic|flere-atomig|fleratomig/, [["f",6]], "gas"]
 ];
-var PICK_RX = [["Proton","\\bproton"],["Electron","\\belectron"],["Alpha","alpha|helium nucle|he2\\+"],["Deuteron","deuteron"],["Cl","chlor|\\bcl-|chloride|klor"],["Na","\\bna\\+|sodium|natrium"],
+var PICK_RX = [["Water,","\\bwater\\b|\\bvand(et)?\\b"],["Ice,","\\bice\\b|\\bisen\\b"],["Steam,","\\bsteam\\b|vanddamp"],["Proton","\\bproton"],["Electron","\\belectron"],["Alpha","alpha|helium nucle|he2\\+"],["Deuteron","deuteron"],["Cl","chlor|\\bcl-|chloride|klor"],["Na","\\bna\\+|sodium|natrium"],
   ["Earth","\\bearth\\b|jorden"],["Moon","\\bmoon|månen"],["Sun","\\bsun\\b|\\bsolen"],["Mars","\\bmars\\b"],["Jupiter","jupiter"],
   ["Point mass or thin ring","\\bring\\b|\\bhoop|point mass|punktmasse|bicycle wheel|cykelhjul"],["Solid disk","\\bdisk|\\bdisc|cylinder|skive|pulley|trisse|flywheel|svinghjul"],
-  ["Thin rod about its centre","\\brod\\b|stick|ruler|lineal|\\bstang|\\bbar\\b|\\bpind"],["Thin rod about one end","(\\brod\\b|stick|ruler|lineal|\\bstang|\\bbar\\b|\\bpind)[^.]*(one end|the end|its end|enden|ene ende)"],
+  ["Thin rod about its centre","\\brod\\b|stick|ruler|lineal|\\bstang|\\bbar\\b|\\bpind"],["Thin rod about one end","(\\brod\\b|stick|ruler|lineal|\\bstang|\\bbar\\b|\\bpind)(?:[^.]|\\.\\d)*(one end|the end|its end|enden|ene ende)"],
   ["Solid sphere","solid sphere|\\bball\\b|bowling|massiv kugle|\\bkugle\\b|\\bkuglen\\b"],["Thin spherical shell","spherical shell|hollow sphere|hul kugle|kugleskal"],["Hollow cylinder","hollow cylinder|thin-walled cylinder|\\bpipe\\b|\\btube\\b"],
   ["H₂,","\\bh2\\b|hydrogen|brint"],["He,","helium"],["N₂","nitrogen|kvælstof|\\bn2\\b"],["O₂","oxygen|\\bilt\\b|\\bo2\\b"],["Air","\\bair\\b|\\bluft"],["Ar,","argon"],["Ne,","\\bneon"],["CO₂","co2|carbon dioxide|kuldioxid"],
   ["Monatomic","monatomic|monoatomic|enatomig|helium|argon|\\bneon"],["Diatomic","diatomic|toatomig|\\bair\\b|\\bluft|\\bn2\\b|\\bo2\\b|\\bh2\\b|nitrogen|oxygen|hydrogen"],["Polyatomic","polyatomic|fleratomig|\\bco2"],
@@ -3620,15 +3663,31 @@ function autoPicks(t, tn){
       for(var r = 0; r < PICK_RX.length; r++){
         if(o[0].indexOf(PICK_RX[r][0]) !== 0) continue;
         var rx = new RegExp(PICK_RX[r][1], "i");
-        if(rx.test(tn) && PICK_RX[r][1].length > bl){ best = j; bl = PICK_RX[r][1].length; }
+        var mx = rx.exec(tn);
+        if(mx && mx[0].length > bl){ best = j; bl = mx[0].length; }
         break;
       }
     });
     if(best >= 0) out[i] = best;
   });
+  /* picks for body 1 and body 2: the materials in the order the question names them */
+  var grp = (t.picks || []).map(function(p, i){ return p.group ? i : -1; }).filter(function(i){ return i > -1; });
+  if(grp.length > 1){
+    var opts = t.picks[grp[0]].opts, found = [];
+    opts.forEach(function(o, j){
+      for(var r = 0; r < PICK_RX.length; r++){
+        if(o[0].indexOf(PICK_RX[r][0]) !== 0) continue;
+        var mm = new RegExp(PICK_RX[r][1], "i").exec(tn);
+        if(mm) found.push([mm.index, j]);
+        break;
+      }
+    });
+    found.sort(function(a, b){ return a[0] - b[0]; });
+    grp.forEach(function(pi, k){ if(found[k]) out[pi] = found[k][1]; else delete out[pi]; });
+  }
   return out;
 }
-function autoFill(t, qty, text){
+function autoFill(t, qty, text, want){
   var fills = {}, info = [], pickSet = {};
   var picks = autoPicks(t, normText(text));
   for(var pi in picks){ var set = t.picks[pi].opts[picks[pi]][1] || {}; for(var pk in set) pickSet[pk] = 1; }
@@ -3642,26 +3701,42 @@ function autoFill(t, qty, text){
     if(!ph[0].test(tn)) return;
     if(ph[2] === "gas" && t.tab !== "gas" && t.tab !== "eng") return;
     if(ph[2] === "notmom" && t.tab === "mom") return;
+    if((ph[2] === "force" || ph[2] === "energy") && t.tab !== ph[2]) return;
+    if(ph[2] && ph[2].charAt(0) === "#" && ph[2].slice(1).split(" ").indexOf(t.id) < 0) return;
+    if(ph[3] === "all"){ if(ph[1].every(function(kv){ return t.vmap[kv[0]] && !fills[kv[0]]; })) ph[1].forEach(function(kv){ fills[kv[0]] = {q:null, si:kv[1], phrase:true}; }); return; }
     for(var a = 0; a < ph[1].length; a++){ var kv = ph[1][a]; if(t.vmap[kv[0]]){ if(!fills[kv[0]]) fills[kv[0]] = {q:null, si:kv[1], phrase:true}; break; } }
   });
+  if(t.vmap.dSL && !fills.L && /water|ice|\bis\b|\bvand|steam|damp/.test(tn)){
+    var ph2 = /freez|\bfrys|solidif|størkn/.test(tn) ? [-334e3, 273.15] : /\bmelt|\bsmelt/.test(tn) ? [334e3, 273.15] : /condens|kondens/.test(tn) ? [-2256e3, 373.15] : /\bboil|evapor|vapori|\bkog|fordamp/.test(tn) ? [2256e3, 373.15] : null;
+    if(ph2){ fills.L = {q:null, si:ph2[0], phrase:true}; if(!fills.Tp) fills.Tp = {q:null, si:ph2[1], phrase:true}; }
+  }
   if(t.tab === "heat" && t.vmap.T2 && !fills.T2){
     if(/\bboil|\bkoge|\bkog\b|kogepunkt/.test(tn)) fills.T2 = {q:null, si:373.15, phrase:true};
     else if(/freez|\bfrys|\bfryse/.test(tn)){ fills.T2 = {q:null, si:273.15, phrase:true}; if(t.vmap.L && !fills.L) fills.L = {q:null, si:334e3, phrase:true}; }
   }
+  /* "two wires each carry 20 A": both bodies get 20 A when the tool has a pair */
+  qty.forEach(function(q){
+    if(q.single === undefined || q._used) return;
+    [["I1","I2"],["m1","m2"],["q1","q2"],["Q1","Q2"]].forEach(function(pr){
+      if(q._used || !t.vmap[pr[0]] || !t.vmap[pr[1]] || fills[pr[0]] || fills[pr[1]] || !qtyFits(q, t.vmap[pr[0]])) return;
+      var q1 = {}; for(var kq in q) q1[kq] = q[kq]; q1.v = q.single;
+      fills[pr[0]] = fills[pr[1]] = {q:q1, si:siOf(q1, t.vmap[pr[0]])}; q._used = true;
+    });
+  });
   var groups = {};
   qty.forEach(function(q, i){
     if(q._used) return;
     if(!q.u){
       /* a bare number goes to a dimensionless box only when the words around it name that box */
       var bc = t.vars.filter(function(v){ return !fills[v.k] && v.c === undefined && (v.kind === "count" || v.kind === "ratio") && !pickSet[v.k]; })
-        .map(function(v){ return [ctxScore(v, q.ctx || ""), v]; }).filter(function(x){ return x[0] >= 1; }).sort(function(a, b){ return b[0] - a[0]; });
+        .map(function(v){ return [ctxScore(v, q.ctx || "") + ctxScore(v, q.near || ""), v]; }).filter(function(x){ return x[0] >= 1; }).sort(function(a, b){ return b[0] - a[0]; });
       if(bc.length){ fills[bc[0][1].k] = {q:q, si:q.v}; info.push([i, bc[0][1].k]); } else info.push([i, null]);
       return;
     }
     if(q.v === 0 && dimEq(dimsOf(q), KDIM.time)){ info.push([i, null]); return; }   /* "at time t = 0" is a reference, not data */
     if(t.vmap.g && dimEq(dimsOf(q), KDIM.acc) && q.v > 9.7 && q.v < 9.9 && !fills.g){ fills.g = {q:q, si:siOf(q, t.vmap.g)}; info.push([i, "g"]); return; }
     var cands = t.vars.filter(function(v){ return !fills[v.k] && v.c === undefined && qtyFits(q, v); });
-    cands = cands.filter(function(v){ return v.def === undefined; }).concat(cands.filter(function(v){ return v.def !== undefined; }));
+    cands = cands.filter(function(v){ return v.def === undefined && !v.out; }).concat(cands.filter(function(v){ return v.def !== undefined && !v.out; }), cands.filter(function(v){ return v.out; }));
     if(!cands.length){ info.push([i, null]); return; }
     var key = cands.map(function(v){ return v.k; }).join(",");
     (groups[key] = groups[key] || {cands:cands, qs:[]}).qs.push(i);
@@ -3672,7 +3747,17 @@ function autoFill(t, qty, text){
     var pairs = [], common = null;
     free.forEach(function(v){ var ws = {}; nameWords(v).forEach(function(w){ ws[w] = 1; }); if(!common) common = ws; else for(var w in common) if(!ws[w]) delete common[w]; });
     if(free.length < 2) common = null;
-    left.forEach(function(i){ free.forEach(function(v){ var sc = ctxScore(v, qty[i].ctx || "", common) + ctxScore(v, qty[i].near || "", common); if(sc > 0) pairs.push([sc, i, v]); }); });
+    left.forEach(function(i){
+      var own = free.filter(function(v){ return KIND[v.kind].indexOf(qty[i].u) > -1; }).length;
+      var pre = qty[i].pre || "";
+      free.forEach(function(v){
+        var sc = ctxScore(v, qty[i].ctx || "", common) + ctxScore(v, qty[i].near || "", common);
+        if(/\b(to|til)\s*$/i.test(pre) && /\b(end|final|after)\b/i.test(v.name)) sc += 1.5;
+        if(/\b(from|fra)\s*$/i.test(pre) && /\b(start|initial|before)\b/i.test(v.name)) sc += 1.5;
+        if(own && own < free.length && KIND[v.kind].indexOf(qty[i].u) > -1) sc += 1.5;
+        if(sc > 0) pairs.push([sc, i, v]);
+      });
+    });
     pairs.sort(function(a, b){ return b[0] - a[0] || a[1] - b[1]; });
     pairs.forEach(function(pr){
       if(left.indexOf(pr[1]) < 0 || fills[pr[2].k]) return;
@@ -3693,9 +3778,29 @@ function autoFill(t, qty, text){
   }
   qty.forEach(function(q){ delete q._used; });
   for(var wk in fills){ var fw = fills[wk]; if(fw && fw.q && fw.q.onGas && /work by the gas/i.test(t.vmap[wk].name) && fw.si > 0){ fills[wk] = {q:{v:-fw.q.v, u:fw.q.u, p:fw.q.p, p2:fw.q.p2}, si:-fw.si}; } }
+  if(fills.dh && fills.dh.q && fills.dh.si > 0 && !fills.dh.q.below && /descend|dropping|drops|falls|falling|lower|ned\b|nedad/.test(fills.dh.q.ctx || "")) fills.dh.q = Object.assign({}, fills.dh.q, {below:true});
   if(fills.dh && fills.dh.q && fills.dh.q.below && fills.dh.si > 0){ fills.dh = {q:{v:-fills.dh.q.v, u:fills.dh.q.u, p:fills.dh.q.p, p2:fills.dh.q.p2}, si:-fills.dh.si}; }
+  /* "two 1000 kg spheres", "two identical charges of 3 µC": the second body gets the same value */
+  [["m1","m2"],["q1","q2"],["Q1","Q2"],["I1","I2"]].forEach(function(pr){
+    if(t.vmap[pr[0]] && t.vmap[pr[1]] && fills[pr[0]] && fills[pr[0]].q && !fills[pr[1]] && (/\b(two|to|both|begge)\s+(identical|equal|ens|ensartede|similar|ens)\b/i.test(text) || /\b(two|to|both|begge)\s+(\d|[a-zæøå]+\s+(each|of|på|hver))/i.test(text)) &&
+       qty.filter(function(q){ return q.u && fills[pr[0]].q.u && dimEq(dimsOf(q), dimsOf(fills[pr[0]].q)); }).length === 1) fills[pr[1]] = fills[pr[0]];
+  });
+  if(t.tab === "mom" && fills.m1 && fills.m2 && fills.m1.q && fills.m2.q){
+    ["v","u"].forEach(function(b){
+      [1, 2].forEach(function(i){
+        var k = b + i, o = b + (3 - i), f = fills[k];
+        if(!f || !f.q || f.q.sym || fills[o] || !t.vmap[o]) return;
+        var prev = null; qty.forEach(function(q){ if(dimEq(dimsOf(q) || [], KDIM.mass) && q.pos < f.q.pos && (!prev || q.pos > prev.pos)) prev = q; });
+        var owner = prev === fills.m1.q ? 1 : prev === fills.m2.q ? 2 : 0;
+        if(owner && owner !== i){ fills[o] = f; delete fills[k]; }
+      });
+    });
+  }
+  if(t.tab === "mom" && fills.v1 && fills.v2 && fills.v1.si > 0 && fills.v2.si > 0 && /straight back|\bback at|bounces? (back|off)|rebounds?|reverses|opposite direction|tilbage/i.test(text)){
+    fills.v2 = {q:{v:-fills.v2.q.v, u:fills.v2.q.u, p:fills.v2.q.p, p2:fills.v2.q.p2}, si:-fills.v2.si};
+  }
   /* the quantity the question asks for must stay empty, even if it has a default */
-  var ask = askedVar(t, text);
+  var ask = askedVar(t, text) || askedByWords(t, text, want, fills);
   if(ask){ if(fills[ask] && fills[ask].q) {} else fills[ask] = null; }
   return {fills:fills, info:info, ask:ask, picks:picks};
 }
@@ -3703,6 +3808,7 @@ function askedVar(t, text){
   var sents = mathToAscii(String(text)).split(/(?<=[.?!])\s+/), q = null;
   for(var i = sents.length - 1; i >= 0; i--){ if(/\b(what|how|which|find|determine|calculate|hvad|hvor|hvilke|hvilken|bestem|beregn|find)\b/i.test(sents[i])){ q = sents[i]; break; } }
   if(!q) return null;
+  q = q.replace(/-?\d+(?:[.,]\d+)?(?:\s*[x×*·⋅]\s*10\^?-?\d+)?\s*[°]?[^\s,;:!?]*/g, " ");
   var ids = q.match(/\b[A-Za-z][A-Za-z0-9_]{0,3}\b/g) || [], best = null;
   ids.forEach(function(id){
     if(best || id.length > 1 && /^[a-z]+$/.test(id) && !t.vmap[id]) return;
@@ -3711,6 +3817,33 @@ function askedVar(t, text){
     if(m) best = m.v.k;
   });
   return best;
+}
+/* no symbol in the question: use the unit of the answer options and the words of the question sentence */
+function askedByWords(t, text, want, fills){
+  var sents = mathToAscii(String(text)).split(/(?<=[.?!])\s+/), q = null;
+  for(var i = sents.length - 1; i >= 0; i--){ if(/\b(what|how|which|find|determine|calculate|hvad|hvor|hvilke|hvilken|bestem|beregn)\b/i.test(sents[i])){ q = sents[i]; break; } }
+  if(!q) return null;
+  var qn = normText(q).replace(/^[\s\S]*?\b(what|how|which|find|determine|calculate|hvad|hvor|hvilke|hvilken|bestem|beregn)\b/, "");
+  var cands = t.vars.filter(function(v){ return v.c === undefined && !fills[v.k] && (!want || qtyFits(want, v)); });
+  if(!cands.length) return null;
+  if(want && cands.length === 1) return cands[0].k;
+  var sc = cands.map(function(v){ return [ctxScore(v, qn), v]; }).sort(function(a, b){ return b[0] - a[0]; });
+  if(sc[0][0] >= 1 && (sc.length === 1 || sc[0][0] > sc[1][0])) return sc[0][1].k;
+  return null;
+}
+/* a tool that cannot produce the options' unit cannot answer the question: move it down */
+function wantFirst(hits, want){
+  if(!want) return hits;
+  var out = hits.map(function(h){ var ok = h.t.custom || h.t.vars.some(function(v){ return v.c === undefined && qtyFits(want, v); }); return {t:h.t, s:h.s + (ok ? 0 : -6), why:h.why}; });
+  out.sort(function(a, b){ return b.s - a.s; });
+  return out;
+}
+/* the quantity all answer options are given in (their first option with a unit), when they agree */
+function optWant(opts){
+  var qs = (opts || []).map(function(o){ return o.q; }).filter(function(q){ return q && q.u && !q.bare; });
+  if(qs.length < 2) return null;
+  var d0 = dimsOf(qs[0]);
+  return qs.every(function(q){ return dimEq(dimsOf(q), d0); }) ? qs[0] : null;
 }
 function fillsForOpen(t, fills){
   var o = {};
@@ -3779,14 +3912,18 @@ function optTol(raw, v){
   var half = s.indexOf(".") > -1 ? 0.5 * Math.pow(10, -dec) : 0.5 * Math.pow(10, /^0+$/.test(s) ? 0 : (/0+$/.exec(s) || [""])[0].length);
   return Math.max(0.012, 1.3 * half / Math.max(Math.abs(v), 1e-300));
 }
+/* the question asks for a size, so a negative computed value matches the positive option */
+var SIZE_RX = /magnitude|\bsize\b|størrelse|numerisk|decelerat|retardation|\blost\b|\bloses\b|\btabt|\bmistet|how much (heat|energy) is (given off|released|removed|rejected)|afgiver/i;
 function scoreOptions(opts, hits, qty, stem){
-  var cands = [], toolsUsed = [];
-  var gen = hits.filter(function(h){ return !h.t.custom; }).slice(0, 2), s1 = hits.length ? hits[0].s : 1;
+  var cands = [], toolsUsed = [], want = optWant(opts);
+  hits = wantFirst(hits, want);
+  var anyNeg = opts.some(function(o){ return o.q && o.q.v < 0; });
+  var gen = hits.filter(function(h){ return !h.t.custom; }).slice(0, 3), s1 = hits.length ? hits[0].s : 1;
   gen.forEach(function(h, n){
-    var t = h.t, af = autoFill(t, qty, stem), res;
+    var t = h.t, af = autoFill(t, qty, stem, want), res;
     try { res = propagate(t, knownFromFill(t, af)); } catch(err){ return; }
     var tw = (n === 0 ? 1 : 0.55) * Math.max(0.5, Math.min(1, 0.5 + (h.s - (hits[1] ? hits[1].s : 0)) / s1));
-    if(n > 0) tw = 0.55 * Math.min(1, h.s / s1);
+    if(n > 0) tw = (n === 1 ? 0.55 : 0.4) * Math.min(1, h.s / s1);
     toolsUsed.push(t);
     var ns = res.steps.length;
     res.steps.forEach(function(st, si){
@@ -3819,6 +3956,7 @@ function scoreOptions(opts, hits, qty, stem){
       var rel = Math.abs(ov - c.v) / Math.max(Math.abs(c.v), 1e-300), tol = optTol(q.raw || q.v, Math.max(Math.abs(num(q.raw || q.v) || q.v), Math.abs(c.v))), m = Math.exp(-0.5 * Math.pow(rel / tol, 2));
       var flip = Math.abs(ov + c.v) / Math.max(Math.abs(c.v), 1e-300);
       var note = "";
+      if(c.v < 0 && ov > 0 && (SIZE_RX.test(stem) || !anyNeg)){ var mA = Math.exp(-0.5 * Math.pow(flip / tol, 2)); if(mA > m){ m = mA; note = "size of a negative value"; flip = Infinity; } }
       if(c.v !== 0 && flip < tol * 2 && m < 0.1){ m = 0.2 * Math.exp(-0.5 * Math.pow(flip / tol, 2)); note = "opposite sign"; }
       var sc = m * c.w;
       if(!best || sc > best.sc) best = {sc:sc, c:c, rel:rel, note:note, m:m};
@@ -3850,7 +3988,7 @@ function runQuestion(){
   var full = $("qText").value, out = $("qOut");
   if(!full.trim()){ out.innerHTML = ""; return; }
   var sp = splitOptions(full), text = sp.stem;
-  var qty = extractQty(text), hits = rankText(text, qty).slice(0, 7);
+  var qty = extractQty(text), hits = wantFirst(rankText(text, qty), optWant(sp.opts)).slice(0, 7);
   Q_STATE = {hits:hits, qty:qty, text:text};
   if(!hits.length){ out.innerHTML = "<div class='hint'>No tool matched. Try other words, or the symbol solver below.</div>"; return; }
   var top = hits[0].s, html = "";

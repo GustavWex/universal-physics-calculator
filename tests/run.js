@@ -12,20 +12,7 @@ const verbose = process.argv.includes("-v");
 const dec25 = require("./dec2025.js");
 exams.filter(e => e.id === "2025-12").forEach(e => e.questions.forEach(q => { if(dec25[q.n]){ q.key = dec25[q.n]; q.type = q.type || "single"; } }));
 
-function predict(text, type){
-  const clean = app.cleanPaste ? app.cleanPaste(text) : text;
-  const sp = app.splitOptions(clean);
-  if(!sp.opts.length) return { why: "no options found" };
-  const qty = app.extractQty(sp.stem), hits = app.rankText(sp.stem, qty).slice(0, 7);
-  if(!hits.length) return { why: "no tool" };
-  const sc = app.scoreOptions(sp.opts, hits, qty, sp.stem).filter(r => r.conf !== null);
-  if(!sc.length) return { why: "options are not numbers", tool: hits[0].t.id };
-  const mx = Math.max(...sc.map(r => r.conf));
-  if(mx < 0.3) return { why: "no option matched (best " + Math.round(100 * mx) + " %)", tool: hits[0].t.id };
-  let pick = sc.filter(r => r.conf >= 0.3 && r.conf >= 0.6 * mx).map(r => r.o.label);
-  if(type === "single") pick = sc.filter(r => r.conf === mx).slice(0, 1).map(r => r.o.label);
-  return { pick, tool: hits[0].t.id, conf: mx };
-}
+const predict = (text, type) => require("./predict").predict(app, text, type);
 
 let tot = { n: 0, right: 0, part: 0, wrong: 0, none: 0 };
 for(const ex of exams){

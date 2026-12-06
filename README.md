@@ -1,7 +1,12 @@
-# PhysSolver: Universal Physics Calculator
+# Universal Physics Calculator
 
-Every calculation type from the DTU **10060 Fysik (Polyteknisk grundlag)** exams in one HTML file
-that works with the network switched off.
+**An offline calculator for DTU 10060 Fysik (Polyteknisk grundlag).**
+Every calculation type from the exams in one HTML file, showing the working for each answer
+rather than just the number. It runs in any browser with the network switched off.
+
+**[Open it in your browser](https://gustavwex.github.io/universal-physics-calculator/)**, or
+download [`universal-physics-calculator.html`](universal-physics-calculator.html) and
+double-click it.
 
 > A study aid. Not affiliated with or endorsed by DTU. Check every answer against your own working.
 
@@ -53,11 +58,12 @@ that works with the network switched off.
 | Gases | Ideal gas, combined gas law, kinetic theory, heat capacities, isobaric, isochoric, isothermal, adiabatic and straight-line processes, cyclic-process analyser, sign table |
 | Engines · Entropy | Heat engines and Carnot, refrigerators and heat pumps, engines in series, entropy of reservoirs, bodies, ideal gases and mixing, heat pump versus gas stove |
 | Electric | Coulomb, point-charge superposition, field and potential, sheets and plates, line and sphere, uniform fields, charged body with gravity, acceleration through ΔV, velocity selector, capacitor |
-| Circuits | Current and drift speed, resistance and resistivity, resistance ratios, Ohm's law and power, internal resistance, series/parallel networks |
+| Circuits | Current and drift speed, resistance and resistivity, resistance ratios, Ohm's law and power, internal resistance, resistors in series and parallel, mixed networks |
 | Magnetism | Charged particle in B, force on a wire, magnetic balance, torque on a loop, straight wire, parallel wires, superposition of wires, rectangular loop near a wire, circular loops, solenoid and toroid, right-hand rule |
 | Induction | Faraday with changing B, flux change, motional emf, generator, induced electric field, transformer and DC motor, Lenz's law |
 
-134 tools in all, tested against questions from the 2017, 2024, 2025 and 2026 exam sets.
+135 tools in all, tested against questions from the 2017, 2024, 2025 and 2026 exam sets and
+118 exam-style practice questions.
 
 ## How to use
 
@@ -85,6 +91,11 @@ question search and grades the letters it picks against the key; `-v` lists ever
 exam id (`2026-06`) runs one set. `node tests/figures.js` checks the graph reader on five figure
 questions, with the points read off each figure. Today: 29 right, 1 partly right, 2 wrong. The other 100 are left
 unanswered on purpose: they need a figure, are statement questions, or the tools do not reach them yet.
+
+`node tests/generated.js` runs 118 exam-style questions written for testing (not from a real
+exam), covering every tab: a first set of 76 and a second set of 42 written afterwards to check
+that fixes for the first set carry over. Each answer is computed in the file from the physics, and
+the options are the answer plus five typical slips (×2, ×½, ×√2, ÷√2, ×3). Today: all 118 right.
 
 `python3 tools/build_exams.py <exam folder> ./pdftext` (after `swiftc -O tools/pdftext.swift -o pdftext`) rebuilds `data/exams.json` from the PDFs, and
 `python3 tools/embed_exams.py` copies it into the HTML.
