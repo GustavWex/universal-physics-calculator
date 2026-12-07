@@ -1623,11 +1623,278 @@ B) 400 J
 C) 600 J
 D) 1000 J`, ["B"]],
 ];
-module.exports = { X, Y, Z, W, V, U, T7, S8, S9, B10, E11, F12, G13 };
+/* a fourteenth batch, written from a neutral prompt that says nothing about how this app works; run blind once (4 of 20) */
+const H14 = [
+  ["num", "single", `A ball is launched from level ground with an initial speed of 20.0 m/s at an angle of 30.0° above the horizontal. It lands at the same elevation from which it was launched. Neglect air resistance. What is the horizontal distance travelled by the ball? Take g = 9.82 m/s².
+A) 17.6 m
+B) 20.4 m
+C) 35.3 m
+D) 40.8 m
+E) 70.6 m`, ["C"]],
+  ["num", "single", `A 10.0 kg sled is pulled horizontally across a level surface by a constant horizontal force of 50.0 N. The coefficient of kinetic friction between the sled and the surface is 0.30. What is the sled's acceleration? Take g = 9.82 m/s².
+A) 2.05 m/s²
+B) 2.95 m/s²
+C) 4.70 m/s²
+D) 5.00 m/s²
+E) 7.95 m/s²`, ["A"]],
+  ["num", "single", `A motor raises a 15.0 kg crate vertically by 4.00 m, starting from rest and reaching a final speed of 3.00 m/s. Assuming no energy losses, how much work does the motor perform on the crate? Take g = 9.82 m/s².
+A) 67.5 J
+B) 589 J
+C) 657 J
+D) 724 J`, ["C"]],
+  ["num", "single", `Two pucks collide on a frictionless horizontal surface and stick together. The first puck has a mass of 0.240 kg and moves at 5.00 m/s to the right. The second puck has a mass of 0.360 kg and moves at 2.00 m/s to the left. What is the velocity of the combined pucks immediately after the collision? Take right as the positive direction.
+A) −0.80 m/s
+B) +0.80 m/s
+C) +1.33 m/s
+D) +2.00 m/s
+E) +3.20 m/s`, ["B"]],
+  ["num", "single", `A uniform solid cylinder rolls without slipping from rest down a ramp, losing a vertical height of 1.50 m. Its moment of inertia about its central axis is I = ½mR². What is the speed of its centre of mass at the bottom of the ramp? Take g = 9.82 m/s².
+A) 3.84 m/s
+B) 4.43 m/s
+C) 5.42 m/s
+D) 7.67 m/s`, ["B"]],
+  ["num", "single", `A 0.500 kg mass is attached to a horizontal spring with spring constant 200 N/m. The mass oscillates with an amplitude of 0.100 m. At a particular instant, its displacement from equilibrium is 0.0600 m. Assuming negligible damping, what is its speed at that instant?
+A) 0.800 m/s
+B) 1.20 m/s
+C) 1.60 m/s
+D) 2.00 m/s
+E) 2.33 m/s`, ["C"]],
+  ["num", "single", `A rectangular block is fully submerged in water. Its horizontal top and bottom faces each have an area of 0.0300 m² and are located at depths of 0.500 m and 0.600 m, respectively. The block has a mass of 2.00 kg. What is the net vertical force acting on the block, including its weight? Take the density of water to be 1.00 × 10³ kg/m³ and g = 9.82 m/s².
+A) 9.82 N upwards
+B) 19.6 N downwards
+C) 29.5 N upwards
+D) 39.3 N upwards`, ["A"]],
+  ["num", "single", `A satellite moves in a circular orbit around Earth at an altitude equal to Earth's radius above the surface. The radius of Earth is 6.37 × 10⁶ m, and the gravitational acceleration at Earth's surface is 9.82 m/s². What is the orbital speed of the satellite?
+A) 2.80 km/s
+B) 5.59 km/s
+C) 7.91 km/s
+D) 11.2 km/s`, ["B"]],
+  ["num", "single", `A 0.250 kg piece of aluminium at 180°C is placed in an insulated container containing 0.400 kg of water at 20.0°C. Assume no heat is exchanged with the surroundings. The specific heat capacities are 900 J/(kg·K) for aluminium and 4180 J/(kg·K) for water. What is the final equilibrium temperature?
+A) 20.0°C
+B) 39.0°C
+C) 48.3°C
+D) 61.6°C
+E) 80.0°C`, ["B"]],
+  ["num", "single", `An ideal gas consists of argon atoms at a temperature of 300 K. The molar mass of argon is 0.0400 kg/mol, and the universal gas constant is R = 8.314 J/(mol·K). What is the root-mean-square speed of the argon atoms?
+A) 250 m/s
+B) 353 m/s
+C) 398 m/s
+D) 433 m/s`, ["D"]],
+  ["num", "single", `A monatomic ideal gas expands at constant pressure of 200 kPa from an initial volume of 0.0200 m³ to a final volume of 0.0500 m³. What is the heat supplied to the gas during this process?
+A) 6.00 kJ
+B) 9.00 kJ
+C) 15.0 kJ
+D) 21.0 kJ
+E) 30.0 kJ`, ["C"]],
+  ["num", "single", `A heat engine absorbs 3.00 kJ of energy from a hot reservoir during each cycle and rejects 1.20 kJ to a cold reservoir. What is the thermal efficiency of the engine?
+A) 40.0%
+B) 60.0%
+C) 150%
+D) 250%`, ["B"]],
+  ["sym", "single", `A positive point charge +Q is fixed at the origin. The electric potential is defined to be zero at infinity, and k is Coulomb's constant. A positive test charge is moved from a distance r₁ to a distance r₂ from the source charge, where r₂ > r₁. Which expression gives the change in electric potential, ΔV = V(r₂) − V(r₁)?
+A) kQ(1/r₁ − 1/r₂)
+B) kQ(1/r₂ − 1/r₁)
+C) kQ/(r₁ + r₂)
+D) kQ(r₂ − r₁)
+E) kQ(1/r₁ + 1/r₂)`, ["B"]],
+  ["num", "single", `An initially uncharged 100 μF capacitor is connected in series with a 2.00 kΩ resistor to an ideal 12.0 V battery. How much charge is stored on the capacitor after 0.200 s?
+A) 442 μC
+B) 600 μC
+C) 759 μC
+D) 960 μC
+E) 1.20 mC`, ["C"]],
+  ["num", "single", `A straight wire segment of length 0.400 m carries a current of 3.00 A through a uniform magnetic field of magnitude 0.250 T. The angle between the current direction and the magnetic field is 60.0°. What is the magnitude of the magnetic force acting on the wire segment?
+A) 0.150 N
+B) 0.260 N
+C) 0.300 N
+D) 0.520 N`, ["B"]],
+  ["sym", "single", `A stationary coil has N turns, each with an area A. A uniform magnetic field perpendicular to the plane of the coil changes linearly from an initial value Bᵢ to a final value Bf over a time interval Δt. Which expression gives the magnitude of the average induced electromotive force in the coil?
+A) A|Bf − Bᵢ|/(NΔt)
+B) NA|Bf − Bᵢ|/Δt
+C) NA(Bf + Bᵢ)/Δt
+D) N|Bf − Bᵢ|/(AΔt)
+E) NAΔt/|Bf − Bᵢ|`, ["B"]],
+  ["stat", "single", `A crate rests on a horizontal floor. A person pushes it horizontally with a force F, but the crate remains stationary. The applied force is smaller than the maximum possible static friction force. Which statement correctly describes the friction force acting on the crate?
+A) Its magnitude must always equal μₛN, regardless of the applied force.
+B) Its magnitude is zero because the crate has zero velocity.
+C) Its magnitude adjusts to match the applied force, up to a maximum of μₛN, and it opposes the tendency for relative motion at the contact surface.
+D) It always points in the direction opposite to the crate's velocity.
+E) Its magnitude is independent of the normal force.`, ["C"]],
+  ["stat", "single", `A heat engine operates in a complete cycle. Which statement about the working substance and entropy is correct for a reversible cycle?
+A) The engine can convert all heat absorbed from a single reservoir into work, provided friction is eliminated.
+B) The entropy of the working substance must increase after every cycle.
+C) The working substance returns to its initial state, so its net entropy change over a complete cycle is zero.
+D) The entropy of the universe decreases during every reversible cycle.
+E) Heat spontaneously flows from a colder reservoir to a hotter reservoir without external work.`, ["C"]],
+  ["stat", "single", `A conducting loop is held stationary in a magnetic field. Which statement correctly describes when an electromotive force can be induced in the loop?
+A) An induced electromotive force must exist whenever the loop is inside a magnetic field.
+B) An induced electromotive force can occur only when the loop physically moves through the magnetic field.
+C) An induced electromotive force occurs when the magnetic flux through the loop changes, including when the magnetic field changes while the loop remains stationary.
+D) The induced electromotive force is proportional to the electrical resistance of the loop and vanishes if the resistance is zero.
+E) A changing magnetic flux cannot induce an electromotive force unless the loop itself is moving.`, ["C"]],
+  ["sym", "single", `An ideal gas containing n moles expands reversibly and isothermally at an absolute temperature T, from an initial volume Vᵢ to a final volume Vf. The universal gas constant is R. Which expression gives the work done by the gas during the expansion?
+A) nRT(Vf − Vᵢ)
+B) nRT ln(Vf/Vᵢ)
+C) nRT ln(Vᵢ/Vf)
+D) nR(Tf − Tᵢ)
+E) pᵢ(Vf − Vᵢ)`, ["B"]],
+];
+
+/* a fifteenth batch from the same neutral prompt, kept as pasted from a chat (line-break backslashes, LaTeX options); blind 2 of 20 as pasted, 7 of 20 once the paste was read */
+const I15 = [
+  ["num", "single", `An automated guided vehicle moves along a straight factory aisle at a constant speed of 8.00 m/s. When its stopping signal is activated, the control system takes 0.400 s before the brakes engage. The brakes then produce a constant deceleration of 2.50 m/s² until the vehicle stops. How far does the vehicle travel from the moment the signal is activated until it comes to rest?
+
+A) 3.20 m\\
+B) 12.8 m\\
+C) 16.0 m\\
+D) 28.8 m`, ["C"]],
+  ["num", "single", `A technician stands on a weighing scale inside an elevator. The technician has a mass of 72.0 kg, and the elevator accelerates vertically downwards at 1.20 m/s². What force does the scale exert on the technician? Take g = 9.82 m/s².
+
+A) 86.4 N\\
+B) 621 N\\
+C) 707 N\\
+D) 793 N`, ["B"]],
+  ["num", "single", `A roller-coaster car of mass 500 kg passes point A at a speed of 12.0 m/s. Point A is 18.0 m above the lowest point of the track. The car subsequently passes point B, which is 5.00 m above the lowest point. During the motion from A to B, friction and air resistance remove 20.0 kJ of mechanical energy. What is the car's speed at point B? Take g = 9.82 m/s².
+
+A) 12.0 m/s\\
+B) 16.1 m/s\\
+C) 17.9 m/s\\
+D) 20.0 m/s\\
+E) 21.9 m/s`, ["C"]],
+  ["num", "single", `A rubber ball of mass 0.150 kg travels horizontally towards a rigid wall at 18.0 m/s. It rebounds in the opposite direction at 14.0 m/s. The contact time between the ball and the wall is 0.0160 s. What is the magnitude of the average force exerted by the wall on the ball during the collision?
+
+A) 37.5 N\\
+B) 131 N\\
+C) 169 N\\
+D) 3.00 × 10² N`, ["D"]],
+  ["num", "single", `A flywheel has a moment of inertia of 0.800 kg·m² and initially rotates at rest. A motor applies a constant torque of 3.00 N·m, while friction produces an opposing torque of 0.600 N·m. How many radians does the flywheel rotate through during the first 4.00 s?
+
+A) 12.0 rad\\
+B) 24.0 rad\\
+C) 30.0 rad\\
+D) 48.0 rad`, ["B"]],
+  ["num", "single", `A simple pendulum makes 40 complete oscillations in 72.0 s. Assuming small oscillations, what is the length of the pendulum? Take g = 9.82 m/s².
+
+A) 0.201 m\\
+B) 0.403 m\\
+C) 0.806 m\\
+D) 1.61 m`, ["C"]],
+  ["num", "single", `A hydraulic lift consists of two connected pistons containing an incompressible fluid. The small piston has a diameter of 2.00 cm, while the large piston has a diameter of 20.0 cm. A mechanic applies a downward force of 150 N to the small piston. Assuming an ideal hydraulic system, what is the upward force exerted by the large piston?
+
+A) 0.150 kN\\
+B) 1.50 kN\\
+C) 15.0 kN\\
+D) 150 kN`, ["C"]],
+  ["num", "single", `A spherical asteroid has a mass of 8.00 × 10¹⁴ kg and a radius of 2.00 × 10⁴ m. A spacecraft is located at its surface. What minimum speed must the spacecraft have to escape the asteroid's gravitational field, assuming no further propulsion and negligible atmospheric resistance? Use G = 6.67 × 10⁻¹¹ N·m²/kg².
+
+A) 1.63 m/s\\
+B) 2.31 m/s\\
+C) 3.27 m/s\\
+D) 5.34 m/s`, ["B"]],
+  ["num", "single", `A 0.200 kg piece of ice initially at −10.0°C is heated until it has completely melted and reached a final temperature of 20.0°C. How much energy must be supplied? Assume no energy losses. The specific heat capacity of ice is 2100 J/(kg·K), the specific heat capacity of water is 4180 J/(kg·K), and the latent heat of fusion of ice is 334 kJ/kg.
+
+A) 4.20 kJ\\
+B) 66.8 kJ\\
+C) 71.0 kJ\\
+D) 87.7 kJ`, ["D"]],
+  ["num", "single", `A sealed chamber contains 2.00 × 10²⁵ molecules of an ideal gas in a volume of 0.500 m³. The gas is at a temperature of 300 K. Using the Boltzmann constant kB = 1.38 × 10⁻²³ J/K, what is the pressure inside the chamber?
+
+A) 55.2 kPa\\
+B) 82.8 kPa\\
+C) 166 kPa\\
+D) 331 kPa`, ["C"]],
+  ["num", "single", `A fixed amount of an ideal gas undergoes a reversible adiabatic compression. Its initial pressure is 100. kPa and its initial volume is 0.0200 m³. The gas is compressed until its volume is 0.0100 m³. The ratio of its heat capacities is γ = 1.40. What is its final pressure?
+
+A) 100. kPa\\
+B) 164 kPa\\
+C) 200. kPa\\
+D) 264 kPa\\
+E) 400. kPa`, ["D"]],
+  ["num", "single", `A 0.500 kg copper component is heated from 20.0°C to 80.0°C. Its specific heat capacity is constant at 385 J/(kg·K). Assuming the heating is carried out reversibly, what is the entropy change of the copper component? Use absolute temperatures in the entropy calculation.
+
+A) 18.0 J/K\\
+B) 32.7 J/K\\
+C) 35.9 J/K\\
+D) 39.4 J/K\\
+E) 77.0 J/K`, ["C"]],
+  ["num", "single", `An electron initially at rest is accelerated through a potential difference of 150 V between two parallel conducting plates. Assume that all the electrical potential energy lost by the electron is converted into kinetic energy. What is its final speed? The magnitude of the electron charge is 1.60 × 10⁻¹⁹ C, and its mass is 9.11 × 10⁻³¹ kg.
+
+A) 3.63 × 10⁶ m/s\\
+B) 5.13 × 10⁶ m/s\\
+C) 7.26 × 10⁶ m/s\\
+D) 1.03 × 10⁷ m/s\\
+E) 1.45 × 10⁷ m/s`, ["C"]],
+  ["num", "single", `A capacitor network consists of two capacitors, C₁ = 6.00 μF and C₂ = 3.00 μF, connected in series. This series combination is connected in parallel with a third capacitor, C₃ = 4.00 μF. The complete network is connected across an ideal 12.0 V battery. How much total energy is stored in the capacitor network when fully charged?
+
+A) 96.0 μJ\\
+B) 199 μJ\\
+C) 432 μJ\\
+D) 936 μJ`, ["C"]],
+  ["sym", "single", `A long, straight conductor carries a constant current I. A point is located at a perpendicular distance r from the conductor. The magnetic permeability of free space is μ₀. Which expression gives the magnitude of the magnetic field at that point?
+
+A) μ₀I/(4πr)\\
+B) μ₀I/(2πr)\\
+C) μ₀I/(2πr²)\\
+D) μ₀Ir/(2π)\\
+E) 2πr/(μ₀I)`, ["B"]],
+  ["sym", "single", `A straight conducting rod of length L moves with constant speed v along two conducting rails. The rod moves perpendicular to its length and to a uniform magnetic field of magnitude B, which is perpendicular to the plane containing the rod and its motion. Which expression gives the magnitude of the induced electromotive force across the rod?
+
+A) BL/v\\
+B) BLv\\
+C) Bv/L\\
+D) ½BLv\\
+E) BLv²`, ["B"]],
+  ["sym", "single", `A planet of negligible mass compared with its host star moves in a circular orbit of radius r around the star. The star has mass M, and G is the universal gravitational constant. Which expression gives the orbital period T of the planet?
+
+A) \\(2\\pi\\sqrt{\\frac{GM}{r^3}}\\)
+
+B) \\(\\sqrt{\\frac{r^3}{GM}}\\)
+
+C) \\(2\\pi\\sqrt{\\frac{r^3}{GM}}\\)
+
+D) \\(2\\pi\\sqrt{\\frac{r^3}{Gm}}\\), where m is the planet's mass
+
+E) \\(\\sqrt{\\frac{4\\pi^2GM}{r^3}}\\)`, ["C"]],
+  ["stat", "single", `A technician pushes horizontally against a rigid wall with a force of 150 N. The wall does not move. Which statement correctly describes the forces involved according to Newton's third law?
+
+A) The wall exerts no force on the technician because the wall does not move.
+
+B) The wall exerts a force smaller than 150 N on the technician because it remains stationary.
+
+C) The wall exerts a force of 150 N in the opposite direction on the technician. The two forces act on different objects and therefore do not cancel each other on either object.
+
+D) The wall exerts a force of 150 N in the same direction as the technician's push.
+
+E) The two forces cancel because they have equal magnitudes and opposite directions, so neither object experiences any force.`, ["C"]],
+  ["stat", "single", `Two different ideal gases, hydrogen and oxygen, are at the same absolute temperature. Which statement about their molecular motion is correct?
+
+A) Oxygen molecules have a greater average translational kinetic energy because they have greater mass.
+
+B) Both gases have the same average translational kinetic energy per molecule, but hydrogen molecules have a higher root-mean-square speed.
+
+C) Both gases have the same root-mean-square speed because they have the same temperature.
+
+D) Hydrogen molecules have a greater average translational kinetic energy because they move faster.
+
+E) The average translational kinetic energy per molecule is proportional to the molar mass of the gas.`, ["B"]],
+  ["stat", "single", `A thermally isolated system undergoes a spontaneous, irreversible process. Which statement correctly describes the change in the total entropy of the system?
+
+A) The total entropy must decrease because no heat enters the system.
+
+B) The total entropy must remain constant because the system is thermally isolated.
+
+C) The total entropy can increase or decrease depending on the amount of work performed.
+
+D) The total entropy must increase.
+
+E) The total entropy must become zero when the process is complete.`, ["D"]],
+];
+
+module.exports = { X, Y, Z, W, V, U, T7, S8, S9, B10, E11, F12, G13, H14, I15 };
 if(require.main === module){
-  const v = process.argv.includes("-v"), only = process.argv.find(a => a === "first" || a === "hold-out" || a === "third" || a === "fourth" || a === "fifth" || a === "sixth" || a === "seventh" || a === "eighth" || a === "ninth" || a === "tenth" || a === "eleventh" || a === "twelfth" || a === "thirteenth");
+  const v = process.argv.includes("-v"), only = process.argv.find(a => a === "first" || a === "hold-out" || a === "third" || a === "fourth" || a === "fifth" || a === "sixth" || a === "seventh" || a === "eighth" || a === "ninth" || a === "tenth" || a === "eleventh" || a === "twelfth" || a === "thirteenth" || a === "fourteenth" || a === "fifteenth");
   let wrong = 0, h = 0, n = 0;
-  for(const [set, name, key] of [[X, "Exam-style set", "first"], [Y, "Hold-out set", "hold-out"], [Z, "Third set", "third"], [W, "Fourth set", "fourth"], [V, "Fifth set", "fifth"], [U, "Sixth set", "sixth"], [T7, "Seventh set", "seventh"], [S8, "Eighth set", "eighth"], [S9, "Ninth set", "ninth"], [B10, "Tenth set", "tenth"], [E11, "Eleventh set", "eleventh"], [F12, "Twelfth set", "twelfth"], [G13, "Thirteenth set", "thirteenth"]]){
+  for(const [set, name, key] of [[X, "Exam-style set", "first"], [Y, "Hold-out set", "hold-out"], [Z, "Third set", "third"], [W, "Fourth set", "fourth"], [V, "Fifth set", "fifth"], [U, "Sixth set", "sixth"], [T7, "Seventh set", "seventh"], [S8, "Eighth set", "eighth"], [S9, "Ninth set", "ninth"], [B10, "Tenth set", "tenth"], [E11, "Eleventh set", "eleventh"], [F12, "Twelfth set", "twelfth"], [G13, "Thirteenth set", "thirteenth"], [H14, "Fourteenth set", "fourteenth"], [I15, "Fifteenth set", "fifteenth"]]){
     if(only && only !== key) continue;
     const r = run(v, set, name); wrong += r.wrong; h += r.handled; n += r.n;
   }
