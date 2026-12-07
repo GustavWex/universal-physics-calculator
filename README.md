@@ -17,6 +17,9 @@ double-click it.
   `280 km/h`, `0.13 mC`, `5.97 ⋅1024 kg`, `20.0 ℃`), places them in the right boxes using the words
   around each number, and solves. Phrases such as *from rest*, *slides down*, *boil*, *diatomic*,
   *2 engines, each …* and *halfway up* are understood.
+- **The numbers pick the formula, not the nouns.** A skier, a bike rider or a parcel give the same answer:
+  besides the words, each likely tool is tried with the numbers given, and the tools that can work out what
+  is asked from all of them rank higher.
 - **Options written with symbols.** `I = 2mg Bl`, `1/3 aT2`, `T = 2π√m k`: each option is read as a
   formula (the PDF loses the fraction bars, so `mg Bl` is read as mg/(Bl)) and checked by putting test
   numbers in for the symbols and solving the same situation with the tools. Natural-scale questions are
@@ -36,6 +39,11 @@ double-click it.
 - **Sketches the answer when the options are drawings.** For force diagrams on an incline, two loads over
   a pulley, a car's acceleration on a curve, whether a car turns, and the a(t) graph for F = k·t, the app
   draws what the right answer must look like from the text, to compare with the figure (`node tests/sketches.js`).
+- **Draws each option.** When the options are launches (speed and angle), gas processes, graph shapes in
+  words, vectors, or formulas in one variable whose shapes differ, each option gets its own small plot to
+  hold against the figure. Launches are drawn on one scale with where each lands and how high it goes;
+  type the landing point and top read off the figure and the best-fitting option is outlined
+  (`node tests/optionplots.js`).
 - **Danish or English.** Unit words such as `km/t`, `sekunder`, `grader`, `døgn` and `højdemeter` are
   read as units, and the Danish phrasing of the exam (til standsning, ned ad en bakke) is understood.
 - **Paste the answer options too.** `A) 0.75 m  B) 1.00 m …` (one per line or inline) are split off
@@ -87,7 +95,7 @@ double-click it.
 | Induction | Faraday with changing B, flux change, motional emf, generator, induced electric field, transformer and DC motor, Lenz's law |
 
 135 tools in all, tested against questions from the 2017, 2024, 2025 and 2026 exam sets and
-334 exam-style practice questions.
+404 exam-style practice questions.
 
 ## How to use
 
@@ -127,17 +135,25 @@ exam), covering every tab: a first set of 76 and a second set of 42 written afte
 that fixes for the first set carry over. Each answer is computed in the file from the physics, and
 the options are the answer plus five typical slips (×2, ×½, ×√2, ÷√2, ×3). Today: all 118 right.
 
-`node tests/exam_style.js` runs 216 more questions in the exam's own mix, in ten batches: numbers,
+`node tests/exam_style.js` runs 276 more questions in the exam's own mix, in thirteen batches: numbers,
 options with symbols, statements, several correct answers, Danish, uncertainties, and questions that
 need their figure (these count as handled when the app says so and does not guess). Each batch after
 the first was written after the earlier ones were tuned and run once blind, to see how the fixes carry
 over. Blind scores: 53 % (16 of 30), 80 % (16 of 20), 76 % (19 of 25), 40 % (8 of 20, symbol options
 only), 60 % (12 of 20, unusual wording and units) 75 % (15 of 20, mostly Danish, none wrong), 7 % (1 of 15, statement questions with several
-correct answers) 60 % (6 of 10, statements worded differently, 1 wrong) and 87 % (13 of 15, mixed, none wrong); each went to 100 % after fixing the general causes
+correct answers) 60 % (6 of 10, statements worded differently, 1 wrong), 87 % (13 of 15, mixed, none wrong) 83 % (20 of 24, mixed, 1 wrong) and 55 % (11 of 20, everyday bodies no tool names: a kayak, a drone, a diver, a phone charger; 2 wrong) and 88 % (14 of 16, magnetism, induction, gases, rotation, none wrong); each went to 100 % after fixing the general causes
 (a function name such as `sin θ` taking the symbol after it, `ΔT` and `current I` read as symbols,
 μ₀, ε₀ and R as constants, "each with charge Q", "a cart of mass 2m", numbers stated next to the
-symbols, "from V to 2V"). Today: all 216 handled, none wrong. Run one batch with `first`, `hold-out`,
-`third`, `fourth`, `fifth`, `sixth`, `seventh`, `eighth`, `ninth` or `tenth`.
+symbols, "from V to 2V", "resistances R and 2R", a bracket after a fraction bar). Today: all 276 handled, none wrong. Run one batch with `first`, `hold-out`,
+`third`, `fourth`, `fifth`, `sixth`, `seventh`, `eighth`, `ninth`, `tenth`, `eleventh`, `twelfth` or `thirteenth`.
+
+`node tests/paraphrase.js` checks that the answer does not hang on what the body is called. Every question
+answered right is asked again with its people, vehicles and objects swapped (a skier becomes a bike rider, a
+ball a parcel, a car a scooter): 192 of 192 stay right. Ten more questions about bodies no tool names (a drone,
+a dog, a trampoline jumper, a crane, two hockey players) went 6 of 10 blind and 10 of 10 after the fixes:
+the tools that can work out what is asked from every number given now rank higher, whatever the words,
+a tool that cannot work it out drops below one that can, and a tool whose boxes take every number given is
+tried even when no word in the question names it.
 
 `python3 tools/build_exams.py <exam folder> ./pdftext` (after `swiftc -O tools/pdftext.swift -o pdftext`) rebuilds `data/exams.json` from the PDFs, and
 `python3 tools/embed_exams.py` copies it into the HTML.

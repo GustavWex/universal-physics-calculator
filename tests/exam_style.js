@@ -1306,14 +1306,331 @@ function run(verbose, set, name){
   console.log(`${name}: ${handled} of ${set.length} handled (${Math.round(100 * handled / set.length)} %): ${right} answered right, ${handled - right} figure questions flagged, ${wrong} wrong.`);
   return { handled, n: set.length, wrong };
 }
-module.exports = { X, Y, Z, W, V, U, T7, S8, S9, B10 };
+/* an eleventh batch: mixed, written after the option plots; run blind once */
+const E11 = [
+  ["num", "single", `A 1200 kg car rounds a flat curve of radius 50 m at 15 m/s. What is the smallest coefficient of static friction that keeps it on the road?
+A) 0.23
+B) 0.31
+C) 0.46
+D) 0.61
+E) 0.92`, ["C"]],
+  ["num", "single", `A 2.0 kg box is pushed 3.0 m across a floor at constant speed. The coefficient of kinetic friction is 0.25. How much work does the pushing force do?
+A) 4.9 J
+B) 7.4 J
+C) 15 J
+D) 29 J
+E) 59 J`, ["C"]],
+  ["num", "single", `A 60 W light bulb is connected to 230 V. What is its resistance when lit?
+A) 3.8 Ω
+B) 0.26 kΩ
+C) 0.88 kΩ
+D) 1.8 kΩ
+E) 14 kΩ`, ["C"]],
+  ["num", "single", `Water flows at 2.0 m/s through a pipe with diameter 4.0 cm. The pipe narrows to a diameter of 2.0 cm. What is the speed of the water in the narrow part?
+A) 1.0 m/s
+B) 4.0 m/s
+C) 8.0 m/s
+D) 16 m/s`, ["C"]],
+  ["num", "single", `An ideal gas at 300 K and 1.0 atm is in a closed 10 L container. It is heated to 450 K. What is the new pressure?
+A) 0.67 atm
+B) 1.0 atm
+C) 1.5 atm
+D) 2.3 atm`, ["C"]],
+  ["num", "single", `How much heat is needed to warm 0.50 kg of water from 20 °C to 80 °C?
+A) 42 kJ
+B) 84 kJ
+C) 126 kJ
+D) 168 kJ
+E) 251 kJ`, ["C"]],
+  ["num", "single", `A satellite orbits the Earth in a circular orbit 400 km above the surface. The Earth's mass is 5.97×10^24 kg and its radius is 6.37×10^6 m. What is the period of the orbit?
+A) 46 min
+B) 92 min
+C) 120 min
+D) 1440 min`, ["B"]],
+  ["num", "single", `Two point charges of +3.0 µC and −3.0 µC are 0.20 m apart. What is the magnitude of the force between them?
+A) 0.40 N
+B) 2.0 N
+C) 4.0 N
+D) 20 N`, ["B"]],
+  ["num", "single", `A proton moves with speed 2.0×10^6 m/s perpendicular to a uniform magnetic field of 0.50 T. What is the radius of its circular path?
+A) 0.42 cm
+B) 2.1 cm
+C) 4.2 cm
+D) 8.4 cm`, ["C"]],
+  ["num", "single", `A spring with spring constant 400 N/m is compressed 10 cm and then launches a 0.20 kg ball along a frictionless horizontal surface. What is the speed of the ball?
+A) 2.2 m/s
+B) 4.5 m/s
+C) 6.3 m/s
+D) 20 m/s`, ["B"]],
+  ["num", "single", `A wheel starts from rest and reaches 120 rpm in 4.0 s with constant angular acceleration. What is the angular acceleration?
+A) 0.50 rad/s²
+B) 1.6 rad/s²
+C) 3.1 rad/s²
+D) 30 rad/s²`, ["C"]],
+  ["num", "single", `A solid disk with mass 4.0 kg and radius 0.30 m rotates about its axis at 10 rad/s. What is its rotational kinetic energy?
+A) 4.5 J
+B) 9.0 J
+C) 18 J
+D) 36 J`, ["B"]],
+  ["sym", "single", `A block of mass m slides from rest a distance d down a frictionless incline that makes the angle θ with the horizontal. What is its speed after the distance d?
+A) √(2gd)
+B) √(2gd sin θ)
+C) √(2gd cos θ)
+D) 2gd sin θ
+E) √(gd sin θ)`, ["B"]],
+  ["sym", "single", `A satellite of mass m moves in a circular orbit of radius r around a planet of mass M. What is the kinetic energy of the satellite?
+A) GMm/r
+B) GMm/(2r)
+C) GMm/r²
+D) 2GMm/r`, ["B"]],
+  ["sym", "single", `Two resistors with resistances R and 2R are connected in parallel to a battery with voltage V. What is the total current from the battery?
+A) V/(3R)
+B) 2V/(3R)
+C) 3V/(2R)
+D) 3V/R`, ["C"]],
+  ["stat", "multi", `An ideal gas is compressed slowly at constant temperature. Which statements are correct?
+A) The internal energy of the gas is unchanged.
+B) The gas gives off heat to the surroundings.
+C) The work done by the gas is positive.
+D) The pressure of the gas increases.
+E) The temperature of the gas increases.`, ["A", "B", "D"]],
+  ["stat", "single", `A ball is thrown straight up. Ignore air resistance. Which is correct at the highest point?
+A) Both the velocity and the acceleration are zero.
+B) The velocity is zero and the acceleration is g downward.
+C) The velocity is zero and the acceleration is zero.
+D) The velocity has its largest value.`, ["B"]],
+  ["da", "single", `En bil med massen 900 kg kører med 72 km/t. Hvad er bilens kinetiske energi?
+A) 18 kJ
+B) 90 kJ
+C) 180 kJ
+D) 2.3 MJ`, ["C"]],
+  ["unc", "single", `The length of a pendulum is measured to L = 1.20 ± 0.01 m and its period to T = 2.20 ± 0.02 s. The acceleration of gravity is found from g = 4π²L/T². What is g with its uncertainty?
+A) g = 9.79 ± 0.20 m/s²
+B) g = 9.79 ± 0.10 m/s²
+C) g = 9.79 ± 0.28 m/s²
+D) g = 9.79 ± 0.03 m/s²`, ["A"]],
+  ["fig", "single", `The graph shows the force on a car during a collision as a function of time. What is the impulse on the car?
+A) 1.2 kN·s
+B) 2.4 kN·s
+C) 4.8 kN·s
+D) 9.6 kN·s`, ["fig"]],
+  ["num", "single", `A 0.15 kg ball moving at 20 m/s is caught and brought to rest in 0.050 s. What is the average force on the ball?
+A) 3.0 N
+B) 30 N
+C) 60 N
+D) 150 N
+E) 600 N`, ["C"]],
+  ["num", "single", `A transformer has 500 turns on the primary coil and 50 turns on the secondary coil. The primary is connected to 230 V AC. What is the voltage across the secondary?
+A) 2.3 V
+B) 23 V
+C) 46 V
+D) 2300 V`, ["B"]],
+  ["num", "single", `A copper wire is 2.0 m long and has a cross-sectional area of 1.0 mm². What is its resistance?
+A) 3.4 mΩ
+B) 34 mΩ
+C) 0.34 Ω
+D) 3.4 Ω`, ["B"]],
+  ["num", "single", `A heat engine has an efficiency of 25 % and does 500 J of work per cycle. How much heat does it give off to the cold reservoir per cycle?
+A) 375 J
+B) 500 J
+C) 1500 J
+D) 2000 J`, ["C"]],
+];
+/* a twelfth batch: everyday bodies and wordings the tools do not name; run blind once */
+const F12 = [
+  ["num", "single", `A runner accelerates uniformly from rest to 9.0 m/s over a distance of 18 m. What is her acceleration?
+A) 0.50 m/s²
+B) 1.1 m/s²
+C) 2.3 m/s²
+D) 4.5 m/s²`, ["C"]],
+  ["num", "single", `A kayak with its paddler has a total mass of 110 kg and glides at 3.0 m/s. The paddler throws a 5.0 kg bag straight forward, so that the bag moves at 8.0 m/s relative to the water. What is the speed of the kayak just afterwards?
+A) 2.5 m/s
+B) 2.8 m/s
+C) 3.0 m/s
+D) 3.2 m/s`, ["B"]],
+  ["num", "single", `A 0.25 kg hockey puck at rest is hit by a stick with an average force of 50 N for 0.010 s. What is the speed of the puck afterwards?
+A) 0.50 m/s
+B) 1.0 m/s
+C) 2.0 m/s
+D) 4.0 m/s`, ["C"]],
+  ["num", "single", `A 3.0 kg lamp hangs at rest from two cords. Each cord makes an angle of 30° with the horizontal. What is the tension in each cord?
+A) 15 N
+B) 17 N
+C) 29 N
+D) 59 N`, ["C"]],
+  ["num", "single", `An electric kettle heats 1.5 kg of water from 15 °C to 100 °C in 4.0 min. What is the power of the kettle, if no heat is lost?
+A) 0.56 kW
+B) 1.1 kW
+C) 2.2 kW
+D) 4.4 kW`, ["C"]],
+  ["num", "single", `An air bubble at the bottom of a 20 m deep lake has a volume of 1.0 cm³. The temperature is the same at the bottom and at the surface, where the pressure is 1.013×10^5 Pa. What is the volume of the bubble just below the surface?
+A) 1.0 cm³
+B) 2.0 cm³
+C) 2.9 cm³
+D) 3.9 cm³`, ["C"]],
+  ["num", "single", `The blades of a wind turbine are 40 m long and turn at 15 rpm. What is the speed of a blade tip?
+A) 6.3 m/s
+B) 31 m/s
+C) 63 m/s
+D) 600 m/s`, ["C"]],
+  ["num", "single", `A 60 kg diver steps off a 10 m high platform. With what speed does she hit the water? Ignore air resistance.
+A) 7.0 m/s
+B) 9.9 m/s
+C) 14 m/s
+D) 20 m/s`, ["C"]],
+  ["num", "single", `A 0.50 kg toy car runs through a vertical loop with radius 0.30 m. What is the smallest speed it can have at the top of the loop without losing contact with the track?
+A) 0.86 m/s
+B) 1.2 m/s
+C) 1.7 m/s
+D) 2.9 m/s`, ["C"]],
+  ["num", "single", `A phone charger delivers 5.0 V and 2.0 A for 1.5 h. How much energy does it deliver?
+A) 15 kJ
+B) 27 kJ
+C) 54 kJ
+D) 108 kJ`, ["C"]],
+  ["num", "single", `A charged dust particle with mass 2.0×10^-9 kg floats at rest in an upward electric field of 5.0×10^4 N/C. What is its charge?
+A) 3.9×10^-14 C
+B) 3.9×10^-13 C
+C) 2.5×10^-12 C
+D) 1.0×10^-4 C`, ["B"]],
+  ["sym", "single", `A bike rider of mass m coasts from rest down a hill of height h. Friction can be ignored. What is the speed at the bottom of the hill?
+A) √(gh)
+B) √(2gh)
+C) 2gh
+D) √(2mgh)
+E) gh/2`, ["B"]],
+  ["sym", "single", `A cyclist rides around a flat circular track with radius r. The coefficient of static friction between tyres and track is μ. What is the largest speed the cyclist can have without skidding?
+A) μgr
+B) √(μgr)
+C) √(gr/μ)
+D) √(μr/g)`, ["B"]],
+  ["sym", "single", `A drone of mass m accelerates vertically upward with acceleration a. What is the upward thrust force on the drone?
+A) ma
+B) mg
+C) m(g + a)
+D) m(g − a)`, ["C"]],
+  ["stat", "multi", `A cyclist rides at constant speed around a flat circular track. Which statements are correct?
+A) The net force on the cyclist is zero.
+B) The acceleration points toward the centre of the circle.
+C) The velocity is constant.
+D) The friction force from the road provides the centripetal force.`, ["B", "D"]],
+  ["da", "single", `En cykelrytter med massen 75 kg kører med 36 km/t og bremser jævnt til stilstand på 5,0 s. Hvad er den gennemsnitlige bremsekraft?
+A) 15 N
+B) 75 N
+C) 150 N
+D) 540 N`, ["C"]],
+  ["da", "single", `En drone med massen 2,0 kg stiger lodret med den konstante fart 3,0 m/s. Hvor stor effekt bruges på at løfte dronen?
+A) 6,0 W
+B) 20 W
+C) 59 W
+D) 118 W`, ["C"]],
+  ["unc", "single", `A speed is found from v = d/t with d = 100.0 ± 0.5 m and t = 12.5 ± 0.2 s. What is v with its uncertainty?
+A) v = 8.0 ± 0.04 m/s
+B) v = 8.0 ± 0.13 m/s
+C) v = 8.0 ± 0.17 m/s
+D) v = 8.0 ± 0.70 m/s`, ["B"]],
+  ["fig", "single", `A skateboarder rides along the track shown in the figure, starting from rest at point A. What is her speed at point C?
+A) 4.4 m/s
+B) 6.3 m/s
+C) 7.7 m/s
+D) 8.9 m/s`, ["fig"]],
+  ["num", "single", `The engine of a 1500 kg car delivers 60 kW while the car drives at a constant 25 m/s on a level road. What is the total resistive force on the car?
+A) 0.6 kN
+B) 1.2 kN
+C) 2.4 kN
+D) 3.6 kN`, ["C"]],
+];
+/* a thirteenth batch: magnetism, induction, gases, rotation and heat transfer; run blind once */
+const G13 = [
+  ["num", "single", `A 0.30 m long straight wire carries a current of 4.0 A perpendicular to a uniform magnetic field of 0.25 T. What is the magnitude of the force on the wire?
+A) 0.075 N
+B) 0.30 N
+C) 1.2 N
+D) 3.0 N`, ["B"]],
+  ["num", "single", `A coil with 150 turns and area 20 cm² lies perpendicular to a magnetic field that rises from 0 to 0.40 T in 0.10 s. What is the average induced emf?
+A) 0.012 V
+B) 0.12 V
+C) 1.2 V
+D) 12 V`, ["C"]],
+  ["num", "single", `A long straight power line carries a current of 200 A. What is the magnetic field 5.0 m below the line?
+A) 0.80 µT
+B) 8.0 µT
+C) 40 µT
+D) 80 µT`, ["B"]],
+  ["num", "single", `A solenoid is 0.40 m long, has 800 turns and carries a current of 1.5 A. What is the magnetic field inside it?
+A) 0.38 mT
+B) 1.9 mT
+C) 3.8 mT
+D) 7.5 mT`, ["C"]],
+  ["num", "single", `A sealed syringe contains 50 mL of air at 1.0 atm. The plunger is pushed in slowly until the volume is 20 mL, and the temperature does not change. What is the pressure now?
+A) 0.40 atm
+B) 1.0 atm
+C) 2.5 atm
+D) 5.0 atm`, ["C"]],
+  ["num", "single", `2.0 mol of a monatomic ideal gas is heated at constant volume from 300 K to 400 K. How much heat is added?
+A) 1.7 kJ
+B) 2.5 kJ
+C) 4.2 kJ
+D) 5.0 kJ`, ["B"]],
+  ["num", "single", `A refrigerator with a coefficient of performance of 3.0 removes 600 J of heat from its inside in each cycle. How much work does the compressor do per cycle?
+A) 150 J
+B) 200 J
+C) 600 J
+D) 1800 J`, ["B"]],
+  ["num", "single", `A figure skater spins at 2.0 rev/s with her arms out, where her moment of inertia is 4.0 kg·m². She pulls her arms in, so that her moment of inertia becomes 1.6 kg·m². How fast does she spin now?
+A) 0.80 rev/s
+B) 2.0 rev/s
+C) 3.2 rev/s
+D) 5.0 rev/s`, ["D"]],
+  ["num", "single", `A 2.0 kg solid ball rolls without slipping at 3.0 m/s. What is its total kinetic energy?
+A) 9.0 J
+B) 12.6 J
+C) 18 J
+D) 25 J`, ["B"]],
+  ["num", "single", `A force of 20 N is applied tangentially to the rim of a wheel with radius 0.40 m. What is the torque about the axle?
+A) 0.020 N·m
+B) 8.0 N·m
+C) 50 N·m
+D) 80 N·m`, ["B"]],
+  ["num", "single", `A brass rod is 1.5 m long at 20 °C. It is heated to 220 °C. The linear expansion coefficient of brass is 19×10^-6 K^-1. How much longer does the rod become?
+A) 0.57 mm
+B) 2.9 mm
+C) 5.7 mm
+D) 11 mm`, ["C"]],
+  ["num", "single", `Heat is conducted through a 0.20 m thick concrete wall with area 10 m². The thermal conductivity of concrete is 0.80 W/(m·K). The inside is at 20 °C and the outside at −5 °C. What is the rate of heat flow through the wall?
+A) 0.25 kW
+B) 0.50 kW
+C) 1.0 kW
+D) 4.0 kW`, ["C"]],
+  ["sym", "single", `A particle with mass m and charge q moves with speed v perpendicular to a uniform magnetic field B. What is the radius of its circular path?
+A) qB/(mv)
+B) mv/(qB)
+C) mvB/q
+D) qvB/m`, ["B"]],
+  ["sym", "single", `n moles of an ideal gas expand isothermally at the temperature T from the volume V to 2V. How much work does the gas do?
+A) nRT
+B) nRT ln 2
+C) 2nRT
+D) nRT/2`, ["B"]],
+  ["stat", "multi", `A bar magnet is dropped so that it falls through a copper ring held horizontally. Which statements are correct?
+A) A current is induced in the ring while the magnet approaches.
+B) The magnet falls with acceleration g the whole time.
+C) The ring repels the approaching magnet.
+D) If the ring is cut open, no current flows in it.`, ["A", "C", "D"]],
+  ["da", "single", `En gas i en cylinder har trykket 200 kPa og volumen 3,0 L. Den udvider sig ved konstant tryk til 5,0 L. Hvor stort arbejde udfører gassen?
+A) 200 J
+B) 400 J
+C) 600 J
+D) 1000 J`, ["B"]],
+];
+module.exports = { X, Y, Z, W, V, U, T7, S8, S9, B10, E11, F12, G13 };
 if(require.main === module){
-  const v = process.argv.includes("-v"), only = process.argv.find(a => a === "first" || a === "hold-out" || a === "third" || a === "fourth" || a === "fifth" || a === "sixth" || a === "seventh" || a === "eighth" || a === "ninth" || a === "tenth");
+  const v = process.argv.includes("-v"), only = process.argv.find(a => a === "first" || a === "hold-out" || a === "third" || a === "fourth" || a === "fifth" || a === "sixth" || a === "seventh" || a === "eighth" || a === "ninth" || a === "tenth" || a === "eleventh" || a === "twelfth" || a === "thirteenth");
   let wrong = 0, h = 0, n = 0;
-  for(const [set, name, key] of [[X, "Exam-style set", "first"], [Y, "Hold-out set", "hold-out"], [Z, "Third set", "third"], [W, "Fourth set", "fourth"], [V, "Fifth set", "fifth"], [U, "Sixth set", "sixth"], [T7, "Seventh set", "seventh"], [S8, "Eighth set", "eighth"], [S9, "Ninth set", "ninth"], [B10, "Tenth set", "tenth"]]){
+  for(const [set, name, key] of [[X, "Exam-style set", "first"], [Y, "Hold-out set", "hold-out"], [Z, "Third set", "third"], [W, "Fourth set", "fourth"], [V, "Fifth set", "fifth"], [U, "Sixth set", "sixth"], [T7, "Seventh set", "seventh"], [S8, "Eighth set", "eighth"], [S9, "Ninth set", "ninth"], [B10, "Tenth set", "tenth"], [E11, "Eleventh set", "eleventh"], [F12, "Twelfth set", "twelfth"], [G13, "Thirteenth set", "thirteenth"]]){
     if(only && only !== key) continue;
     const r = run(v, set, name); wrong += r.wrong; h += r.handled; n += r.n;
   }
-  if(!only) console.log(`All ten: ${h} of ${n} handled (${Math.round(100 * h / n)} %).`);
+  if(!only) console.log(`All batches: ${h} of ${n} handled (${Math.round(100 * h / n)} %).`);
   if(wrong > (+process.env.MAX_WRONG || Infinity)) process.exit(1);
 }

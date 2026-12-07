@@ -1189,8 +1189,8 @@ TOOLDEF({id:"kf", tab:"kin", name:"Vertical throw and free fall",
   eq:["y = y0 + v0*t - 0.5*g*t^2","v = v0 - g*t","v^2 = v0^2 - 2*g*(y - y0)","H = y0 + v0^2/(2*g)","tH = v0/g",
       "0 = y0 + v0*tg - 0.5*g*tg^2","vg = v0 - g*tg"],
   note:function(V){ return ["A speed asked for at a given height has two times (on the way up and on the way down). For “speed 10 m/s” try v = +10 and v = −10."]; },
-  kw:"thrown vertically, thrown upward, dropped, free fall, falls, maximum height, hits the ground, toy rocket, vertical speed, stone, ball thrown up, how high, time to reach",
-  da:"kastes lodret, kastet op, slippes, frit fald, falder, maksimal højde, rammer jorden, legetøjsraket, lodret startfart, sten, bold, hvor højt, tidspunkt",
+  kw:"thrown vertically, thrown upward, thrown straight up, straight up, straight upward, thrown up, shot up, launched straight up, above the release point, below the release point, dropped, free fall, falls, maximum height, hits the ground, toy rocket, vertical speed, stone, ball thrown up, how high, time to reach",
+  da:"kastes lodret, kastet op, kastes lodret op, lodret op, over udgangspunktet, slippes, frit fald, falder, maksimal højde, rammer jorden, legetøjsraket, lodret startfart, sten, bold, hvor højt, tidspunkt",
   hint:"y = y₀ + v₀t − ½gt², v = v₀ − gt, max height, time to ground"});
 
 TOOLDEF({id:"km", tab:"kin", name:"Two bodies on one line: when and where they meet",
@@ -1329,7 +1329,7 @@ TOOLDEF({id:"fe", tab:"force", name:"Elevator, rope tension and apparent weight"
   lead:"A body (or elevator with passengers) of total mass m hangs from a rope. a is positive upward. The rope tension or the scale reading is m(g + a).",
   v:[["T","Tension or scale reading","force",{al:["N","F"]}],["m","Total mass","mass"],["a","Acceleration (up +)","acc"],G_VAR],
   eq:["T = m*(g + a)"],
-  kw:"elevator, lift, tension, apparent weight, scale reading, accelerates upwards, cable, rope holding, bathroom scale",
+  kw:"elevator, lift, tension, apparent weight, scale reading, accelerates upwards, accelerates upward, cable, rope holding, bathroom scale, rises vertically, upward thrust, thrust force, lifting force, lift force, upward force, hoisted, lifted upward, vertical acceleration, upward acceleration, lifts off",
   da:"elevator, snorkraft, tilsyneladende vægt, badevægt, accelererer opad, kabel, wire",
   hint:"T = m(g + a)"});
 
@@ -1513,8 +1513,8 @@ TOOLDEF({id:"mp", tab:"mom", name:"Perfectly inelastic collision (stick together
      ["dK","Kinetic energy lost (becomes heat)","energy",{d:"ΔK<sub>lost</sub>"}]],
   eq:["(m1 + m2)*u = m1*v1 + m2*v2","K0 = 0.5*m1*v1^2 + 0.5*m2*v2^2","K1 = 0.5*(m1 + m2)*u^2","fl = 1 - K1/K0","dK = K0 - K1"],
   not:/(?<!in)(?<!in-)\belastic|elastisk(?<!uelastisk)/,
-  kw:"stick together, perfectly inelastic, completely inelastic, docking, docks, clay, combined speed, move together, bullet embeds, fully inelastic",
-  da:"hænger sammen, fuldstændig uelastisk, sammenkobling, docke, ler, fælles hastighed, bevæger sig sammen",
+  kw:"stick together, sticks together, perfectly inelastic, completely inelastic, docking, docks, clay, combined speed, move together, bullet embeds, fully inelastic, hold on to each other, hold onto each other, grab each other, cling together, gets stuck in, stuck in, sticks to, embeds in, lodges in, couple together, couples, latch together",
+  da:"hænger sammen, sætter sig fast i, sidder fast i, fuldstændig uelastisk, sammenkobling, docke, ler, fælles hastighed, bevæger sig sammen",
   hint:"(m₁ + m₂)u = m₁v₁ + m₂v₂"});
 
 TOOLDEF({id:"me", tab:"mom", name:"Elastic collision in one dimension",
@@ -1991,7 +1991,7 @@ TOOLDEF({id:"git", tab:"gas", name:"Isothermal process (constant temperature)",
   lead:"ΔU = 0, so Q = W = nRT ln(V₂/V₁). Work done <b>on</b> the gas is −W. The entropy change is ΔS = Q/T.",
   v:[["n","Amount","amount"],["T","Temperature","T"],["p1","Start pressure","pres"],["V1","Start volume","vol"],["p2","End pressure","pres"],["V2","End volume","vol"],
      ["W","Work by the gas","energy"],["Q","Heat added","energy"],["dS","Entropy change of the gas","entropy",{d:"ΔS"}]],
-  eq:["p1*V1 = n*Rg*T","p2*V2 = n*Rg*T","W = n*Rg*T*ln(V2/V1)","Q = W","dS = Q/T"],
+  eq:["p1*V1 = n*Rg*T","p2*V2 = n*Rg*T","p1*V1 = p2*V2","W = n*Rg*T*ln(V2/V1)","Q = W","dS = Q/T"],
   note:function(){ return ["Slow compression at constant T: W &lt; 0, Q &lt; 0, ΔS<sub>gas</sub> &lt; 0, and the reservoir gains exactly as much, so ΔS<sub>universe</sub> = 0 (reversible)."]; },
   kw:"isothermal, constant temperature, temperature does not change, slowly compressed, piston pushed in slowly, work done on the gas, entropy of the gas",
   da:"isoterm, konstant temperatur, temperaturen ændres ikke, langsomt komprimeret, stempel, arbejde udført på gassen, gassens entropi",
@@ -2254,7 +2254,7 @@ TOOLDEF({id:"cO", tab:"circ", name:"Ohm's law and electric power",
   lead:"V = IR, P = VI = I²R = V²/R, energy E = Pt.",
   v:[["V","Voltage","volt",{al:["U"]}],["I","Current","current"],["R","Resistance","res"],["P","Power","power"],["t","Time","time"],["E","Energy","energy",{u:"kWh"}]],
   eq:["V = I*R","P = V*I","E = P*t"],
-  kw:"ohm's law, voltage, current, resistance, power dissipated, electric power, energy used, heating element",
+  kw:"ohm's law, voltage, current, resistance, power dissipated, electric power, energy used, heating element, energy delivered, how much energy, charger, charges, battery delivers, delivers, kilowatt hours, kwh",
   da:"ohms lov, spænding, strøm, modstand, afsat effekt, elektrisk effekt, energiforbrug, varmelegeme",
   hint:"V = IR, P = VI"});
 
@@ -3636,8 +3636,51 @@ function rankText(q, qty){
     if(s > 0) out.push({t:e.t, s:s + (e.t.prio || 0), why:why});
   });
   out.sort(function(a, b){ return b.s - a.s; });
+  /* the values decide too, not only the words: a tool that can work out what is asked from the numbers
+     given (whatever the body is called: a skier, a bike rider, a parcel) moves up */
+  if(qty && qty.filter(function(qq){ return !qq.bare; }).length >= 2 && out.length && !RANK_BUSY){
+    RANK_BUSY = true;
+    try {
+      var top = out[0].s;
+      out.slice(0, 14).forEach(function(h){
+        if(h.t.custom || h.s < 0.35 * top) return;
+        var af = autoFill(h.t, qty, q);
+        if(!af.ask || !h.t.vmap[af.ask]) return;
+        var r = propagate(h.t, knownFromFill(h.t, af)), st = r.steps.filter(function(x){ return x.n === af.ask; })[0];
+        if(!st || !st.roots.some(isFinite)){ h.fails = true; return; }
+        /* only a tool that uses every number given, and more for each phrase it understands ("half its volume", "from rest") */
+        var given = qty.filter(function(qq){ return !qq.bare; }).length, F = af.fills,
+            used = Object.keys(F).filter(function(k){ return F[k] && F[k].q; }).length, ph = Object.keys(F).filter(function(k){ return F[k] && F[k].phrase; }).length;
+        /* one number left over (a mass that cancels, say) still counts, a little less */
+        if(used < given - (given >= 3 ? 1 : 0)) return;
+        h.s += (used < given ? 1.5 : 2) + Math.min(2, ph);
+        h.solves = true;
+      });
+      /* tools the words missed but whose boxes take every number given ("5.0 V, 2.0 A for 1.5 h": a tool with V, I and t) */
+      var givenQ = qty.filter(function(qq){ return !qq.bare && qq.u; }), seen = {};
+      out.slice(0, 14).forEach(function(h){ seen[h.t.id] = 1; });
+      if(givenQ.length >= 2 && !out.slice(0, 14).some(function(h){ return h.solves; })) SIDX.tools.forEach(function(e){
+        var t = e.t; if(t.custom || seen[t.id]) return;
+        if(!givenQ.every(function(qq){ return t.vars.some(function(v){ return qtyFits(qq, v); }); })) return;
+        var af = autoFill(t, qty, q); if(!af.ask || !t.vmap[af.ask]) return;
+        var F = af.fills, used = Object.keys(F).filter(function(k){ return F[k] && F[k].q; }).length;
+        if(used < givenQ.length) return;
+        var r = propagate(t, knownFromFill(t, af)), st = r.steps.filter(function(x){ return x.n === af.ask; })[0];
+        if(!st || !st.roots.some(isFinite)) return;
+        var prev = out.filter(function(h){ return h.t === t; })[0], sc = 0.5 * top + 2;
+        if(prev) prev.s = Math.max(prev.s, sc); else out.push({t:t, s:sc, why:["the numbers fit"]});
+        (prev || out[out.length - 1]).solves = true;
+      });
+      /* a tool that knows what is asked but cannot work it out from these numbers drops below one that can */
+      var bestSolve = Math.max.apply(null, out.filter(function(h){ return h.solves; }).map(function(h){ return h.s; }).concat([-Infinity]));
+      if(isFinite(bestSolve)) out.forEach(function(h){ if(h.fails) h.s = Math.min(h.s - 3, bestSolve - 0.5); });
+    } catch(err){ }
+    RANK_BUSY = false;
+    out.sort(function(a, b){ return b.s - a.s; });
+  }
   return out;
 }
+var RANK_BUSY = false;
 /* numbers with units in a question */
 /* units written as words after a number, in Danish or English: "220 km/t", "4.60 sekunder", "21.3 grader", "1039 døgn" */
 var UNIT_WORDS = [["km/t", "km/h"], ["sekunder sekund seconds second secs sec", "s"], ["minutter minut minutes minute mins", "min"],
@@ -3778,17 +3821,19 @@ var PHRASES = [
   [/from rest|at rest|fra hvile|i hvile|stationary|står stille|released|slippes|dropped|lets go|starts from rest/, [["v0",0],["w0",0],["v1",0]], "notmom"],
   [/comes? to (a )?(complete )?stop|to a standstill|standser|stops completely|holder stille|bremser op|\bto rest\b|(before|until) (it|they|he|she|the \w+) (stops|stop|comes to rest)|before stopping|til hvile|til standsning|til stilstand|stilstand|\bstops in\b|\band stops\b/, [["v",0],["v2",0],["w",0]]],
   [/gauge pressure|overtryk/, [["p0",0]]],
+  [/(floats?|hovers?|svæver|is suspended|stays at rest|remains at rest|held at rest|is at rest|er i hvile|holdes i hvile)[^.]*(field|felt)|(field|felt)[^.]*(floats?|hovers?|svæver|at rest|i hvile)/, [["a",0]], "#eg"],
   [/rests on (a|an|the) [^.]*(incline|slope|ramp|hill)|(is|remains|stays) at rest on|held in place|does not slide|doesn't slide|ligger stille på|glider ikke/, [["a",0]], "force"],
   [/rests on (a|an|the) [^.]*(incline|slope|ramp|hill)|(is|remains|stays) at rest on|held in place|does not slide|doesn't slide|ligger stille på|glider ikke/, [["s",-1]], "force"],
   [/\brigid\b|constant volume|fixed volume|fast volumen|konstant volumen|lukket beholder/, [["V1",1],["V2",1]], "#gc", "all"],
-  [/ignoring friction|neglect(ing)? friction|without friction|no friction|frictionless|friction can be (ignored|neglected)|se bort fra friktion|uden friktion|gnidningsfri/, [["Wnc",0]], "energy"],
+  [/ignor(e|ing) (the )?friction|neglect(ing)? (the )?friction|disregard(ing)? (the )?friction|without friction|no friction|frictionless|friction (can be|is) (ignored|neglected)|ignore (all )?(friction and air resistance|air resistance and friction)|se bort fra friktion|uden friktion|gnidningsfri/, [["Wnc",0]], "energy"],
   [/(to )?half (of )?(its|the) (original |initial )?volume|volume is halved|halved in volume|halvdelen af (sit|dets|det) (oprindelige )?volumen|volumen halveres/, [["V1",1],["V2",0.5]], "", "all"],
   [/(to )?twice (its|the) (original |initial )?volume|doubles? (its|the) volume|volume (is )?doubled|fordobler (sit|dets) volumen|dobbelt (så stort )?volumen/, [["V1",1],["V2",2]], "", "all"],
   [/isotherm|isoterm|constant temperature|konstant temperatur/, [["T1",300],["T2",300]], "#esg", "all"],
+  [/temperature (does not|doesn't|did not) change|temperature (is|stays|remains|is kept) (unchanged|constant|the same)|at the same temperature|uændret temperatur|temperaturen (ændres|ændrer sig) ikke|temperaturen (er|forbliver) (uændret|konstant|den samme)/, [["T1",300],["T2",300]], "#gc"],
   [/isotherm|isoterm|constant temperature|konstant temperatur/, [["f",3]], "#esg"],
   [/(to )?(a|one) third of (its|the) (original |initial )?volume|tredjedel af (sit|dets) volumen/, [["V1",1],["V2",1/3]], "", "all"],
   [/horizontal (floor|surface|table|road|ground|track|ice)|level (floor|ground|road|surface)|vandret (gulv|underlag|bord|vej|flade|is)/, [["th",0]], "force"],
-  [/hits the ground|reaches the ground|to the ground|lands on the ground|rammer jorden|ground level|at the bottom|bottom of the (ramp|hill|incline|slope|track)|i bunden|nederst/, [["h2",0]], "energy"],
+  [/hits the ground|reaches the ground|to the ground|lands on the ground|rammer jorden|ground level|hits? the water|reaches the water|enters the water|lands in the water|rammer vandet|at the bottom|bottom of the (ramp|hill|incline|slope|track)|i bunden|nederst/, [["h2",0]], "energy"],
   [/horizontally|vandret afsted|skydes vandret|kastes vandret|launched horizontally|horizontal velocity/, [["th",0]]],
   [/constant (velocity|speed)|konstant (hastighed|fart)|jævn fart/, [["a",0]]],
   [/down (a|the) (hill|slope|incline|ramp)|slides down|sliding down|glider ned|ned ad (en |et )?(bakke|bakken|skråplan|skråplanet|skråning|skråningen|rampe|rampen)|accelerates down/, [["s",-1]]],
@@ -4220,7 +4265,7 @@ function sxSymbols(text){
 function sxTokens(s, syms){
   var t = [], i = 0, L = new RegExp("[" + SX_LET + "]");
   s = s.replace(/\s*([+\-*/^=(])\s*/g, " $1").replace(/\s*\)/g, ")").replace(/\(\s+/g, "(").replace(/^\s+/, "");
-  s = s.replace(/ ([+*/^])/g, "$1").replace(/ -(?=\S)/g, function(m0, off){ return off === 0 ? "-" : (/[0-9A-Za-zα-ωΑ-Ω)]$/.test(s.slice(0, off)) ? "-" : " -"); });
+  s = s.replace(/ ([+*/^])/g, "$1").replace(/([*/^]) +(?=\()/g, "$1").replace(/ -(?=\S)/g, function(m0, off){ return off === 0 ? "-" : (/[0-9A-Za-zα-ωΑ-Ω)]$/.test(s.slice(0, off)) ? "-" : " -"); });
   while(i < s.length){
     var c = s.charAt(i);
     if(c === " "){ if(t.length && t[t.length - 1].t !== "sp") t.push({t:"sp"}); i++; continue; }
@@ -4448,6 +4493,10 @@ function sxToolTruth(stem, sx, hits){
     for(var ai = 0; ai < asks.length; ai++){
       /* symbols in the options must have a box; symbols only named in the text get one when the tool has it (m cancels, but the tool needs a number) */
       var askK = asks[ai], map = {}, fixed = {}, ok = true, pairCopy = [], used0 = {}, all = Object.keys(optIds).concat(rel.map(function(r){ return r.sym; }), Object.keys(sx.syms).filter(function(x){ return x.length <= 2 && x !== lhs; }));
+      /* "resistances R and 2R", "masses m and 3m": the symbol is the first of a pair, the second a multiple of it */
+      var pairM = new RegExp("(?:^|[^A-Za-z0-9])([A-Za-zΑ-ω])\\s+(?:and|og|,)\\s+(\\d+(?:[.,]\\d+)?)\\s*\\1(?![A-Za-z0-9])").exec(sxNorm(stem));
+      if(pairM){ var pl = pairM[1], k1p = t.vmap[pl + "1"] ? pl + "1" : t.vmap[pl.toLowerCase() + "1"] ? pl.toLowerCase() + "1" : null;
+        if(k1p && t.vmap[k1p.replace(/1$/, "2")] && askK !== k1p && askK !== k1p.replace(/1$/, "2")){ map[pl] = k1p; used0[k1p] = 1; pairCopy.push([k1p, k1p.replace(/1$/, "2"), parseFloat(pairM[2].replace(",", "."))]); } }
       all.forEach(function(sy){
         if(!ok || map[sy]) return;
         var m = sxMapByWords(t, sy, stem, askK) || matchSym(t, sy, false) || (/^Δ/.test(sy) ? matchSym(t, "d" + sy.slice(1), false) : null);
@@ -4745,6 +4794,16 @@ var RECIPES = [
     var Rv = qSI(r[0], "len"); return {values:[Math.sqrt(c.g * Rv)], kind:"speed", how:"n = 0 at the top: v = √(gR) = " + sciHTML(Math.sqrt(c.g * Rv), 3) + " m/s"};
   }},
   {id:"slope", test:/(slides?|glider|skis?|kører)[^.]*(down|ned ad)[^.]*(slope|incline|hill|ramp|skråning|skråplan|bakke)/i, run:function(c){
+    if(c.sx){
+      var sy = Object.keys(c.sx.syms), Ls = sy.filter(function(k){ return /^(d|L|s|x|l)$/.test(k); }), As = sy.filter(function(k){ return /^(θ|α|φ)$/.test(k); }), Ms = sy.filter(function(k){ return /^(μ|μk|µ|µk)$/.test(k); });
+      if(Ls.length !== 1 || As.length !== 1 || !/from rest|fra hvile/i.test(c.stem)) return null;
+      var Ln = Ls[0], An = As[0], Mn = Ms[0], nm = [Ln, An, "g"].concat(Mn ? [Mn] : []);
+      var acc = function(V){ return V.g * (Math.sin(V[An]) - (Mn ? V[Mn] : 0) * Math.cos(V[An])); }, aTxt = "a = g(sin" + An + (Mn ? " − " + Mn + "cos" + An : "") + ") along the slope";
+      if(/acceleration|acceler/i.test(c.ask)) return {truth:acc, names:nm, how:aTxt};
+      if(/speed|velocity|fart|hastighed|how fast/i.test(c.ask)) return {truth:function(V){ var a2 = acc(V); return a2 > 0 ? Math.sqrt(2 * a2 * V[Ln]) : NaN; }, names:nm, how:aTxt + "; from rest v = √(2a" + Ln + ")"};
+      if(/time|how long|hvor lang tid/i.test(c.ask)) return {truth:function(V){ var a2 = acc(V); return a2 > 0 ? Math.sqrt(2 * V[Ln] / a2) : NaN; }, names:nm, how:aTxt + "; from rest t = √(2" + Ln + "/a)"};
+      return null;
+    }
     var ang = qWith(c.qty, /^°$/), d = qWith(c.qty, /^(m|km|cm)$/).filter(function(q, i, a){ return a.findIndex(function(z){ return z.v === q.v; }) === i; });
     var mu = c.qty.filter(function(q){ return !q.u && q.v > 0 && q.v < 1.5; });
     if(ang.length !== 1 || d.length !== 1 || mu.length > 1) return null;
@@ -4894,6 +4953,57 @@ var RECIPES = [
     var P = vals.reduce(function(a, b){ return a * b; }, 1), rel = Math.sqrt(rels.reduce(function(a, b){ return a + b * b; }, 0));
     return {values:[P], kind:qs.length === 2 ? "area" : "vol", sig:P * rel, how:"product of the sides = " + +P.toPrecision(4) + "; relative uncertainties add in quadrature: δ = " + +(P * rel).toPrecision(2)};
   }},
+  /* something thrown off a moving body (a bag from a kayak, a package from a sledge): momentum is kept */
+  {id:"throwoff", test:/(throws?|kaster|fires|shoots|ejects|launches|skyder|smider)/i, run:function(c){
+    if(!/(speed|velocity|fart|hastighed)/i.test(c.ask) || /explod|eksplod|at rest|i hvile|from rest/i.test(c.stem)) return null;
+    if(/relative to (the )?(kayak|boat|cart|sled|sledge|canoe|raft|car|skater|person|him|her|it)|i forhold til (kajakken|båden|vognen)/i.test(c.stem)) return null;
+    var ms = qWith(c.qty, /^(kg|g|t)$/).map(function(q){ return qSI(q, "mass"); }), vs = qWith(c.qty, /^(m\/s|km\/h)$/).map(function(q){ return qSI(q, "speed"); });
+    if(ms.length !== 2 || vs.length !== 2) return null;
+    var M = Math.max(ms[0], ms[1]), m = Math.min(ms[0], ms[1]), tot = /total|in all|i alt|samlet|together|tilsammen|including|inklusive|with (its|his|her) (paddler|rider|load|cargo)/i.test(c.stem) ? M : M + m;
+    var back = /backward|backwards|behind|opposite|bagud|baglæns|modsat/i.test(c.stem), u = back ? -vs[1] : vs[1];
+    var v = (tot * vs[0] - m * u) / (tot - m);
+    return {values:[v, Math.abs(v)], kind:"speed", how:"momentum is kept: " + +tot.toPrecision(3) + " kg · " + +vs[0].toPrecision(3) + " m/s = " + +(tot - m).toPrecision(3) + " kg · v + " + +m.toPrecision(3) + " kg · " + +u.toPrecision(3) + " m/s, so v = " + sciHTML(v, 3) + " m/s"};
+  }},
+  /* a load hanging from two cords at the same angle: 2T·sinθ = mg (θ from the horizontal) */
+  {id:"cords", test:/(two|2|to) (identical |equal |symmetric )?(cords|ropes|strings|wires|cables|chains|snore|reb|wirer|kæder)/i, run:function(c){
+    if(!/(tension|force in|kraft(en)? i|snorkraft|spænding)/i.test(c.ask) && !/(tension|snorkraft)/i.test(c.ask + c.stem.slice(-80))) return null;
+    var m = qWith(c.qty, /^(kg|g)$/), a = qWith(c.qty, /^°$/);
+    if(m.length !== 1 || a.length !== 1) return null;
+    var th = a[0].v * Math.PI / 180, fromV = /(with|from|to|med|fra) (the )?(vertical|lodret)/i.test(c.stem), W = qSI(m[0], "mass") * c.g;
+    var T = W / (2 * (fromV ? Math.cos(th) : Math.sin(th)));
+    return {values:[T], kind:"force", how:"the vertical parts of the two tensions carry the weight: 2T·" + (fromV ? "cos" : "sin") + "θ = mg, so T = " + sciHTML(T, 3) + " N"};
+  }},
+  /* a bubble rising from depth h (same temperature): pV is constant, p = p₀ + ρgh at the bottom */
+  {id:"bubble", test:/(bubble|boble)/i, run:function(c){
+    if(!/(volume|volumen|radius|diameter)/i.test(c.ask)) return null;
+    var h = qWith(c.qty, /^(m|cm|km)$/), V = qWith(c.qty, /^(m³|L|mL|cm³|dm³|mm³)$/), p = qWith(c.qty, /^(Pa|kPa|atm|bar|hPa)$/), T = qWith(c.qty, /^(K|°C)$/);
+    if(h.length !== 1 || V.length !== 1 || p.length > 1) return null;
+    var p0 = p.length ? qSI(p[0], "pres") : 1.013e5, rho = /sea|ocean|salt|hav/i.test(c.stem) ? 1025 : 1000, pb = p0 + rho * c.g * qSI(h[0], "len");
+    var Tr = T.length === 2 ? (T[1].u === "K" ? T[1].v : T[1].v + 273.15) / (T[0].u === "K" ? T[0].v : T[0].v + 273.15) : 1;
+    var up = !/(bottom|bund)[^.?]*\?|at the bottom\?|på bunden\?/i.test(c.ask) || /surface|overflade/i.test(c.ask), V1 = qSI(V[0], "vol");
+    var V2 = up ? V1 * pb / p0 * Tr : V1 * p0 / pb / Tr;
+    return {values:[V2], kind:"vol", how:"p = p₀ + ρgh = " + sciHTML(pb, 4) + " Pa at the depth; pV/T is constant, so V = " + sciHTML(V2, 3) + " m³"};
+  }},
+  /* thrust or tension while accelerating vertically: F − mg = ma */
+  {id:"vertacc", test:/(vertically|straight up|upward|upwards|opad|lodret|rises|stiger|lifted|hoisted|løftes|descends|lowered|sænkes|downward|nedad)/i, run:function(c){
+    if(!/(thrust|force|tension|lift|kraft|snorkraft|løfteevne|opdrift)/i.test(c.ask) || !/(accelerat|acceleration)/i.test(c.stem)) return null;
+    if(/incline|slope|skråplan|°|friction|friktion|spring|fjeder|circle|cirkel|elevator|lift(en)?\b.*(scale|vægt)/i.test(c.stem)) return null;
+    var down = /(descends|lowered|sænkes|downward|nedad|ned\b)/i.test(c.stem) && !/upward|opad/i.test(c.stem);
+    if(c.sx){ var sy = c.sx.syms; if(!sy.m || !sy.a) return null;
+      return {truth:function(V){ return V.m * (V.g + (down ? -V.a : V.a)); }, names:["m", "a", "g"], how:"F − mg = ma " + (down ? "(a downward: F = m(g − a))" : "(a upward: F = m(g + a))")}; }
+    var m = qWith(c.qty, /^(kg|g|t)$/), a = qWith(c.qty, /^(m\/s²|m\/s\^2|cm\/s²)$/);
+    if(m.length !== 1 || a.length !== 1) return null;
+    var M = qSI(m[0], "mass"), A = qSI(a[0], "acc"), F = M * (c.g + (down ? -A : A));
+    return {values:[F], kind:"force", how:"the force must carry the weight and give the acceleration: F = m(g " + (down ? "−" : "+") + " a) = " + sciHTML(F, 3) + " N"};
+  }},
+  /* pushed or pulled across a level floor at constant speed: the pushing force equals the friction, W = μmgd */
+  {id:"pushW", test:/(push|pull|drag|skubbe|trække|trækkes|skubbes)[^?]{0,80}(constant (speed|velocity)|konstant (fart|hastighed))|(constant (speed|velocity)|konstant (fart|hastighed))[^?]{0,80}(push|pull|drag|skubbe|trække)/i, run:function(c){
+    if(!/work|arbejde/i.test(c.ask) || /incline|slope|ramp|skråplan|skråning|°/i.test(c.stem)) return null;
+    var m = qWith(c.qty, /^(kg|g|t)$/), d = qWith(c.qty, /^(m|km|cm)$/), mu = c.qty.filter(function(q){ return !q.u && q.v > 0 && q.v < 1.5; });
+    if(m.length !== 1 || d.length !== 1 || mu.length !== 1) return null;
+    var W = mu[0].v * qSI(m[0], "mass") * c.g * qSI(d[0], "len"), byF = /friction|gnidning/i.test(c.ask) && !/(push|pull|applied|skub|træk)/i.test(c.ask);
+    return {values:byF ? [-W, W] : [W], kind:"energy", how:"at constant speed the push equals the friction μmg, so W = μmgd = " + sciHTML(W, 3) + " J" + (byF ? " (friction does −μmgd)" : "")};
+  }},
   /* dropped or falling through a height: K = mgh (no air resistance) */
   {id:"fallK", test:/(falls?|dropped|released|falder|slippes|tabes)/i, run:function(c){
     if(!/(kinetic energy|kinetiske energi|kinetisk energi)/i.test(c.ask) || /(friction|air resistance|luftmodstand)(?! (can be|is) (ignored|neglected))/i.test(c.stem.replace(/se bort fra luftmodstand|ignore air resistance|neglect air resistance/gi, ""))) return null;
@@ -4921,8 +5031,8 @@ var RECIPES = [
     return {values:[v], kind:"speed", how:"mgh = ½mv² (the string or track does no work): v = √(2gh) = " + sciHTML(v, 3) + " m/s"};
   }},
   /* launched horizontally: a horizontal distance X, a drop Y, a speed v (symbols in the text) */
-  {id:"horiz", test:/(horizontally|vandret)/i, run:function(c){
-    if(!/(launch|shot|shoots|thrown|fired|kick|skydes|skyder|kastes|sendes|sparkes|rolls? off|triller ud over)/i.test(c.stem)) return null;
+  {id:"horiz", test:/(horizontally|vandret)|\boff (a|the|an) (horizontal |flat |level )?(ledge|edge|cliff|table|roof|ramp|platform|bench|shelf|balcony|wall)|ud over (en |et |kanten)/i, run:function(c){
+    if(!/(launch|shot|shoots|thrown|fired|kick|skydes|skyder|kastes|sendes|sparkes|(rolls?|rides?|drives?|runs?|jumps?|skates?|slides?|skis?|cycles?|goes|leaves?|flies) off|leaves (a|the)|triller ud over|kører ud over|løber ud over|hopper ud over)/i.test(c.stem)) return null;
     if(!c.sx) return horizNum(c);
     var s = sxNorm(c.stem), rx = /(distance|afstand(?:en)?|height|højde(?:n)?|drops?|falls?|falder)\s+(?:of\s+)?([A-Za-z][0-9a-z]?)(?![A-Za-z0-9])([^.]{0,40})/gi, m, X = null, Y = null;
     while((m = rx.exec(s))){
@@ -5090,7 +5200,7 @@ var STATEMENT_RULES = [
     [/entropy of the (room|surroundings|air)[^.]*(increases|øges)|(rummets|omgivelsernes) entropi[^.]*(øges|stiger)/i, true], [/entropy of the (room|surroundings|air)[^.]*decreases/i, false],
     [/entropy of the [a-z ]+[^.]*decreases|entropi[^.]*falder/i, true], [/entropy of the [a-z ]+[^.]*increases/i, false]]},
   /* a projectile at the top of its path */
-  {when:/(thrown|launched|kicked|shot|kastes|skydes|sparkes)[\s\S]*(highest point|top of (the|its) (path|trajectory)|maximum height|højeste punkt|toppunkt|maksimale højde)/i, rules:[
+  {when:/(thrown|launched|kicked|shot|fired|projectile|kastes|skydes|sparkes|affyres)[\s\S]*(highest point|top of (the|its) (path|trajectory)|maximum height|højeste punkt|toppunkt|maksimale højde)/i, rules:[
     [/vertical (velocity|speed|component)[^.]*(zero|nul)|lodrette hastighed[^.]*nul/i, true], [/horizontal (velocity|speed|component)[^.]*(zero|nul)|vandrette hastighed[^.]*nul/i, false],
     [/horizontal (velocity|speed|component)[^.]*(constant|unchanged|the same)|vandrette hastighed[^.]*(konstant|uændret|den samme|samme)/i, true], [/acceleration[^.]*\b(zero|nul)\b/i, false],
     [/acceleration[^.]*(\bg\b|downward|nedad|straight down)/i, true], [/\b(speed|velocity|farten|hastigheden)\b[^.]*\b(zero|nul)\b/i, false]]},
@@ -5100,7 +5210,7 @@ var STATEMENT_RULES = [
     [/(heavier|tungeste|tungere|hammer)[^.]*(first|faster|før|hurtigere)/i, false], [/constant speed|konstant fart/i, false], [/(lighter|letteste|lettere)[^.]*(first|faster|før|hurtigere)/i, false],
     [/same time|samtidig|at the same moment/i, true], [/acceleration[^.]*(increases|decreases)/i, false]]},
   /* a satellite, moon or planet in a circular orbit */
-  {when:/(satellite|moon|planet|space station|satellit|måne|rumstation)[\s\S]*circular (orbit|path)|cirkulær(e)? bane/i, rules:[
+  {when:/(satellite|moon|planet|space station|satellit|måne|rumstation)[\s\S]*circular (orbit|path)|circular orbit|cirkulær(e)? bane|(moves|is|kredser)[^.]*in (an |a )?orbit around|orbits (the )?(earth|sun|planet|moon|star)/i, rules:[
     [/\bspeed\b[^.]*(constant|unchanged)|farten er konstant/i, true], [/velocity[^.]*(constant|unchanged)/i, false],
     [/gravity does no work|gravitational force does no work|tyngdekraften udfører (intet|ikke) arbejde/i, true],
     [/net force[^.]*\bzero|resulterende kraft[^.]*nul/i, false], [/no gravity|ingen tyngdekraft/i, false],
@@ -5140,15 +5250,29 @@ var STATEMENT_RULES = [
   {when:/(spring|pendulum|oscillat|fjeder|pendul)[\s\S]*(turning point|extreme position|maximum displacement|amplitude position|vendepunkt|yderstilling)/i, rules:[
     [/speed[^.]*(zero|nul)/i, true], [/acceleration[^.]*(maximum|largest|størst|maksimal)/i, true], [/acceleration[^.]*(zero|nul)/i, false], [/speed[^.]*(maximum|largest)/i, false]]},
   /* a pendulum at its lowest point */
-  {when:/(pendulum|pendul|swing|gynge)[\s\S]*(lowest point|laveste punkt|nederste punkt|bunden)/i, rules:[
+  {when:/(pendulum|pendul|swing|gynge|string|rope|cord|snor|reb)[\s\S]*(lowest point|laveste punkt|nederste punkt|bunden)/i, rules:[
     [/speed[^.]*(maximum|largest|størst|maksimal)/i, true], [/tension[^.]*(equals|equal to|is) mg|snorkraften er mg/i, false],
     [/tension[^.]*(larger|greater|bigger) than mg|snorkraften er større end mg/i, true], [/tension[^.]*(smaller|less) than mg/i, false],
     [/acceleration[^.]*(zero|nul)/i, false], [/acceleration[^.]*(up|toward the (pivot|suspension)|opad)/i, true]]},
+  /* a magnet falling through a ring, loop, coil or tube: Lenz brakes it on the way in and on the way out */
+  {when:/magnet[^.]*(dropped|falls?|released|slippes|falder|tabes)[^.]*(through|gennem|into|ned i)[^.]*(loop|ring|coil|spole|sløjfe|tube|pipe|rør)/i, rules:[
+    [/(cut|broken|split|slit|opened|cut open|skåret|brudt|åben)[^.]*(no|ingen) (current|strøm)|(no|ingen) (current|strøm)[^.]*(cut|broken|split|open|skåret|åben)/i, true],
+    [/(no|ingen) (current|strøm)/i, false], [/current is induced|induced current|induceres en strøm|induceret strøm/i, true],
+    [/acceleration (g|equal to g|of g)\b[^.]*(whole|all|entire|hele)|falls? (freely|with acceleration g)|frit fald|accelerationen g hele/i, false],
+    [/acceleration[^.]*(less|smaller|lower) than g|mindre end g/i, true],
+    [/repels? the (approaching|incoming)|frastøder den (nærmende|indkommende)|(approaching|nærmer)[^.]*repel/i, true], [/attracts? the (approaching|incoming)/i, false],
+    [/attracts? the (leaving|receding|departing|outgoing)|tiltrækker den (fjernende|udgående)/i, true], [/repels? the (leaving|receding|departing)/i, false]]},
   {when:/magnet[^.]*(pushed|moved|brought|føres|skubbes|bevæges)[^.]*(toward|towards|into|mod|ind i)[^.]*(loop|ring|coil|spole|sløjfe)/i, rules:[
     [/(no|ingen) (current|strøm)/i, false], [/current is induced|induceres en strøm|induced current (flows|runs)/i, true],
     [/repel|frastød/i, true], [/attract|tiltræk/i, false]]},
   {when:/magnet[^.]*(pulled|moved|taken|trækkes|fjernes)[^.]*(away from|out of|væk fra|ud af)[^.]*(loop|ring|coil|spole|sløjfe)/i, rules:[
     [/(no|ingen) (current|strøm)/i, false], [/current is induced|induceres en strøm/i, true], [/repel|frastød/i, false], [/attract|tiltræk/i, true]]},
+  /* a vehicle or rider on a flat (unbanked) curve or track: friction gives the centripetal force */
+  {when:/(flat|unbanked|level|horizontal|vandret|plan)\w*\s+(circular\s+)?(curve|track|road|turn|bend|bane|kurve|sving|vej)/i, rules:[
+    [/friction[^.]*(provides|supplies|gives|is|acts as|delivers)[^.]*centripetal|gnidning(skraften)?[^.]*(giver|leverer|er)[^.]*centripetal/i, true],
+    [/normal force[^.]*(equals?|is equal to|=)[^.]*(weight|mg)|normalkraften[^.]*(lig med|er)[^.]*(tyngde|mg)/i, true],
+    [/net force[^.]*\bzero|resulterende kraft[^.]*nul/i, false], [/velocity[^.]*\b(constant|unchanged)/i, false],
+    [/acceleration[^.]*(toward|towards|mod) (the )?(centre|center|centrum)/i, true]]},
   {when:/(constant|uniform|konstant|jævn)\w*\s+(speed|fart)[\s\S]*(circ|cirkel|kreds|rundt)|(circ|cirkel|kreds)[\s\S]*(constant|uniform|konstant)\w*\s+(speed|fart)|uniform circular motion|jævn cirkelbevægelse/i, rules:[
     [/\bspeed\b[^.]*\b(constant|unchanged)|farten er konstant/i, true], [/velocity[^.]*\b(constant|unchanged)|hastighed(en)? er konstant/i, false],
     [/acceleration[^.]*(toward|towards|mod) (the )?(centre|center|centrum)/i, true], [/acceleration[^.]*\b(is )?zero|accelerationen er nul/i, false],
@@ -5476,6 +5600,175 @@ function answerSketch(stem){
   }
   return null;
 }
+/* ---------- one small figure per answer option ----------
+   When the options are launches, gas processes, formulas in one variable, graph shapes or vectors,
+   each option is drawn on its own so it can be held against the figure in the question. */
+var OP_W = 150, OP_H = 104;
+function opAxes(xl, yl, x0, y0){
+  return "<line x1='18' y1='" + y0 + "' x2='" + (OP_W - 4) + "' y2='" + y0 + "' stroke='currentColor' stroke-width='1' opacity='.6'/>" +
+    "<line x1='" + x0 + "' y1='6' x2='" + x0 + "' y2='" + (OP_H - 14) + "' stroke='currentColor' stroke-width='1' opacity='.6'/>" +
+    "<text x='" + (OP_W - 6) + "' y='" + (y0 - 4 < 10 ? y0 + 12 : y0 - 4) + "' font-size='10' text-anchor='end' fill='currentColor'>" + xl + "</text>" +
+    "<text x='" + (x0 + 4) + "' y='14' font-size='10' fill='currentColor'>" + yl + "</text>";
+}
+function opPath(pts, col, dash){
+  return "<polyline points='" + pts.map(function(p){ return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ") + "' fill='none' stroke='" + (col || "var(--accent)") + "' stroke-width='2'" + (dash ? " stroke-dasharray='4 3'" : "") + "/>";
+}
+function opSvg(inner){ return "<svg viewBox='0 0 " + OP_W + " " + OP_H + "' width='" + OP_W + "' height='" + OP_H + "' style='color:var(--ink)' font-family='inherit'>" + inner + "</svg>"; }
+/* a curve y(x) for x in [a, b], scaled into the box; zero stays on the vertical scale */
+function opCurve(f, a, b, xl, yl){
+  var N = 60, xs = [], ys = [];
+  for(var i = 0; i <= N; i++){ var x = a + (b - a) * i / N, y = f(x); if(isFinite(y) && Math.abs(y) < 1e6){ xs.push(x); ys.push(y); } }
+  if(xs.length < 10) return null;
+  var lo = Math.min(0, Math.min.apply(null, ys)), hi = Math.max(0, Math.max.apply(null, ys));
+  if(hi - lo < 1e-12){ hi = lo + 1; }
+  var X = function(x){ return 22 + (OP_W - 30) * (x - Math.min(0, a)) / (b - Math.min(0, a)); }, Y = function(y){ return 10 + (OP_H - 28) * (hi - y) / (hi - lo); };
+  return opSvg(opAxes(xl, yl, X(0), Y(0)) + opPath(xs.map(function(x, i){ return [X(x), Y(ys[i])]; })));
+}
+/* how a curve behaves, in words: power law, sign, rising or falling */
+function opShape(f, a, b){
+  var y1 = f(1), y2 = f(2), ya = f(a + (b - a) * 0.1), yb = f(b);
+  if(![y1, y2, ya, yb].every(isFinite)) return "";
+  if(Math.abs(y2 - y1) < 1e-9 * (Math.abs(y1) + 1e-12) && Math.abs(yb - ya) < 1e-9 * (Math.abs(ya) + 1e-12)) return "constant";
+  var n = y1 && y2 && y1 * y2 > 0 ? Math.log(y2 / y1) / Math.LN2 : NaN, y0 = f(1e-9), lin = Math.abs(f(1.5) - (y1 + y2) / 2) < 1e-6 * (Math.abs(y1) + Math.abs(y2));
+  if(lin) return "straight line" + (Math.abs(y0) < 1e-6 * (Math.abs(y1) + 1) ? " through 0" : "") + (y2 > y1 ? ", rising" : ", falling");
+  var r = Math.round(n * 2) / 2;
+  if(isFinite(n) && Math.abs(n - r) < 0.02 && Math.abs(f(3) / y1 - Math.pow(3, r)) < 0.02 * Math.pow(3, Math.abs(r))) return "∝ x" + (r === 0.5 ? "^½" : r === -0.5 ? "^−½" : "^" + r).replace("^1", "").replace(/^∝ x\^-/, "∝ x^−").replace(/-/g, "−") + (y1 < 0 ? ", negative" : "");
+  return yb > ya ? "rising, curved" : "falling, curved";
+}
+/* an option that is a launch: a speed and an angle */
+function opLaunch(t){
+  var m = /(\d+(?:\.\d+)?)\s*m\s*\/\s*s\s*(?:,|and|og|at|ved|under)?\s*(?:θ\s*=\s*)?(\d+(?:\.\d+)?)\s*°/.exec(t), v, th;
+  if(m){ v = +m[1]; th = +m[2]; }
+  else if((m = /(\d+(?:\.\d+)?)\s*°\s*(?:,|and|og|with|med)?\s*(?:v0?\s*=\s*)?(\d+(?:\.\d+)?)\s*m\s*\/\s*s/.exec(t))){ th = +m[1]; v = +m[2]; }
+  else return null;
+  return th > 0 && th < 90 && v > 0 ? {v:v, th:th} : null;
+}
+var OP_PROC = [["isotherm", /isotherm|isoterm|constant temperature|konstant temperatur/i], ["adiabat", /adiaba|no heat|ingen varme|insulated|isoleret/i],
+  ["isobar", /isobar|constant pressure|konstant tryk/i], ["isochor", /isochor|isokor|constant volume|konstant volumen|rigid/i]];
+/* only an option that is little more than the name of the process ("Isothermal", "An adiabatic expansion") */
+function opProc(t){
+  for(var i = 0; i < OP_PROC.length; i++) if(OP_PROC[i][1].test(t)){
+    var rest = t.replace(OP_PROC[i][1], "").replace(/\b(an?|the|it is|is|process(en)?|proces|expansion|compression|ekspansion|kompression|en|et|al|ic|isk|e|ly)\b|[^A-Za-zæøå]/gi, "");
+    return rest.length <= 6 ? OP_PROC[i][0] : null;
+  }
+  return null;
+}
+var OP_SHAPES = [["const", /constant|horizontal line|vandret linje|konstant/i], ["lin0", /straight line through (the )?origin|proportional|ret linje gennem (origo|nulpunktet)/i],
+  ["linup", /(increases|rises|grows|vokser|stiger) linearly|straight line.*(rising|increasing|positive slope)|lineært (voksende|stigende)/i],
+  ["lindown", /(decreases|falls) linearly|straight line.*(falling|decreasing|negative slope)|lineært (aftagende|faldende)/i],
+  ["parab", /parabola|quadratic|parabel|∝\s*t\^?2|proportional to (the square|t²|t\^2)/i], ["hyper", /hyperbola|inversely proportional|omvendt proportional|∝\s*1\s*\/\s*[a-z]/i],
+  ["sqrt", /square root|kvadratrod|∝\s*√/i], ["expdec", /exponential(ly)? (decay|decreas)|eksponentielt (aftagende|faldende)/i], ["expup", /exponential(ly)? (growth|increas)|eksponentielt (voksende|stigende)/i],
+  ["sine", /sinus|sinusoid|oscillat|svinger|cosine/i]];
+function opShapeWord(t){ for(var i = 0; i < OP_SHAPES.length; i++) if(OP_SHAPES[i][1].test(t)) return OP_SHAPES[i][0]; return null; }
+var OP_SHAPE_F = {const:function(){ return 1; }, lin0:function(x){ return x; }, linup:function(x){ return 0.5 + x; }, lindown:function(x){ return 2.2 - x; },
+  parab:function(x){ return x * x; }, hyper:function(x){ return 1 / x; }, sqrt:function(x){ return Math.sqrt(x); }, expdec:function(x){ return Math.exp(-1.5 * x); },
+  expup:function(x){ return Math.exp(x) - 1; }, sine:function(x){ return Math.sin(3.2 * x); }};
+/* an option that is a vector: (3, -4), 3i − 4j, 3x̂ + 4ŷ */
+function opVector(t){
+  var s = sxNorm(t).replace(/\s+/g, "");
+  var m = /\((-?\d+(?:\.\d+)?)[,;](-?\d+(?:\.\d+)?)\)/.exec(s);
+  if(m) return [+m[1], +m[2]];
+  m = /^(?:[A-Za-z]+=)?(-?\d*(?:\.\d+)?)\*?(?:i|x̂|x\^|\^?i)([+\-]\d*(?:\.\d+)?)\*?(?:j|ŷ|y\^|\^?j)/.exec(s);
+  if(m){ var f = function(v){ return v === "" || v === "+" ? 1 : v === "-" ? -1 : +v; }; return [f(m[1]), f(m[2])]; }
+  return null;
+}
+function optionPlots(stem, opts){
+  var real = opts.filter(function(o){ return o.text && o.text.trim() !== o.label && !/^(don.?t know|ved ikke)/i.test(o.text.trim()); });
+  if(real.length < 2) return null;
+  var items = [], need = Math.max(2, Math.ceil(real.length * 0.6));
+  /* 1. launches: one trajectory each, all on the same scale */
+  var L = real.map(function(o){ var l = opLaunch(o.text); return l ? {o:o, l:l} : null; }).filter(Boolean);
+  if(L.length >= need){
+    var g = 9.82, R = 0, H = 0;
+    L.forEach(function(x){ var th = x.l.th * Math.PI / 180; x.R = x.l.v * x.l.v * Math.sin(2 * th) / g; x.H = Math.pow(x.l.v * Math.sin(th), 2) / (2 * g); R = Math.max(R, x.R); H = Math.max(H, x.H); });
+    var sc = Math.min((OP_W - 30) / R, (OP_H - 28) / H);
+    L.forEach(function(x){
+      var th = x.l.th * Math.PI / 180, pts = [], T = 2 * x.l.v * Math.sin(th) / g;
+      for(var i = 0; i <= 40; i++){ var t = T * i / 40, X = x.l.v * Math.cos(th) * t, Y = x.l.v * Math.sin(th) * t - g * t * t / 2; pts.push([22 + X * sc, OP_H - 18 - Y * sc]); }
+      items.push({o:x.o, R:x.R, H:x.H, svg:opSvg(opAxes("x", "y", 22, OP_H - 18) + opPath(pts)), note:"lands at " + fmtNum(x.R) + " m, top " + fmtNum(x.H) + " m (level ground, no drag)"});
+    });
+    return {kind:"launch", title:"Each launch drawn on the same scale", items:items};
+  }
+  /* 2. gas processes: each drawn in a pV diagram from the same start, expanding to twice the volume */
+  var P = real.map(function(o){ var k = opProc(o.text); return k ? {o:o, k:k} : null; }).filter(Boolean);
+  if(P.length >= need && P.filter(function(x, i, a){ return a.map(function(y){ return y.k; }).indexOf(x.k) === i; }).length >= 2){
+    var PF = {isotherm:function(V){ return 1 / V; }, adiabat:function(V){ return Math.pow(V, -5 / 3); }, isobar:function(){ return 1; }};
+    P.forEach(function(x){
+      var X = function(V){ return 22 + (V - 0.6) / 1.6 * (OP_W - 30); }, Y = function(p){ return OP_H - 18 - p / 1.3 * (OP_H - 30); }, pts = [];
+      if(x.k === "isochor") pts = [[X(1), Y(1)], [X(1), Y(0.4)]];
+      else for(var i = 0; i <= 30; i++){ var V = 1 + i / 30; pts.push([X(V), Y(PF[x.k](V))]); }
+      var note = {isotherm:"p ∝ 1/V: T, U constant, Q = W", adiabat:"p ∝ V^−γ, steeper than the isotherm: Q = 0", isobar:"horizontal line: W = pΔV", isochor:"vertical line: W = 0"}[x.k];
+      items.push({o:x.o, svg:opSvg(opAxes("V", "p", 22, OP_H - 18) + "<circle cx='" + X(1) + "' cy='" + Y(1) + "' r='3' fill='currentColor'/>" + opPath(pts)), note:note});
+    });
+    return {kind:"process", title:"Each process drawn in a pV diagram", items:items};
+  }
+  /* 3. graph shapes in words */
+  var S = real.map(function(o){ var k = opShapeWord(o.text); return k ? {o:o, k:k} : null; }).filter(Boolean);
+  if(S.length >= need && /graph|graf|curve|kurve|plot|figure|figur|diagram/i.test(stem)){
+    S.forEach(function(x){ items.push({o:x.o, svg:opCurve(OP_SHAPE_F[x.k], 0.05, 2, "x", "y"), note:""}); });
+    return {kind:"shape", title:"Each described graph drawn", items:items};
+  }
+  /* 4. vectors */
+  var Vv = real.map(function(o){ var v = opVector(o.text); return v ? {o:o, v:v} : null; }).filter(Boolean);
+  if(Vv.length >= need){
+    var mx = Math.max.apply(null, Vv.map(function(x){ return Math.hypot(x.v[0], x.v[1]); })) || 1, c = [OP_W / 2, OP_H / 2 - 4], k = 40 / mx;
+    Vv.forEach(function(x){
+      var ang = Math.atan2(x.v[1], x.v[0]) * 180 / Math.PI;
+      items.push({o:x.o, svg:opSvg(opAxes("x", "y", c[0], c[1]) + skArrow(c[0], c[1], c[0] + x.v[0] * k, c[1] - x.v[1] * k, "", "var(--accent)")),
+        note:"size " + fmtNum(Math.hypot(x.v[0], x.v[1])) + ", " + fmtNum(ang < 0 ? ang + 360 : ang) + "° from +x"});
+    });
+    return {kind:"vector", title:"Each vector drawn on the same scale", items:items};
+  }
+  /* 5. formulas in one variable (x(t) = ½at², v = √(2gh), F ∝ 1/r²): the variable runs, the rest is 1 */
+  var sx = null; try { sx = sxOptions(stem, real); } catch(e){ sx = null; }
+  if(sx){
+    var VARS = ["t", "x", "r", "d", "h", "V", "T", "s", "L", "y", "z", "θ"], counts = {};
+    sx.list.forEach(function(e){ (e.parts[0].ids || []).forEach(function(id){ counts[id] = (counts[id] || 0) + 1; }); });
+    var pref = /function of time|as time|over time|funktion af tiden|graph of .{0,20}against t/i.test(stem) ? "t" : /function of (the )?(distance|position|separation|radius)|funktion af (afstand|positionen)/i.test(stem) ? (counts.r ? "r" : counts.x ? "x" : "d") : null;
+    var v = pref && counts[pref] ? pref : VARS.filter(function(n){ return counts[n] >= Math.max(2, sx.list.length * 0.6); })[0];
+    if(v){
+      sx.list.forEach(function(e){
+        var p = e.parts[0], f0 = p.cands[0];
+        if(!f0 || !p.ids || p.ids.indexOf(v) < 0) return;
+        var base = {}; (p.ids || []).forEach(function(id){ base[id] = 1; });
+        Object.assign(base, {g:9.82, G:1, e:1, c:1, R:1, mu0:1, eps0:1, pi:Math.PI});
+        var f = function(x){ var V = Object.assign({}, base); V[v] = x; try { return f0(V); } catch(err){ return NaN; } };
+        var a = v === "θ" ? 0 : 0.05, b = v === "θ" ? Math.PI / 2 : 2, svg = opCurve(f, a, b, v, (p.lhs || "y").replace(/\(.*$/, ""));
+        if(svg) items.push({o:e.o, svg:svg, note:opShape(f, a, b).replace(/x(?=[\^,]|$)/, v)});
+      });
+      /* options that differ only by a factor look the same: drawing them would not help */
+      var shapes = {}; items.forEach(function(it){ shapes[it.note] = 1; });
+      if(items.length >= need && Object.keys(shapes).length >= 2) return {kind:"formula", title:"Each option plotted against " + v + " (the other symbols set to 1)", items:items};
+      items = [];
+    }
+  }
+  return null;
+}
+function fmtNum(x){ return String(parseFloat(Math.abs(x) >= 100 ? x.toFixed(0) : Math.abs(x) >= 10 ? x.toFixed(1) : x.toPrecision(2))); }
+/* a launch read off the figure: the option whose landing point and top fit it best */
+var OP_LAST = null;
+function opFitLaunch(R, H){
+  if(!OP_LAST || OP_LAST.kind !== "launch" || !(R > 0 || H > 0)) return null;
+  var sc = OP_LAST.items.map(function(it){ var e = 0, n = 0; if(R > 0){ e += Math.pow(Math.log(it.R / R), 2); n++; } if(H > 0){ e += Math.pow(Math.log(it.H / H), 2); n++; } return {it:it, e:Math.sqrt(e / n)}; })
+    .sort(function(a, b){ return a.e - b.e; });
+  return {best:sc[0].it.o.label, err:sc[0].e, next:sc[1] ? sc[1].e : Infinity};
+}
+document.addEventListener("input", function(ev){
+  if(!ev.target.classList || !ev.target.classList.contains("opfit")) return;
+  var R = num($("op_R").value), H = num($("op_H").value), r = opFitLaunch(R, H), out = $("op_fit");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-oplab]"), function(d){ d.style.outline = r && d.getAttribute("data-oplab") === r.best ? "2px solid var(--good, #2E7D4F)" : ""; });
+  out.innerHTML = !r ? "" : "Best fit: <b>" + esc(r.best) + "</b> (off by " + Math.round(100 * (Math.exp(r.err) - 1)) + " %" + (r.next - r.err < 0.05 ? "; the next option fits almost as well, read the figure more closely" : "") + ").";
+});
+function optionPlotsHTML(op, best){
+  OP_LAST = op;
+  return "<div class='hint' style='border:1px solid var(--rule);background:var(--card);padding:10px 12px;color:var(--ink-soft)'><b style='color:var(--ink)'>" + esc(op.title) + ".</b>" +
+    (op.kind === "launch" ? "<div style='margin-top:6px'>Read the figure: lands at <input class='opfit' id='op_R' style='width:5em' placeholder='x (m)'> m, top at <input class='opfit' id='op_H' style='width:5em' placeholder='y (m)'> m <span id='op_fit'></span></div>" : "") +
+    "<div style='display:flex;gap:10px;flex-wrap:wrap;margin-top:6px'>" + op.items.map(function(it){
+      var on = best && best.indexOf(it.o.label) > -1;
+      return "<div data-oplab='" + esc(it.o.label) + "' style='border:1px solid " + (on ? "var(--accent)" : "var(--rule)") + ";padding:4px 6px;max-width:" + (OP_W + 14) + "px" + (on ? ";box-shadow:0 0 0 2px var(--accent-soft)" : "") + "'><div style='font-size:12px;color:var(--ink)'><b>" + esc(it.o.label) + "</b> " + esc(it.o.text.slice(0, 40)) + (on ? " ✓" : "") + "</div>" + it.svg +
+        (it.note ? "<div style='font-size:11px'>" + esc(it.note).replace(/\^(−?)(\d|½)/g, function(m0, sg, d){ return (sg ? "⁻" : "") + ({"1":"¹","2":"²","3":"³","4":"⁴","½":"<sup>½</sup>"})[d]; }).replace(/\^γ/, "<sup>γ</sup>").replace(/\^−γ/, "<sup>−γ</sup>") + "</div>" : "") + "</div>";
+    }).join("") + "</div><div style='margin-top:4px;font-size:11.5px'>Compare each with the figure in the question" + (best ? "; the option the app picks is outlined" : "") + ".</div></div>";
+}
 function sketchHTML(sk){
   return "<div class='hint' style='border:1px solid var(--rule);background:var(--card);padding:10px 12px;color:var(--ink-soft)'><b style='color:var(--ink)'>What the answer looks like: " + esc(sk.title) + ".</b>" +
     "<div style='display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-top:6px'><div>" + sk.svg + "</div><ul style='margin:0;padding-left:18px;max-width:34em'>" +
@@ -5503,8 +5796,12 @@ function runQuestion(){
   if(extra) html += extraHTML(extra);
   if(fig && !extra) html += figureHTML(fig);
   if(!extra){ var sk = null; try { sk = answerSketch(text); } catch(err){ console.error(err); } if(sk) html += sketchHTML(sk); }
+  var op = null;
+  if(sp.opts.length){ try { op = optionPlots(text, sp.opts); } catch(err){ console.error(err); }
+    if(op){ var best = extra ? extra.grades.filter(function(g){ return g.conf !== null && g.conf >= 0.75 * Math.max.apply(null, extra.grades.map(function(x){ return x.conf || 0; })) && g.conf >= 0.3; }).map(function(g){ return g.o.label; }) : null;
+      html += optionPlotsHTML(op, best && best.length ? best : null); } }
   /* an answer from formulas, units or rules: the number table below would only add noise */
-  if(sp.opts.length && !(extra && extra.method !== "worked")){ try { html += optionsHTML(scoreOptions(sp.opts, hits, qty, text)); } catch(err){ console.error(err); } }
+  if(sp.opts.length && !(extra && extra.method !== "worked") && !(op && !extra && scoreOptions(sp.opts, hits, qty, text).every(function(r){ return r.conf === null; }))){ try { html += optionsHTML(scoreOptions(sp.opts, hits, qty, text)); } catch(err){ console.error(err); } }
   hits.forEach(function(h, n){
     var t = h.t, af = t.custom ? null : autoFill(t, qty, text);
     html += "<div class='hit'><div class='ht'><b>" + esc(t.name) + "</b><em>" + TABMAP[t.tab] + "</em><span class='sc'>match " + Math.round(100 * h.s / top) + "%</span></div>";
