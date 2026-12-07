@@ -137,6 +137,28 @@
   .chip.used{border-color:var(--accent);color:var(--accent)}
   .chip select{font-size:11.5px;margin-left:6px;background:var(--card);color:var(--ink);border:1px solid var(--rule)}
   .hint{font-size:12.5px;color:var(--ink-faint);margin-top:6px}
+  .rd{margin-top:8px;padding:10px 12px;border:1px solid var(--rule);background:var(--card);border-radius:3px}
+  .rd .rdh{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:4px}
+  .rd .rdt{font-size:14.5px;line-height:2.05;white-space:pre-wrap}
+  .rd .w{cursor:pointer;border-radius:2px;padding:1px 1px}
+  .rd .w:hover{background:var(--auto)}
+  .rd .a-q{background:var(--accent-soft);color:var(--accent);border-bottom:2px solid var(--accent)}
+  .rd .a-ph{border-bottom:2px solid var(--good)}
+  .rd .a-cn{border-bottom:2px dotted var(--amber)}
+  .rd .a-kw{border-bottom:1px solid var(--accent)}
+  .rd .a-us{background:var(--amber-soft);border-bottom:2px solid var(--amber)}
+  .rd .a-ig{text-decoration:line-through;color:var(--ink-faint)}
+  .rd .w.sel{outline:2px solid var(--accent)}
+  .rd .rdlg{font-size:12px;color:var(--ink-faint);margin-top:4px}
+  .rd .rdlg span{margin-right:12px;padding:0 3px}
+  .rdpop{margin-top:8px;padding:8px 10px;border-left:3px solid var(--accent);background:var(--paper);font-size:13px}
+  .rdpop .rdr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+  .rdpop input,.rdpop select{font-size:13px;padding:3px 6px;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:2px}
+  .rdpop .rdlab{min-width:150px;color:var(--ink-soft)}
+  .rdpop button,.rd .rdforget{font-size:12px;padding:3px 9px;border:1px solid var(--accent);background:var(--card);color:var(--accent);border-radius:2px;cursor:pointer}
+  .rd .rdtaught{margin-top:8px;font-size:12px;color:var(--ink-faint)}
+  .rd .rdtaught .chip{margin-right:6px}
+  .rd [data-rdforget]{color:var(--amber);text-decoration:none;font-weight:600;margin-left:4px}
   .cbar{display:inline-block;width:70%;height:7px;background:var(--rule);border-radius:4px;vertical-align:middle;overflow:hidden}
   .cbar span{display:block;height:100%;background:var(--accent)}
   tr.best td{background:var(--accent-soft)} tr.best td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
@@ -201,7 +223,7 @@
    during the load-time render is declared here, before any tool.
    ================================================================ */
 function $(id){ return document.getElementById(id); }
-function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
 
 var SUP = {"-":"⁻","+":"⁺","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴",
            "5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
@@ -1513,7 +1535,7 @@ TOOLDEF({id:"mp", tab:"mom", name:"Perfectly inelastic collision (stick together
      ["dK","Kinetic energy lost (becomes heat)","energy",{d:"ΔK<sub>lost</sub>"}]],
   eq:["(m1 + m2)*u = m1*v1 + m2*v2","K0 = 0.5*m1*v1^2 + 0.5*m2*v2^2","K1 = 0.5*(m1 + m2)*u^2","fl = 1 - K1/K0","dK = K0 - K1"],
   not:/(?<!in)(?<!in-)\belastic|elastisk(?<!uelastisk)/,
-  kw:"stick together, sticks together, perfectly inelastic, completely inelastic, docking, docks, clay, combined speed, move together, bullet embeds, fully inelastic, hold on to each other, hold onto each other, grab each other, cling together, gets stuck in, stuck in, sticks to, embeds in, lodges in, couple together, couples, latch together",
+  kw:"stick together, sticks together, sticks to, stick to, sticks onto, latches onto, couples to, couple together, common speed, perfectly inelastic, completely inelastic, docking, docks, clay, combined speed, move together, bullet embeds, fully inelastic, hold on to each other, hold onto each other, grab each other, cling together, gets stuck in, stuck in, sticks to, embeds in, lodges in, couple together, couples, latch together",
   da:"hænger sammen, sætter sig fast i, sidder fast i, fuldstændig uelastisk, sammenkobling, docke, ler, fælles hastighed, bevæger sig sammen",
   hint:"(m₁ + m₂)u = m₁v₁ + m₂v₂"});
 
@@ -3612,6 +3634,10 @@ var CANON = [
 ];
 function canonText(s){
   var t = String(s);
+  if(typeof TAUGHT !== "undefined" && TAUGHT){
+    Object.keys(TAUGHT.ign).forEach(function(p){ t = t.replace(taughtRe(p, "gi"), " "); });
+    Object.keys(TAUGHT.syn).forEach(function(p){ t = t.replace(taughtRe(p, "gi"), TAUGHT.syn[p]); });
+  }
   CANON.forEach(function(r){ t = t.replace(new RegExp(r[0].source, "gi"), r[1]); });
   return t;
 }
@@ -3658,6 +3684,7 @@ function rankText(q, qty){
       s += Math.min(2, 0.35 * hit);
       if(hit === qty.filter(function(qq){ return !qq.bare; }).length && hit > 1) s += 0.5;
     }
+    if(typeof TAUGHT !== "undefined" && TAUGHT) for(var tp in TAUGHT.kw){ if(TAUGHT.kw[tp] === e.t.id && taughtRe(tp, "i").test(qn)){ s += 8; why.push(tp); } }
     if(e.t.not && e.t.not.test(qn)) s -= 8;
     if(s > 0) out.push({t:e.t, s:s + (e.t.prio || 0), why:why});
   });
@@ -5807,15 +5834,155 @@ function figureHTML(fg){
 }
 
 function fmtSI(t, k, si){ var v = t.vmap[k], u = v.u, x = fromSI(si, u, v.kind); return v.kind === "angle" ? sciHTML(si * 180 / Math.PI, 4) + "\u00B0" : sciHTML(x, 4) + (u ? " " + esc(u) : ""); }
+/* ================================================================
+   How the question was read: every word the reader used is marked
+   (numbers with the box they went into, phrases that set a value,
+   other words read as the usual ones, words that point to the tool).
+   Click any word to teach what it means; saved in this browser.
+   ================================================================ */
+var TAUGHT = {syn:{}, ign:{}, kw:{}, val:{}}, PH_BASE = null, RD = null;
+function reEsc(x){ return String(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function taughtRe(p, fl){ return new RegExp("(?<![a-z0-9æøåäöüé])" + reEsc(String(p).toLowerCase()).replace(/\s+/g, "\\s+") + "(?![a-z0-9æøåäöüé])", fl || "i"); }
+function applyTaught(){
+  if(PH_BASE === null) PH_BASE = PHRASES.length;
+  PHRASES.length = PH_BASE;
+  Object.keys(TAUGHT.val).forEach(function(p){ var v = TAUGHT.val[p]; PHRASES.push([taughtRe(p, "i"), [[v[0], v[1]]], "#" + v[2]]); });
+}
+function loadTaught(){
+  TAUGHT = {syn:{}, ign:{}, kw:{}, val:{}};
+  try { var j = JSON.parse(localStorage.getItem("upc_taught") || "null"); if(j) ["syn", "ign", "kw", "val"].forEach(function(k){ TAUGHT[k] = j[k] || {}; }); } catch(e){}
+  applyTaught();
+}
+function saveTaught(){ try { localStorage.setItem("upc_taught", JSON.stringify(TAUGHT)); } catch(e){} applyTaught(); }
+function forgetTaught(p){ ["syn", "ign", "kw", "val"].forEach(function(k){ delete TAUGHT[k][p]; }); }
+function taughtTip(p){
+  if(TAUGHT.ign[p]) return "you taught: not important";
+  if(TAUGHT.syn[p]) return "you taught: means “" + TAUGHT.syn[p] + "”";
+  if(TAUGHT.kw[p]) return "you taught: points to " + (TOOL[TAUGHT.kw[p]] ? TOOL[TAUGHT.kw[p]].name : TAUGHT.kw[p]);
+  if(TAUGHT.val[p]){ var v = TAUGHT.val[p], t = TOOL[v[2]], vv = t && t.vmap[v[0]]; return "you taught: sets " + (vv ? vv.d : v[0]) + " = " + v[3] + " in " + (t ? t.name : v[2]); }
+  return "";
+}
+function plainSym(d){ return String(d).replace(/<sub>(.*?)<\/sub>/g, "$1").replace(/<sup>(.*?)<\/sup>/g, "^$1").replace(/<[^>]+>/g, ""); }
+function readingSpans(stem, hits, qty){
+  var disp = mathToAscii(String(stem)), low = disp.toLowerCase().replace(/[−–—]/g, "-"), spans = [];
+  function add(a, b, cls, tip, key){
+    if(b <= a) return;
+    for(var i = 0; i < spans.length; i++){ if(a < spans[i].b && b > spans[i].a) return; }
+    spans.push({a:a, b:b, cls:cls, tip:tip, key:key || disp.slice(a, b)});
+  }
+  function each(re, fn){ var r = new RegExp(re.source, re.flags.indexOf("g") < 0 ? re.flags + "g" : re.flags), m; while((m = r.exec(low))){ if(!m[0]){ r.lastIndex++; continue; } fn(m); } }
+  /* taught words first */
+  ["ign", "syn", "kw", "val"].forEach(function(k){ Object.keys(TAUGHT[k]).forEach(function(p){ each(taughtRe(p, "gi"), function(m){ add(m.index, m.index + m[0].length, k === "ign" ? "a-ig" : "a-us", taughtTip(p), p); }); }); });
+  /* numbers with units, and the box each went into in the top tool */
+  var top = hits[0] && !hits[0].t.custom ? hits[0].t : null, af = null;
+  if(top){ try { af = autoFill(top, qty, canonText(stem)); } catch(e){ af = null; } }
+  var cur = 0;
+  qty.forEach(function(q){
+    var ns = (/-?\d+(?:[.,]\d+)?/.exec(q.txt.replace(/^[^=]*=\s*/, "")) || [""])[0]; if(!ns) return;
+    var i = cur;
+    while((i = low.indexOf(ns, i)) > -1){ if(!/[\d.]/.test(low.charAt(i - 1) || "") && !/\d/.test(low.charAt(i + ns.length) || "")) break; i += ns.length; }
+    if(i < 0) return;
+    var b = i + ns.length, rest = disp.slice(b), mx = /^(\s*(?:[x×*·⋅]\s*10\s*\^?\s*-?\d+|[eE]-?\d+))?/.exec(rest)[0];
+    b += mx.length;
+    if(q.u){ var ui = disp.slice(b).search(/\S/); if(ui > -1 && ui < 3 && disp.substr(b + ui, q.u.length) === q.u) b += ui + q.u.length; }
+    var a = i; if(q.sym){ var sm = new RegExp(reEsc(q.sym) + "\\s*=\\s*$").exec(disp.slice(Math.max(0, i - 12), i)); if(sm) a = i - sm[0].length; }
+    cur = b;
+    var k = null; if(af) for(var kk in af.fills){ if(af.fills[kk] && af.fills[kk].q === q) k = kk; }
+    var tip = k ? "read as " + plainSym(top.vmap[k].d) + " (" + top.vmap[k].name.replace(/\s*\(.*$/, "") + ")" + (af.fills[k].guess ? ", a guess by order" : "") + " in " + top.name.replace(/\s*\(.*$/, "")
+      : q.bare ? "a number without a unit" : "a quantity the top tool does not use";
+    add(a, b, "a-q", tip, disp.slice(a, b));
+  });
+  /* phrases that set a value: the ones the top tool used first */
+  var phs = PHRASES.slice(0, PH_BASE === null ? PHRASES.length : PH_BASE);
+  function phUsed(ph){ return af && ph[1].some(function(kv){ return af.fills[kv[0]] && af.fills[kv[0]].phrase && top.vmap[kv[0]]; }); }
+  function phWhat(ph){ var kvs = ph[1].filter(function(kv){ return !top || !phUsed(ph) || (af.fills[kv[0]] && af.fills[kv[0]].phrase); });
+    return kvs.map(function(kv){ var v = top && top.vmap[kv[0]]; return (v ? plainSym(v.d) : kv[0]) + " = " + (Math.abs(kv[1] - Math.PI) < 1e-9 ? "180°" : fmtNum(kv[1])); }).join(" or "); }
+  var tn = normText(canonText(stem));
+  /* other words read as the usual ones, and what the usual words then set */
+  CANON.forEach(function(r){ var src = new RegExp(r[0].source, "i"); each(new RegExp(r[0].source, "gi"), function(m){
+    var to = m[0].replace(src, r[1]), extra = phs.filter(function(ph){ return phUsed(ph) && ph[0].test(to.toLowerCase()); })[0];
+    add(m.index, m.index + m[0].length, "a-cn", "read as “" + to + "”" + (extra ? ", which sets " + phWhat(extra) : "")); }); });
+  [true, false].forEach(function(pass){ phs.forEach(function(ph){
+    if(!!phUsed(ph) !== pass || !ph[0].test(tn)) return;
+    var m = new RegExp(ph[0].source, "i").exec(low); if(!m || !m[0] || m[0].length > 45) return;
+    add(m.index, m.index + m[0].length, "a-ph", (pass ? "sets " : "would set ") + phWhat(ph) + (pass ? " in " + top.name.replace(/\s*\(.*$/, "") : " in some tools"));
+  }); });
+  /* words and phrases that point to the top tool */
+  if(hits[0]){
+    var e = SIDX.tools.filter(function(x){ return x.t === hits[0].t; })[0];
+    (hits[0].why || []).forEach(function(p){ var i = low.indexOf(p); if(i > -1 && p.length > 3) add(i, i + p.length, "a-kw", "a phrase of " + hits[0].t.name.replace(/\s*\(.*$/, "")); });
+    if(e) each(/[a-zæøåäöüé]{3,}/g, function(m){ var w = m[0]; if(!STOP[w] && e.tok[w]) add(m.index, m.index + w.length, "a-kw", "points to " + hits[0].t.name.replace(/\s*\(.*$/, "")); });
+  }
+  spans.sort(function(x, y){ return x.a - y.a; });
+  return {disp:disp, spans:spans};
+}
+function readingHTML(stem, hits, qty){
+  var r = readingSpans(stem, hits, qty), d = r.disp, h = "", pos = 0;
+  function plain(x){ return x.replace(/[A-Za-zæøåÆØÅäöüé]+|[^A-Za-zæøåÆØÅäöüé]+/g, function(w){ return /^[A-Za-zæøåÆØÅäöüé]/.test(w) && w.length > 1 ? "<span class='w' data-w='" + esc(w) + "'>" + esc(w) + "</span>" : esc(w); }); }
+  r.spans.forEach(function(sp){
+    h += plain(d.slice(pos, sp.a));
+    h += "<span class='w " + sp.cls + "' data-w='" + esc(sp.key) + "' data-tip='" + esc(sp.tip) + "' title='" + esc(sp.tip) + "'>" + esc(d.slice(sp.a, sp.b)) + "</span>";
+    pos = sp.b;
+  });
+  h += plain(d.slice(pos));
+  var taught = [];
+  ["syn", "ign", "kw", "val"].forEach(function(k){ Object.keys(TAUGHT[k]).forEach(function(p){ taught.push("<span class='chip'>" + esc(p) + ": " + esc(taughtTip(p).replace(/^you taught: /, "")) + " <a href='#' data-rdforget='" + esc(p) + "'>×</a></span>"); }); });
+  return "<div class='rd'><div class='rdh'>How the question was read · click any word to teach what it means</div><div class='rdt'>" + h + "</div>" +
+    "<div class='rdlg'><span class='a-q'>quantity</span><span class='a-ph'>sets a value</span><span class='a-cn'>read as another word</span><span class='a-kw'>points to the tool</span><span class='a-us'>taught by you</span></div>" +
+    "<div class='rdpop' id='rdPop' style='display:none'></div>" +
+    (taught.length ? "<div class='rdtaught'>Words you taught (saved in this browser): " + taught.join("") + "</div>" : "") + "</div>";
+}
+function rdVarOptions(id){
+  var t = TOOL[id]; if(!t || t.custom) return "<option value=''>(this tool has no boxes)</option>";
+  return t.vars.map(function(v){ return "<option value='" + v.k + "'>" + esc(plainSym(v.d) + " — " + v.name + (v.u ? " [" + v.u + "]" : "")) + "</option>"; }).join("");
+}
+function rdOpen(el){
+  var pop = document.getElementById("rdPop"); if(!pop) return;
+  var qo = document.getElementById("qOut"); Array.prototype.forEach.call(qo.querySelectorAll(".rd .w.sel"), function(x){ x.classList.remove("sel"); }); el.classList.add("sel");
+  var w = el.getAttribute("data-w"), tip = el.getAttribute("data-tip"), top = Q_STATE && Q_STATE.hits[0] ? Q_STATE.hits[0].t.id : "";
+  var opts = TOOLS.filter(function(t){ return t.name; }).slice().sort(function(a, b){ return a.name.localeCompare(b.name); })
+    .map(function(t){ return "<option value='" + t.id + "'" + (t.id === top ? " selected" : "") + ">" + esc(t.name) + "</option>"; }).join("");
+  var isT = TAUGHT.syn[w.toLowerCase()] || TAUGHT.ign[w.toLowerCase()] || TAUGHT.kw[w.toLowerCase()] || TAUGHT.val[w.toLowerCase()];
+  pop.innerHTML = "<div><b>“" + esc(w) + "”</b> · " + esc(tip || "not used by the reader yet") + "</div>" +
+    "<div class='rdr'><span class='rdlab'>Words (edit to a longer phrase)</span><input id='rdP' size='28' value='" + esc(w.toLowerCase()) + "'></div>" +
+    "<div class='rdr'><span class='rdlab'>Means the same as</span><input id='rdSyn' size='22' placeholder='e.g. slides, from rest, speed'><button type='button' data-rd='syn'>Save</button></div>" +
+    "<div class='rdr'><span class='rdlab'>Points to the tool</span><select id='rdTool'>" + opts + "</select><button type='button' data-rd='kw'>Save</button></div>" +
+    "<div class='rdr'><span class='rdlab'>Sets a box in that tool</span><select id='rdVar'>" + rdVarOptions(top) + "</select> = <input id='rdVal' size='8' placeholder='0'><button type='button' data-rd='val'>Save</button></div>" +
+    "<div class='rdr'><button type='button' data-rd='ign'>Not important: skip it</button>" + (isT ? "<button type='button' data-rd='del'>Forget what I taught</button>" : "") + "</div>";
+  pop.style.display = "";
+}
+function rdSave(kind){
+  var p = (document.getElementById("rdP").value || "").trim().toLowerCase(); if(!p) return;
+  forgetTaught(p);
+  if(kind === "syn"){ var to = document.getElementById("rdSyn").value.trim(); if(!to) return; TAUGHT.syn[p] = to; }
+  else if(kind === "kw") TAUGHT.kw[p] = document.getElementById("rdTool").value;
+  else if(kind === "ign") TAUGHT.ign[p] = 1;
+  else if(kind === "val"){
+    var id = document.getElementById("rdTool").value, k = document.getElementById("rdVar").value, raw = document.getElementById("rdVal").value.trim(), t = TOOL[id];
+    if(!t || !t.vmap[k] || raw === "") return;
+    var x = num(raw); if(isNaN(x)) return;
+    var pu = t.vmap[k].u ? parseUnit(t.vmap[k].u) : null, si = pu ? x * pu.f + (pu.off || 0) : x;
+    TAUGHT.val[p] = [k, si, id, raw + (t.vmap[k].u ? " " + t.vmap[k].u : "")];
+  }
+  saveTaught(); runQuestion();
+}
+document.addEventListener("click", function(ev){
+  var t = ev.target; if(!t.closest) return;
+  var f = t.closest("[data-rdforget]"); if(f){ ev.preventDefault(); forgetTaught(f.getAttribute("data-rdforget")); saveTaught(); runQuestion(); return; }
+  var b = t.closest("#rdPop [data-rd]"); if(b){ var k = b.getAttribute("data-rd"); if(k === "del"){ forgetTaught((document.getElementById("rdP").value || "").trim().toLowerCase()); saveTaught(); runQuestion(); } else rdSave(k); return; }
+  var w = t.closest("#qOut .rd .w"); if(w) rdOpen(w);
+});
+document.addEventListener("change", function(ev){ if(ev.target && ev.target.id === "rdTool"){ var v = document.getElementById("rdVar"); if(v) v.innerHTML = rdVarOptions(ev.target.value); } });
+loadTaught();
 function runQuestion(){
   var full = $("qText").value, out = $("qOut");
   if(!full.trim()){ out.innerHTML = ""; return; }
-  var sp = splitOptions(canonText(full)), text = sp.stem;
+  var sp = splitOptions(canonText(full)), text = sp.stem, stem0 = splitOptions(full).stem;
   var qty = extractQty(text), hits = wantFirst(rankText(text, qty), optWant(sp.opts)).slice(0, 7);
   Q_STATE = {hits:hits, qty:qty, text:text};
   if(!hits.length){ out.innerHTML = "<div class='hint'>No tool matched. Try other words, or the symbol solver below.</div>"; return; }
   var top = hits[0].s, html = "";
-  if(qty.some(function(q){ return !q.bare; })) html += "<div class='hint'>Quantities found in the text: " + qty.filter(function(q){ return !q.bare; }).map(function(q){ return "<span class='chip'>" + esc(q.txt) + "</span>"; }).join(" ") + "</div>";
+  try { html += readingHTML(stem0, hits, extractQty(stem0)); } catch(err){ console.error(err); if(qty.some(function(q){ return !q.bare; })) html += "<div class='hint'>Quantities found in the text: " + qty.filter(function(q){ return !q.bare; }).map(function(q){ return "<span class='chip'>" + esc(q.txt) + "</span>"; }).join(" ") + "</div>"; }
   var extra = null, fig = null;
   if(sp.opts.length){ try { extra = solveExtra(text, sp.opts, qty, hits); } catch(err){ console.error(err); } }
   try { fig = needsFigure(text, sp.opts); } catch(err){ fig = null; }

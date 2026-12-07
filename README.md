@@ -22,6 +22,11 @@ double-click it.
   is asked from all of them rank higher. Other words for the same motion or quantity are read as the usual
   ones ("tossed", "flung" as thrown; "glides", "coasts" as slides; "comes to a halt" as comes to rest; "pace"
   as speed).
+- **Shows how it read the question, and can be taught.** Under the question box the text is shown with every word
+  the reader used marked: numbers with the box they went into, phrases that set a value ("from rest" sets v₁ = 0),
+  words read as other words ("coasts" as slides) and words that point to the tool. Click any word (or edit it to
+  a longer phrase) to teach what it means: the same as another word, a pointer to a tool, a value for one of that
+  tool's boxes, or not important. What you teach is saved in this browser and can be removed again.
 - **Options written with symbols.** `I = 2mg Bl`, `1/3 aT2`, `T = 2π√m k`: each option is read as a
   formula (the PDF loses the fraction bars, so `mg Bl` is read as mg/(Bl)) and checked by putting test
   numbers in for the symbols and solving the same situation with the tools. Natural-scale questions are
