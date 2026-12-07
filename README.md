@@ -163,11 +163,21 @@ cleaned the same way.
 `node tests/paraphrase.js` checks that the answer does not hang on what the body is called. Every question
 answered right is asked again five ways: twice with its people, vehicles and objects swapped (a skier becomes a
 bike rider, a ball a parcel, a car a scooter), once with every body called "widget", and twice with other verbs
-and quantity words ("tossed", "glides", "comes to a halt", "from a dead stop", "pace"): 551 of 551 stay right. Ten more questions about bodies no tool names (a drone,
+and quantity words ("tossed", "glides", "comes to a halt", "from a dead stop", "pace"): 599 of 599 stay right. Ten more questions about bodies no tool names (a drone,
 a dog, a trampoline jumper, a crane, two hockey players) went 6 of 10 blind and 10 of 10 after the fixes:
 the tools that can work out what is asked from every number given now rank higher, whatever the words,
 a tool that cannot work it out drops below one that can, and a tool whose boxes take every number given is
 tried even when no word in the question names it.
+
+New questions can also be written by the Gemini API (`lab/gemini.js`, kept out of the repository with its key).
+Gemini writes a set from a prompt that says nothing about the app; by default it is shown 30 random past exam
+questions and asked to follow the patterns that recur across the years, without copying any. A second call
+solves every question again without the key, and only questions where both agree are kept. The app then
+answers each as typed and as a PDF copy. Blind scores so far: 10 % (2 of 20, mixed, 5 wrong), 15 % (3 of 20, hard
+multi-step, 1 wrong), 25 % (5 of 20, Danish only, 4 wrong) and 20 % (4 of 20, following past exam patterns, 4 wrong).
+After fixing the general causes, the English sets stand at 90 %, 90 % and 70 %, none wrong. Those causes included
+a full stop read as a unit ("0.120. At"), "μ_s" split in two, spaces in typed formulas, rolling bodies on
+springs, Carnot engines given the rejected heat, internal resistance, and charges on a line or in a plane.
 
 `python3 tools/build_exams.py <exam folder> ./pdftext` (after `swiftc -O tools/pdftext.swift -o pdftext`) rebuilds `data/exams.json` from the PDFs, and
 `python3 tools/embed_exams.py` copies it into the HTML.

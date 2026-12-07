@@ -53,6 +53,7 @@ function pdfify(text, kind){
   return wrap(t, 92);
 }
 
+if(require.main === module){
 const verbose = process.argv.includes("-v");
 function same(p, key){ return p.pick && p.pick.slice().sort().join() === key.slice().sort().join(); }
 let n = 0, kept = 0; const lost = [];
@@ -71,4 +72,5 @@ for(const [set, rows] of Object.entries(ES)){
 }
 lost.forEach(l => console.log("LOST " + l));
 console.log("\nAs copied from a PDF: " + kept + " of " + n + " questions still answered right (" + Math.round(100 * kept / n) + " %).");
+}
 module.exports = { pdfify };
