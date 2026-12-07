@@ -72,8 +72,14 @@ double-click it.
   impulse from F–t, work and heat for every step of a pV cycle (and whether it is an engine or a
   refrigerator), launch speed and angle from a trajectory. Corner points can also be typed. Only the
   boxes the chosen kind of graph uses are shown, named in its own quantities (p₀ for F–t, x₀ for v–t, …).
-- **Values you know, under the question.** Write `m = 70 kg, v1 = 45 km/h, v2 = 30 km/h, dh = 5 m` in the
-  box below the question. With a question pasted, the values count as part of it (for numbers the text
+- **A whole exam PDF.** Choose the exam PDF, or drop it on the page. The app reads its text layer itself (no
+  OCR and nothing uploaded: the PDF's compressed streams, fonts and text positions are read in the browser).
+  It splits the text into questions and answers each one in a table, with a button that opens the question with
+  its working. A follow-on question is answered together with the set-ups before it. Questions that need their
+  figure are left for you. A scanned PDF without a text layer cannot be read this way.
+- **Values you know and answer options, under the question.** Write `m = 70 kg, v1 = 45 km/h, v2 = 30 km/h, dh = 5 m` in the
+  values box below the question, and the options in the options box if they were not pasted with it (one per line,
+  or separated by `;`; letters are added when missing). With a question pasted, the values count as part of it (for numbers the text
   misses or the app misread), and the answer worked out from the values alone is matched to the options.
   Without a question, the app finds the formulas that contain those symbols, solves for what is missing
   and shows the most likely answer. Add `W = ?` to say what you want. A row of buttons types θ, ω, α, Δ,
@@ -181,6 +187,11 @@ multi-step, 1 wrong), 25 % (5 of 20, Danish only, 4 wrong) and 20 % (4 of 20, fo
 After fixing the general causes, the English sets stand at 90 %, 90 % and 70 %, none wrong. Those causes included
 a full stop read as a unit ("0.120. At"), "μ_s" split in two, spaces in typed formulas, rolling bodies on
 springs, Carnot engines given the rejected heat, internal resistance, and charges on a line or in a plane.
+
+`node tests/pdfexam.js <folder with the exam PDFs>` runs the whole-exam PDF path on six past exams: each PDF is read with
+the app's own reader (20–80 ms each), split into questions and answered. Today: 52 right, 1 partly right (four of five
+options), none otherwise wrong; the other 61 are left for the reader, mostly because they need their figure. The app's
+reader gives the same answers as the text macOS copies from the PDFs (85 of 170 for both through the question search).
 
 `python3 tools/build_exams.py <exam folder> ./pdftext` (after `swiftc -O tools/pdftext.swift -o pdftext`) rebuilds `data/exams.json` from the PDFs, and
 `python3 tools/embed_exams.py` copies it into the HTML.

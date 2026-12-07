@@ -36,7 +36,8 @@ function load(file){
     querySelectorAll: () => [], querySelector: () => null,
     addEventListener(){}, createElement: () => fake("el"), activeElement: null, body: fake("body")
   };
-  const ctx = { document, window: { scrollTo(){}, addEventListener(){} }, console, Event: function(){}, setTimeout, clearTimeout, Math, navigator: {} };
+  const ctx = { document, window: { scrollTo(){}, addEventListener(){} }, console, Event: function(){}, setTimeout, clearTimeout, Math, navigator: {},
+    DecompressionStream: globalThis.DecompressionStream, Uint8Array, TextDecoder };
   ctx.globalThis = ctx;
   vm.createContext(ctx);
   /* expose the script's top-level declarations on the context */

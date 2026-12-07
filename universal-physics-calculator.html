@@ -4279,7 +4279,7 @@ function scoreOptions(opts, hits, qty, stem){
       var rel = Math.abs(ov - c.v) / Math.max(Math.abs(c.v), 1e-300), tol = optTol(q.raw || q.v, Math.max(Math.abs(num(q.raw || q.v) || q.v), Math.abs(c.v))), m = Math.exp(-0.5 * Math.pow(rel / tol, 2));
       var flip = Math.abs(ov + c.v) / Math.max(Math.abs(c.v), 1e-300);
       var note = "";
-      if(c.v < 0 && ov > 0 && (SIZE_RX.test(stem) || !anyNeg)){ var mA = Math.exp(-0.5 * Math.pow(flip / tol, 2)); if(mA > m){ m = mA; note = "size of a negative value"; flip = Infinity; } }
+      if(c.v < 0 && ov > 0 && (SIZE_RX.test(stem) || !anyNeg)){ var mA = Math.exp(-0.5 * Math.pow(flip / tol, 2)); if(mA > m){ m = mA; note = "size of a negative value"; rel = flip; flip = Infinity; } }
       if(c.v !== 0 && flip < tol * 2 && m < 0.1){ m = 0.2 * Math.exp(-0.5 * Math.pow(flip / tol, 2)); note = "opposite sign"; }
       /* the option's ± against the propagated uncertainty */
       if(c.sig !== undefined && q.unc !== undefined && q.u){
@@ -6889,11 +6889,292 @@ function valuesText(){
   var A = parseAssign($("symIn").value).filter(function(a){ return !a.ask && !a.bad; });
   return A.length ? A.map(function(a){ return a.sym + " = " + a.v + (a.u ? " " + a.u : ""); }).join(", ") + ". " : "";
 }
+/* ================================================================
+   A whole exam PDF: read its text layer, split it into questions,
+   answer each one (follow-on questions with the one before them).
+   ================================================================ */
+/* ---- Reading the text layer of a PDF, offline: objects, compressed streams, fonts, text placement ---- */
+var PDFR = (function(){
+  function latin1(u8, a, b){ var s = "", CH = 8192; for(var i = a || 0, e = b === undefined ? u8.length : b; i < e; i += CH) s += String.fromCharCode.apply(null, u8.subarray(i, Math.min(e, i + CH))); return s; }
+  async function inflate(u8){
+    var tries = ["deflate", "deflate-raw"];
+    for(var t = 0; t < tries.length; t++){
+      try {
+        var ds = new DecompressionStream(tries[t]), w = ds.writable.getWriter(); w.write(t ? u8.subarray(2) : u8).catch(function(){}); w.close().catch(function(){});
+        var r = ds.readable.getReader(), parts = [], n = 0;
+        while(true){ var x; try { x = await r.read(); } catch(e){ if(n) break; throw e; } if(x.done) break; parts.push(x.value); n += x.value.length; }
+        var out = new Uint8Array(n), o = 0; parts.forEach(function(p){ out.set(p, o); o += p.length; }); return out;
+      } catch(e){ if(t === tries.length - 1) return new Uint8Array(0); }
+    }
+  }
+  /* ---- a small parser for PDF values ---- */
+  function Parser(s, i){ this.s = s; this.i = i || 0; }
+  var WS = /[\s\0]/, DELIM = /[\s\0()<>\[\]{}\/%]/;
+  Parser.prototype.skip = function(){ var s = this.s; while(this.i < s.length){ var c = s[this.i]; if(WS.test(c)) this.i++; else if(c === "%"){ while(this.i < s.length && s[this.i] !== "\n" && s[this.i] !== "\r") this.i++; } else break; } };
+  Parser.prototype.value = function(){
+    this.skip(); var s = this.s, c = s[this.i];
+    if(c === "<" && s[this.i + 1] === "<"){ this.i += 2; var d = {}; while(true){ this.skip(); if(s[this.i] === ">" && s[this.i + 1] === ">"){ this.i += 2; break; } if(this.i >= s.length) break; var k = this.value(); if(!k || k.n === undefined){ this.i++; continue; } d[k.n] = this.value(); } return d; }
+    if(c === "["){ this.i++; var a = []; while(true){ this.skip(); if(s[this.i] === "]"){ this.i++; break; } if(this.i >= s.length) break; a.push(this.value()); } return a; }
+    if(c === "/"){ var j = ++this.i; while(this.i < s.length && !DELIM.test(s[this.i])) this.i++; return {n:s.slice(j, this.i).replace(/#([0-9a-fA-F]{2})/g, function(m, h){ return String.fromCharCode(parseInt(h, 16)); })}; }
+    if(c === "("){ return {str:this.lit()}; }
+    if(c === "<"){ var e = s.indexOf(">", this.i), h = s.slice(this.i + 1, e).replace(/\s/g, ""); this.i = e + 1; if(h.length % 2) h += "0"; var o = ""; for(var q = 0; q < h.length; q += 2) o += String.fromCharCode(parseInt(h.substr(q, 2), 16)); return {str:o}; }
+    var m = /^[+-]?(\d+\.?\d*|\.\d+)/.exec(s.substr(this.i, 40));
+    if(m){ this.i += m[0].length; var r = /^\s+(\d+)\s+R(?![A-Za-z])/.exec(s.substr(this.i, 20)); if(r && /^\d+$/.test(m[0])){ this.i += r[0].length; return {ref:+m[0]}; } return +m[0]; }
+    var w = /^[A-Za-z'"*]+/.exec(s.substr(this.i, 20));
+    if(w){ this.i += w[0].length; return w[0] === "true" ? true : w[0] === "false" ? false : w[0] === "null" ? null : {op:w[0]}; }
+    this.i++; return null;
+  };
+  Parser.prototype.lit = function(){
+    var s = this.s, depth = 0, o = ""; this.i++;
+    while(this.i < s.length){
+      var c = s[this.i++];
+      if(c === "\\"){ var d = s[this.i++], E = {n:"\n", r:"\r", t:"\t", b:"\b", f:"\f"};
+        if(E[d]) o += E[d]; else if(d >= "0" && d <= "7"){ var oc = d; while(oc.length < 3 && s[this.i] >= "0" && s[this.i] <= "7") oc += s[this.i++]; o += String.fromCharCode(parseInt(oc, 8) & 255); }
+        else if(d === "\r"){ if(s[this.i] === "\n") this.i++; } else if(d === "\n"){} else o += d; continue; }
+      if(c === "("){ depth++; o += c; continue; }
+      if(c === ")"){ if(depth === 0) break; depth--; o += c; continue; }
+      o += c;
+    }
+    return o;
+  };
+  /* ---- the document: every object, also those packed into object streams ---- */
+  async function open(u8){
+    var s = latin1(u8), objs = {}, rx = /(\d+)\s+(\d+)\s+obj\b/g, m;
+    while((m = rx.exec(s))){
+      var p = new Parser(s, rx.lastIndex), v = p.value(); p.skip();
+      var o = {v:v};
+      if(s.substr(p.i, 6) === "stream"){
+        var a = p.i + 6; if(s[a] === "\r") a++; if(s[a] === "\n") a++;
+        var len = v && typeof v.Length === "number" ? v.Length : -1, b = len >= 0 && s.substr(a + len, 30).indexOf("endstream") >= 0 ? a + len : s.indexOf("endstream", a);
+        o.raw = u8.subarray(a, b); rx.lastIndex = b;
+      }
+      objs[+m[1]] = o;
+    }
+    var doc = {objs:objs, s:s};
+    doc.get = function(x){ var seen = 0; while(x && x.ref !== undefined && seen++ < 20){ var o = objs[x.ref]; x = o ? o.v : null; } return x; };
+    doc.data = async function(o){
+      if(!o || !o.raw) return new Uint8Array(0); if(o.dec) return o.dec;
+      var f = doc.get(o.v.Filter), fl = f ? (Array.isArray(f) ? f.map(function(x){ return doc.get(x).n; }) : [f.n]) : [];
+      var d = o.raw;
+      for(var i = 0; i < fl.length; i++){ if(fl[i] === "FlateDecode") d = await inflate(d); else if(fl[i] !== undefined) return (o.dec = new Uint8Array(0)); }
+      return (o.dec = d);
+    };
+    /* object streams */
+    var keys = Object.keys(objs);
+    for(var k = 0; k < keys.length; k++){
+      var o = objs[keys[k]]; if(!o.v || !o.v.Type || o.v.Type.n !== "ObjStm") continue;
+      var d = latin1(await doc.data(o)), N = doc.get(o.v.N), F = doc.get(o.v.First), hp = new Parser(d, 0), list = [];
+      for(var q = 0; q < N; q++){ var on = hp.value(), off = hp.value(); list.push([on, off]); }
+      list.forEach(function(e){ if(objs[e[0]] && !objs[e[0]].inStm) return; var pp = new Parser(d, F + e[1]); objs[e[0]] = {v:pp.value(), inStm:true}; });
+    }
+    return doc;
+  }
+  /* ---- fonts: character codes to text ---- */
+  var WIN = {128:"€",130:"‚",131:"ƒ",132:"„",133:"…",134:"†",135:"‡",136:"ˆ",137:"‰",138:"Š",139:"‹",140:"Œ",142:"Ž",145:"‘",146:"’",147:"“",148:"”",149:"•",150:"–",151:"—",152:"˜",153:"™",154:"š",155:"›",156:"œ",158:"ž",159:"Ÿ"};
+  var GLYPH = {space:" ",minus:"−",endash:"–",emdash:"—",quoteright:"’",quoteleft:"‘",quotedblleft:"“",quotedblright:"”",bullet:"•",degree:"°",mu:"μ",periodcentered:"·",multiply:"×",plusminus:"±",
+    alpha:"α",beta:"β",gamma:"γ",delta:"δ",epsilon:"ε",theta:"θ",lambda:"λ",pi:"π",rho:"ρ",sigma:"σ",tau:"τ",phi:"φ",omega:"ω",Delta:"Δ",Omega:"Ω",radical:"√",fi:"fi",fl:"fl",ellipsis:"…",
+    hyphen:"-",period:".",comma:",",colon:":",semicolon:";",parenleft:"(",parenright:")",bracketleft:"[",bracketright:"]",slash:"/",equal:"=",plus:"+",less:"<",greater:">",percent:"%",
+    zero:"0",one:"1",two:"2",three:"3",four:"4",five:"5",six:"6",seven:"7",eight:"8",nine:"9",twosuperior:"²",threesuperior:"³",aring:"å",oslash:"ø",ae:"æ",Aring:"Å",Oslash:"Ø",AE:"Æ"};
+  async function cmap(doc, ref){
+    var o = doc.objs[ref && ref.ref], out = {map:{}, bytes:1};
+    if(!o) return null;
+    var t = latin1(await doc.data(o)), m;
+    var cs = /begincodespacerange\s*<([0-9a-fA-F]+)>/.exec(t); if(cs) out.bytes = cs[1].length / 2;
+    var hex = function(h){ var r = ""; for(var i = 0; i + 4 <= h.length; i += 4) r += String.fromCharCode(parseInt(h.substr(i, 4), 16)); return r; };
+    var bc = /beginbfchar([\s\S]*?)endbfchar/g;
+    while((m = bc.exec(t))){ var p = /<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]*)>/g, x; while((x = p.exec(m[1]))) out.map[parseInt(x[1], 16)] = hex(x[2]); }
+    var br = /beginbfrange([\s\S]*?)endbfrange/g;
+    while((m = br.exec(t))){
+      var p2 = /<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*(<([0-9a-fA-F]+)>|\[([^\]]*)\])/g, y;
+      while((y = p2.exec(m[1]))){
+        var lo = parseInt(y[1], 16), hi = parseInt(y[2], 16);
+        if(y[4] !== undefined){ var base = y[4]; for(var c = lo; c <= hi && c - lo < 65536; c++){ var last = parseInt(base.slice(-4), 16) + (c - lo); out.map[c] = hex(base.slice(0, -4)) + String.fromCharCode(last); } }
+        else { var arr = y[5].match(/<([0-9a-fA-F]*)>/g) || []; arr.forEach(function(h, i){ out.map[lo + i] = hex(h.slice(1, -1)); }); }
+      }
+    }
+    return out;
+  }
+  async function font(doc, f){
+    f = doc.get(f) || {};
+    var F = {bytes:1, map:null, enc:{}, w:{}, dw:1000, sym:/Symbol/i.test((doc.get(f.BaseFont) || {}).n || "")};
+    if(f.Subtype && f.Subtype.n === "Type0"){ F.bytes = 2; var df = doc.get((doc.get(f.DescendantFonts) || [])[0]) || {}; F.dw = doc.get(df.DW) || 1000;
+      var W = doc.get(df.W) || [];
+      for(var i = 0; i < W.length;){ var c0 = doc.get(W[i]), nx = doc.get(W[i + 1]); if(Array.isArray(nx)){ nx.forEach(function(w, j){ F.w[c0 + j] = doc.get(w); }); i += 2; } else { var c1 = nx, ww = doc.get(W[i + 2]); for(var c = c0; c <= c1; c++) F.w[c] = ww; i += 3; } }
+    } else {
+      var fc = doc.get(f.FirstChar) || 0, ws = doc.get(f.Widths) || []; ws.forEach(function(w, j){ F.w[fc + j] = doc.get(w); }); F.dw = 500;
+      var e = doc.get(f.Encoding);
+      if(e && e.Differences){ var code = 0; doc.get(e.Differences).forEach(function(d){ d = doc.get(d); if(typeof d === "number") code = d; else if(d && d.n){ var g = d.n, u = GLYPH[g] || (/^uni([0-9A-F]{4})$/.exec(g) ? String.fromCharCode(parseInt(g.slice(3), 16)) : g.length === 1 ? g : null); if(u) F.enc[code] = u; code++; } }); }
+    }
+    if(f.ToUnicode){ var cm = await cmap(doc, f.ToUnicode); if(cm){ F.map = cm.map; if(F.bytes === 1 && cm.bytes === 2 && !(f.Subtype && f.Subtype.n !== "Type0")) F.bytes = 2; } }
+    return F;
+  }
+  function decode(F, str){
+    var out = "", codes = [];
+    for(var i = 0; i < str.length; i += F.bytes){
+      var c = F.bytes === 2 ? (str.charCodeAt(i) << 8) | (str.charCodeAt(i + 1) || 0) : str.charCodeAt(i);
+      codes.push(c);
+      var u = F.map && F.map[c] !== undefined ? F.map[c] : F.enc[c] !== undefined ? F.enc[c] : F.bytes === 2 ? "" : F.sym && c >= 32 ? String.fromCharCode(0xF000 + c) : WIN[c] || String.fromCharCode(c);
+      out += u;
+    }
+    return {t:out, codes:codes};
+  }
+  function mul(a, b){ return [a[0] * b[0] + a[1] * b[2], a[0] * b[1] + a[1] * b[3], a[2] * b[0] + a[3] * b[2], a[2] * b[1] + a[3] * b[3], a[4] * b[0] + a[5] * b[2] + b[4], a[4] * b[1] + a[5] * b[3] + b[5]]; }
+  /* ---- one page: run the text operators and collect positioned runs ---- */
+  async function pageRuns(doc, page, res){
+    var c = doc.get(page.Contents), parts = Array.isArray(c) ? c : [page.Contents], txt = "";
+    for(var i = 0; i < parts.length; i++){ var o = doc.objs[parts[i] && parts[i].ref]; if(o) txt += latin1(await doc.data(o)) + "\n"; }
+    var fonts = {}, fd = doc.get((doc.get(res) || {}).Font) || {};
+    for(var k in fd) fonts[k] = await font(doc, fd[k]);
+    var runs = [], p = new Parser(txt, 0), ops = [], st = [], gs = {ctm:[1, 0, 0, 1, 0, 0]}, tm = [1, 0, 0, 1, 0, 0], tlm = tm, F = null, fs = 10, tl = 0, tc = 0, tw = 0, th = 1;
+    var show = function(str){
+      if(!F) return; var d = decode(F, str), m = mul(tm, gs.ctm), size = fs * Math.hypot(m[2], m[3]) || fs, x0 = m[4], y0 = m[5];
+      var adv = 0; d.codes.forEach(function(cd){ var w = F.w[cd] !== undefined ? F.w[cd] : F.dw; adv += (w / 1000 * fs + tc + (cd === 32 && F.bytes === 1 ? tw : 0)) * th; });
+      runs.push({x:x0, y:y0, s:size, t:d.t, w:adv * Math.hypot(m[0], m[1]) / (Math.hypot(tm[0], tm[1]) || 1) * Math.hypot(tm[0], tm[1])});
+      tm = mul([1, 0, 0, 1, adv, 0], tm);
+    };
+    while(p.i < txt.length){
+      var v = p.value(); if(v === null && p.i >= txt.length) break;
+      if(v && v.op){
+        var op = v.op, a = ops; ops = [];
+        if(op === "BI"){ var e = txt.indexOf("EI", p.i); p.i = e < 0 ? txt.length : e + 2; continue; }
+        if(op === "q") st.push({ctm:gs.ctm.slice()}); else if(op === "Q"){ gs = st.pop() || gs; }
+        else if(op === "cm") gs.ctm = mul(a.slice(0, 6), gs.ctm);
+        else if(op === "BT"){ tm = tlm = [1, 0, 0, 1, 0, 0]; }
+        else if(op === "Tf"){ F = fonts[a[0] && a[0].n] || null; fs = a[1]; }
+        else if(op === "Tm"){ tm = tlm = a.slice(0, 6); }
+        else if(op === "Td"){ tlm = mul([1, 0, 0, 1, a[0], a[1]], tlm); tm = tlm; }
+        else if(op === "TD"){ tl = -a[1]; tlm = mul([1, 0, 0, 1, a[0], a[1]], tlm); tm = tlm; }
+        else if(op === "T*"){ tlm = mul([1, 0, 0, 1, 0, -tl], tlm); tm = tlm; }
+        else if(op === "TL") tl = a[0]; else if(op === "Tc") tc = a[0]; else if(op === "Tw") tw = a[0]; else if(op === "Tz") th = a[0] / 100;
+        else if(op === "Tj" && a[0]) show(a[0].str);
+        else if(op === "'" && a[0]){ tlm = mul([1, 0, 0, 1, 0, -tl], tlm); tm = tlm; show(a[0].str); }
+        else if(op === "\"" && a[2]){ tw = a[0]; tc = a[1]; tlm = mul([1, 0, 0, 1, 0, -tl], tlm); tm = tlm; show(a[2].str); }
+        else if(op === "TJ" && Array.isArray(a[0])) a[0].forEach(function(e){ if(e && e.str !== undefined) show(e.str); else if(typeof e === "number"){ var dx = -e / 1000 * fs * th; if(dx > fs * 0.2 && runs.length) runs[runs.length - 1].gap = true; tm = mul([1, 0, 0, 1, dx, 0], tm); } });
+      } else ops.push(v);
+    }
+    return runs;
+  }
+  /* runs to lines in the order they were written (as macOS copies them): a new line when the baseline moves
+     by more than a raised index would; a space where there is a gap */
+  function layout(runs){
+    var lines = [], L = null;
+    runs.forEach(function(r){
+      if(!r.t) return;
+      var newLine = !L || Math.abs(r.y - L.y) > 0.45 * Math.max(L.s, r.s) || r.x < L.end - 2 * Math.max(L.s, r.s);
+      /* "B)" alone on its line: the fraction after it starts on the same line, as macOS copies it */
+      if(newLine && L && /^\s*[A-L]\)\s*$/.test(L.o) && r.t.trim()){ L.o = L.o.replace(/\s*$/, " ") + r.t; L.y = r.y; L.s = r.s; L.end = r.x + r.w; return; }
+      if(newLine){ L = {y:r.y, s:r.s, o:r.t, end:r.x + r.w}; lines.push(L); return; }
+      var sup = r.s < 0.85 * L.s && Math.abs(r.y - L.y) > 0.08 * L.s;   /* a raised or lowered index joins without a space */
+      if(!sup && r.x - L.end > 0.18 * Math.min(r.s, L.s) && !/\s$/.test(L.o) && !/^\s/.test(r.t)) L.o += " ";
+      L.o += r.t; L.end = r.x + r.w;
+      if(r.s > L.s){ L.s = r.s; L.y = r.y; }
+    });
+    return lines.map(function(l){ return l.o.replace(/\s+$/, "").replace(/ {2,}/g, " "); }).filter(function(l){ return l.trim(); }).join("\n");
+  }
+  async function text(u8){
+    var doc = await open(u8), pages = [];
+    var cat = null; for(var k in doc.objs){ var v = doc.objs[k].v; if(v && v.Type && v.Type.n === "Catalog"){ cat = v; break; } }
+    var walk = function(node, res){ node = doc.get(node); if(!node) return; var r = node.Resources || res; if(node.Kids) doc.get(node.Kids).forEach(function(k){ walk(k, r); }); else pages.push({p:node, res:r}); };
+    if(cat) walk(cat.Pages, null);
+    var out = [];
+    for(var i = 0; i < pages.length; i++){ var runs; try { runs = await pageRuns(doc, pages[i].p, pages[i].res); } catch(e){ runs = []; } out.push(layout(runs)); }
+    return out.join("\n");
+  }
+  return {text:text};
+})();
+/* an exam's text to its questions: "Spørgsmål/Question 12." headings, a page break inside a question joins it */
+function splitExam(t){
+  t = t.split(/\nAnswers to\b/)[0];
+  var rx = /^[ \t]*(?:Spørgsmål\/Question|Spørgsmål|Questions?|Opgave)[ \t]+(\d+)\.?(.*)$/gm, hs = [], m, out = {}, order = [];
+  while((m = rx.exec(t))) hs.push({n:+m[1], rest:m[2], a:m.index, b:rx.lastIndex});
+  hs.forEach(function(h, i){
+    var body = t.slice(h.b, i + 1 < hs.length ? hs[i + 1].a : t.length)
+      .replace(/(Side\s*\d+\s*af\s*\d+\s*(sider)?\s*\/?\s*)?(Side\/)?Page\s*\d+\s*(af\/)?of\s*\d+/gi, "").replace(/^\s*Side\s+\d+\s+af\s+\d+\s+sider\s*$/gim, "").replace(/￼/g, "").replace(/\n{3,}/g, "\n\n").trim();
+    var typ = /MULTIPLE/i.test(h.rest) ? "multiple" : /SINGLE/i.test(h.rest) ? "single" : "";
+    if(out[h.n]){ out[h.n].text += "\n" + body; return; }
+    out[h.n] = {n:h.n, type:typ, text:body}; order.push(h.n);
+  });
+  return order.map(function(n){ return out[n]; });
+}
+
+/* the answer the app would give for one question: worked situations, formula options and rules first, then the tools */
+function answerOf(full, type){
+  var clean = canonText(cleanPaste(full)), sp = splitOptions(clean);
+  var fig = null; try { fig = needsFigure(sp.stem, sp.opts); } catch(e){}
+  if(!sp.opts.length) return {why:fig ? fig.why : "no options found", kind:fig ? fig.kind : "none"};
+  var qty = extractQty(sp.stem), hits = rankText(sp.stem, qty).slice(0, 7);
+  var pick = function(sc){
+    var mx = Math.max.apply(null, sc.map(function(r){ return r.conf; }).concat([0])); if(mx < 0.3) return null;
+    if(type !== "multiple"){ var tops = sc.filter(function(r){ return Math.abs(r.conf - mx) < 1e-6; }); return tops.length > 1 ? {tie:tops.map(function(r){ return r.o.label; })} : {pick:[tops[0].o.label], conf:mx}; }
+    return {pick:sc.filter(function(r){ return r.conf >= 0.3 && r.conf >= 0.75 * mx; }).map(function(r){ return r.o.label; }), conf:mx};
+  };
+  var ex = null; try { ex = solveExtra(sp.stem, sp.opts, qty, hits); } catch(e){}
+  var type0 = type;
+  if(ex){ if(type0 === "auto") type = ex.method === "worked" ? "single" : "multiple"; var p0 = pick(ex.grades.filter(function(g){ return g.conf !== null; })); type = type0; if(p0 && p0.pick) return {pick:p0.pick, conf:p0.conf, how:ex.method === "formula" ? "formula options" : ex.method === "rule" ? "physics rules" : ex.method === "dimensions" ? "units" : "worked situation"}; }
+  if(fig) return {why:fig.why, kind:fig.kind};
+  if(!hits.length) return {why:"no tool matched", kind:"none"};
+  var sc = scoreOptions(sp.opts, hits, qty, sp.stem).filter(function(r){ return r.conf !== null; });
+  if(!sc.length) return {why:"options are not numbers", kind:"none"};
+  var p1 = pick(sc);
+  if(!p1) return {why:"no option matched", kind:"none"};
+  if(p1.tie) return {why:"tie between " + p1.tie.join(", "), kind:"none"};
+  return {pick:p1.pick, conf:p1.conf, how:hits[0].t.name};
+}
+var EXAM_QS = [];
+/* single or multiple answer: the heading may say so, else the wording does */
+function examType(q){
+  if(q.type) return q.type;
+  var t = cleanPaste(q.text), ask = (t.match(/[^\n.]*\?[^\n]*|(select|choose|mark)[^\n.]*(statements?|answers?)[^\n]*|[^\n.]*it holds that:?/gi) || []).join(" ");
+  if(/\b(is|are)\/(is|are)\b|\(s\)|\(es\)|several|select all|you can choose|flere svar|\bare (correct|true|valid|natural)|which of the following [^?]*\bare\b|(select|choose) the correct|correct statements|which (of the )?(\w+ )?(forces|fields|energies|directions|inequalities|equalities|processes|pairs|equations)\b|possible directions|what can (we|be) (state|said)|in what situations|how do [^?]* relate|it holds that/i.test(ask || t)) return "multiple";
+  return "auto";   /* options judged one by one (rules, formulas): every true one counts; numbers: the best one */
+}
+/* a follow-on question is answered with the set-ups (not the options) of up to three questions before it */
+function examAnswer(qs, i){
+  var q = qs[i], type = examType(q), a = answerOf(q.text, type), stem = q.text, via = "";
+  for(var j = i - 1; j >= 0 && j >= i - 3 && !a.pick && a.kind === "previous"; j--){
+    stem = splitOptions(cleanPaste(qs[j].text)).stem + "\n" + stem; a = answerOf(stem, type); via = " (with Q" + qs[j].n + (j < i - 1 ? "–" + qs[i - 1].n : "") + ")";
+  }
+  a.via = a.pick ? via : ""; a.text = stem; a.type = type; return a;
+}
+async function loadExamPdf(file){
+  var out = $("examOut");
+  out.innerHTML = "<div class='hint'>Reading " + esc(file.name) + " …</div>";
+  try {
+    var txt = await PDFR.text(new Uint8Array(await file.arrayBuffer()));
+    var qs = splitExam(txt);
+    if(!qs.length){ out.innerHTML = "<div class='warn'>No questions found. The PDF may be a scan without a text layer; copy the questions from it instead.</div>"; return; }
+    EXAM_QS = qs;
+    var rows = qs.map(function(q, i){
+      if(/Danish or (the )?English|danske eller engelske/i.test(q.text)) return null;
+      var a = examAnswer(qs, i), via = a.via;
+      var ans = a.pick ? "<b>" + a.pick.join(", ") + "</b>" : "<span class='hint'>—</span>";
+      var note = a.pick ? esc(a.how || "") + via + " · " + Math.round(100 * Math.min(1, a.conf)) + " %" : esc(a.kind === "figure" ? "needs the figure" : a.kind === "table" ? "needs the data table" : a.kind === "previous" ? "continues the previous question" : a.why || "not answered");
+      var line = esc((cleanPaste(q.text).match(/[^\n]*\?/) || [cleanPaste(q.text).split("\n")[0]])[0].slice(0, 110));
+      return "<tr><td>" + q.n + "</td><td style='font-family:inherit'>" + line + "</td><td>" + ans + "</td><td style='font-family:inherit' class='hint'>" + note + "</td><td><button type='button' class='tbtn' data-examq='" + i + "'>Open</button></td></tr>";
+    }).filter(Boolean);
+    var n = rows.length, got = rows.filter(function(r){ return r.indexOf("<b>") > -1; }).length;
+    out.innerHTML = "<div class='hit opts'><div class='ht'><b>" + esc(file.name) + "</b><em>" + qs.length + " questions, " + got + " of " + n + " answered</em></div>" +
+      "<div class='hs'>Check every answer with <b>Open</b>: it shows the working. Questions that need their figure are left for you; open them and read the values off the figure into the values box.</div>" +
+      "<table class='dt'><tr><th>Q</th><th>Asks</th><th>Answer</th><th>How</th><th></th></tr>" + rows.join("") + "</table></div>";
+  } catch(err){ console.error(err); out.innerHTML = "<div class='warn'>Could not read this PDF (" + esc(String(err.message || err)) + ").</div>"; }
+}
+/* the options box as "A) …" lines: letters added when missing; one per line, or split at ; (or at commas between values) */
+function optionsText(){
+  var t = $("optIn") ? $("optIn").value.trim() : ""; if(!t) return "";
+  var items;
+  if(/\n/.test(t)) items = t.split(/\n+/);
+  else if(/(^|\s)[A-L][).:]\s/.test(t)) items = t.split(/\s+(?=[A-L][).:]\s)/);
+  else if(/;/.test(t)) items = t.split(/;/);
+  else items = t.split(/,\s+/);
+  items = items.map(function(x){ return x.trim(); }).filter(Boolean);
+  return items.map(function(x, i){ return /^\(?[A-L][).:]\s*/.test(x) ? x.replace(/^\(?([A-L])[).:]\s*/, "$1) ") : String.fromCharCode(65 + i) + ") " + x; }).join("\n");
+}
 function runQuestion(){
   var full = $("qText").value, out = $("qOut");
   if(!full.trim()){ out.innerHTML = ""; return; }
   /* values typed in the box below come first, so they count as part of the question */
   var vt = valuesText(); if(vt) full = vt + full;
+  var ot = optionsText(); if(ot && !splitOptions(full).opts.length) full = full.replace(/\s+$/, "") + "\n" + ot;
   var sp = splitOptions(canonText(full)), text = sp.stem, stem0 = splitOptions(full).stem;
   var qty = extractQty(text), hits = wantFirst(rankText(text, qty), optWant(sp.opts)).slice(0, 7);
   Q_STATE = {hits:hits, qty:qty, text:text};
@@ -7014,11 +7295,12 @@ function runSymbols(){
     html += "<div class='rowb'><button type='button' class='tbtn pri' data-open='" + t.id + "' data-sym='" + n + "'>Open with these values</button></div></div>";
   });
   /* with a pasted question: which option the most likely value matches */
-  var head = "", qt = $("qText").value.trim();
-  if(qt){
-    head = "<div class='vals-h'>From the values alone</div>";
+  var head = "", qt = $("qText").value.trim(), ot = optionsText();
+  if(qt || ot){
+    if(qt) head = "<div class='vals-h'>From the values alone</div>";
     try {
-      var sp = splitOptions(canonText(qt)), e0 = res[0], k0 = e0.asks.length ? e0.asks[0] : (e0.r.steps[0] || {}).n, v0 = k0 && e0.t.vmap[k0];
+      var sp = splitOptions(canonText(qt)); if(!sp.opts.length && ot) sp = splitOptions(canonText((qt ? qt + "\n" : "Options:\n") + ot));
+      var e0 = res[0], k0 = e0.asks.length ? e0.asks[0] : (e0.r.steps[0] || {}).n, v0 = k0 && e0.t.vmap[k0];
       if(sp.opts.length && v0 && isFinite(e0.r.vals[k0])){
         var gr = sxMatchNumeric(sp.opts, {values:[e0.r.vals[k0]], kind:v0.kind}, sp.stem).filter(function(g){ return g.conf !== null && g.conf > 0.3; }).sort(function(a, b){ return b.conf - a.conf; });
         if(gr.length) head += "<div class='hit opts'><div class='ht'><b>Matches option " + gr[0].o.label + "</b><em>values alone</em></div><div class='hs'>" + v0.d + " = " + sciHTML(fromSI(e0.r.vals[k0], v0.u, v0.kind), 4) + (v0.u ? " " + esc(v0.u) : "") + " from " + esc(e0.t.name) + ", closest to " + esc(gr[0].o.label + ") " + gr[0].o.text) + "</div></div>";
@@ -7111,11 +7393,14 @@ var SYM_PAL = [["θ","theta: angle"],["ω","omega: angular velocity"],["α","alp
 function indexHTML(){
   return "<details class='tutbox'><summary>How to use it (read once before the exam)</summary><ol class='tut'>" +
     "<li><b>Paste the question</b> into the first box. The best tools are listed, and the numbers with units found in the text are shown. <b>Open and fill</b> puts them into the tool's boxes. Paste the answer options too (A) \u2026 B) \u2026): each one gets a confidence score from the computed answer. Check every filled box: the app guesses by unit and by the order the numbers appear.</li>" +
-    "<li><b>Values you know.</b> Under the question box write values as symbols, e.g. <span class='mono'>m = 70 kg, v1 = 45 km/h, v2 = 30 km/h, dh = 5 m</span>. The app finds the formulas that contain those symbols, works out what is missing and shows the most likely answer. Add <span class='mono'>W = ?</span> to say what you want.</li>" +
+    "<li><b>Values you know and answer options.</b> Under the question box are two more boxes: one for the options (if they are not pasted with the question) and one for values written as symbols, e.g. <span class='mono'>m = 70 kg, v1 = 45 km/h, v2 = 30 km/h, dh = 5 m</span>. The app finds the formulas that contain those symbols, works out what is missing and shows the most likely answer. Add <span class='mono'>W = ?</span> to say what you want.</li>" +
     "<li><b>In every tool, leave the unknowns empty.</b> Each equation is solved as soon as only one of its symbols is missing, and the answers feed the next equation. Blue bold boxes are computed; type in one of them and it becomes your input instead.</li>" +
     "<li><b>Every box has its own unit</b> (km/h, °C, mL, µC, rpm, eV, × g …). Grey boxes hold constants and defaults (g, a start height of 0); overwrite them with the exam's values, or clear one to solve for it.</li>" +
     "<li><b>The working is printed</b>: the formula, the numbers substituted in SI units, and every root when there are two (a quadratic in t, two launch angles). Pick the physical one.</li>" +
     "<li><b>Nothing is loaded from the network</b> and nothing is stored. Reloading the page resets it.</li></ol></details>" +
+    "<section class='sol-sec'><div class='sol-h'><span>Whole exam PDF</span></div>" +
+    "<p class='conv-lead'>Choose the exam PDF (or drop it anywhere on the page): the app reads its text, splits it into questions and answers each one. Nothing leaves this computer.</p>" +
+    "<div class='rowb'><label class='tbtn pri' style='cursor:pointer'>Choose exam PDF<input type='file' id='examFile' accept='application/pdf,.pdf' style='display:none'></label></div><div id='examOut'></div></section>" +
     "<section class='sol-sec'><div class='sol-h'><span>Find the tool for a question</span></div>" +
     "<p class='conv-lead'>Paste the whole question with its answer options (Danish or English, straight from the PDF) or type a few words. Each option gets a confidence score. Shortcut: press <span class='mono'>/</span> to jump here.</p>" +
     "<textarea id='qText' rows='4' placeholder='A cyclist is driving at 45.0 km/h ... the speed is 30.0 km/h ... height difference 5.00 m ... What is the work the wind has done?'></textarea>" +
@@ -7123,6 +7408,8 @@ function indexHTML(){
     "<input type='text' id='symIn' autocomplete='off' spellcheck='false' placeholder='v0 = 0, F = 400 kN, m = 242 t, v = 280 km/h, x = ?'>" +
     "<div class='sympal' id='symPal' aria-label='Insert a symbol'>" + SYM_PAL.map(function(p){ return "<button type='button' data-ins='" + esc(p[0]) + "' title='" + esc(p[1]) + "'>" + esc(p[2] || p[0]) + "</button>"; }).join("") + "</div>" +
     "<p class='hint'>Write <span class='mono'>symbol = value unit</span>, separated by commas; add <span class='mono'>x = ?</span> for the unknown. Greek letters can also be typed as names (theta, omega, mu) and subscripts plainly (v0, T1).</p>" +
+    "<div class='vals-h'>Answer options <span class='hint' style='font-weight:400'>(optional: if they are not in the question box; one per line, or separated by ;)</span></div>" +
+    "<textarea id='optIn' rows='3' spellcheck='false' placeholder='A) 4.4 m/s\nB) 6.3 m/s\nC) 8.9 m/s'></textarea>" +
     "<div id='symOut'></div><div id='qOut'></div></section>" +
     "<section class='sol-sec'><div class='sol-h'><span>All tools</span></div><input type='text' id='idxSearch' placeholder='filter the list by a word' autocomplete='off'>" +
     "<div class='hint' id='idxCount'></div><div id='idxList'></div></section>";
@@ -7204,8 +7491,21 @@ function refreshAll(){
   });
   $("symIn").addEventListener("input", function(){ clearTimeout(sT); sT = setTimeout(function(){ runSymbols(); if($("qText").value.trim()) runQuestion(); }, 200); });
   /* the symbol menu types into the box that was used last (the values box by default) */
+  $("optIn").addEventListener("input", function(){ clearTimeout(sT); sT = setTimeout(function(){ if($("symIn").value.trim()) runSymbols(); if($("qText").value.trim()) runQuestion(); }, 200); });
+  $("examFile").addEventListener("change", function(){ if(this.files && this.files[0]) loadExamPdf(this.files[0]); this.value = ""; });
+  document.addEventListener("dragover", function(ev){ if(ev.dataTransfer && Array.prototype.some.call(ev.dataTransfer.items || [], function(it){ return it.kind === "file"; })) ev.preventDefault(); });
+  document.addEventListener("drop", function(ev){
+    var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+    if(!f || !/pdf$/i.test(f.name + f.type)) return;
+    ev.preventDefault(); showTab("idx"); loadExamPdf(f); $("examOut").scrollIntoView({block:"start"});
+  });
+  $("examOut").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-examq]"); if(!b) return;
+    var a = examAnswer(EXAM_QS, +b.getAttribute("data-examq"));
+    $("qText").value = cleanPaste(a.text); $("optIn").value = ""; runQuestion(); $("qText").scrollIntoView({block:"start"});
+  });
   var lastBox = $("symIn");
-  [$("qText"), $("symIn")].forEach(function(el){ el.addEventListener("focus", function(){ lastBox = el; }); });
+  [$("qText"), $("symIn"), $("optIn")].forEach(function(el){ el.addEventListener("focus", function(){ lastBox = el; }); });
   $("symPal").addEventListener("mousedown", function(ev){ if(ev.target.closest("[data-ins]")) ev.preventDefault(); });
   $("symPal").addEventListener("click", function(ev){
     var b = ev.target.closest("[data-ins]"); if(!b) return;
