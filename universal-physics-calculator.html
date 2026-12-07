@@ -132,6 +132,10 @@
   .hit .hr{font-family:"SF Mono",Menlo,monospace;font-size:13.5px;margin-top:6px;color:var(--accent-ink)}
   .hit .hr b{color:var(--accent)}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .sympal{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px}
+  .sympal button{appearance:none;border:1px solid var(--rule);background:var(--card);color:var(--ink);font:14px/1 "SF Mono",Menlo,monospace;min-width:30px;padding:5px 6px;border-radius:2px;cursor:pointer}
+  .sympal button:hover{border-color:var(--accent);color:var(--accent)}
+  .vals-h{margin:12px 0 0;font-weight:600;font-size:13px}
   .chip{font-family:"SF Mono",Menlo,monospace;font-size:12px;padding:3px 8px;border:1px solid var(--rule);border-radius:2px;
     background:var(--card);color:var(--ink-soft)}
   .chip.used{border-color:var(--accent);color:var(--accent)}
@@ -4287,7 +4291,16 @@ function scoreOptions(opts, hits, qty, stem){
       var sc = m * c.w;
       if(!best || sc > best.sc) best = {sc:sc, c:c, rel:rel, note:note, m:m};
     });
-    return {o:o, best:best, conf:best ? best.sc : 0};
+    var r0 = {o:o, best:best, conf:best ? best.sc : 0};
+    /* "t = 0.611 s and t = 1.83 s": every value must be a computed root; "0.611 s only" is wrong when the same quantity has two */
+    if(best){
+      var vk = best.c.k, same = cands.filter(function(c){ return c.t === best.c.t && c.k === vk && c.w >= 0.5 * best.c.w; }), vv = best.c.t.vmap[vk];
+      var roots = same.map(function(c){ return c.v; }).filter(function(v, i, a){ return a.slice(0, i).every(function(w){ return Math.abs(w - v) > 1e-6 * Math.max(1, Math.abs(v)); }); });
+      var qs = extractQty(o.text).filter(function(x){ return x.u && qtyFits(x, vv); });
+      if(qs.length >= 2){ var all = qs.every(function(x){ var ov2 = siOf(x, vv); return roots.some(function(v){ return Math.abs(ov2 - v) <= 0.025 * Math.max(Math.abs(v), 1e-300); }); }); if(!all){ r0.conf = 0; r0.best = null; } }
+      else if(/\bonly\b|\balene\b|\bkun\b/i.test(o.text) && roots.filter(function(v){ return v > 0 || !/time|tid/i.test(vv.kind); }).length >= 2){ r0.conf *= 0.2; }
+    }
+    return r0;
   }).concat([]).map(function(r){ r.tools = toolsUsed; return r; });
 }
 function optionsHTML(scored){
@@ -4732,6 +4745,35 @@ function numWords(s){
   return String(s).replace(/\b(zero|one|two|three|four|five|six|seven|eight|nul|en|et|to|tre|fire|fem|seks|syv|otte)\b/gi, function(w){ return W[w.toLowerCase()]; });
 }
 var RECIPES = [
+  /* thrown straight up: the speed is v on the way up and again on the way down, t = (v₀ ∓ v)/g */
+  {id:"speedTimes", test:/vertical|straight up|upwards?/i, run:function(c){
+    if(!/(time|when|hvornår|tidspunkt)/i.test(c.ask) || !/speed|fart/i.test(c.ask)) return null;
+    var v = qWith(c.qty, /^(m\/s|km\/h)$/); if(v.length !== 2) return null;
+    var v0 = qSI(v[0], "speed"), w = Math.abs(qSI(v[1], "speed")); if(!(v0 > w)) return null;
+    return {values:[(v0 - w) / c.g, (v0 + w) / c.g], kind:"time", how:"speed v going up at t = (v₀ − v)/g and coming down at t = (v₀ + v)/g"};
+  }},
+  /* symbolic: a rod (pivot at an end or the centre) with point masses on it: I = I_rod + Σ m d² */
+  {id:"rodPointsI", test:/\brod\b|\bstick\b|\bbar\b/i, run:function(c){
+    if(!c.sx || !/moment of inertia|inertimoment/i.test(c.ask)) return null; var y = c.sx.syms; if(!y.L || !(y.m || y.M)) return null;
+    var st = c.stem.slice(0, c.stem.length - c.ask.length), endP = /pivot(ed)? (at|about|through) (one|its|an) end|about (one|its) end|hinged at (one|its) end|at (one|its) end/i.test(st), cenP = /pivot(ed)? (at|about|through) (its|the) (centre|center|middle|midpoint)/i.test(st);
+    if(endP === cenP) return null;
+    var rm = /rod[^.]*?(?:length L[^.]*?)?mass (\d*)\s*([mM])\b|rod[^.]*?mass (\d*)\s*([mM])\b/i.exec(st); if(!rm) return null;
+    var rodM = [+(rm[1] || rm[3]) || 1, rm[2] || rm[4]], pts = [], rx = /(?:ball|mass|bead|particle|weight|point mass|object|sphere)[^.]*?(?:of )?mass (?:also )?(\d*)\s*([mM])\b[^.]*?(at the (?:middle|centre|center|midpoint)|at (?:the )?(?:other |free |far )?end|at (?:a )?distance (?:of )?(\d*)\s*L\s*\/\s*(\d+)|at (?:a )?distance (?:of )?L|at L\s*\/\s*(\d+))/gi, m;
+    while((m = rx.exec(st))){
+      if(m.index < rm.index + 3) continue;
+      var d;   /* distance from the pivot in units of L */
+      if(/middle|centre|center|midpoint/i.test(m[3])) d = endP ? 0.5 : 0;
+      else if(/end/i.test(m[3])) d = endP ? 1 : 0.5;
+      else if(m[5]) d = (+m[4] || 1) / +m[5];
+      else if(m[6]) d = 1 / +m[6];
+      else d = 1;
+      pts.push([+m[1] || 1, m[2], d]);
+    }
+    if(!pts.length) return null;
+    var nm = ["L"]; if(y.m) nm.push("m"); if(y.M) nm.push("M");
+    return {truth:function(V){ var I = rodM[0] * V[rodM[1]] * V.L * V.L * (endP ? 1 / 3 : 1 / 12); pts.forEach(function(p){ I += p[0] * V[p[1]] * Math.pow(p[2] * V.L, 2); }); return I; }, names:nm,
+      how:"rod about " + (endP ? "its end: ⅓ML²" : "its centre: (1/12)ML²") + ", plus m·d² for each point mass (d = " + pts.map(function(p){ return +p[2].toFixed(3) + "L"; }).join(", ") + ")"};
+  }},
   /* net Coulomb force on one of several charges given with coordinates */
   {id:"fpoints", test:/force/i, run:function(c){
     if(!/force|kraft/i.test(c.ask)) return null;
@@ -6377,6 +6419,19 @@ function sxMatchNumeric(opts, r, stem){
     return {o:o, conf:best};
   });
 }
+/* "t = 0.611 s and t = 1.83 s" against "t = 0.611 s only": an option naming several values must have them all,
+   and "only" one value is wrong when the working gives two */
+function multiValueOpts(gr, r){
+  var vals = r.values.filter(function(v, i){ return isFinite(v) && !r.values.slice(0, i).some(function(w){ return Math.abs(w - v) <= 1e-6 * Math.max(1, Math.abs(v)); }); });
+  return gr.map(function(g){
+    var qs = extractQty(g.o.text).filter(function(q){ return q.u; });
+    if(g.conf === null && qs.length < 2) return g;
+    var near = function(x){ return vals.some(function(v){ return Math.abs(x - v) <= 0.025 * Math.max(Math.abs(v), 1e-30); }); };
+    if(qs.length >= 2){ var all = qs.every(function(q){ var x; try { x = qSI(q, r.kind); } catch(e){ x = NaN; } return near(x); }); return {o:g.o, conf:all ? Math.max(g.conf, 0.9) : 0}; }
+    if(/\bonly\b|\balene\b/i.test(g.o.text) && vals.length >= 2) return {o:g.o, conf:0};
+    return g;
+  });
+}
 function solveExtra(stem, opts, qty, hits){
   if(!opts.length) return null;
   /* the question sentence: from the last full stop followed by a space (not the one in "0.200 s?") */
@@ -6393,7 +6448,7 @@ function solveExtra(stem, opts, qty, hits){
     if(!r) continue;
     if(r.truth && sx){ var g = sxGrade(sx, r.truth, r.names); if(g && g.some(function(x){ return x.conf > 0; })) res = {grades:g, how:r.how, method:"formula"}; }
     else if(r.grades) res = {grades:r.grades, how:r.how, method:"rule"};
-    else if(r.values){ var gr = sxMatchNumeric(opts, r, stem); if(gr.some(function(x){ return x.conf > 0.3; })) res = {grades:gr, how:r.how, method:"worked"}; }
+    else if(r.values){ var gr = sxMatchNumeric(opts, r, stem); gr = multiValueOpts(gr, r); if(gr.some(function(x){ return x.conf > 0.3; })) res = {grades:gr, how:r.how, method:"worked"}; }
   }
   if(!res){ var f = solveFacts(stem, opts); if(f) { res = f; res.method = "rule"; } }
   var nf = needsFigure(stem, opts);
@@ -6829,13 +6884,20 @@ document.addEventListener("click", function(ev){
 });
 document.addEventListener("change", function(ev){ if(ev.target && ev.target.id === "rdTool"){ var v = document.getElementById("rdVar"); if(v) v.innerHTML = rdVarOptions(ev.target.value); } });
 loadTaught();
+/* the values box as text the question reader understands: "m = 70 kg, v1 = 45 km/h." */
+function valuesText(){
+  var A = parseAssign($("symIn").value).filter(function(a){ return !a.ask && !a.bad; });
+  return A.length ? A.map(function(a){ return a.sym + " = " + a.v + (a.u ? " " + a.u : ""); }).join(", ") + ". " : "";
+}
 function runQuestion(){
   var full = $("qText").value, out = $("qOut");
   if(!full.trim()){ out.innerHTML = ""; return; }
+  /* values typed in the box below come first, so they count as part of the question */
+  var vt = valuesText(); if(vt) full = vt + full;
   var sp = splitOptions(canonText(full)), text = sp.stem, stem0 = splitOptions(full).stem;
   var qty = extractQty(text), hits = wantFirst(rankText(text, qty), optWant(sp.opts)).slice(0, 7);
   Q_STATE = {hits:hits, qty:qty, text:text};
-  if(!hits.length){ out.innerHTML = "<div class='hint'>No tool matched. Try other words, or the symbol solver below.</div>"; return; }
+  if(!hits.length){ out.innerHTML = "<div class='hint'>No tool matched. Try other words, or write the values you know in the box below.</div>"; return; }
   var top = hits[0].s, html = "";
   try { html += readingHTML(stem0, hits, extractQty(stem0)); } catch(err){ console.error(err); if(qty.some(function(q){ return !q.bare; })) html += "<div class='hint'>Quantities found in the text: " + qty.filter(function(q){ return !q.bare; }).map(function(q){ return "<span class='chip'>" + esc(q.txt) + "</span>"; }).join(" ") + "</div>"; }
   var extra = null, fig = null;
@@ -6934,7 +6996,7 @@ function runSymbols(){
     res.push({t:t, r:r, asks:asks, score:score, A:A});
   });
   res.sort(function(a, b){ return b.score - a.score; });
-  res = res.slice(0, 6);
+  res = res.slice(0, $("qText").value.trim() ? 2 : 6);
   if(!res.length){ out.innerHTML = "<div class='hint'>No formula uses exactly these symbols. Try the symbol names shown in the tools (v0 for v₀, th for θ, w for ω, dT for ΔT), or remove one.</div>"; return; }
   var html = "";
   res.forEach(function(e, n){
@@ -6951,7 +7013,19 @@ function runSymbols(){
     if(r.warns.length) html += "<div class='hs warn'>These values over-determine an equation in this tool; it is probably not the right one.</div>";
     html += "<div class='rowb'><button type='button' class='tbtn pri' data-open='" + t.id + "' data-sym='" + n + "'>Open with these values</button></div></div>";
   });
-  out.innerHTML = html;
+  /* with a pasted question: which option the most likely value matches */
+  var head = "", qt = $("qText").value.trim();
+  if(qt){
+    head = "<div class='vals-h'>From the values alone</div>";
+    try {
+      var sp = splitOptions(canonText(qt)), e0 = res[0], k0 = e0.asks.length ? e0.asks[0] : (e0.r.steps[0] || {}).n, v0 = k0 && e0.t.vmap[k0];
+      if(sp.opts.length && v0 && isFinite(e0.r.vals[k0])){
+        var gr = sxMatchNumeric(sp.opts, {values:[e0.r.vals[k0]], kind:v0.kind}, sp.stem).filter(function(g){ return g.conf !== null && g.conf > 0.3; }).sort(function(a, b){ return b.conf - a.conf; });
+        if(gr.length) head += "<div class='hit opts'><div class='ht'><b>Matches option " + gr[0].o.label + "</b><em>values alone</em></div><div class='hs'>" + v0.d + " = " + sciHTML(fromSI(e0.r.vals[k0], v0.u, v0.kind), 4) + (v0.u ? " " + esc(v0.u) : "") + " from " + esc(e0.t.name) + ", closest to " + esc(gr[0].o.label + ") " + gr[0].o.text) + "</div></div>";
+      }
+    } catch(err){ console.error(err); }
+  }
+  out.innerHTML = head + html;
 }
 
 /* ================================================================
@@ -7031,20 +7105,25 @@ function wirePractice(){
   });
 }
 
+/* symbols for the values box: [inserted text, tooltip, label] */
+var SYM_PAL = [["θ","theta: angle"],["ω","omega: angular velocity"],["α","alpha: angular acceleration"],["φ","phi: phase or angle"],["Δ","Delta: change, e.g. Δx"],["μ","mu: friction coefficient, μ₀, or micro (μC)"],["ρ","rho: density or resistivity"],["σ","sigma: charge density or stress"],["τ","tau: torque or time constant"],["λ","lambda: wavelength or charge per length"],["ε","epsilon: emf, or ε₀"],["γ","gamma: adiabatic index"],["η","eta: efficiency"],["π","pi"],
+  ["₀","subscript 0, e.g. v₀"],["₁","subscript 1"],["₂","subscript 2"],["²","squared"],["³","cubed"],["√","square root"],["°","degrees (°C, 30°)"],["×10^","times ten to the power","×10ⁿ"],["Ω","ohm"],[" = ?","mark the unknown","= ?"]];
 function indexHTML(){
   return "<details class='tutbox'><summary>How to use it (read once before the exam)</summary><ol class='tut'>" +
     "<li><b>Paste the question</b> into the first box. The best tools are listed, and the numbers with units found in the text are shown. <b>Open and fill</b> puts them into the tool's boxes. Paste the answer options too (A) \u2026 B) \u2026): each one gets a confidence score from the computed answer. Check every filled box: the app guesses by unit and by the order the numbers appear.</li>" +
-    "<li><b>Or type symbols.</b> In the second box write what you know, e.g. <span class='mono'>m = 70 kg, v1 = 45 km/h, v2 = 30 km/h, dh = 5 m</span>. The app finds the formulas that contain those symbols, works out what is missing and shows the most likely answer. Add <span class='mono'>W = ?</span> to say what you want.</li>" +
+    "<li><b>Values you know.</b> Under the question box write values as symbols, e.g. <span class='mono'>m = 70 kg, v1 = 45 km/h, v2 = 30 km/h, dh = 5 m</span>. The app finds the formulas that contain those symbols, works out what is missing and shows the most likely answer. Add <span class='mono'>W = ?</span> to say what you want.</li>" +
     "<li><b>In every tool, leave the unknowns empty.</b> Each equation is solved as soon as only one of its symbols is missing, and the answers feed the next equation. Blue bold boxes are computed; type in one of them and it becomes your input instead.</li>" +
     "<li><b>Every box has its own unit</b> (km/h, °C, mL, µC, rpm, eV, × g …). Grey boxes hold constants and defaults (g, a start height of 0); overwrite them with the exam's values, or clear one to solve for it.</li>" +
     "<li><b>The working is printed</b>: the formula, the numbers substituted in SI units, and every root when there are two (a quadratic in t, two launch angles). Pick the physical one.</li>" +
     "<li><b>Nothing is loaded from the network</b> and nothing is stored. Reloading the page resets it.</li></ol></details>" +
     "<section class='sol-sec'><div class='sol-h'><span>Find the tool for a question</span></div>" +
     "<p class='conv-lead'>Paste the whole question with its answer options (Danish or English, straight from the PDF) or type a few words. Each option gets a confidence score. Shortcut: press <span class='mono'>/</span> to jump here.</p>" +
-    "<textarea id='qText' rows='4' placeholder='A cyclist is driving at 45.0 km/h ... the speed is 30.0 km/h ... height difference 5.00 m ... What is the work the wind has done?'></textarea><div id='qOut'></div></section>" +
-    "<section class='sol-sec'><div class='sol-h'><span>Solve from symbols</span></div>" +
-    "<p class='conv-lead'>Write <span class='mono'>symbol = value unit</span>, separated by commas or spaces; add <span class='mono'>x = ?</span> for the unknown or let the app guess. Greek letters can be typed as names (theta, omega, mu) and subscripts plainly (v0, T1).</p>" +
-    "<input type='text' id='symIn' autocomplete='off' spellcheck='false' placeholder='v0 = 0, F = 400 kN, m = 242 t, v = 280 km/h, x = ?'><div id='symOut'></div></section>" +
+    "<textarea id='qText' rows='4' placeholder='A cyclist is driving at 45.0 km/h ... the speed is 30.0 km/h ... height difference 5.00 m ... What is the work the wind has done?'></textarea>" +
+    "<div class='vals-h'>Values you know <span class='hint' style='font-weight:400'>(optional: add values the text misses, or use them alone without a question)</span></div>" +
+    "<input type='text' id='symIn' autocomplete='off' spellcheck='false' placeholder='v0 = 0, F = 400 kN, m = 242 t, v = 280 km/h, x = ?'>" +
+    "<div class='sympal' id='symPal' aria-label='Insert a symbol'>" + SYM_PAL.map(function(p){ return "<button type='button' data-ins='" + esc(p[0]) + "' title='" + esc(p[1]) + "'>" + esc(p[2] || p[0]) + "</button>"; }).join("") + "</div>" +
+    "<p class='hint'>Write <span class='mono'>symbol = value unit</span>, separated by commas; add <span class='mono'>x = ?</span> for the unknown. Greek letters can also be typed as names (theta, omega, mu) and subscripts plainly (v0, T1).</p>" +
+    "<div id='symOut'></div><div id='qOut'></div></section>" +
     "<section class='sol-sec'><div class='sol-h'><span>All tools</span></div><input type='text' id='idxSearch' placeholder='filter the list by a word' autocomplete='off'>" +
     "<div class='hint' id='idxCount'></div><div id='idxList'></div></section>";
 }
@@ -7123,7 +7202,17 @@ function refreshAll(){
     el.selectionStart = el.selectionEnd = a0 + c.length;
     clearTimeout(qT); runQuestion();
   });
-  $("symIn").addEventListener("input", function(){ clearTimeout(sT); sT = setTimeout(runSymbols, 200); });
+  $("symIn").addEventListener("input", function(){ clearTimeout(sT); sT = setTimeout(function(){ runSymbols(); if($("qText").value.trim()) runQuestion(); }, 200); });
+  /* the symbol menu types into the box that was used last (the values box by default) */
+  var lastBox = $("symIn");
+  [$("qText"), $("symIn")].forEach(function(el){ el.addEventListener("focus", function(){ lastBox = el; }); });
+  $("symPal").addEventListener("mousedown", function(ev){ if(ev.target.closest("[data-ins]")) ev.preventDefault(); });
+  $("symPal").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-ins]"); if(!b) return;
+    var el = lastBox, t = b.getAttribute("data-ins"), a = el.selectionStart != null ? el.selectionStart : el.value.length, z = el.selectionEnd != null ? el.selectionEnd : a;
+    el.value = el.value.slice(0, a) + t + el.value.slice(z); el.focus(); el.setSelectionRange(a + t.length, a + t.length);
+    el.dispatchEvent(new Event("input"));
+  });
   document.addEventListener("keydown", function(ev){
     var tg = document.activeElement ? document.activeElement.tagName : "";
     if(ev.key === "/" && tg !== "INPUT" && tg !== "TEXTAREA" && tg !== "SELECT"){ ev.preventDefault(); showTab("idx"); $("qText").focus(); }

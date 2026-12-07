@@ -72,9 +72,12 @@ double-click it.
   impulse from F–t, work and heat for every step of a pV cycle (and whether it is an engine or a
   refrigerator), launch speed and angle from a trajectory. Corner points can also be typed. Only the
   boxes the chosen kind of graph uses are shown, named in its own quantities (p₀ for F–t, x₀ for v–t, …).
-- **Type the symbols you know.** Write `m = 70 kg, v1 = 45 km/h, v2 = 30 km/h, dh = 5 m` and the app
-  finds the formulas that contain those symbols, solves for what is missing and shows the most likely
-  answer. Add `W = ?` to say what you want.
+- **Values you know, under the question.** Write `m = 70 kg, v1 = 45 km/h, v2 = 30 km/h, dh = 5 m` in the
+  box below the question. With a question pasted, the values count as part of it (for numbers the text
+  misses or the app misread), and the answer worked out from the values alone is matched to the options.
+  Without a question, the app finds the formulas that contain those symbols, solves for what is missing
+  and shows the most likely answer. Add `W = ?` to say what you want. A row of buttons types θ, ω, α, Δ,
+  μ, ρ, ε, subscripts, powers, √ and ×10ⁿ into the box you used last.
 - **Leave the unknown box empty.** Every tool is a set of equations. Any equation with one unknown is
   solved numerically, so quadratics give both roots, and the answer feeds the next equation. Coupled
   unknowns (normal force, friction and applied force on an incline) are solved together.
