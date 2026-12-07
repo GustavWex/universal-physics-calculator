@@ -13,14 +13,29 @@ const ES = require("./exam_style");
 const SWAPS = [
   [
     [/\bski ?jumpers?\b/gi, "bike rider"], [/\bskiers?\b/gi, "bike rider"], [/\bskateboarders?\b/gi, "bike rider"], [/\bcars?\b/gi, "scooter"],
-    [/\btrains?\b/gi, "bus"], [/\btrucks?\b/gi, "van"], [/\bballs?\b/gi, "parcel"], [/\bstones?\b/gi, "parcel"], [/\brocks?\b/gi, "parcel"],
+    [/\btrains?\b/gi, "bus"], [/\btrucks?\b/gi, "van"], [/(?<!solid |hollow |uniform )\bballs?\b/gi, "parcel"], [/\bstones?\b/gi, "parcel"], [/\brocks?\b/gi, "parcel"],
     [/\bbox(es)?\b/gi, "crate"], [/\bblocks?\b/gi, "crate"], [/\bpersons?\b/gi, "student"], [/\bastronauts?\b/gi, "student"],
     [/\bsatellites?\b/gi, "space station"], [/\bbullets?\b/gi, "pellet"], [/\bbicycle\b/gi, "scooter"], [/\bbil(en)?\b/gi, "knallert$1"], [/\bbold(en)?\b/gi, "pakke$1"],
   ],
   [
     [/\bski ?jumpers?\b/gi, "snowboarder"], [/\bskiers?\b/gi, "snowboarder"], [/\bcars?\b/gi, "motorcycle"], [/\btrains?\b/gi, "tram"],
-    [/\bballs?\b/gi, "apple"], [/\bstones?\b/gi, "brick"], [/\bbox(es)?\b/gi, "suitcase"], [/\bblocks?\b/gi, "puck"], [/\bpersons?\b/gi, "climber"],
+    [/(?<!solid |hollow |uniform )\bballs?\b/gi, "apple"], [/\bstones?\b/gi, "brick"], [/\bbox(es)?\b/gi, "suitcase"], [/\bblocks?\b/gi, "puck"], [/\bpersons?\b/gi, "climber"],
     [/\bsatellites?\b/gi, "probe"], [/\bpendulum bob\b/gi, "weight"], [/\bbil(en)?\b/gi, "motorcykel$1"], [/\bbold(en)?\b/gi, "æble$1"],
+  ],
+  /* a made-up body: only the structure and the numbers are left to go on */
+  [
+    [/\b(ski ?jumper|skier|skateboarder|snowboarder|cyclist|runner|sprinter|person|man|woman|boy|girl|child|student|astronaut|athlete|diver|swimmer|car|train|truck|bus|bicycle|bike|cart|sled|sledge|(?<!solid |hollow |uniform )ball|stone|rock|box|block|crate|puck|bullet|arrow|satellite|parcel|package|object|body|particle)(e?s)?\b/gi, "widget"],
+  ],
+  /* other verbs for the same motion */
+  [
+    [/\bthrown\b/gi, "tossed"], [/\bthrows\b/gi, "tosses"], [/\bslides\b/gi, "glides"], [/\bsliding\b/gi, "gliding"], [/\bcomes to rest\b/gi, "comes to a stop"],
+    [/\bfrom rest\b/gi, "from a standstill"], [/\bstarts at rest\b/gi, "starts from a standstill"], [/\bdropped\b/gi, "let go"], [/\bfalls\b/gi, "plummets"],
+    [/\bhanging\b/gi, "dangling"], [/\bpushed\b/gi, "shoved"], [/\bpulled\b/gi, "hauled"], [/\blaunched\b/gi, "hurled"], [/\bspeed\b/gi, "pace"],
+  ],
+  [
+    [/\bthrown\b/gi, "flung"], [/\bthrows\b/gi, "lobs"], [/\bslides\b/gi, "coasts"], [/\bsliding\b/gi, "skidding"], [/\bcomes to rest\b/gi, "comes to a halt"],
+    [/\bfrom rest\b/gi, "from a dead stop"], [/\bdropped\b/gi, "is let go"], [/\bfalls\b/gi, "plunges"], [/\bhanging\b/gi, "suspended"],
+    [/\bpushed\b/gi, "nudged"], [/\bpulled\b/gi, "dragged"], [/\bpulls\b/gi, "tows"], [/\bjumps\b/gi, "leaps"], [/\bspeed\b/gi, "swiftness"],
   ],
 ];
 function retell(text, k){ let t = text; for(const [re, to] of SWAPS[k]) t = t.replace(re, to); return t; }

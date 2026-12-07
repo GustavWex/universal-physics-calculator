@@ -13,7 +13,7 @@ function pickFrom(sc, type){
   return { pick: sc.filter(r => r.conf >= 0.3 && r.conf >= 0.75 * mx).map(r => r.o.label), conf: mx };
 }
 function predict(app, text, type){
-  const clean = app.cleanPaste ? app.cleanPaste(text) : text;
+  const clean0 = app.cleanPaste ? app.cleanPaste(text) : text, clean = app.canonText ? app.canonText(clean0) : clean0;
   const sp = app.splitOptions(clean);
   const fig = app.needsFigure ? app.needsFigure(sp.stem, sp.opts) : null;
   const figWhy = fig ? "needs the " + fig.kind + ": " + fig.why : null;

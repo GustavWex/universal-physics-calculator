@@ -19,7 +19,9 @@ double-click it.
   *2 engines, each …* and *halfway up* are understood.
 - **The numbers pick the formula, not the nouns.** A skier, a bike rider or a parcel give the same answer:
   besides the words, each likely tool is tried with the numbers given, and the tools that can work out what
-  is asked from all of them rank higher.
+  is asked from all of them rank higher. Other words for the same motion or quantity are read as the usual
+  ones ("tossed", "flung" as thrown; "glides", "coasts" as slides; "comes to a halt" as comes to rest; "pace"
+  as speed).
 - **Options written with symbols.** `I = 2mg Bl`, `1/3 aT2`, `T = 2π√m k`: each option is read as a
   formula (the PDF loses the fraction bars, so `mg Bl` is read as mg/(Bl)) and checked by putting test
   numbers in for the symbols and solving the same situation with the tools. Natural-scale questions are
@@ -148,8 +150,9 @@ symbols, "from V to 2V", "resistances R and 2R", a bracket after a fraction bar)
 `third`, `fourth`, `fifth`, `sixth`, `seventh`, `eighth`, `ninth`, `tenth`, `eleventh`, `twelfth` or `thirteenth`.
 
 `node tests/paraphrase.js` checks that the answer does not hang on what the body is called. Every question
-answered right is asked again with its people, vehicles and objects swapped (a skier becomes a bike rider, a
-ball a parcel, a car a scooter): 192 of 192 stay right. Ten more questions about bodies no tool names (a drone,
+answered right is asked again five ways: twice with its people, vehicles and objects swapped (a skier becomes a
+bike rider, a ball a parcel, a car a scooter), once with every body called "widget", and twice with other verbs
+and quantity words ("tossed", "glides", "comes to a halt", "from a dead stop", "pace"): 551 of 551 stay right. Ten more questions about bodies no tool names (a drone,
 a dog, a trampoline jumper, a crane, two hockey players) went 6 of 10 blind and 10 of 10 after the fixes:
 the tools that can work out what is asked from every number given now rank higher, whatever the words,
 a tool that cannot work it out drops below one that can, and a tool whose boxes take every number given is

@@ -3590,6 +3590,31 @@ function words(s){
   return normText(s).replace(/-/g, " ").replace(/[^a-z0-9æøåäöüé\- ]+/g, " ").split(/\s+/)
     .filter(function(w){ return w.length > 1 && !STOP[w] && !/^[-\d]/.test(w); });
 }
+/* Word classes: the same motion or quantity said in other words is put back into the words the tools
+   and rules know ("tossed", "hurled" -> thrown; "glides", "coasts" -> slides; "comes to a halt" -> comes
+   to rest; "pace" -> speed). The bodies themselves (skier, drone, dog, widget) need no list: the numbers,
+   units and the structure of the sentence pick the formula. Applied to the whole question, options too. */
+var CANON = [
+  [/\b(pace|swiftness)\b/g, "speed"], [/\brate of (rotation|spin|turning)\b/g, "angular speed"], [/\bspin rate\b/g, "angular speed"],
+  [/\b(stiffness of the spring|spring stiffness|spring's stiffness)\b/g, "spring constant"], [/\belevation\b/g, "height"],
+  [/\b(tossed|hurled|flung|lobbed|chucked|kicked|catapulted|slung)\b/g, "thrown"], [/\b(tosses|hurls|flings|lobs|chucks|kicks|catapults)\b/g, "throws"],
+  [/\b(toss|hurl|fling|lob|chuck)\b/g, "throw"], [/\b(tossing|hurling|flinging|lobbing)\b/g, "throwing"],
+  [/\b(glides|coasts|skids|sleds|slithers|scoots|skates)\b/g, "slides"], [/\b(gliding|coasting|skidding|sledding|skating)\b/g, "sliding"], [/\b(glided|coasted|skidded)\b/g, "slid"],
+  [/\bcomes? to an? (stop|halt|standstill|complete stop)\b/g, "comes to rest"], [/\bcame to an? (stop|halt|standstill)\b/g, "came to rest"],
+  [/\b(stops|halts)\b(?! (accelerating|moving|pushing|pulling|speeding|\w+ing))/g, "comes to rest"],
+  [/\b(from|at) an? (standstill|stationary position|stationary start|dead stop)\b/g, "$1 rest"], [/\bstarting from nothing\b/g, "from rest"],
+  [/\blets go of\b/g, "releases"], [/\b(is|are|was|were) let go\b/g, "$1 released"], [/\blet go of\b/g, "release"], [/\blet go\b/g, "released"],
+  [/\b(plummets|plunges|tumbles)\b/g, "falls"], [/\b(plummeting|plunging|tumbling)\b/g, "falling"], [/\b(plummeted|plunged|tumbled)\b/g, "fell"],
+  [/\b(dangling|suspended)\b/g, "hanging"], [/\bdangles\b/g, "hangs"],
+  [/\b(shoved|nudged)\b/g, "pushed"], [/\bshoves\b/g, "pushes"], [/\b(hauled|dragged|towed|tugged)\b/g, "pulled"], [/\b(hauls|drags|tows|tugs)\b/g, "pulls"],
+  [/\b(speeds up|picks up speed|gains speed)\b/g, "accelerates"], [/\b(leaps|hops)\b/g, "jumps"], [/\b(leapt|leaped|hopped)\b/g, "jumped"],
+  [/\b(fired|shot) (out|off|away)\b/g, "launched"], [/\btravels? (at|with)\b/g, "moves $1"], [/\bwhizzes\b/g, "moves"],
+];
+function canonText(s){
+  var t = String(s);
+  CANON.forEach(function(r){ t = t.replace(new RegExp(r[0].source, "gi"), r[1]); });
+  return t;
+}
 var SIDX = null;
 function buildSearchIndex(){
   SIDX = {tools:[], df:{}, N:TOOLS.length};
@@ -3606,6 +3631,7 @@ function buildSearchIndex(){
 function idf(w){ return Math.log(1 + SIDX.N / (SIDX.df[w] || 1)); }
 function rankText(q, qty){
   if(!SIDX) buildSearchIndex();
+  q = canonText(q);
   var qn = " " + normText(q).replace(/-/g, " ").replace(/[^a-z0-9æøåäöüé\- ]+/g, " ").replace(/\s+/g, " ") + " ";
   var qw = {}; words(q).forEach(function(w){ qw[w] = 1; });
   var out = [];
@@ -5784,7 +5810,7 @@ function fmtSI(t, k, si){ var v = t.vmap[k], u = v.u, x = fromSI(si, u, v.kind);
 function runQuestion(){
   var full = $("qText").value, out = $("qOut");
   if(!full.trim()){ out.innerHTML = ""; return; }
-  var sp = splitOptions(full), text = sp.stem;
+  var sp = splitOptions(canonText(full)), text = sp.stem;
   var qty = extractQty(text), hits = wantFirst(rankText(text, qty), optWant(sp.opts)).slice(0, 7);
   Q_STATE = {hits:hits, qty:qty, text:text};
   if(!hits.length){ out.innerHTML = "<div class='hint'>No tool matched. Try other words, or the symbol solver below.</div>"; return; }
