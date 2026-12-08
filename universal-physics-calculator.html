@@ -170,6 +170,7 @@
   details.fold{margin-top:8px}details.fold>summary{cursor:pointer;font-size:13px;color:var(--ink-soft);padding:6px 2px}details.fold>summary b{color:var(--ink)}
   .sol-sec.shut>:not(.sol-h){display:none}.sol-sec.homefold>.sol-h{cursor:pointer}.sol-sec.homefold>.sol-h>span:first-child::before{content:"▾ ";color:var(--accent)}.sol-sec.homefold.shut>.sol-h>span:first-child::before{content:"▸ "}
   .figask{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.figask button{text-align:left;max-width:15em}.figask button small{display:block;font-weight:400;color:var(--ink-faint);font-size:11px}
+  .fdx{border:0;background:none;color:var(--ink-faint);cursor:pointer;font-size:15px;line-height:1;padding:0 4px;margin-left:4px}.fdx:hover{color:var(--amber)}
   .sim .simq{border-top:1px solid var(--rule);padding:6px 0;font-size:13px}
   .sim .simq summary{cursor:pointer;list-style-position:outside}
   .sim .simlead{color:var(--ink-soft)}
@@ -3340,20 +3341,23 @@ function figDescText(kind, d){
   return "";
 }
 function fdForm(kind, d){
-  var L = fdLetters(d.letters), sel = function(id, opts, v){ return "<select class='pick' id='" + id + "'>" + opts.map(function(o){ var val = Array.isArray(o) ? o[0] : o, lab = Array.isArray(o) ? o[1] : (o || "—"); return "<option value='" + esc(val) + "'" + (val === v ? " selected" : "") + ">" + esc(lab) + "</option>"; }).join("") + "</select>"; };
-  var R = d.rows || {}, letters = cell("Letters in the figure", inp("fd_letters", d.letters || "ABCDEF", "e.g. ABCDEFG")), h = "";
-  if(kind === "arrows") h = letters + L.map(function(k){ return cell("Arrow " + k + " points", sel("fd_r_" + k, FD_DIRS, R[k] || "")); }).join("");
+  var L = fdLetters(d.letters || "A"), sel = function(id, opts, v){ return "<select class='pick' id='" + id + "'>" + opts.map(function(o){ var val = Array.isArray(o) ? o[0] : o, lab = Array.isArray(o) ? o[1] : (o || "—"); return "<option value='" + esc(val) + "'" + (val === v ? " selected" : "") + ">" + esc(lab) + "</option>"; }).join("") + "</select>"; };
+  /* one row per arrow, graph or pair, lettered A, B, C … in order: "+ Add another" adds a row, × removes one */
+  var R = d.rows || {}, letters = "<input type='hidden' id='fd_letters' value='" + esc(L.join("")) + "'>", h = "";
+  var row = function(k, label, inner){ return "<div class='conv-cell'><label>" + label + (L.length > 1 ? " <button type='button' class='fdx' data-fdx='" + k + "' title='Remove " + k + "' aria-label='Remove " + k + "'>×</button>" : "") + "</label>" + inner + "</div>"; };
+  var more = function(noun){ return L.length < 26 ? "<div class='conv-cell' style='align-self:end'><button type='button' class='tbtn' data-fdadd='1'>+ Add another " + noun + "</button></div>" : ""; };
+  if(kind === "arrows") h = letters + L.map(function(k){ return row(k, "Arrow " + k + " points", sel("fd_r_" + k, FD_DIRS, R[k] || "")); }).join("") + more("arrow");
   if(kind === "steps") h = letters + cell("The graphs show", sel("fd_q", [["a", "acceleration a"], ["v", "velocity v"], ["F", "force F"], ["x", "position x"]], d.q || "a")) +
-    L.map(function(k){ return cell("Graph " + k + ": its levels from left to right", inp("fd_r_" + k, R[k] || "", "e.g. -2, -1")); }).join("");
+    L.map(function(k){ return row(k, "Graph " + k + ": its levels from left to right", inp("fd_r_" + k, R[k] || "", "e.g. -2, -1")); }).join("") + more("graph");
   if(kind === "deriv") h = cell("The given graph shows", sel("fd_g", [["v", "velocity v (options show a)"], ["x", "position x (options show v)"]], d.g || "v")) +
     cell("Its tops and bottoms in order: max or min and the time", inp("fd_tp", d.tp || "", "e.g. max 0.2, min 1.5, max 3, min 4.7")) + letters +
-    L.map(function(k){ var r = R[k] || {}; return cell("Option " + k + ": sign at the start, and the times it crosses zero", sel("fd_s_" + k, [["+", "starts positive"], ["-", "starts negative"]], r.s || "+") + inp("fd_z_" + k, r.z || "", "e.g. 0.3, 1.5, 3, 4.6")); }).join("");
+    L.map(function(k){ var r = R[k] || {}; return row(k, "Option " + k + ": sign at the start, and the times it crosses zero", sel("fd_s_" + k, [["+", "starts positive"], ["-", "starts negative"]], r.s || "+") + inp("fd_z_" + k, r.z || "", "e.g. 0.3, 1.5, 3, 4.6")); }).join("") + more("option graph");
   if(kind === "twoxt") h = "<label class='prchk'><input type='checkbox' id='fd_start'" + (d.start !== false ? " checked" : "") + "> both start at the same place at t = 0</label> " +
     "<label class='prchk'><input type='checkbox' id='fd_cross'" + (d.cross !== false ? " checked" : "") + "> the curves cross at t₀</label>" +
     "<div class='sol-grid'>" + cell("Does a curve turn back (go up, then down)?", sel("fd_turn", [["", "—"], ["one", "yes, one of them turns back"], ["none", "no, neither turns back"]], d.turn || "")) +
     cell("Their slopes at t₀", sel("fd_slope", [["", "—"], ["diff", "different (one is steeper)"], ["same", "the same (parallel)"], ["opp", "opposite signs"]], d.slope || "")) + "</div>";
   if(kind === "fbd") h = cell("The heavier and the lighter mass", inp("fd_H", d.H || "M") + inp("fd_L", d.L || "m")) + letters +
-    L.map(function(k){ var r = R[k] || {}; return cell("Pair " + k + ": arrow lengths (use the same scale; blank = no arrow)", inp("fd_hu_" + k, r.hu || "", "heavy up") + inp("fd_hd_" + k, r.hd || "", "heavy down") + inp("fd_lu_" + k, r.lu || "", "light up") + inp("fd_ld_" + k, r.ld || "", "light down")); }).join("");
+    L.map(function(k){ var r = R[k] || {}; return row(k, "Pair " + k + ": arrow lengths (use the same scale; blank = no arrow)", inp("fd_hu_" + k, r.hu || "", "heavy up") + inp("fd_hd_" + k, r.hd || "", "heavy down") + inp("fd_lu_" + k, r.lu || "", "light up") + inp("fd_ld_" + k, r.ld || "", "light down")); }).join("") + more("pair");
   if(kind === "field"){ var rel = d.rel || [];
     h = cell("A released particle", sel("fd_q", [["positive", "positive"], ["negative", "negative"]], d.q || "positive") + sel("fd_mv", [["", "moves …"], ["right", "moves right"], ["left", "moves left"], ["up", "moves up"], ["down", "moves down"]], d.mv || ""));
     for(var i = 0; i < 4; i++){ var r = rel[i] || []; h += cell("Compare two points", inp("fd_p1_" + i, r[0] || "", "A") +
@@ -3430,7 +3434,13 @@ CUSTOM({id:"figdesc", tab:"home", name:"Describe the figure (arrows, option grap
     var build = function(){ $("fd_form").innerHTML = fdForm(kind, keep[kind] || {}); show(); };
     $("fd_k").addEventListener("change", function(){ kind = $("fd_k").value; build(); });
     FD_SET = function(k){ if(!k || k === kind) return; kind = k; $("fd_k").value = k; build(); };
-    $("fd_form").addEventListener("input", function(ev){ if(ev.target.id === "fd_letters"){ keep[kind] = fdRead(kind); build(); } else show(); });
+    $("fd_form").addEventListener("input", show);
+    /* add a row at the end, or remove one: the rows after it move up a letter */
+    $("fd_form").addEventListener("click", function(ev){ var a = ev.target.closest("[data-fdadd]"), x = ev.target.closest("[data-fdx]"); if(!a && !x) return;
+      var d = fdRead(kind), L = fdLetters(d.letters || "A");
+      if(a){ d.letters = L.join("") + String.fromCharCode(65 + L.length); }
+      else { var i = L.indexOf(x.getAttribute("data-fdx")), rows = {}; L.slice(0, -1).forEach(function(k, j){ rows[k] = d.rows[j < i ? k : L[j + 1]]; }); d.rows = rows; d.letters = L.slice(0, -1).join(""); }
+      keep[kind] = d; build(); if(a){ var last = $("fd_form").querySelectorAll("select, input[type=text]"); var el = Array.prototype.filter.call(last, function(e){ return /^fd_(r|s|hu)_/.test(e.id); }).pop(); if(el) el.focus(); } });
     $("fd_form").addEventListener("change", show);
     $("fd_res").addEventListener("change", function(ev){ if(ev.target.id === "fd_use") show(); });
     build();

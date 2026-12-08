@@ -151,6 +151,8 @@ double-click it.
   has) is a panel of pickers. Pick what the figure shows and click in what you see; the app writes it as
   sentences, adds them to the question and scores the options with them. Nothing leaves the page and no AI is
   used: each picker writes sentences that a physics rule in the app reads.
+  Pickers for lettered things (arrows, option graphs, pairs of diagrams) start with one row, lettered A;
+  "+ Add another" adds the next letter and × removes a row (the rows after it move up a letter).
   - Arrows or vectors labelled A, B, C … (eight directions, or up/down along an incline and across it).
   - Option graphs made of flat levels: a block on a rough surface that turns back, with friction flipping
     (the acceleration keeps the pull's sign and is smaller after the turn).
