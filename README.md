@@ -60,7 +60,11 @@ double-click it.
     with its length, mass, amplitude, spring constant or g changed, a satellite moved to a higher or lower orbit,
     light or sound passing into another medium.
 
-  `node tests/rules.js` checks 91 such questions in new words. 40 of them were written blind, before the
+  `node tests/figreader.js` answers the 15 real exam questions with a graph (v–t, a–t, heating curve, p–V, T–S, B–t)
+  from what the graph reader writes after the points are clicked and named: all 15 right. `node tests/figdescribe.js`
+  runs 27 questions through the "Describe the figure" pickers: 9 real exam questions and 18 new ones of the same
+  kinds (other directions, signs and letters); all 27 right. The 8 written last got 5 right and none wrong on
+  their first run. `node tests/rules.js` checks 91 such questions in new words. 40 of them were written blind, before the
   rules were tuned to them.
 - **Worked situations and statement questions.** Two-step questions the single tools do not reach
   (ice melting in water, a ball thrown up and one dropped, the centre of mass of pushed blocks, energy
@@ -107,15 +111,37 @@ double-click it.
   written and type each number in the box that pops up (after the second number it moves on by itself); the same on the vertical axis; click along the line (where
   it starts, every bend, where it ends) and press Done. The last step shows what was read, the sentence added to
   the question, and the answer option it gave. The image says what the next click is, a magnifier follows the cursor, placed points can be dragged,
-  and Undo (or Backspace) steps back. The answer then shows as one line at the top, and its confidence goes into
+  and Undo (or Backspace) steps back. When the figure marks points with letters (the states a, b, c of a cycle, the
+  corners A–F of a heating curve, the times A, B, C on a B(t) graph), press that letter right after clicking the point;
+  it is named as in the figure, so the answer options can use it. The answer then shows as one line at the top, and its confidence goes into
   the usual answer-options table. When the question is a past exam question itself, a separate note names it and
-  gives the exam key's answer, kept apart from the worked-out confidence. The kind of graph (v–t, a–t, F–x, pV, …) is picked from the question's wording.
+  gives the exam key's answer, kept apart from the worked-out confidence. The kind of graph (v–t, a–t, F–x, p–V, T–S, B–t, heating curve, …) is picked from the question's wording.
   It gives slopes, areas and values the way the graph asks: distance from v–t, velocity from a–t,
   impulse from F–t, work and heat for every step of a pV cycle (and whether it is an engine or a
-  refrigerator), launch speed and angle from a trajectory. Corner points can also be typed. Only the
+  refrigerator), launch speed and angle from a trajectory, which steps of a T–S cycle are adiabatic and which give off heat,
+  and whether B rises, falls or peaks at each marked time (and so which way the induced current runs). Corner points can also be typed. Only the
   boxes the chosen kind of graph uses are shown, named in its own quantities (p₀ for F–t, x₀ for v–t, …).
   The points read there are added to the question above ("using the graph you read"), so the answer options
   are scored with them right away; a link turns that off again.
+- **Figures that are not graphs to read: "Describe the figure".** Under the graph reader on the Home page (and
+  as a second button in the "needs its figure" banner, opened at the kind of figure the question most likely
+  has) is a panel of pickers. Pick what the figure shows and click in what you see; the app writes it as
+  sentences, adds them to the question and scores the options with them. Nothing leaves the page and no AI is
+  used: each picker writes sentences that a physics rule in the app reads.
+  - Arrows or vectors labelled A, B, C … (eight directions, or up/down along an incline and across it).
+  - Option graphs made of flat levels: a block on a rough surface that turns back, with friction flipping
+    (the acceleration keeps the pull's sign and is smaller after the turn).
+  - Which graph is the derivative of the given one: the given graph's tops and bottoms against each option's
+    sign at the start and zero crossings (x–t to v–t, v–t to a–t, "none of the above" when none fits).
+  - Two x–t curves that meet at t₀: same position and average velocity; velocity, speed and distance from the
+    slopes and from whether a curve turns back.
+  - Pairs of free-body diagrams for two masses over a pulley (arrow lengths): one tension on both, the heavy
+    mass's weight longest.
+  - Electric field lines: the direction from how a released charge moves, |E| from how dense the lines are,
+    V falling along the field.
+  - An elliptical orbit: the central body is at the focus where the velocity arrows are longest.
+  - A spring held at both ends with both ends moving: each end feels k times the total change in length.
+  - Anything else, written by hand.
 - **A whole exam PDF.** Choose the exam PDF, or drop it on the page. The app reads its text layer itself (no
   OCR and nothing uploaded: the PDF's compressed streams, fonts and text positions are read in the browser).
   It splits the text into questions and answers each one in a table, with a button that opens the question with
