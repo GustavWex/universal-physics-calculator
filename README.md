@@ -76,10 +76,12 @@ double-click it.
   standard deviation and standard error, a straight-line fit (also through the origin) and a power-law fit,
   and scores options from them: the mean ± its uncertainty, a slope or intercept, an exponent α, or g ± δg from
   pendulum lengths and periods (T against √l).
-- **Questions with a graph.** The graph reader (bottom of the Home page) takes a screenshot of the graph: paste
-  it (also straight into the question box), click two places on each axis where a number is written and type
-  that number in the box that pops up, then click along the line: where it starts, every bend, and where it ends.
-  The image says what the next click is, a magnifier follows the cursor, placed points can be dragged,
+- **Questions with a graph.** When a question needs its figure, a banner says so at the top of the answer, with a
+  button down to the graph reader (bottom of the Home page). The reader goes one step at a time: paste a
+  screenshot (also straight into the question box); click two places on the horizontal axis where a number is
+  written and type each number in the box that pops up; the same on the vertical axis; click along the line (where
+  it starts, every bend, where it ends) and press Done. The last step shows what was read, the sentence added to
+  the question, and the answer option it gave. The image says what the next click is, a magnifier follows the cursor, placed points can be dragged,
   and Undo (or Backspace) steps back. The kind of graph (v–t, a–t, F–x, pV, …) is picked from the question's wording.
   It gives slopes, areas and values the way the graph asks: distance from v–t, velocity from a–t,
   impulse from F–t, work and heat for every step of a pV cycle (and whether it is an engine or a

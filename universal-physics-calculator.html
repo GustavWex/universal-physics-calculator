@@ -210,8 +210,21 @@
   .grdrop{position:relative}
   .grtick{position:absolute;z-index:5;background:var(--card);border:2px solid var(--accent);padding:6px 8px;font-size:12.5px;color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.25);white-space:nowrap}
   .grtick input{width:6em;margin-left:6px}
-  .grhow{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--ink-soft);margin:6px 0}
-  .grhow ol{margin:0;padding-left:18px;max-width:36em}.grhow li{margin:2px 0}
+  .grsteps{display:flex;flex-wrap:wrap;gap:0;margin:10px 0 0;padding:0;list-style:none;font-size:12.5px}
+  .grsteps li{padding:5px 12px;border:1px solid var(--rule);margin-right:-1px;color:var(--ink-faint);background:var(--card)}
+  .grsteps li.done{color:var(--good)}.grsteps li.done::before{content:"✓ "}
+  .grsteps li.cur{color:var(--accent-ink);background:var(--accent-soft);border-color:var(--accent);font-weight:600;position:relative;z-index:1}
+  .grstep{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border:2px solid var(--accent);border-top-width:4px;background:var(--card);padding:10px 14px;margin:0 0 8px}
+  .grstep .gt{font-size:15px;font-weight:600;color:var(--ink)}.grstep .gd{font-size:13px;color:var(--ink-soft);margin-top:3px;max-width:40em}
+  .grstep .gs{font-size:12.5px;color:var(--accent-ink);margin-top:5px;font-family:ui-monospace,Menlo,monospace}
+  .grstep svg .gx,.grstep svg .gy,.grstep svg .gl{opacity:.18}
+  .grstep[data-s='1'] svg .gx,.grstep[data-s='2'] svg .gy,.grstep[data-s='3'] svg .gl,.grstep[data-s='0'] svg g,.grstep[data-s='4'] svg g{opacity:1}
+  .grres{border:1px solid var(--rule);background:var(--card);padding:10px 14px;margin:8px 0;font-size:13.5px;display:grid;gap:8px}
+  .grres .rh{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:2px}
+  .grres .ans{font-size:15px;font-weight:600;color:var(--good)}.grres .noans{color:var(--amber);font-weight:600}
+  .needfig{border:2px solid var(--amber);background:var(--amber-soft);padding:10px 14px;margin:10px 0;color:var(--ink)}
+  .needfig .nt{font-size:16px;font-weight:700;color:var(--amber)}.needfig .nd{font-size:13px;margin-top:4px}
+  #homeGraphH.want{color:var(--amber)}#homeGraphH.want span::after{content:"  ← this question needs it";font-weight:600}
 </style>
 </head>
 <body>
@@ -2922,18 +2935,19 @@ function graphCalc(kind, pts, o){
   return out;
 }
 function K_G(){ return K.g; }
-CUSTOM({id:"graph", tab:"home", name:"Graph reader: paste a screenshot or type the corners (v–t, a–t, F–t, pV, trajectory)",
-  lead:"For questions where the numbers are in a graph. Take a screenshot of the graph (⌘⇧⌃4 copies it), click the grey box and paste. Then tell the app where two numbers sit on each axis, and click along the line. It gives slopes, areas and values, read the way the graph asks: distance from v–t, change in velocity from a–t, work and heat for each step of a pV cycle, launch speed and angle from a trajectory.",
+CUSTOM({id:"graph", tab:"home", name:"Graph reader (v–t, a–t, F–t, F–x, pV, trajectory)",
+  lead:"For questions where the numbers are in a graph. Follow the steps one at a time: paste a screenshot (⌘⇧⌃4 copies part of the screen), show the app two numbers on each axis, click along the line. The points are then added to the question above and its answer options are scored with them.",
   kw:"graph, figure, plot, read off the graph, read from the graph, shown in the figure, area under the curve, area under the graph, slope, v-t graph, a-t graph, velocity as a function of time, acceleration as a function of time, position at time, acceleration shown in the figure, velocity at t = 0, graph of velocity, figure shows the velocity, pv diagram, work from pv diagram area, cycle, trajectory, point of impact, screenshot",
   da:"graf, figur, aflæs, aflæs grafen, arealet under kurven, areal under grafen, hældning, hastighed som funktion af tiden, acceleration som funktion af tiden, position til tiden, accelerationen er vist på figuren, graf over hastigheden, pv-diagram, kredsproces, bane, nedslagspunkt",
   hint:"Paste a screenshot, give two numbers on each axis, click along the line",
   html:"<div class='picks'><label>The graph shows <select class='pick' id='gr_k'>" + GKINDS.map(function(k){ return "<option value='" + k[0] + "'>" + k[1] + "</option>"; }).join("") + "</select></label></div>" +
-    "<div class='grhow'><svg viewBox='0 0 230 130' width='230' height='130' font-family='inherit' style='flex:none'><line x1='30' y1='110' x2='220' y2='110' stroke='currentColor'/><line x1='30' y1='110' x2='30' y2='8' stroke='currentColor'/><line x1='30' y1='110' x2='30' y2='115' stroke='currentColor'/><line x1='190' y1='110' x2='190' y2='115' stroke='currentColor'/><text x='27' y='126' font-size='11' fill='currentColor'>0</text><text x='183' y='126' font-size='11' fill='currentColor'>10</text><text x='206' y='104' font-size='10' fill='currentColor'>t (s)</text><circle cx='30' cy='112' r='7' fill='none' stroke='#C0392B' stroke-width='2'/><circle cx='190' cy='112' r='7' fill='none' stroke='#C0392B' stroke-width='2'/><line x1='25' y1='30' x2='30' y2='30' stroke='currentColor'/><text x='8' y='34' font-size='11' fill='currentColor'>20</text><text x='14' y='113' font-size='11' fill='currentColor'></text><circle cx='30' cy='30' r='7' fill='none' stroke='#2E7D4F' stroke-width='2'/><text x='34' y='16' font-size='10' fill='currentColor'>v (m/s)</text><polyline points='30,110 94,30 158,30 190,70' fill='none' stroke='#E08A00' stroke-width='2'/><circle cx='30' cy='110' r='4' fill='#E08A00'/><circle cx='94' cy='30' r='4' fill='#E08A00'/><circle cx='158' cy='30' r='4' fill='#E08A00'/><circle cx='190' cy='70' r='4' fill='#E08A00'/><text x='58' y='80' font-size='9.5' fill='#8A4B00'>start, every bend, end</text></svg><ol><li><b style='color:#C0392B'>Horizontal axis</b>: click two places on it where a number is written (for example 0 and 10), and type each number in the box that pops up.</li><li><b style='color:#2E7D4F'>Vertical axis</b>: the same with two numbers on that axis (one of them can be the 0 at the corner).</li><li><b style='color:#E08A00'>The line</b>: click where it starts, every place it bends, and where it ends, from left to right. A straight segment needs only its two ends.</li></ol></div>" +
-    "<div id='gr_drop' class='grdrop' tabindex='0'>Click here and paste a screenshot of the graph (⌘V), or drop an image file.<canvas id='gr_cv' width='10' height='10'></canvas></div>" +
-    "<div class='rowb' id='gr_modes'><button type='button' class='tbtn' data-gm='x'>1. Two numbers on the horizontal axis</button><button type='button' class='tbtn' data-gm='y'>2. Two numbers on the vertical axis</button>" +
-    "<button type='button' class='tbtn' data-gm='p'>3. Click along the line (start, bends, end)</button><button type='button' class='tbtn' data-gm='u'>Undo last point</button>" +
-    "<label class='prchk'><input type='checkbox' id='gr_snap' checked> round to the grid</label></div>" +
-    "<div class='hint' id='gr_msg'>No image yet: you can still type the points below.</div>" +
+    "<ol class='grsteps' id='gr_steps'><li>1. Paste the graph</li><li>2. Horizontal axis</li><li>3. Vertical axis</li><li>4. Click along the line</li><li>5. Result</li></ol>" +
+    "<div class='grstep' id='gr_inst' data-s='0'><svg viewBox='0 0 230 130' width='200' height='113' font-family='inherit' style='flex:none'><g><line x1='30' y1='110' x2='220' y2='110' stroke='currentColor'/><line x1='30' y1='110' x2='30' y2='8' stroke='currentColor'/></g><g class='gx'><line x1='30' y1='110' x2='30' y2='115' stroke='currentColor'/><line x1='190' y1='110' x2='190' y2='115' stroke='currentColor'/><text x='27' y='126' font-size='11' fill='currentColor'>0</text><text x='183' y='126' font-size='11' fill='currentColor'>10</text><circle cx='30' cy='112' r='7' fill='none' stroke='#C0392B' stroke-width='2.5'/><circle cx='190' cy='112' r='7' fill='none' stroke='#C0392B' stroke-width='2.5'/></g><g class='gy'><line x1='25' y1='30' x2='30' y2='30' stroke='currentColor'/><text x='8' y='34' font-size='11' fill='currentColor'>20</text><text x='16' y='114' font-size='11' fill='currentColor'>0</text><circle cx='30' cy='30' r='7' fill='none' stroke='#2E7D4F' stroke-width='2.5'/><circle cx='22' cy='110' r='7' fill='none' stroke='#2E7D4F' stroke-width='2.5'/></g><g class='gl'><polyline points='30,110 94,30 158,30 190,70' fill='none' stroke='#E08A00' stroke-width='2'/><circle cx='30' cy='110' r='4' fill='#E08A00'/><circle cx='94' cy='30' r='4' fill='#E08A00'/><circle cx='158' cy='30' r='4' fill='#E08A00'/><circle cx='190' cy='70' r='4' fill='#E08A00'/><text x='58' y='80' font-size='9.5' fill='#8A4B00'>start, every bend, end</text></g></svg><div style='flex:1;min-width:16em'><div class='gt' id='gr_it'></div><div class='gd' id='gr_id'></div><div class='gs' id='gr_is'></div>" +
+    "<div class='rowb' id='gr_modes' style='margin-top:8px'><button type='button' class='tbtn' id='gr_back'>← Back</button><button type='button' class='tbtn' data-gm='u'>Undo last click</button><button type='button' class='tbtn pri' id='gr_next'>Next</button></div></div></div>" +
+    "<div id='gr_drop' class='grdrop' tabindex='0'><span id='gr_dropmsg'>Click here, then paste a screenshot of the graph (⌘V), or drop an image file here.</span><canvas id='gr_cv' width='10' height='10'></canvas></div>" +
+    "<div class='grres' id='gr_res' style='display:none'></div>" +
+    "<details class='grmore' id='gr_more'><summary>No screenshot? Type the points yourself, or set more details</summary>" +
+    "<div class='hint' id='gr_msg'></div><label class='prchk'><input type='checkbox' id='gr_snap' checked> round clicked points to the grid</label>" +
     "<div class='sol-grid'>" + cell("Numbers you clicked on the horizontal axis", inp("gr_x1", "", "first, e.g. 0") + inp("gr_x2", "", "second, e.g. 10")) +
     cell("Numbers you clicked on the vertical axis", inp("gr_y1", "", "first, e.g. 0") + inp("gr_y2", "", "second, e.g. 10")) +
     cell("Points on the line, one <b>x, y</b> per line (start, every bend, end)", "<textarea id='gr_pts' rows='4' placeholder='0, 4&#10;4, 4&#10;10, 10'></textarea>") + "</div>" +
@@ -2945,20 +2959,21 @@ CUSTOM({id:"graph", tab:"home", name:"Graph reader: paste a screenshot or type t
     "<div class='grf' id='gr_f_lab'>" + cell("Point names in the order clicked", inp("gr_lab", "", "e.g. ABCD")) + "</div>" +
     "<div class='grf' id='gr_f_pu'>" + cell("Units on the axes: p and V", inp("gr_pu", "kPa") + inp("gr_vu", "L")) + "</div>" +
     "<div class='grf' id='gr_f_f'>" + cell("Degrees of freedom f (3 monatomic, 5 diatomic)", inp("gr_f", "3")) + "</div>" +
-    "<div class='grf' id='gr_f_c'>" + cell("Launches to compare (the answer options): v₀ and angle", "<textarea id='gr_c' rows='2' placeholder='10 40, 10 50, 11 60 …'></textarea>") + "</div>" + "</div>" +
-    "<div class='worked' id='gr_w'></div>",
+    "<div class='grf' id='gr_f_c'>" + cell("Launches to compare (the answer options): v₀ and angle", "<textarea id='gr_c' rows='2' placeholder='10 40, 10 50, 11 60 …'></textarea>") + "</div>" + "</div></details>" +
+    "<div class='worked' id='gr_w' style='display:none'></div>",
   init:function(){
-    var cv = $("gr_cv"), ctx = cv.getContext ? cv.getContext("2d") : null, img = null, mode = "p", clicks = {x:[], y:[]}, pix = [], asking = null;
+    var cv = $("gr_cv"), ctx = cv.getContext ? cv.getContext("2d") : null, img = null, mode = "p", clicks = {x:[], y:[]}, pix = [], asking = null, done = false;
     var hover = null, drag = null, down = null;
     function msg(s){
-      $("gr_msg").innerHTML = s;
+      $("gr_is").innerHTML = s;
       Array.prototype.forEach.call(document.querySelectorAll("#gr_modes [data-gm]"), function(b){ b.classList.toggle("pri", b.getAttribute("data-gm") === mode); });
     }
     /* what the next click does, written on the image itself */
     function nextStep(){
       if(asking) return "Type the number written at the dot you clicked, then Enter";
-      if(mode === "x") return "Click " + (clicks.x.length ? "a second" : "a") + " NUMBER on the HORIZONTAL axis (" + (clicks.x.length + 1) + " of 2)";
-      if(mode === "y") return "Click " + (clicks.y.length ? "a second" : "a") + " NUMBER on the VERTICAL axis (" + (clicks.y.length + 1) + " of 2)";
+      if(mode === "x") return clicks.x.length >= 2 ? "Both horizontal numbers set: press Next above" : "Click " + (clicks.x.length ? "a second" : "a") + " NUMBER on the HORIZONTAL axis (" + (clicks.x.length + 1) + " of 2)";
+      if(mode === "y") return clicks.y.length >= 2 ? "Both vertical numbers set: press Next above" : "Click " + (clicks.y.length ? "a second" : "a") + " NUMBER on the VERTICAL axis (" + (clicks.y.length + 1) + " of 2)";
+      if(done) return "Done: drag a dot to adjust it, or press Back to add points";
       return pix.length ? "Click the next bend, or the end of the line (point " + (pix.length + 1) + ")" : "Click where the line STARTS";
     }
     function draw(){
@@ -3020,8 +3035,8 @@ CUSTOM({id:"graph", tab:"home", name:"Graph reader: paste a screenshot or type t
         im.onload = function(){
           img = im; var w = Math.min(im.width, $("gr_drop").clientWidth - 20 || 640), sc = w / im.width;
           cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc);
-          clicks = {x:[], y:[]}; pix = []; mode = "x"; draw();
-          stepMsg();
+          clicks = {x:[], y:[]}; pix = []; mode = "x"; done = false; draw();
+          setStep(); $("gr_inst").scrollIntoView({block:"nearest"});
         };
         im.src = r.result;
       };
@@ -3049,18 +3064,73 @@ CUSTOM({id:"graph", tab:"home", name:"Graph reader: paste a screenshot or type t
       box.innerHTML = "Number written here on the " + (ax === "x" ? "horizontal" : "vertical") + " axis:<input id='gr_tickv' inputmode='decimal' autocomplete='off'>";
       asking = [ax, i]; var el = $("gr_tickv"); el.value = $("gr_" + ax + (i + 1)).value; setTimeout(function(){ el.focus(); el.select(); }, 0);
       function done(){ if(!asking) return; var v = el.value.trim(); if(v !== "" && !isNaN(num(v))){ $("gr_" + ax + (i + 1)).value = v; } asking = null; box.style.display = "none";
-        if(pix.length) syncPts(); stepMsg(); draw(); $("gr_drop").focus(); }
+        if(pix.length) syncPts(); setStep(); draw(); $("gr_drop").focus(); }
       el.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); done(); } else if(e.key === "Escape"){ asking = null; box.style.display = "none"; draw(); } e.stopPropagation(); });
       el.addEventListener("blur", function(){ setTimeout(done, 0); });
       draw();
     }
-    function stepMsg(){
-      msg(mode === "x" ? "Step 1: click a place on the <b>horizontal</b> axis where a number is written, and type that number." : mode === "y" ? "Step 2: click a place on the <b>vertical</b> axis where a number is written, and type that number." : "Step 3: click where the line starts, every place it bends, and where it ends (for a cycle: in the direction of the arrows). Drag a dot to move it.");
+    /* one step at a time: what to do now, what has been done, and the buttons for this step */
+    function xv(i){ return $("gr_x" + i).value.trim(); } function yv(i){ return $("gr_y" + i).value.trim(); }
+    function stepNow(){ if(done) return 4; if(!img) return $("gr_pts").value.trim() ? 4 : 0; return mode === "x" ? 1 : mode === "y" ? 2 : 3; }
+    function setStep(){
+      var st = stepNow(), K2 = gk($("gr_k").value), xs = K2[3], ys = K2[2];
+      Array.prototype.forEach.call($("gr_steps").children || [], function(li, i){ li.className = i < st ? "done" : i === st ? "cur" : ""; });
+      $("gr_inst").setAttribute("data-s", st);
+      var T = ["Paste a screenshot of the graph", "Horizontal axis: click two numbers on it", "Vertical axis: click two numbers on it", "Click along the line", "Done: the graph is read"];
+      var D = ["Take a screenshot of just the graph (⌘⇧⌃4 and drag), click the dashed box below and press ⌘V. You can also paste it straight into the question box above.",
+        "Click exactly on a place on the bottom axis where a number is printed (for example 0), type that number in the little box and press Enter. Then do the same for a second number far from the first (for example 10).",
+        "Now the same on the left (vertical) axis: click a printed number, type it, Enter; then a second number far from the first. The 0 at the corner counts.",
+        "Click where the line starts, then every point where it bends or changes slope, then where it ends, from left to right. A straight piece needs only its two ends. Press <b>Done</b> when the last point is in.",
+        "The points are added to the question above, which is answered again with them. See below what was read and what it gave."];
+      $("gr_it").innerHTML = (st + 1) + ". " + T[st]; $("gr_id").innerHTML = D[st];
+      var S = "";
+      if(st === 1) S = "clicked " + clicks.x.length + " of 2" + (xv(1) ? ": " + xs + " = " + esc(xv(1)) + (xv(2) && clicks.x.length > 1 ? " and " + esc(xv(2)) : "") : "");
+      if(st === 2) S = "clicked " + clicks.y.length + " of 2" + (yv(1) ? ": " + ys + " = " + esc(yv(1)) + (yv(2) && clicks.y.length > 1 ? " and " + esc(yv(2)) : "") : "");
+      if(st === 3) S = pix.length ? pix.length + " point" + (pix.length > 1 ? "s" : "") + ": " + esc($("gr_pts").value.split("\n").map(function(l){ return "(" + l + ")"; }).join(" ")) : "no points yet";
+      $("gr_is").innerHTML = S;
+      $("gr_back").style.display = st >= 1 && img ? "" : "none";
+      var ub = $("gr_modes").querySelector ? $("gr_modes").querySelector("[data-gm='u']") : null; if(ub) ub.style.display = st >= 1 && st <= 3 ? "" : "none";
+      var nx = $("gr_next");
+      nx.style.display = st === 0 ? "none" : "";
+      nx.textContent = st === 1 ? "Next: vertical axis →" : st === 2 ? "Next: the line →" : st === 3 ? "Done ✓" : "Start over with a new graph";
+      nx.disabled = st === 1 ? !(clicks.x.length === 2 && xv(1) && xv(2)) : st === 2 ? !(clicks.y.length === 2 && yv(1) && yv(2)) : st === 3 ? pix.length < 2 : false;
+      $("gr_dropmsg").style.display = img ? "none" : "";
+      $("gr_res").style.display = st === 4 ? "" : "none"; $("gr_w").style.display = st === 4 ? "" : "none";
+      if(st === 4) GRAPH_RESULT();
     }
+    function stepMsg(){ setStep(); }
+    $("gr_next").addEventListener("click", function(){
+      var st = stepNow();
+      if(st === 1){ mode = "y"; } else if(st === 2){ mode = "p"; } else if(st === 3){ done = true; calc(); }
+      else if(st === 4){ img = null; clicks = {x:[], y:[]}; pix = []; done = false; mode = "x"; ["gr_x1","gr_x2","gr_y1","gr_y2","gr_pts"].forEach(function(k){ $(k).value = ""; }); cv.width = cv.height = 10; setGraphFeed(null); }
+      setStep(); draw(); if(stepNow() < 4) $("gr_inst").scrollIntoView({block:"nearest"});
+    });
+    $("gr_back").addEventListener("click", function(){
+      var st = stepNow();
+      if(st === 4){ done = false; } else if(st === 3){ mode = "y"; } else if(st === 2){ mode = "x"; } else if(st === 1){ img = null; cv.width = cv.height = 10; }
+      setStep(); draw();
+    });
+    /* the result step: what was read, the sentence added to the question, and what the question then gave */
+    GRAPH_RESULT = function(){
+      var box = $("gr_res"); if(!box || stepNow() !== 4) return;
+      var K2 = gk($("gr_k").value), pts = $("gr_pts").value.trim().split(/\n+/).filter(Boolean), q = $("qText").value.trim(), h = "";
+      h += "<div><div class='rh'>Read from the graph</div>" + esc(K2[1]) + ": " + pts.map(function(l){ return "(" + esc(l) + ")"; }).join(" ") + "</div>";
+      if(!GRAPH_FEED) h += "<div class='noans'>Fewer than two points were read: press Back and click along the line.</div>";
+      else if(!q) h += "<div><div class='rh'>Next</div>Paste the question in the box at the top of this page: it will be answered with these points.</div>";
+      else {
+        h += "<div><div class='rh'>Added to your question</div>“" + esc(GRAPH_FEED.text.replace(/ \(read from the figure\)/, "")) + "”</div>";
+        var L = Q_LAST || {}, ex = L.extra, best = ex ? ex.grades.filter(function(g){ return g.conf !== null; }).sort(function(a, b){ return b.conf - a.conf; })[0] : null;
+        if(best && best.conf > 0.5) h += "<div><div class='rh'>What the question gave</div><div class='ans'>Option " + best.o.label + ": " + esc(mathToAscii(best.o.text)) + " (" + Math.round(100 * best.conf) + " %)</div><div class='hint'>" + ex.how + "</div></div>";
+        else h += "<div><div class='rh'>What the question gave</div><div class='noans'>No answer option matched with this graph.</div><div class='hint'>Check that “The graph shows” above is the right kind of graph and that the axis numbers are right (Back). The slopes and areas below can still be compared with the options by hand.</div></div>";
+        h += "<div class='rowb'><button type='button' class='tbtn' id='gr_toq'>↑ See the full answer</button></div>";
+      }
+      box.innerHTML = h + "<div class='rh' style='margin-top:4px'>Everything read off the graph</div>";
+      var tq = $("gr_toq"); if(tq) tq.addEventListener("click", function(){ $("qOut").scrollIntoView({block:"start"}); });
+    };
     function place(p, ev){
-      if(mode === "x"){ if(clicks.x.length >= 2) clicks.x = []; clicks.x.push(p); var ix = clicks.x.length - 1; if(clicks.x.length === 2) mode = "y"; stepMsg(); if(ev) askTick("x", ix, ev); }
-      else if(mode === "y"){ if(clicks.y.length >= 2) clicks.y = []; clicks.y.push(p); var iy = clicks.y.length - 1; if(clicks.y.length === 2) mode = "p"; stepMsg(); if(ev) askTick("y", iy, ev); }
-      else { pix.push(p); syncPts(); }
+      if(mode === "x"){ if(clicks.x.length >= 2) clicks.x = []; clicks.x.push(p); var ix = clicks.x.length - 1; setStep(); if(ev) askTick("x", ix, ev); }
+      else if(mode === "y"){ if(clicks.y.length >= 2) clicks.y = []; clicks.y.push(p); var iy = clicks.y.length - 1; setStep(); if(ev) askTick("y", iy, ev); }
+      else if(!done){ pix.push(p); syncPts(); setStep(); }
     }
     cv.addEventListener("mousedown", function(ev){ if(!img) return; ev.preventDefault(); var p = at(ev); down = p; drag = near(p); });
     cv.addEventListener("mousemove", function(ev){
@@ -3120,7 +3190,7 @@ CUSTOM({id:"graph", tab:"home", name:"Graph reader: paste a screenshot or type t
         labels:used("lab") ? $("gr_lab").value : "", fp:pu ? pu.f : 1, fV:vu ? vu.f : 1, f:val("f", "gr_f") || 3, cands:cands};
       var r = graphCalc(kind, pts, o), K2 = gk(kind);
       if(!r.lines.length){ w.innerHTML = pts.length ? "Two points or more are needed." : ""; setGraphFeed(null); return; }
-      setGraphFeed(graphFeedText(kind, pts, {labels:o.labels, pu:$("gr_pu").value.trim(), vu:$("gr_vu").value.trim()}));
+      setGraphFeed(done || !img ? graphFeedText(kind, pts, {labels:o.labels, pu:$("gr_pu").value.trim(), vu:$("gr_vu").value.trim()}) : null);
       var html = "";
       if(kind === "pV") html += "<table class='dt'><tr><th>Step</th><th>Type</th><th>W by gas</th><th>ΔU</th><th>Q to gas</th></tr>" + r.segs.map(function(s){
         function sg(v){ return sciHTML(v, 4) + " J " + (Math.abs(v) < 1e-9 ? "(0)" : v > 0 ? "(&gt; 0)" : "(&lt; 0)"); }
@@ -3130,9 +3200,11 @@ CUSTOM({id:"graph", tab:"home", name:"Graph reader: paste a screenshot or type t
       w.innerHTML = html + r.lines.map(function(l){ return "<div>" + l + "</div>"; }).join("");
     }
     onAll(["gr_k","gr_pts","gr_x0","gr_vk","gr_tk","gr_qa","gr_qb","gr_lab","gr_pu","gr_vu","gr_f","gr_c"], calc);
-    onAll(["gr_x1","gr_x2","gr_y1","gr_y2","gr_snap"], function(){ if(pix.length) syncPts(); });
+    onAll(["gr_x1","gr_x2","gr_y1","gr_y2","gr_snap"], function(){ if(pix.length) syncPts(); setStep(); });
+    onAll(["gr_pts", "gr_k"], setStep);
+    setStep();
   }});
-var GRAPH_LOAD = null, GRAPH_FEED = null, GRAPH_FEED_T = null;
+var GRAPH_LOAD = null, GRAPH_FEED = null, GRAPH_FEED_T = null, GRAPH_RESULT = function(){}, Q_LAST = null;
 /* the points read in the graph reader as a sentence the question reader understands, so the answer options are scored with them */
 var GFEED_AX = {vt:["velocity (m/s)", "time (s)"], at:["acceleration (m/s²)", "time (s)"], xt:["position (m)", "time (s)"], Ft:["force (N)", "time (s)"], Fx:["force (N)", "position (m)"],
   Pt:["power (W)", "time (s)"], It:["current (A)", "time (s)"], Tt:["temperature (°C)", "time (s)"], gen:["y", "x"]};
@@ -8723,9 +8795,11 @@ function sketchHTML(sk){
     sk.lines.map(function(l){ return "<li>" + esc(l) + "</li>"; }).join("") + "</ul></div><div style='margin-top:4px;font-size:11.5px'>Worked out from the text alone: compare it with the drawings in the figure.</div></div>";
 }
 function figureHTML(fg){
-  return "<div class='hint warn'><b>Needs the " + (fg.kind === "table" ? "table" : fg.kind === "previous" ? "previous question" : "figure") + ".</b> " + esc(fg.why) +
-    (fg.graph ? " Paste a screenshot of the graph into the question box or the graph reader at the bottom of this page (set to the " + esc((GKINDS.filter(function(k){ return k[0] === fg.graph; })[0] || [0, fg.graph])[1]) + " graph). The points you read there are added to the question and the options are scored again." : fg.kind === "figure" ? " If it is a graph, read it with the graph reader at the bottom of this page; otherwise type what the figure shows (values, directions, labels) into the question box above the question." : "") +
-    (fg.kind === "figure" ? "<div class='rowb'><button type='button' class='tbtn' data-open='graph'" + (fg.graph ? " data-gk='" + fg.graph + "'" : "") + ">Go to the graph reader</button></div>" : "") + "</div>";
+  var what = fg.kind === "table" ? "data table" : fg.kind === "previous" ? "previous question" : "figure";
+  return "<div class='needfig'><div class='nt'>⚠ This question needs its " + what + "</div><div class='nd'>" + esc(fg.why) +
+    (fg.kind === "figure" ? (fg.graph ? " It looks like a " + esc((GKINDS.filter(function(k){ return k[0] === fg.graph; })[0] || [0, fg.graph])[1].replace(/:.*/, "")) + " graph: read it with the graph reader at the bottom of this page (or paste the screenshot straight into the question box). The answer options are then scored with it." : " If it is a graph, read it with the graph reader at the bottom of this page. Otherwise type what the figure shows (values, directions, labels) into the question box, above the question.") :
+      fg.kind === "table" ? " Type or paste the numbers into the question box (for example l = [0.2, 0.4, 0.6] and T = [0.90, 1.27, 1.55], or a small table)." : "") + "</div>" +
+    (fg.kind === "figure" ? "<div class='rowb'><button type='button' class='tbtn pri' data-open='graph'" + (fg.graph ? " data-gk='" + fg.graph + "'" : "") + ">↓ Read the graph</button></div>" : "") + "</div>";
 }
 
 function fmtSI(t, k, si){ var v = t.vmap[k], u = v.u, x = fromSI(si, u, v.kind); return v.kind === "angle" ? sciHTML(si * 180 / Math.PI, 4) + "\u00B0" : sciHTML(x, 4) + (u ? " " + esc(u) : ""); }
@@ -9232,7 +9306,8 @@ function runQuestion(){
   if(extra) html += extraHTML(extra);
   try { html += dataHTML(readData(text)); } catch(err){ console.error(err); }
   var simList = []; try { simList = similarFor(text, extra, hits); } catch(err){ console.error(err); }
-  if(fig && !extra) html += figureHTML(fig);
+  if(fig && !extra) html = figureHTML(fig) + html;
+  var hg = document.getElementById("homeGraphH"); if(hg) hg.classList.toggle("want", !!(fig && !extra && fig.kind === "figure"));
   if(!extra){ var sk = null; try { sk = answerSketch(text); } catch(err){ console.error(err); } if(sk) html += sketchHTML(sk); }
   var op = null;
   if(sp.opts.length){ try { op = optionPlots(text, sp.opts); } catch(err){ console.error(err); }
@@ -9241,6 +9316,7 @@ function runQuestion(){
   /* an answer from formulas, units or rules: the number table below would only add noise */
   if(sp.opts.length && !(extra && extra.method !== "worked") && !(op && !extra && scoreOptions(sp.opts, hits, qty, text).every(function(r){ return r.conf === null; }))){ try { html += optionsHTML(scoreOptions(sp.opts, hits, qty, text)); } catch(err){ console.error(err); } }
   html += similarHTML(simList);
+  Q_LAST = {extra:extra, fig:fig};
   hits.forEach(function(h, n){
     var t = h.t, af = t.custom ? null : autoFill(t, qty, text);
     html += "<div class='hit'><div class='ht'><b>" + esc(t.name) + "</b><em>" + TABMAP[t.tab] + "</em><span class='sc'>match " + Math.round(100 * h.s / top) + "%</span></div>";
@@ -9259,6 +9335,7 @@ function runQuestion(){
     html += "<div class='rowb'><button type='button' class='tbtn pri' data-open='" + t.id + "' data-n='" + n + "'>" + (af && Object.keys(af.fills).length ? "Open and fill" : "Open") + "</button></div></div>";
   });
   out.innerHTML = html;
+  try { GRAPH_RESULT(); } catch(err){ console.error(err); }
 }
 $("panels").addEventListener("click", function(ev){
   var b = ev.target.closest ? ev.target.closest("[data-open]") : null;
@@ -9447,8 +9524,7 @@ function homeHTML(){
     "<div class='sympal' id='symPal' aria-label='Insert a symbol'>" + SYM_PAL.map(function(p){ return "<button type='button' data-ins='" + esc(p[0]) + "' title='" + esc(p[1]) + "'>" + esc(p[2] || p[0]) + "</button>"; }).join("") + "</div>" +
     "<p class='hint'>Write <span class='mono'>symbol = value unit</span>, separated by commas; add <span class='mono'>x = ?</span> for the unknown. Greek letters can also be typed as names (theta, omega, mu) and subscripts plainly (v0, T1).</p>" +
     "<div id='symOut'></div><div id='qOut'></div></section>" +
-    "<div class='sol-h' id='homeGraphH' style='margin-top:18px'><span>Graph or figure in the question</span></div>" +
-    "<p class='conv-lead' style='margin-bottom:0'>Paste a screenshot of the graph here (or straight into the question box). Once both axes have two numbers and you have clicked along the line, the points are added to the question above and the answer options are scored with them.</p>";
+    "<div class='sol-h' id='homeGraphH' style='margin-top:18px'><span>Graph or figure in the question</span></div>";
 }
 function indexHTML(){
   return "<details class='tutbox'><summary>How to use it (read once before the exam)</summary><ol class='tut'>" +
