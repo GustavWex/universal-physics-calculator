@@ -145,7 +145,7 @@ for(const [ex, n, kind, d] of EXAM){
 }
 NEW.forEach(([text, kind, d, key], i) => check("new " + (i + 1) + " " + kind, app.figDescText(kind, d) + "\n" + text, key));
 const sets = {};
-for(const n of [3, 4, 5, 6, 7]){
+for(const n of [3, 4, 5, 6, 7, 8, 9, 10, 11]){
   const before = { ...s };
   require("./figset" + n).forEach(([text, kind, d, key], i) => check("set" + n + " " + (i + 1) + " " + kind, app.figDescText(kind, d) + "\n" + text, key));
   sets[n] = ["right", "part", "wrong", "none"].map(k => s[k] - before[k]);

@@ -62,11 +62,13 @@ double-click it.
 
   `node tests/figreader.js` answers the 15 real exam questions with a graph (v–t, a–t, heating curve, p–V, T–S, B–t)
   from what the graph reader writes after the points are clicked and named: all 15 right. `node tests/figdescribe.js`
-  runs 148 questions through the "Describe the figure" pickers: 9 real exam questions, 18 new ones of the same
-  kinds (other directions, signs and letters) and five sets of 22–25 written from outside the project with other
-  wording and option styles (`tests/figset3.js` … `figset7.js`); all 148 right. Before the rules were widened the
-  five outside sets got 5 of 121 right and none wrong; the rules were then widened using sets 3 and 4 only, and
-  sets 5–7 scored 68 of 71 with none wrong before they were looked at. `node tests/rules.js` checks 91 such questions in new words. 40 of them were written blind, before the
+  runs 247 questions through the "Describe the figure" pickers: 9 real exam questions, 18 new ones of the same
+  kinds (other directions, signs and letters) and nine sets of 22–25 written from outside the project with other
+  wording and option styles (`tests/figset3.js` … `figset11.js`); all 247 right. Sets 3–7: before the rules were
+  widened they got 5 of 121 right and none wrong; the rules were then widened using sets 3 and 4 only, and sets 5–7
+  scored 68 of 71 with none wrong before they were looked at. Sets 8–11 (harder distractors, statement lists,
+  numbers, other option styles) then got 67 of 99 right with 1 wrong on their first run; after widening with sets
+  8–10 only, set 11 scored 23 of 25 with none wrong before it was looked at. `node tests/rules.js` checks 91 such questions in new words. 40 of them were written blind, before the
   rules were tuned to them.
 - **Worked situations and statement questions.** Two-step questions the single tools do not reach
   (ice melting in water, a ball thrown up and one dropped, the centre of mass of pushed blocks, energy

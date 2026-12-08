@@ -4500,9 +4500,14 @@ function splitOptions(text){
   var zc = []; lines.forEach(function(l){ var z = /^\s*\(?([A-Z])[).:]\s+\S/.exec(l); if(z) zc.push(z[1].charCodeAt(0)); });
   var wide = zc.length >= 2 && zc.some(function(x){ return x > 76; }) && zc.every(function(x, j){ return !j || x === zc[j - 1] + 1; });
   if(wide) lineMode = true;
+  /* lettered statements in the question ("K. …", "L. …") followed by options that start again at A */
+  var restart = -1;
+  if(lineMode && !wide){ var lab = []; lines.forEach(function(l, i){ var z = /^\s*\(?([A-L])[).:]\s+\S/.exec(l); if(z) lab.push({i:i, c:z[1]}); });
+    for(var j = lab.length - 1; j > 0; j--) if(lab[j].c === "A"){ var okRun = lab.slice(j).every(function(x, q){ return x.c === String.fromCharCode(65 + q); }); if(okRun && lab.length - j >= 2 && lab.slice(0, j).some(function(x){ return x.c !== "A"; })) restart = lab[j].i; break; } }
   if(lineMode){
-    lines.forEach(function(l){
+    lines.forEach(function(l, li){
       var m = (wide ? /^\s*\(?([A-Z])[).:]\s+(.*)$/ : /^\s*\(?([A-L])[).:]\s+(.*)$/).exec(l);
+      if(m && restart > -1 && li < restart) m = null;
       if(m){ if(!seen[m[1]]){ seen[m[1]] = 1; opts.push({label:m[1], text:m[2].trim()}); } else { var o = opts.filter(function(x){ return x.label === m[1]; })[0]; if(o && o.text.length < m[2].trim().length && !/\d/.test(o.text)) o.text = m[2].trim(); } }
       else stem.push(l);
     });
@@ -5779,7 +5784,7 @@ function figPiecewise(s){
    "The pair labelled A.", "Diagram pair C.", "Focus D", "A: …" */
 function figRef(t){
   t = String(t).trim().replace(/[.;]\s*$/, "");
-  var m = /^(?:the\s+)?(?:(?:arrow|graph|figure|figur|pair|diagram(?:\s+pair)?|curve|focus|point|panel|vector)\s+)?(?:labell?ed\s+)?([A-Za-z])(?:\s+(?:represents|shows|is)\b.*)?$/i.exec(t);
+  var m = /^(?:the\s+)?(?:(?:arrow|graph|figure|figur|pair|diagram(?:\s+pair)?|curve|focus|point|panel|vector|option)\s+)?(?:labell?ed\s+)?([A-Za-z])(?:\s+(?:represents|shows)\b.*)?$/i.exec(t);
   if(m && /^[A-Z]$/.test(m[1])) return m[1];
   if((m = /^([A-Z])\s*:/.exec(t))) return m[1];
   return null;
@@ -5808,16 +5813,23 @@ var RECIPES = [
     var mv = null, mm;
     if(inc){ if((mm = /\b(?:moves?|moving|slides?|sliding|travels?|travell?ing|goes|going|glides?|gliding)\s+(?:back\s+)?(up|down|uphill|downhill)\b/i.exec(s))) mv = figDir(mm[1]); }
     else if((mm = /\b(?:moves?|moving|slides?|sliding|travels?|travell?ing|goes|going|glides?|gliding)\s+(?:to the\s+|towards? the\s+)?(left|right)(?:wards?)?\b/i.exec(s))) mv = mm[1].toLowerCase();
-    if(rough && !mv) return null;
     /* the pull: from the clauses that name a rope, cable or push */
-    var pull = null, cl = s.split(/[.;]|\bwhile\b|\bwhen\b|,\s*and\b/i).filter(function(x){ return /\b(rope|cable|string|cord|pull\w*|push\w*|drag\w*|applied force|constant force|force F)\b/i.test(x) && !/arrow/i.test(x); }).join(" ; ");
+    var pull = null, cl = s.split(/[.;]|\bwhile\b|\bwhen\b|,\s*and\b/i).filter(function(x){ return /\b(rope|cable|string|cord|pull\w*|push\w*|drag\w*|force|force F)\b/i.test(x) && !/arrow/i.test(x); }).join(" ; ");
     if(cl){
       if((mm = /diagonally\s+(up|down)\w*\s+(?:and\s+)?(?:to the\s+)?(left|right)/i.exec(cl))) pull = mm[1].toLowerCase() + "-" + mm[2].toLowerCase();
       else if(inc && !/horizontal/i.test(cl)){
         if(/\b(uphill|up the (incline|ramp|slope|plane|hill)|toward(s)? the top|up along|pulled up|pushed up|pulls? (it |\w+ )?up)\b/i.test(cl)) pull = "up along the incline";
         else if(/\b(downhill|down the (incline|ramp|slope|plane|hill)|toward(s)? the bottom|down along|pushed down|pulled down)\b/i.test(cl)) pull = "down along the incline";
         else if(/parallel/i.test(cl)) pull = (mv || "up") + " along the incline"; }
-      else if((mm = /\b(?:pull\w*|push\w*|drag\w*)\s+(?:(?:it|the \w+)\s+)?(?:horizontally\s+)?(?:to the\s+|towards? the\s+)?(left|right)(?:wards?)?\b/i.exec(cl))) pull = mm[1].toLowerCase(); }
+      else if((mm = /\b(?:pull\w*|push\w*|drag\w*|force\w*)\s+(?:(?:it|the \w+)\s+)?(?:(?:by|with|horizontally|along|over|across|directed)\s+(?:[\w-]+\s+){0,4}?)?(?:to the\s+|towards? the\s+)?(left|right)(?:wards?)?\b/i.exec(cl))) pull = mm[1].toLowerCase();
+      /* a horizontal force that presses the body into a ramp points the way the ramp rises */
+      else if(inc && /horizontal/i.test(cl) && /press\w*[^;]*?(?:against|into)/i.test(cl) && (mm = /\b(?:rises?|slopes? up|goes up)\s+(?:toward(?:s)?|to)\s+the\s+(right|left)/i.exec(s))) pull = mm[1].toLowerCase();
+      /* a rope at an angle to the floor pulls up and forward */
+      if(/^(left|right)$/.test(pull || "") && /slant\w*\s+up|upward|at an angle|makes? an angle|above the horizontal|diagonal/i.test(cl)) pull = "up-" + pull;
+      else if(/^(left|right)$/.test(pull || "") && /below the horizontal|slant\w*\s+down|downward/i.test(cl)) pull = "down-" + pull; }
+    /* pulled along at constant speed: it moves the way it is pulled */
+    if(!mv && pull && /constant (speed|velocity)|\b(is|being) (pulled|dragged|pushed)\b/i.test(s) && !/\b(rests?|at rest|held)\b/i.test(s)) mv = inc ? (/^up/.test(pull) ? "up" : /^down/.test(pull) ? "down" : null) : (pull.match(/left|right/) || [null])[0];
+    if(rough && !mv) return null;
     var F = [{n:"gravity", d:["down"]}];
     var nrm = inc ? ["perpendicular to the incline (away from it)"] : ["up"];
     if(inc && (mm = /\b(?:rises?|slopes? up|goes up)\s+(?:toward(?:s)?|to)\s+the\s+(right|left)/i.exec(s))) nrm.push(mm[1].toLowerCase() === "right" ? "up-left" : "up-right");
@@ -5839,9 +5851,11 @@ var RECIPES = [
     var s = sxNorm(c.stem).replace(/\s+/g, " ");
     /* the two directions of motion, in order: "initially moves to the right, … begins to move to the left", "slides uphill … slides back downhill" */
     var D = [], dm, drx = /\b(?:moves?|moving|slides?|sliding|goes|glides?|travels?|velocity|speed)\s+(?:back\s+)?(?:to the\s+|towards?\s+(?:the\s+)?)?(right|left|up|down|uphill|downhill)(?:wards?)?\b/gi;
-    while((dm = drx.exec(s))) D.push(figDir(dm[1]));
+    var pul = /pulley (?:at|on|by) the (?:\w+\s+)?(right|left)/i.exec(s), side = pul ? pul[1].toLowerCase() : null;
+    drx = /\b(?:moves?|moving|slides?|sliding|goes|glides?|travels?|velocity|speed|launched|sent|shoved|kicked|given a (?:push|shove|kick))\s+(?:back\s+|first\s+)?(?:(?:to the\s+|towards?\s+(?:the\s+)?)?(right|left|up|down|uphill|downhill)(?:wards?)?\b|(away from|towards?|back toward) the pulley)/gi;
+    while((dm = drx.exec(s))){ if(dm[1]) D.push(figDir(dm[1])); else if(side) D.push(/away/i.test(dm[2]) ? {left:"right", right:"left"}[side] : side); }
     var mv = D.length >= 2 && D[0] !== D[D.length - 1] && /\b(stops|stops?\s+\w+|comes? (?:momentarily )?to rest|slows to rest|momentarily|reverses|turns|begins to|starts to|then|after (?:some|a) (?:time|while))\b/i.test(s) ? [0, D[0], D[D.length - 1]] : null;
-    var pos = /positive(?:\s+(?:direction|axis))?\s+(?:is\s+|points?\s+|to point\s+)?(?:to the\s+|towards?\s+(?:the\s+)?|in the\s+|along\s+)?(right|left|up|down|uphill|downhill)/i.exec(s)
+    var pos = /positive(?:\s+(?:direction|axis))?\s+(?:is\s+|to be\s+|as\s+|points?\s+|to point\s+)?(?:to the\s+|towards?\s+(?:the\s+)?|in the\s+|along\s+)?(right|left|up|down|uphill|downhill)/i.exec(s)
       || /(?:take|taking|choose|choosing|with)\s+(?:the\s+)?(?:[\w']+\s+)?(right|left|up|down|uphill|downhill)(?:wards?)?\s+(?:\w+\s+)?(?:as|to be)\s+(?:the\s+)?positive/i.exec(s);
     if(!mv || !pos || mv[1] === mv[2]) return null;
     var G = figPiecewise(s), n = 0;
@@ -5856,7 +5870,7 @@ var RECIPES = [
   }},
   /* a spring held at both ends: each end feels k times the total change in length */
   {id:"springEnds", test:/spring|fjeder/i, run:function(c){
-    var nx = function(t){ return sxNorm(t).replace(/abs\(([^()]*)\)/g, "|$1|").replace(/[∆]/g, "Δ").replace(/Δ\s*x\s*_?\s*\{?\s*([AB])\s*\}?/g, "Δx$1").replace(/[−–]/g, "-"); };
+    var nx = function(t){ return sxNorm(t).replace(/abs\(([^()]*)\)/g, "|$1|").replace(/[∆]/g, "Δ").replace(/\bDelta\s*/g, "Δ").replace(/Δ\s*x\s*_?\s*\{?\s*([AB])\s*\}?/g, "Δx$1").replace(/[−–]/g, "-"); };
     var s = nx(c.stem).replace(/\s+/g, " ");
     var tot = null, m = /(stretched|compressed|longer|shorter)\s+by\s+(Δx[AB])\s*(?:([+-])\s*(Δx[AB]))?/i.exec(s);
     if(m) tot = m[4] ? m[2] + (m[3] === "+" ? "+" : "-") + m[4] : m[2];
@@ -5865,13 +5879,18 @@ var RECIPES = [
       var aL = a[1] ? a[1].toLowerCase() === "left" : b[1] ? b[1].toLowerCase() === "right" : true;
       var ga = (a[2].toLowerCase() === "left") === aL, gb = (b[2].toLowerCase() === "right") === aL;
       /* both ends outward: stretched by the sum; both inward: compressed by the sum; same way: the difference */
-      tot = ga === gb ? "ΔxA+ΔxB" : ga ? "ΔxA-ΔxB" : "ΔxB-ΔxA"; }
+      tot = ga === gb ? "ΔxA+ΔxB" : ga ? "ΔxA-ΔxB" : "ΔxB-ΔxA"; var outA = ga, outB = gb; }
     /* a difference is written larger minus smaller when the text says which end moved further */
     if(/-/.test(tot)){ var big = /Δx([AB])\s*(?:>|is greater than|is larger than|greater than)\s*Δx[AB]/i.exec(s) || /Δx([AB])\s+(?:is\s+)?(?:greater|larger)\b/i.exec(s);
       var far = /\b(?:the\s+)?(left|right) end moves (?:a )?(?:farther|further|greater distance|more)/i.exec(s);
       var bg = big ? big[1] : far ? (far[1].toLowerCase() === "left" ? "A" : "B") : null; if(bg) tot = bg === "A" ? "ΔxA-ΔxB" : "ΔxB-ΔxA"; }
+    /* stretched when the end moving outward moves further (or both move outward), compressed the other way round */
+    var stretched = outA === undefined ? null : outA && outB ? true : !outA && !outB ? false : bg ? (outA ? bg === "A" : bg === "B") : null;
     var key = function(t){ return t.replace(/\s+/g, "").replace(/^k[·*]?\(?|\)$/g, ""); }, want = key(tot), alt = want.split("+").reverse().join("+"), flip = want.split("-").reverse().join("-");
-    var n = 0, gr = c.opts.map(function(o){ var t = nx(o.text).trim().replace(/\.$/, ""), mm = /magnitude\s+(?:of\s+)?(k\s*\(?[^.]*?\)?)\s*$/i.exec(t) || /^(k\s*[·*]?\s*[(|]?\s*Δx[AB](?:\s*[-+]\s*Δx[AB])?\s*[)|]?)$/.exec(t); if(!mm) return {o:o, conf:null};
+    var n = 0, gr = c.opts.map(function(o){ var t = nx(o.text).trim().replace(/\.$/, ""), mm = /magnitude\s+(?:of\s+)?(k\s*\(?[^.]*?\)?)\s*$/i.exec(t) || /^(k\s*[·*]?\s*[(|]?\s*Δx[AB](?:\s*[-+]\s*Δx[AB])?\s*[)|]?)$/.exec(t) || /force on (?:end )?[AB]\s+is\s+(k\s*[·*]?\s*[(|]?\s*Δx[AB](?:\s*[-+]\s*Δx[AB])?\s*[)|]?)$/i.exec(t);
+      if(!mm){ if(/force on (?:end )?[AB] is (?:larger|greater|smaller|less) than (?:the force on )?(?:end )?[AB]/i.test(t)){ n++; return {o:o, conf:0}; }
+        if(/spring is (stretched|compressed|longer|shorter)/i.test(t) && stretched !== null){ n++; return {o:o, conf:/stretched|longer/i.test(t) === stretched ? 0.9 : 0}; }
+        return {o:o, conf:null}; }
       n++; var e = mm[1].replace(/\s+/g, ""), ab = /\|/.test(e); e = key(e.replace(/\|/g, ""));
       return {o:o, conf:e === want || e === alt || ab && /-/.test(want) && e === flip ? 0.9 : 0}; });
     if(n < 3 || !gr.some(function(g){ return g.conf > 0.5; })) return null;
@@ -5880,15 +5899,24 @@ var RECIPES = [
   /* an elliptical orbit: the central body sits at the focus on the side where the orbiting body is fastest */
   {id:"orbitFocus", test:/orbit|bane|ellip/i, run:function(c){
     var s = sxNorm(c.stem).replace(/\s+/g, " ");
-    var ask = c.ask || s; if(!/\b(earth|sun|star|planet|central body|body|jorden|solen|stjernen|planeten)\b/i.test(ask) || !/\b(where|located|which|situated|contains|hvor|hvilk)/i.test(ask)) return null;
+    var ask = c.ask || s; if(!/\b(earth|sun|star|planet|central body|body|jorden|solen|stjernen|planeten)\b/i.test(s) || !/\b(where|located|which|situated|contains|closest|correct|true|hvor|hvilk)/i.test(ask)) return null;
     var f = /(?:arrows? are longest|fastest|largest speed|moves? fastest|largest velocity)[^.]*?\b(?:near|at|by|around)\s+(?:point\s+)?([A-Z])\b/i.exec(s), pick = f ? f[1] : null;
     if(!pick){ var side = /(?:arrows? are longest|fastest|largest speed)[^.]*?\b(right|left|top|bottom)\b/i.exec(s), ax = /\b([A-Z]),\s*([A-Z])\s+and\s+([A-Z])\s+lie on the long axis/i.exec(s);
       if(!side || !ax) return null; pick = /right|bottom/i.test(side[1]) ? ax[3] : ax[1]; }
     var gr = c.opts.map(function(o){ var t = o.text.trim().replace(/\.$/, ""), r = figRef(t), mm;
       if(/know/i.test(t)) return {o:o, conf:null};
       if(r) return {o:o, conf:r === pick ? 0.9 : 0};
-      if(/\bcent(re|er)\b|both foci|minor axis|on the (orbit|orbital path|ellipse)|^at point [A-Z]\b/i.test(t)) return {o:o, conf:0};
-      if((mm = /focus\b.*?\b(?:point\s+)?([A-Z])$/i.exec(t)) && mm[1] === pick) return {o:o, conf:/opposite|far|other/i.test(t) ? 0 : /same side|near|close|next to|by/i.test(t) ? 0.9 : null};
+      var fast = /(?:arrows? (?:is|are) longest|fastest|largest speed|greatest speed|speed is (?:largest|greatest|highest))/i.test(t), slow = /(?:arrows? (?:is|are) shortest|slowest|smallest speed|lowest speed)/i.test(t);
+      var pt = /\b[Pp]oint\s+([A-Z])\b|\b(?:at|near|nearest to|nearer to|closest to|from|to|of)\s+([A-Z])\b/.exec(t), P = pt ? pt[1] || pt[2] : null;
+      if(/\bcent(re|er)\b|both foci|either focus|minor axis|on the (orbit|orbital path|ellipse)|^at (?:the )?point\b|^at point [A-Z]\b|is at (?:the )?point|cannot be|not enough|does not depend|same at all/i.test(t)) return {o:o, conf:0};
+      if(/focus/i.test(t)){ var near = /same side|near|close|next to|\bby\b/i.test(t) && !/farther|farthest|\bfar\b|opposite|other focus\b(?! than)/i.test(t.replace(/than the other focus/i, "")), far = /farther|farthest|\bfar\b|opposite/i.test(t);
+        if(P === pick || fast) return {o:o, conf:near ? 0.9 : far ? 0 : null}; if(slow) return {o:o, conf:far ? 0.9 : near ? 0 : null}; return {o:o, conf:null}; }
+      /* statements about the fast point: it is the closest point, kinetic energy is largest there; potential energy smallest; angular momentum is the same everywhere */
+      if(P){ var at = P === pick;
+        if(/angular momentum/i.test(t)) return {o:o, conf:/same|constant/i.test(t) ? 0.9 : 0};
+        if(/closest|nearest|smallest distance|distance is smallest|closest approach|fastest|largest speed|kinetic energy is (?:largest|greatest|highest)/i.test(t)) return {o:o, conf:at ? 0.9 : 0};
+        if(/farthest|furthest|largest distance|distance is largest|slowest|speed is smallest|smallest speed|potential energy is (?:largest|greatest|highest)|kinetic energy is (?:smallest|lowest)/i.test(t)) return {o:o, conf:at ? 0 : null};
+        if(/potential energy is (?:smallest|lowest)/i.test(t)) return {o:o, conf:at ? 0.9 : 0}; }
       return {o:o, conf:null}; });
     if(!gr.some(function(g){ return g.conf > 0.5; })) return null;
     return {grades:gr, how:"Kepler's 2nd law: the orbiting body is fastest closest to the central body, which sits at a focus of the ellipse (not the centre). The fastest point is near " + pick + ", so the central body is at the focus by " + pick + "."};
@@ -5926,7 +5954,7 @@ var RECIPES = [
   }},
   /* two x-t curves that cross at t0: same position and same average velocity; velocity and speed are the slopes;
      the distance differs when one of them turns back */
-  {id:"twoXT", test:/position|x\s*[-–(]\s*t|posit/i, run:function(c){
+  {id:"twoXT", test:/position|x\s*[-–(]\s*t|posit|curves (?:cross|meet)/i, run:function(c){
     var s = sxNorm(c.stem).replace(/\s+/g, " ").replace(/t\s*[₀_]\s*0?/g, "t0");
     if(!/(?:curves|graphs) (?:cross|meet|intersect)(?: each other)? at t\s*_?0|cross at t0/i.test(s) && !/same (?:position|x) at t\s*_?0/i.test(s)) return null;
     var sameStart = /(?:both|the) (?:curves|particles|graphs|objects) start (?:at the same|at x = 0|in the same)|start(?:s)? in the same position/i.test(s);
@@ -5961,8 +5989,12 @@ var RECIPES = [
       opp:opposite ? true : sameSlope ? false : null, samedir:sameSlope ? true : opposite ? false : null,
       rest:opposite || steeper ? false : null, slope:sameSlope ? true : steeper || opposite ? false : null,
       start:sameStart ? true : notStart ? false : null, turn:turns ? true : both ? false : null, noturn:turns ? false : both ? true : null};
-    var n = 0, gr = c.opts.map(function(o){ var k = claim(o.text.toLowerCase().replace(/t\s*[₀_]\s*0?/g, "t0")), v = k ? V[k] : null;
-      if(k && v === null && must) v = false;
+    var judge = function(t){ var k = claim(t.toLowerCase().replace(/t\s*[₀_]\s*0?/g, "t0")), v = k ? V[k] : null; if(k && v === null && must) v = false; return v; };
+    /* statements listed in the question ("K. …", "L. …") and options that pick some of them ("K and N only") */
+    var St = {}, sm, srx = /(?:^|\n)\s*([A-Z])[.)]\s+([^\n]+)/g; while((sm = srx.exec(c.stem))) St[sm[1]] = judge(sm[2]);
+    var n = 0, gr = c.opts.map(function(o){ var set = figSet(o.text), v = null;
+      if(set && set.every(function(x){ return x in St; })){ var ks = Object.keys(St); if(ks.some(function(x){ return St[x] === null; })) return {o:o, conf:null}; v = ks.every(function(x){ return (set.indexOf(x) > -1) === St[x]; }); }
+      else v = judge(o.text);
       if(v === null) return {o:o, conf:null}; n++; return {o:o, conf:v ? 0.9 : 0}; });
     if(n < 3) return null;
     return {grades:gr, how:"Where the x–t curves cross they have the same position; same start and same end position give the same average velocity (Δx/Δt). Velocity is the slope at t0, so a steeper curve means a different velocity and speed. Distance counts the way back too, so a curve that turns back has travelled further." + (must ? " What the figure does not settle is not necessarily true." : "")};
