@@ -171,6 +171,11 @@
   .sol-sec.shut>:not(.sol-h){display:none}.sol-sec.homefold>.sol-h{cursor:pointer}.sol-sec.homefold>.sol-h>span:first-child::before{content:"▾ ";color:var(--accent)}.sol-sec.homefold.shut>.sol-h>span:first-child::before{content:"▸ "}
   .figask{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.figask button{text-align:left;max-width:15em}.figask button small{display:block;font-weight:400;color:var(--ink-faint);font-size:11px}
   .fdx{border:0;background:none;color:var(--ink-faint);cursor:pointer;font-size:15px;line-height:1;padding:0 4px;margin-left:4px}.fdx:hover{color:var(--amber)}
+  .mfix{border:1px solid var(--amber);border-left-width:3px;background:var(--card);padding:8px 12px;margin:8px 0}.mfix .nt{font-weight:600;color:var(--amber);font-size:13.5px}
+  .mrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.mrow .mraw{font-size:13px;margin-right:2px}.mrow .mraw code{font-family:"SF Mono",Menlo,monospace;background:var(--paper,transparent);padding:1px 4px;border:1px dashed var(--amber)}
+  .mrow .mc{padding:3px 10px;min-height:34px}.mown{display:inline-flex;gap:4px}.mown input{width:13em}
+  .mexpr{font-family:"Times New Roman",Georgia,serif;font-size:15px;white-space:nowrap}.mfrac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;font-size:.9em;line-height:1.15}.mfrac>span:first-child{border-bottom:1px solid currentColor;padding:0 2px}
+  .mroot{white-space:nowrap}.mrad{border-top:1px solid currentColor;padding:0 1px;display:inline-block;line-height:1.2}
   .sim .simq{border-top:1px solid var(--rule);padding:6px 0;font-size:13px}
   .sim .simq summary{cursor:pointer;list-style-position:outside}
   .sim .simlead{color:var(--ink-soft)}
@@ -611,7 +616,7 @@ function cleanPaste(raw){
   s = s.replace(/(\d[^\n]*?\s(?:k?m|c?m|g|kg|J|kJ|N|W|mol|C|L|rad))[ \t]*\n[ \t]*(s2?|s\^?-?[12]|h|min|cm3|m3|m2|kg|mol|K|m|L|s|°C|kg\s*[⋅·∙]?\s*K|mol\s*[⋅·∙]?\s*K|m\s*[⋅·∙]?\s*K|kg\s*[⋅·∙]?\s*°C)(?=[\s.,;]|$)/g, function(m, a, d){ return a + "/" + (/\s|[⋅·∙]/.test(d.trim()) || /^(kg|mol|m)K$/.test(d) ? "(" + d.replace(/\s+/g, "") + ")" : d); });
   s = s.replace(/\b(k?m|c?m|kg|g|J|N|W|mol|rad|L)\s+\/\s+(s²?|s2|h|min|m³|m3|cm3|cm³|kg|mol|K|m|L|s)\b/g, "$1/$2");
   /* an option written as a stacked fraction: "A) RA RB = 1 20"  ->  "A) RA/RB = 1/20" */
-  s = s.replace(/^(\s*\(?[A-L][).:]\s+)(\w+)\s*\n?\s*(\w+)\s*=\s*(\d+)\s*\n\s*(\d+)\s*$/gm, "$1$2/$3 = $4/$5");
+  s = s.replace(/^(\s*\(?[A-L][).:]\s+)(\w+)\s+(\w+)\s*=\s*(\d+)\s*\n\s*(\d+)\s*$/gm, "$1$2/$3 = $4/$5");
   /* a fraction over two lines: "1" / "2 C rho A"  ->  "1/2 C rho A" */
   s = s.replace(/(^|[=\s(])(\d)[ \t]*\n[ \t]*(\d)(?=\s)/g, "$1$2/$3");
   /* exponents that lost their superscript: "5.97 ⋅1024", "149⋅ 106", "1.6 × 10-19", "2.0 ∙ 10−6" */
@@ -663,6 +668,84 @@ function cleanPaste(raw){
     else out.push(l);
   });
   return out.join("\n").replace(/\s+([,.;?])(?=\s|$)/g, "$1");
+}
+
+/* ---- Math the PDF copy may have broken. A stacked fraction or a root arrives as words in a row ("√gL2 2h",
+   "q 3 E", "g2 v"), and |E| arrives as "√E√". mathFlags finds such spots in the question box; each comes with
+   readings to pick from (the line on top first, as the PDF lays a fraction out) and the pick replaces it in the box. */
+var MATH_KEEP = {};
+function mfSym(t, stem){
+  /* a letter and a 2 or 3 is a square or a cube, unless the same name is used as a symbol elsewhere (v0, I1, B2) */
+  return t.replace(/([A-Za-zα-ωΑ-Ω])([23])(?![\d.])/g, function(m0, l, d){ return new RegExp("\\b" + l + d + "\\b").test(stem) ? m0 : l + (d === "2" ? "²" : "³"); });
+}
+function mfJoin(ts){ return ts.join(""); }
+function mfWrap(t){ return /^[A-Za-zα-ωΑ-Ω0-9.²³]$|^\d+(\.\d+)?$|^[A-Za-zα-ωΑ-Ω]\d?[²³]?$/.test(t) ? t : "(" + t + ")"; }
+function mfFrac(num, den){ return mfWrap(num) + "/" + mfWrap(den); }
+function mfCands(pre, toks, root, stem){
+  var T = toks.map(function(t){ return mfSym(t, stem); }), out = [], add = function(c){ if(out.indexOf(c) < 0) out.push(c); };
+  var a = T[0], b = T[1], c = T[2];
+  if(root === "all"){ if(T.length === 2){ add(pre + "√" + mfWrap(mfFrac(a, b))); add(pre + "√" + mfWrap(a) + "/" + mfWrap(b)); add(pre + mfWrap(a) + "/√" + mfWrap(b)); add(pre + "√" + mfWrap(mfFrac(b, a))); }
+    else { add(pre + "√" + mfWrap(mfFrac(a + b, c))); add(pre + "√" + mfWrap(mfFrac(a, b + c))); add(pre + "√" + mfWrap(mfFrac(a, b)) + c); } }
+  else if(root){ /* "h√g L": something in front of the root, then the fraction under it */
+    add(pre + root + "√" + mfWrap(mfFrac(a, b))); add(pre + root + "√" + mfWrap(a) + "/" + mfWrap(b)); add(pre + mfFrac(root, "√" + mfWrap(a + b))); }
+  else if(T.length === 2){ add(pre + mfFrac(a, b)); if(a !== "1") add(pre + mfFrac(b, a)); add(pre + a + b); }
+  else { add(pre + mfFrac(a + c, b)); add(pre + mfFrac(a, b + c)); if(!/^\d/.test(b)) add(pre + mfFrac(a + b, c)); }
+  return out;
+}
+function mathFlags(text){
+  var out = [], pos = 0, lines = String(text).split("\n"), stem = lines.filter(function(l){ return !/^\s*\(?[A-Z][).:]\s/.test(l); }).join(" ");
+  var unitRx = /^(?:[kMGmμµnpc]?(?:m|s|g|N|J|W|V|A|C|T|K|Pa|L|l|Hz|Ω|Wb|eV|Wh|F|H)|mol|bar|atm|cal|kcal|rad|rpm|dB|h|min|°C|°|%)(?:[²³]|\/[A-Za-zμΩ°]+[²³]?)?\.?$/;
+  var wordRx = /^(sin|cos|tan|ln|log|exp|or|and|og|eller|to|of|the|box|boxes|kasse|only|both|none|all|ingen|alle|kun|begge|is|er|at|ved|in|i|on|på|not|ikke)$/i;
+  lines.forEach(function(l){
+    var flag = function(i0, raw, kind, cands){ var k = raw.trim(); if(MATH_KEEP[k]) return; out.push({start:pos + i0, end:pos + i0 + raw.length, raw:raw, line:l, kind:kind, cands:cands}); };
+    /* |E| copied as √E√ (the bars come out as the same missing glyph as a root) */
+    var m, rb = /√\s*([A-Za-zα-ωΑ-Ω][A-Za-z0-9α-ω₀-₉]{0,3})\s*√/g;
+    while((m = rb.exec(l))) flag(m.index, m[0], "bars", ["|" + m[1] + "|", m[1], "√" + m[1]]);
+    /* an option, or "x =" in it, made of a few short tokens with no sign between them: a stacked fraction */
+    var o = /^(\s*\(?[A-Z][).:]\s+)(?:([A-Za-zα-ωΑ-Ω][\w₀-₉]{0,3}\s*=\s*))?(.+?)\s*$/.exec(l);
+    if(o && !/√\s*[A-Za-zα-ωΑ-Ω][A-Za-z0-9α-ω₀-₉]{0,3}\s*√/.test(o[3])){
+      var body = o[3], toks = body.replace(/√\s+/g, "√").split(/\s+/);
+      if(toks.length >= 2 && toks.length <= 3 && !/[=+*·⋅×\/(),<>]|-\s/.test(body) && toks.every(function(t){ return /^√?[A-Za-zα-ωΑ-Ω0-9.²³₀-₉]{1,5}$|^[A-Za-zα-ωΑ-Ω0-9]{1,3}√[A-Za-zα-ωΑ-Ω0-9]{1,4}$/.test(t); }) &&
+         !(/^-?\d+\.?\d*$/.test(toks[0]) && toks.slice(1).every(function(t){ return unitRx.test(t); })) && !toks.some(function(t){ return wordRx.test(t) || /^[a-z]{4,}$/i.test(t) && !/√/.test(t); })){
+        var root = null, tt = toks.slice();
+        if(/^√/.test(tt[0])){ root = "all"; tt[0] = tt[0].slice(1); }
+        else if(/√/.test(tt[0])){ var sp = tt[0].split("√"); root = sp[0]; tt[0] = sp[1]; }
+        /* a token with no root and a plain product ("gv", "2q") is fine on its own: flag only when there is a gap */
+        var pre = o[2] ? o[2].replace(/\s*=\s*$/, " = ") : "";
+        flag(o[1].length, l.slice(o[1].length), "stack", mfCands(pre, tt, root, stem));
+      }
+    }
+    /* glyphs the copy could not turn into anything */
+    var bad = /[�⃗]/g; while((m = bad.exec(l))) flag(m.index, m[0], "glyph", []);
+    pos += l.length + 1;
+  });
+  return out;
+}
+/* a reading as HTML: fractions stacked, roots with a bar over what they cover, |x| as bars */
+function mathHTML(src){
+  var s = String(src), i = 0;
+  var peek = function(){ while(s[i] === " ") i++; return s[i]; };
+  var atom = function(){ var j = i; while(i < s.length && /[A-Za-zα-ωΑ-Ω0-9.²³⁻¹₀-₉°']/.test(s[i])) i++; return esc(s.slice(j, i)).replace(/([A-Za-zα-ωΑ-Ω])(\d)(?![\d.])/g, "$1<sub>$2</sub>"); };
+  function factor(){ var c = peek();
+    if(c === "√"){ i++; return "<span class='mroot'>√<span class='mrad'>" + strip(factor()) + "</span></span>"; }
+    if(c === "("){ i++; var e = expr(); if(peek() === ")") i++; return "<span class='mpar'>(" + e + ")</span>"; }
+    if(c === "|"){ i++; var e2 = expr(); if(peek() === "|") i++; return "|" + e2 + "|"; }
+    var a = atom(); if(!a && i < s.length){ a = esc(s[i]); i++; } return a; }
+  function strip(h){ return h.replace(/^<span class='mpar'>\(([\s\S]*)\)<\/span>$/, "$1"); }
+  function prod(){ var h = factor(); while(i < s.length){ var c = peek(); if(c === undefined || /[+\-=)|\/]/.test(c)) break; if(c === "·" || c === "⋅" || c === "*"){ i++; h += "·"; } h += factor(); } return h; }
+  function term(){ var h = prod(); while(peek() === "/"){ i++; h = "<span class='mfrac'><span>" + strip(h) + "</span><span>" + strip(prod()) + "</span></span>"; } return h; }
+  function expr(){ var h = term(); while(i < s.length){ var c = peek(); if(c === "+" || c === "-" || c === "="){ i++; h += " " + (c === "-" ? "−" : c) + " " + term(); } else break; } return h; }
+  var out = ""; while(i < s.length){ var before = i; out += expr(); if(i === before){ out += esc(s[i]); i++; } }
+  return "<span class='mexpr'>" + out + "</span>";
+}
+function mathFixHTML(flags){
+  if(!flags.length) return "";
+  return "<div class='mfix'><div class='nt'>✎ The copy may have broken " + (flags.length === 1 ? "this expression" : "these " + flags.length + " expressions") + ". Pick what the PDF shows:</div>" + flags.map(function(f, n){
+    var lab = /^\s*\(?([A-Z])[).:]/.exec(f.line);
+    return "<div class='mrow' data-mrow='" + n + "'><span class='mraw'>" + (lab ? "<b>" + lab[1] + ")</b> " : "") + "<code>" + esc(f.raw.trim()) + "</code> →</span>" +
+      f.cands.map(function(c, j){ return "<button type='button' class='tbtn mc' data-mfix='" + n + "' data-mc='" + j + "' title='" + esc(c) + "'>" + mathHTML(c) + "</button>"; }).join("") +
+      "<button type='button' class='tbtn mc' data-mkeep='" + n + "'>as written</button><span class='mown'><input type='text' class='inp' id='mown_" + n + "' placeholder='or type it: √(gL²/(2h))' autocomplete='off' spellcheck='false'><button type='button' class='tbtn' data-mown='" + n + "'>Use</button></span></div>";
+  }).join("") + "<div class='hint' style='margin-top:4px'>Type √ ² ³ | from the symbol row under the values box, or write sqrt( ), ^2 and /.</div></div>";
 }
 
 /* ================================================================
@@ -3296,7 +3379,7 @@ var FDKINDS = [
   ["twoxt", "Two x–t curves that meet at a time t₀"],
   ["fbd", "Pairs of free-body diagrams for two masses over a pulley"],
   ["field", "Electric field lines and marked points"],
-  ["orbit", "An elliptical orbit with velocity arrows"],
+  ["orbit", "An orbit (ellipse) with marked points or velocity arrows"],
   ["spring", "A spring held at both ends, both ends move"],
   ["text", "Something else: write it yourself"]
 ];
@@ -3335,7 +3418,10 @@ function figDescText(kind, d){
       else if(w === "samex") f.push(p + " and " + q2 + " are at the same horizontal position.");
       else f.push(p + " is " + (w === "above" || w === "below" ? w : "to the " + w + " of") + " " + q2 + "."); });
     return f.join(" "); }
-  if(kind === "orbit") return /^[A-Z]$/i.test(String(d.p || "").trim()) ? "The velocity arrows are longest near " + String(d.p).trim().toUpperCase() + ", where it moves fastest." : "";
+  if(kind === "orbit"){ var fp = String(d.p || "").trim().toUpperCase(), sp2 = String(d.s || "").trim().toUpperCase(), o2 = [];
+    if(/^[A-Z]$/.test(fp)) o2.push("The velocity arrows are longest near " + fp + ", where it moves fastest.");
+    if(/^[A-Z]$/.test(sp2) && sp2 !== fp) o2.push("The velocity arrows are shortest near " + sp2 + ", where it moves slowest.");
+    return o2.join(" "); }
   if(kind === "spring") return d.a && d.b ? "A (on the left) moves to the " + d.a + " by ΔxA and B (on the right) moves to the " + d.b + " by ΔxB." : "";
   if(kind === "text") return String(d.t || "").trim();
   return "";
@@ -3362,7 +3448,9 @@ function fdForm(kind, d){
     h = cell("A released particle", sel("fd_q", [["positive", "positive"], ["negative", "negative"]], d.q || "positive") + sel("fd_mv", [["", "moves …"], ["right", "moves right"], ["left", "moves left"], ["up", "moves up"], ["down", "moves down"]], d.mv || ""));
     for(var i = 0; i < 4; i++){ var r = rel[i] || []; h += cell("Compare two points", inp("fd_p1_" + i, r[0] || "", "A") +
       sel("fd_w_" + i, [["", "—"], ["denser", "lines denser than at"], ["sparser", "lines sparser than at"], ["equal", "lines as dense as at"], ["right", "is to the right of"], ["left", "is to the left of"], ["above", "is above"], ["below", "is below"], ["samex", "is straight above/below"]], r[1] || "") + inp("fd_p2_" + i, r[2] || "", "B")); } }
-  if(kind === "orbit") h = cell("The point (one of the marked letters) nearest where the velocity arrows are longest", inp("fd_p", d.p || "", "e.g. D"));
+  if(kind === "orbit"){ var OL = [["", "— (not shown)"]].concat("ABCDEFGHIJKL".split("").map(function(x){ return [x, x]; }));
+    h = "<div class='hint' style='grid-column:1/-1;margin:0'>Find where the body moves <b>fastest</b>: the <b>longest velocity arrow</b>, or, if the figure shows the positions at equal time steps, where the dots are <b>farthest apart</b>. Pick the marked letter nearest that spot. The slowest spot (shortest arrow, dots closest together) is optional; it helps when the fastest spot has no letter.</div>" +
+      cell("Moves fastest near point", sel("fd_p", OL, String(d.p || "").toUpperCase())) + cell("Moves slowest near point (optional)", sel("fd_s", OL, String(d.s || "").toUpperCase())); }
   if(kind === "spring") h = cell("A (left end) moves", sel("fd_a", [["", "—"], ["left", "left"], ["right", "right"]], d.a || "")) + cell("B (right end) moves", sel("fd_b", [["", "—"], ["left", "left"], ["right", "right"]], d.b || ""));
   if(kind === "text") h = cell("Describe the figure in a sentence or two", "<textarea id='fd_t' rows='3' placeholder='e.g. Arrows: A up, B left. or: v-t graph: v = 4 m/s from t = 0 to t = 4 s, then …'>" + esc(d.t || "") + "</textarea>");
   return "<div class='sol-grid'>" + h + "</div>";
@@ -3376,7 +3464,7 @@ function fdRead(kind){
   if(kind === "twoxt"){ d.start = v("fd_start"); d.cross = v("fd_cross"); d.turn = v("fd_turn"); d.slope = v("fd_slope"); }
   if(kind === "fbd"){ d.H = v("fd_H"); d.L = v("fd_L"); L.forEach(function(k){ d.rows[k] = {hu:v("fd_hu_" + k), hd:v("fd_hd_" + k), lu:v("fd_lu_" + k), ld:v("fd_ld_" + k)}; }); }
   if(kind === "field"){ d.q = v("fd_q"); d.mv = v("fd_mv"); d.rel = [0, 1, 2, 3].map(function(i){ return [v("fd_p1_" + i), v("fd_w_" + i), v("fd_p2_" + i)]; }); }
-  if(kind === "orbit") d.p = v("fd_p");
+  if(kind === "orbit"){ d.p = v("fd_p"); d.s = v("fd_s"); }
   if(kind === "spring"){ d.a = v("fd_a"); d.b = v("fd_b"); }
   if(kind === "text") d.t = v("fd_t");
   return d;
@@ -3429,7 +3517,7 @@ CUSTOM({id:"figdesc", tab:"home", name:"Describe the figure (arrows, option grap
   init:function(){
     var kind = "arrows", keep = {};
     var show = function(){ var txt = figDescText(kind, keep[kind] = fdRead(kind)), on = $("fd_use") ? $("fd_use").checked : true;
-      $("fd_res").innerHTML = txt ? "<div class='rh'>Added to your question</div>“" + esc(txt) + "”<div><label class='prchk'><input type='checkbox' id='fd_use'" + (on ? " checked" : "") + "> use it with the question</label></div>" : "<div class='hint'>Fill in what the figure shows; the sentences appear here.</div>";
+      $("fd_res").innerHTML = txt ? "<div class='rh'>Added to your question</div>“" + esc(txt) + "”<div><label class='prchk'><input type='checkbox' id='fd_use'" + (on ? " checked" : "") + "> use it with the question</label> <button type='button' class='tbtn pri' data-figdone='fd_use'>✓ Done: show the answer</button></div>" : "<div class='hint'>Fill in what the figure shows; the sentences appear here.</div>";
       setDescFeed(on ? txt : null); };
     var build = function(){ $("fd_form").innerHTML = fdForm(kind, keep[kind] || {}); show(); };
     $("fd_k").addEventListener("change", function(){ kind = $("fd_k").value; build(); });
@@ -3595,7 +3683,7 @@ CUSTOM({id:"figdraw", tab:"home", name:"Redraw the figure (blocks, inclines, pul
     }
     function read(){
       var txt = drawText(items), on = $("dr_use") ? $("dr_use").checked : true;
-      $("dr_res").innerHTML = txt ? "<div class='rh'>The app reads your drawing as</div>“" + esc(txt) + "”<div><label class='prchk'><input type='checkbox' id='dr_use'" + (on ? " checked" : "") + "> use it with the question</label></div>" : "<div class='hint'>Nothing drawn yet.</div>";
+      $("dr_res").innerHTML = txt ? "<div class='rh'>The app reads your drawing as</div>“" + esc(txt) + "”<div><label class='prchk'><input type='checkbox' id='dr_use'" + (on ? " checked" : "") + "> use it with the question</label> <button type='button' class='tbtn pri' data-figdone='dr_use'>✓ Done: show the answer</button></div>" : "<div class='hint'>Nothing drawn yet.</div>";
       setDrawFeed(on ? txt : null);
     }
     var setTool = function(t){ tool = t; rope = null; Array.prototype.forEach.call(document.querySelectorAll("#dr_tools [data-dt]"), function(b){ b.classList.toggle("pri", b.getAttribute("data-dt") === t); }); $("dr_msg").textContent = MSG[t] || ""; render(); };
@@ -3605,7 +3693,9 @@ CUSTOM({id:"figdraw", tab:"home", name:"Redraw the figure (blocks, inclines, pul
       /* pressing on a part moves it with any tool, except: the arrow tool starts an arrow at a point, charge or block,
          the rope tool picks parts, and the surface tool starts a new surface at a surface's end */
       var endHit = it && it.t === "surf" && (Math.hypot(p.x - it.x1, p.y - it.y1) < 12 || Math.hypot(p.x - it.x2, p.y - it.y2) < 12);
-      var moveIt = it && it.t !== "rope" && tool !== "rope" && !(tool === "arrow" && /point|charge|block/.test(it.t)) && !(tool === "surf" && endHit);
+      /* with the arrow tool, a press on a point, charge or block starts a new arrow there, even where earlier arrows start */
+      var anchor = tool === "arrow" && items.some(function(i){ return /point|charge|block/.test(i.t) && Math.hypot(i.x - p.x, i.y - p.y) < 14; });
+      var moveIt = it && it.t !== "rope" && tool !== "rope" && !anchor && !(tool === "arrow" && /point|charge|block/.test(it.t)) && !(tool === "surf" && endHit);
       if(tool === "select" || moveIt){ sel = id; if(it && it.t !== "rope"){ save(); drag = {it:it, p:p, o:JSON.parse(JSON.stringify(it))}; svg.setPointerCapture(ev.pointerId); } render(); return; }
       if(tool === "surf" || tool === "arrow"){ var s = {x:snap(p.x, tool === "surf" ? 10 : 5), y:snap(p.y, tool === "surf" ? 10 : 5)};
         if(endHit) s = Math.hypot(p.x - it.x1, p.y - it.y1) < 12 ? {x:it.x1, y:it.y1} : {x:it.x2, y:it.y2};
@@ -6144,13 +6234,17 @@ var RECIPES = [
     var s = sxNorm(c.stem).replace(/\s+/g, " ");
     var ask = c.ask || s; if(!/\b(earth|sun|star|planet|central body|body|jorden|solen|stjernen|planeten)\b/i.test(s) || !/\b(where|located|which|situated|contains|closest|correct|true|hvor|hvilk)/i.test(ask)) return null;
     var f = /(?:arrows? are longest|fastest|largest speed|moves? fastest|largest velocity)[^.]*?\b(?:near|at|by|around)\s+(?:point\s+)?([A-Z])\b/i.exec(s), pick = f ? f[1] : null;
+    var sl = /(?:arrows? are shortest|slowest|smallest speed|moves? slowest)[^.]*?\b(?:near|at|by|around)\s+(?:point\s+)?([A-Z])\b/i.exec(s), slowPt = sl ? sl[1] : null;
     if(!pick){ var side = /(?:arrows? are longest|fastest|largest speed)[^.]*?\b(right|left|top|bottom)\b/i.exec(s), ax = /\b([A-Z]),\s*([A-Z])\s+and\s+([A-Z])\s+lie on the long axis/i.exec(s);
-      if(!side || !ax) return null; pick = /right|bottom/i.test(side[1]) ? ax[3] : ax[1]; }
+      /* only the slow end known: statements about the farthest point can still be checked */
+      if(side && ax) pick = /right|bottom/i.test(side[1]) ? ax[3] : ax[1]; else if(!slowPt) return null; }
     var gr = c.opts.map(function(o){ var t = o.text.trim().replace(/\.$/, ""), r = figRef(t), mm;
       if(/know/i.test(t)) return {o:o, conf:null};
-      if(r) return {o:o, conf:r === pick ? 0.9 : 0};
+      if(r) return {o:o, conf:pick ? (r === pick ? 0.9 : 0) : (r === slowPt ? 0 : null)};
       var fast = /(?:arrows? (?:is|are) longest|fastest|largest speed|greatest speed|speed is (?:largest|greatest|highest))/i.test(t), slow = /(?:arrows? (?:is|are) shortest|slowest|smallest speed|lowest speed)/i.test(t);
       var pt = /\b[Pp]oint\s+([A-Z])\b|\b(?:at|near|nearest to|nearer to|closest to|from|to|of)\s+([A-Z])\b/.exec(t), P = pt ? pt[1] || pt[2] : null;
+      /* angular momentum about the central body is the same all the way round */
+      if(/angular momentum|impulsmoment/i.test(t)) return {o:o, conf:/same|constant|conserved|equal|bevaret|samme/i.test(t) && !/not (?:the )?same|not constant|not conserved|largest|smallest|greatest/i.test(t) ? 0.9 : 0};
       if(/\bcent(re|er)\b|both foci|either focus|minor axis|on the (orbit|orbital path|ellipse)|^at (?:the )?point\b|^at point [A-Z]\b|is at (?:the )?point|cannot be|not enough|does not depend|same at all/i.test(t)) return {o:o, conf:0};
       if(/focus/i.test(t)){ var near = /same side|near|close|next to|\bby\b/i.test(t) && !/farther|farthest|\bfar\b|opposite|other focus\b(?! than)/i.test(t.replace(/than the other focus/i, "")), far = /farther|farthest|\bfar\b|opposite/i.test(t);
         if(P === pick || fast) return {o:o, conf:near ? 0.9 : far ? 0 : null}; if(slow) return {o:o, conf:far ? 0.9 : near ? 0 : null}; return {o:o, conf:null}; }
@@ -6158,10 +6252,14 @@ var RECIPES = [
       if(P){ var at = P === pick;
         if(/angular momentum/i.test(t)) return {o:o, conf:/same|constant/i.test(t) ? 0.9 : 0};
         if(/closest|nearest|smallest distance|distance is smallest|closest approach|fastest|largest speed|kinetic energy is (?:largest|greatest|highest)/i.test(t)) return {o:o, conf:at ? 0.9 : 0};
-        if(/farthest|furthest|largest distance|distance is largest|slowest|speed is smallest|smallest speed|potential energy is (?:largest|greatest|highest)|kinetic energy is (?:smallest|lowest)/i.test(t)) return {o:o, conf:at ? 0 : null};
+        if(/farthest|furthest|largest distance|distance is largest|slowest|speed is smallest|smallest speed|potential energy is (?:largest|greatest|highest)|kinetic energy is (?:smallest|lowest)/i.test(t)) return {o:o, conf:at ? 0 : slowPt ? (P === slowPt ? 0.9 : 0) : null};
         if(/potential energy is (?:smallest|lowest)/i.test(t)) return {o:o, conf:at ? 0.9 : 0}; }
+      if(!pick) return {o:o, conf:null};
       return {o:o, conf:null}; });
     if(!gr.some(function(g){ return g.conf > 0.5; })) return null;
+    /* the fast point was given in the figure: the pick follows from it with nothing left to guess */
+    if(f || sl) gr.forEach(function(g){ if(g.conf === 0.9) g.conf = 1; });
+    if(!pick) return {grades:gr, how:"Kepler's 2nd law: the body is slowest where it is farthest from the central body, so the far end of the orbit is by " + slowPt + "; angular momentum about the central body is the same all the way round."};
     return {grades:gr, how:"Kepler's 2nd law: the orbiting body is fastest closest to the central body, which sits at a focus of the ellipse (not the centre). The fastest point is near " + pick + ", so the central body is at the focus by " + pick + "."};
   }},
   /* field lines: direction from how a released charge moves, |E| from how dense the lines are, V falls along the field */
@@ -6803,11 +6901,12 @@ var RECIPES = [
     return {grades:gr, how:"fit T = b√l (through the origin): b = " + b.toFixed(4) + " ± " + ub.toFixed(4) + " s/√m; g = 4π²/b² = " + g.toFixed(2) + " ± " + ug.toFixed(2) + " m/s²"};
   }},
   /* point charges at typed coordinates, one of them unknown (proton, neutron or electron): the possible directions of the force on one */
-  {id:"chargeDirs", test:/unknown|proton|electron/i, run:function(c){
-    if(!/direction/i.test(c.ask) || !/force/i.test(c.ask)) return null;
+  {id:"chargeDirs", test:/unknown|proton|electron|elektron/i, run:function(c){
+    if(!/direction|retning/i.test(c.ask) || !/force|kraft/i.test(c.ask)) return null;
     var Q = [], m, rx = /\b(?:the\s+)?(proton|electron|neutron|unknown particle)(?:\s*\(\s*[+−-]?e\s*\))?\s+at\s+\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)/gi;
     while((m = rx.exec(c.stem))) Q.push({k:m[1].toLowerCase(), x:+m[2], y:+m[3]});
-    var on = /force on the (electron|proton)/i.exec(c.ask), arrows = figArrows(c.stem);
+    var on = /force on the (electron|proton)/i.exec(c.ask) || /kraft(?:en)? på (elektron|proton)(?:en)?/i.exec(c.ask), arrows = figArrows(c.stem);
+    if(on && /^elektron$/i.test(on[1])) on = [on[0], "electron"];
     if(Q.length < 3 || !on || Object.keys(arrows).length < 4) return null;
     var tgt = Q.filter(function(q){ return q.k === on[1].toLowerCase(); }).pop(), un = Q.filter(function(q){ return /unknown/.test(q.k); })[0]; if(!tgt || !un) return null;
     var qOf = {proton:1, electron:-1, neutron:0}, wants = [];
@@ -10418,7 +10517,13 @@ function similarHTML(list){
       "<div class='simbody'><div style='white-space:pre-wrap'>" + esc(x.s) + "</div><div><b>Answer:</b> " + esc(x.o || x.k.join(", ")) + "</div>" + (x.h ? "<div class='hs'><b>How:</b> " + x.h + "</div>" : "") + "</div></details>";
   }).join("") + "</div></details>";
 }
-var FIG_LASTQ = null;
+var FIG_LASTQ = null, Q_MFLAGS = [];
+/* put a picked reading of a broken expression into the question box */
+function mathFixApply(n, txt){
+  var f = Q_MFLAGS[n], el = $("qText"); if(!f || !el) return; var v = el.value, at = v.slice(f.start, f.end) === f.raw ? f.start : v.indexOf(f.raw); if(at < 0) return;
+  txt = String(txt).replace(/sqrt\s*\(/gi, "√(").replace(/\^\s*2(?![\d.])/g, "²").replace(/\^\s*3(?![\d.])/g, "³").replace(/\s+$/, "");
+  var lead = (f.raw.match(/^\s*/) || [""])[0]; el.value = v.slice(0, at) + lead + txt + v.slice(at + f.raw.length); runQuestion();
+}
 function runQuestion(){
   var full = $("qText").value, out = $("qOut");
   if(!full.trim()){ out.innerHTML = ""; return; }
@@ -10474,8 +10579,9 @@ function runQuestion(){
   if(plainStem !== FIG_LASTQ){ FIG_LASTQ = plainStem; if(!GRAPH_FEED && !DESC_FEED && !DRAW_FEED){ var fgs = wantFig ? figToolGuess(text, fig) : null; homeFigShow(fgs, false);
     if(fgs === "graph" && fig.graph) try { setGraphKind(fig.graph); } catch(err){} if(fgs === "figdesc") try { FD_SET(fdGuess(text)); } catch(err){} } }
   try { html = twinHTML(simList, extra, toolBest) + html; } catch(err){ console.error(err); }
-  if(head) html = "<div class='anshead'><span class='al'>Answer</span> " + head.opts.map(function(g){ return "<b>" + g.o.label + ")</b> " + esc(mathToAscii(g.o.text).slice(0, 60)); }).join(" · ") + " <span class='alt'>" + Math.round(100 * Math.min(1, head.conf)) + " % · " + head.how + (GRAPH_FEED ? " with the graph you read" : "") + "</span></div>" + html;
+  if(head) html = "<div class='anshead'><span class='al'>Answer</span> " + head.opts.map(function(g){ var ot = mathToAscii(g.o.text).slice(0, 60); return "<b>" + g.o.label + ")</b> " + (/√|\/\(|\)\/|[A-Za-z²]\/[A-Za-z(]/.test(ot) && !/[a-z]{4,}/i.test(ot) ? mathHTML(ot) : esc(ot)); }).join(" · ") + " <span class='alt'>" + Math.round(100 * Math.min(1, head.conf)) + " % · " + head.how + (GRAPH_FEED ? " with the graph you read" : "") + "</span></div>" + html;
   html += similarHTML(simList.filter(function(r){ return !r.twin; }));
+  try { Q_MFLAGS = mathFlags($("qText").value); html = mathFixHTML(Q_MFLAGS) + html; } catch(err){ console.error(err); Q_MFLAGS = []; }
   Q_LAST = {extra:extra, fig:fig};
   var nFull = hits.filter(function(h, n){ return n === 0 || h.s >= 0.995 * top; }).length;
   hits.forEach(function(h, n){
@@ -10501,6 +10607,15 @@ function runQuestion(){
   try { GRAPH_RESULT(); } catch(err){ console.error(err); }
 }
 $("panels").addEventListener("click", function(ev){
+  var mf = ev.target.closest ? ev.target.closest("[data-mfix],[data-mkeep],[data-mown]") : null;
+  if(mf){ if(mf.hasAttribute("data-mfix")){ var mn = +mf.getAttribute("data-mfix"); mathFixApply(mn, Q_MFLAGS[mn].cands[+mf.getAttribute("data-mc")]); }
+    else if(mf.hasAttribute("data-mkeep")){ var kf = Q_MFLAGS[+mf.getAttribute("data-mkeep")]; if(kf){ MATH_KEEP[kf.raw.trim()] = 1; runQuestion(); } }
+    else { var on = +mf.getAttribute("data-mown"), oi = document.getElementById("mown_" + on); if(oi && oi.value.trim()) mathFixApply(on, oi.value.trim()); } return; }
+  /* "Done" under a figure tool: make sure it is used, work the question out again and go back up to the answer */
+  var fd = ev.target.closest ? ev.target.closest("[data-figdone]") : null;
+  if(fd){ var cb = document.getElementById(fd.getAttribute("data-figdone")); if(cb && !cb.checked){ cb.checked = true; cb.dispatchEvent(new Event("change", {bubbles:true})); }
+    if(!$("qText").value.trim()){ $("qText").scrollIntoView({block:"center"}); $("qText").focus(); return; }
+    runQuestion(); var top = document.querySelector(".anshead") || document.querySelector(".needfig") || $("qOut"); if(top) top.scrollIntoView({block:"start", behavior:"smooth"}); return; }
   var fp = ev.target.closest ? ev.target.closest("[data-figpick]") : null;
   if(fp){ var fid2 = fp.getAttribute("data-figpick"); homeFigShow(fid2, true); if(fp.hasAttribute("data-gk")) setGraphKind(fp.getAttribute("data-gk")); if(fp.hasAttribute("data-fk")) FD_SET(fp.getAttribute("data-fk"));
     Array.prototype.forEach.call(document.querySelectorAll("[data-figpick]"), function(x){ x.classList.toggle("pri", x === fp); }); return; }
@@ -10778,10 +10893,13 @@ function refreshAll(){
     if(!raw && items){ for(var ii = 0; ii < items.length; ii++) if(items[ii].type.indexOf("image") === 0 && GRAPH_LOAD){ ev.preventDefault(); openTool("graph", null); setGraphKind(graphKind($("qText").value)); GRAPH_LOAD(items[ii].getAsFile()); return; } }
     if(!raw) return;
     ev.preventDefault();
-    var el = $("qText"), c = cleanPaste(raw), a0 = el.selectionStart, a1 = el.selectionEnd;
+    var el = $("qText"), c = cleanPaste(raw), a0 = el.selectionStart, a1 = el.selectionEnd, wasEmpty = !el.value.trim();
     el.value = el.value.slice(0, a0) + c + el.value.slice(a1);
     el.selectionStart = el.selectionEnd = a0 + c.length;
-    clearQuestionFixes(); GRAPH_FEED = null; DESC_FEED = null; DRAW_FEED = null; var fdu = document.getElementById("fd_use"); if(fdu) fdu.checked = false; var dru = document.getElementById("dr_use"); if(dru) dru.checked = false; clearTimeout(qT); runQuestion();
+    clearQuestionFixes(); MATH_KEEP = {};
+    /* a new question replaces an old one: drop the old figure. Into an empty box, a figure read or drawn first is kept */
+    if(!wasEmpty){ GRAPH_FEED = null; DESC_FEED = null; DRAW_FEED = null; var fdu = document.getElementById("fd_use"); if(fdu) fdu.checked = false; var dru = document.getElementById("dr_use"); if(dru) dru.checked = false; }
+    clearTimeout(qT); runQuestion();
   });
   $("symIn").addEventListener("input", function(){ clearTimeout(sT); sT = setTimeout(function(){ runSymbols(); if($("qText").value.trim()) runQuestion(); }, 200); });
   /* the symbol menu types into the box that was used last (the values box by default) */

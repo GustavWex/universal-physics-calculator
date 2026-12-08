@@ -25,6 +25,11 @@ const EXAM = [
 
 /* new questions: [text with options, kind, panel data, key] */
 const NEW = [
+  [`A planet moves in an elliptical orbit around a star. The figure shows the planet at points A, B, C and D with its velocity arrows. Which statements are true?
+A) The planet is farthest from the star at point B.
+B) The planet is closest to the star at point B.
+C) The planet's kinetic energy is smallest at point B.
+D) The angular momentum of the planet about the star is the same at all points.`, "orbit", {s:"B"}, ["A", "C", "D"]],
   [`A crate on a rough floor is tied to a rope that runs over a pulley at the right edge of the floor to a hanging weight. The crate is first pushed so it slides to the left; it stops and then slides to the right. Take positive to the left. The graphs below show acceleration against time. Which graph describes the crate's acceleration?
 A) A
 B) B

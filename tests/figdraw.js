@@ -36,6 +36,8 @@ const SCENES = [
   ["2024-05", 7, incline()],
   ["2024-12-training", 5, incline()],
   ["2025-06", 21, chargesQ21()],
+  /* the same figure drawn at other positions (as a student placed it): only the geometry matters */
+  ["2025-06", 21, [charge(0.5, 0, "electron"), charge(-3.5, -3.5, "proton"), charge(-3.5, 4, "unknown")].concat("ABCDEFGH".split("").map((n, i) => arrow(0.5, 0, [90, 45, 0, 315, 270, 225, 180, 135][i], 1.5, n)))],
   ["2024-12-training", 18, [charge(-1, 0, "+q", "1"), charge(0, 1, "-q", "2"), charge(1, 0, "+q", "3"), charge(0, -1, "-q", "4")]],
   ["2024-12", 10, [point(-1, 1, "A"), arrow(-1, 1, 90, 1), point(1, 1, "B"), arrow(1, 1, 0, 2), point(-1, -1, "C"), arrow(-1, -1, 225, 2), point(1, -1, "D"), arrow(1, -1, 45, 2)]]
 ];

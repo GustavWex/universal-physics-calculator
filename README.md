@@ -103,6 +103,14 @@ double-click it.
   Word's Symbol-font characters (°, µ, Greek), square roots, vector arrows, units split over two lines
   (`m` / `s` → `m/s`, `kJ` / `kg⋅K` → `kJ/(kg⋅K)`), lost exponents (`5.97 ⋅1024` → `5.97×10^24`),
   stacked fractions in the options, page footers, and the Danish half of a bilingual question.
+- **Math the copy broke is flagged.** A stacked fraction or a root that arrives as words in a row (`√gL2 2h`,
+  `T = q 2 E`, `v2 g`) and `|E|` copied as `√E√` are marked in a box above the answer. Each spot shows its
+  possible readings drawn as math (fraction bars, root signs), the PDF's top-line-over-bottom-line reading first;
+  click the one the PDF shows and it replaces the text in the question box, or type your own (`sqrt(2h/g)`, `^2`,
+  `/`), or keep it as written. Numbers with units (`10 min.`, `0.51 atm`) and words are not flagged.
+  `node tests/mathfix.js` checks it: 57 spots in 16 real exam questions, every answered one keeps its key after the
+  readings are picked, and none of 220 cleanly written questions is flagged. (Pasting `I₂ =` with a fraction after
+  it no longer turns I₂ into I/2.)
 - **Practice on past exams.** The Practice tab holds the 2017, 2024, 2025 and 2026 sets with their
   answer keys; the December 2024 training exam and the 2017 exams are there in English and in Danish. Tick an answer, press Check, keep a running score, or send the question to the
   calculator to see what it would pick.
@@ -153,6 +161,10 @@ double-click it.
   used: each picker writes sentences that a physics rule in the app reads.
   Pickers for lettered things (arrows, option graphs, pairs of diagrams) start with one row, lettered A;
   "+ Add another" adds the next letter and × removes a row (the rows after it move up a letter).
+  Under each figure tool, "✓ Done: show the answer" works the question out again with the figure and scrolls back
+  up to the answer. A figure read or drawn before the question is pasted into an empty box is kept.
+  The orbit picker asks where the body moves fastest (longest velocity arrow, or dots farthest apart at equal time
+  steps) and, optionally, slowest; either one is enough for statements about the near and far ends.
   - Arrows or vectors labelled A, B, C … (eight directions, or up/down along an incline and across it).
   - Option graphs made of flat levels: a block on a rough surface that turns back, with friction flipping
     (the acceleration keeps the pull's sign and is smaller after the turn).
