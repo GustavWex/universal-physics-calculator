@@ -10521,6 +10521,41 @@ var PDFR = (function(){
   }
   return {text:text};
 })();
+/* A question printed in both languages, keeps only the English. Two layouts occur: the Danish block first, then
+   the English one (with its own options or sharing the ones at the end), and Danish and English lines in turn with
+   options written "Danish / English". Each line is scored on short common words; lines with neither (numbers,
+   data, formulas, options like "∆E > 0") stay, unless they sit inside the Danish part. A question with no English
+   in it (a Danish-only exam) is left as it is. */
+var LANG_DA = /^(og|er|det|den|der|en|et|af|på|med|som|til|hvad|hvor|hvordan|hvilken|hvilke|hvilket|ikke|fra|ved|har|kan|eller|om|være|bliver|gælder|legeme|legemet|tilstand|hvis|når|mellem|samme|følgende|udsagn|korrekte|måler|måles|tidligere|derefter|løbet|ja|nej|måske|svar|figuren|nedenfor|ovenfor|bevæger|størrelse|hastighed|hastigheden|kraft|kraften|massen|tiden|mod|så|dens|deres|sig|ud|op|ned|både|hver|alle|ingen|mindre|større|lige|end)$/;
+var LANG_EN = /^(the|is|of|and|what|which|with|from|are|in|has|have|can|or|that|this|by|as|be|an|on|after|does|how|do|not|know|yes|no|maybe|its|their|between|same|following|statements|correct|measures|measured|earlier|then|during|body|object|state|force|speed|velocity|mass|time|figure|below|above|than|smaller|larger|equal|all|each|both|none|it|when|if|into|out|correct|statement)$/;
+function lineLang(l){
+  var w = l.toLowerCase().replace(/^\s*\(?[a-z][).:]\s+/, "").match(/[a-zæøåäöüé]+/g) || [], da = 0, en = 0;
+  w.forEach(function(x){ if(LANG_DA.test(x)) da++; else if(LANG_EN.test(x)) en++; });
+  if(/[æøå]/i.test(l)) da += 2;
+  return da >= 1 && da > en ? "da" : en >= 1 && en > da ? "en" : "";
+}
+function englishOnly(text){
+  var L = String(text).split("\n"), lang = L.map(lineLang);
+  if(lang.indexOf("en") < 0 || lang.indexOf("da") < 0) return text;
+  var keep = [];
+  L.forEach(function(l, i){
+    /* "A) Danish text / English text": the English half */
+    var o = /^(\s*\(?[A-Z][).:]\s+)(.*?)(?:\s+\/\s+|\.\s*\/\s*)(.*)$/.exec(l);
+    if(o && lineLang(o[2]) === "da"){ keep.push(o[1] + o[3]); return; }
+    if(lang[i] === "en"){ keep.push(l); return; }
+    if(lang[i] === "da") return;
+    /* a line in neither: a wrapped Danish sentence or Danish data goes with the Danish lines around it */
+    var p = i - 1, n = i + 1; while(p >= 0 && !lang[p]) p--; while(n < L.length && !lang[n]) n++;
+    var pl = p >= 0 ? lang[p] : "", nl = n < L.length ? lang[n] : "";
+    var wrapped = p >= 0 && pl === "da" && !/[.?!:]\s*$/.test(L[p]) && !/^\s*\(?[A-Z][).:]\s/.test(l) && /[a-zæøå]{3,}/i.test(l);
+    if(wrapped || pl === "da" && nl === "da") return;
+    keep.push(l);
+  });
+  /* options given twice (once per language): keep the last run, which follows the English text */
+  var starts = []; keep.forEach(function(l, i){ if(/^\s*\(?A[).:]\s/.test(l)) starts.push(i); });
+  if(starts.length > 1){ var a = starts[0], b = starts[starts.length - 1], end = a; while(end < b && /^\s*\(?[A-Z][).:]\s/.test(keep[end])) end++; keep.splice(a, end - a); }
+  return keep.join("\n");
+}
 /* an exam's text to its questions: "Spørgsmål/Question 12." headings, a page break inside a question joins it */
 function splitExam(t){
   t = t.split(/\nAnswers to\b/)[0];
@@ -10533,7 +10568,7 @@ function splitExam(t){
     if(out[h.n]){ out[h.n].text += "\n" + body; return; }
     out[h.n] = {n:h.n, type:typ, text:body, rest:h.rest}; order.push(h.n);
   });
-  return order.map(function(n){ return out[n]; });
+  return order.map(function(n){ var q = out[n]; q.text = englishOnly(q.text); return q; });
 }
 
 /* the answer the app would give for one question: worked situations, formula options and rules first, then the tools */
@@ -10652,7 +10687,7 @@ var Q_ANS = null, Q_FREE = false, Q_MINF = [], Q_NEED = null, Q_EXAM = null;
 var Q_NUM = null, Q_NUMG = false, Q_CONT = false, Q_PREVOFF = false;
 function qNumRead(raw){
   var m = /^\s*(?:Spørgsmål\/)?(?:Question|Spørgsmål|Opgave|Problem)s?\s*(\d{1,2})\b/im.exec(raw);
-  return {n:m ? +m[1] : null, cont:/continu\w* (of|from) (the )?previous|fortsættelse af (det |den )?(forrige|foregående)|fortsat fra|continued from/i.test(raw)};
+  return {n:m ? +m[1] : null, cont:/continu\w* (of|from) (the )?previous|fortsættelse af (det |den )?(forrige|foregående)|fortsat fra|continued from|\[\s*(fortsættelse|continuation)\b[^\]\n]*\]/i.test(raw)};
 }
 /* the saved question this one continues: number one lower, saved last; used when the line says so or the
    text has no set-up of its own (the same test that asks to paste the previous question) */

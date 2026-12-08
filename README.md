@@ -13,7 +13,8 @@ double-click it.
 ## What it does
 
 - **A whole exam or one question.** The **Home** page starts with two ways in: upload the exam PDF (or drop it
-  on the page), or paste one question. An uploaded exam is split into its questions, which go into the list on
+  on the page), or paste one question. An uploaded exam is split into its questions (in an exam printed in both
+  languages only the English text and options are kept; a Danish-only exam is read as it is), which go into the list on
   the left under the exam's name, each with the answer the app gives it or a yellow ⚠ when something is missing
   (the figure, a data table, the question before, or no option stands out). Click one to work on it; **Next
   question** goes on to the exam's next question. A question that continues the one before uses it from the

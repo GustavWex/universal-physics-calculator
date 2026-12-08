@@ -9,7 +9,7 @@ const DIR = process.argv[2];
 if(!DIR){ console.log("usage: node tests/pdfexam.js <folder with the exam PDFs>"); process.exit(1); }
 const html = fs.readFileSync(path.join(__dirname, "..", "universal-physics-calculator.html"), "utf8");
 const EX = JSON.parse(/<script type="application\/json" id="examData">([\s\S]*?)<\/script>/.exec(html)[1]);
-const FILES = { "2025-06":"202506 - Exam - Copy.pdf", "2024-12":"202412 - Exam.pdf", "2017-05":"201705 English - Exam.pdf", "2017-08":"201708 English - Exam.pdf",
+const FILES = { "2025-12":"10060 Fysik (PG) Physics (PF) 20251222.pdf", "2025-06":"202506 - Exam - Copy.pdf", "2024-12":"202412 - Exam.pdf", "2017-05":"201705 English - Exam.pdf", "2017-08":"201708 English - Exam.pdf",
   "2024-05":"Exam_Physics_(PF)_Summer_2024.pdf", "2024-12-training":"Exam_training_Physics_PF_10060_2025 - Copy.pdf" };
 (async () => {
   let R = 0, W = 0, N = 0;
