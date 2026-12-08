@@ -8419,10 +8419,394 @@ function factProcess(stem, opts){
   var nm = {isoth:"isothermal", isote:"isothermal", adiab:"adiabatic", isoba:"isobaric", isoch:"isochoric", isoko:"isochoric"}[k];
   return n >= 2 ? {grades:grades, how:nm + " " + (up ? "expansion" : "compression") + " of an ideal gas: Q " + (Q > 0 ? "> 0" : Q < 0 ? "< 0" : "= 0") + ", W by the gas " + (W > 0 ? "> 0" : W < 0 ? "< 0" : "= 0") + ", ΔU " + (U > 0 ? "> 0" : U < 0 ? "< 0" : "= 0") + " (first law Q = ΔU + W)"} : null;
 }
+/* ---- 5b. A rule base that reads new wording ----
+   Three parts, so that one rule serves every way of saying it:
+   1. Situations: what the text describes (slides without spinning, rolls down a slope, moves in a circle ...)
+      write down facts about standard quantities (speed, angular speed, acceleration, friction, ...).
+   2. A lexicon reads each statement as one quantity and one claim about it (increases, is zero,
+      points up the slope, is static, equals the weight, ...), in English and Danish.
+   3. The claim is looked up in the facts: true, false, or no verdict when the facts do not say. */
+var RB_QTY = [
+  /* other topics first: their words are specific */
+  ["ind", /induced (current|emf|voltage|electromotive force)|\bemf\b|\bems\b|electromotive force|inducerede? (strøm|spænding)/i],
+  ["flux", /(magnetic )?flux|fluks(en)?/i],
+  ["mforce", /magnetic force|lorentz force|magnetiske? kraft/i],
+  ["gforce", /gravitational (force|pull|attraction)|force of gravity|gravitationskraft(en)?/i],
+  ["buoy", /buoyan(t|cy)( force)?|upthrust|opdrift(en)?/i],
+  ["flowrate", /(volume )?flow rate|volumenstrøm(men)?|flow per second/i],
+  ["dU", /ΔU|change in (the )?internal energy|ændring(en)? i (den )?indre energi/i],
+  ["U", /internal energy|indre energi/i],
+  ["entU", /entropy of the (universe|surroundings and|whole)|total entropy|universets entropi|samlede entropi/i],
+  ["ent", /entrop\w*/i],
+  ["temp", /temperature|temperatur(en)?/i],
+  ["heat", /\bheat\b|\bvarme(n)?\b/i],
+  ["work", /\bwork\b|\barbejde(t)?\b/i],
+  ["pressure", /pressure|\btryk(ket)?\b/i],
+  ["volume", /\bvolume\b|rumfang(et)?|\bvolumen(et)?\b/i],
+  ["density", /density|densitet(en)?|massefylde(n)?/i],
+  ["estored", /energy stored|stored energy|energy (in|of) the capacitor|(electric(al)?|potential) energy (stored )?in the capacitor|lagrede energi|energien i kondensatoren|feltenergi(en)?/i],
+  ["cap", /capacitance|kapacitans(en)?|kapacitet(en)?/i],
+  ["Rtot", /(total|equivalent|combined|net) resistance|erstatningsmodstand(en)?|samlede modstand/i],
+  ["resistance", /(?<!air )resistance(?! force)|\bmodstand(en)?\b/i],
+  ["efield", /electric field|field strength|feltstyrke(n)?|elektriske? felt|\bthe field\b/i],
+  ["voltage", /voltage|potential difference|spænding(en|sfald(et)?)?/i],
+  ["epot", /(electric )?potential(?! energy)(?! difference)|potentialet\b/i],
+  ["current", /\bcurrent\b|\bstrøm(men|styrke(n)?)?\b/i],
+  ["power", /\bpower\b|\beffekt(en)?\b|brightness|lysstyrke(n)?/i],
+  ["charge", /\bcharges?\b|\bladning(en)?\b/i],
+  ["period", /\bperiod\b|\bperiode(n)?\b|svingningstid(en)?|omløbstid(en)?/i],
+  ["freq", /frequency|frekvens(en)?/i],
+  ["wavelength", /wavelength|bølgelængde(n)?/i],
+  ["amp", /\bamplitude(n)?\b/i],
+  ["path", /\b(path|trajectory)\b|\bbane(n)?\b/i],
+  ["rolling", /v\s*=\s*[±+−-]?\s*r\s*·?\s*ω|v\s*=\s*±|\brω\b|r\s*ω\s*=\s*v|rolls? without (slipping|sliding)|rolling without (slipping|sliding)|ruller uden at (glide|skride)|rul(ning|ler) uden glidning/i],
+  ["angacc", /angular acceleration|vinkelacceleration|\bα\b/i],
+  ["omega", /angular (speed|velocity)|rotational speed|rate of (rotation|spin)|spin rate|vinkelhastighed|vinkelfart|\bω\b/i],
+  ["ke", /kinetic energy|kinetiske? energi|bevægelsesenergi/i],
+  ["pe", /potential energy|potentiel(le)? energi|beliggenhedsenergi/i],
+  ["mech", /mechanical energy|total (mechanical )?energy|mekaniske? energi|samlede energi/i],
+  ["tension", /tension|string force|cable force|snorkraft|trækkraft i (kablet|snoren|wiren)/i],
+  ["normal", /normal ?force|normalkraft/i],
+  ["net", /net force|resultant force|sum of (the |all )?forces|total force|nettokraft|resulterende kraft|kraftsum|summen af kræfterne/i],
+  ["fric", /friction|gnidning|friktion/i],
+  ["mom", /momentum|bevægelsesmængde|impulsen\b/i],
+  ["acc", /acceleration/i],
+  ["vvert", /vertical (component of (the )?)?(velocity|speed)|(velocity|speed) in the vertical|lodret(te)? (hastighed|fart)/i],
+  ["vhor", /horizontal (component of (the )?)?(velocity|speed)|(velocity|speed) in the horizontal|vandret(te)? (hastighed|fart)/i],
+  ["vel", /velocity|hastighed(en)?\b/i],
+  ["speed", /\bspeed|\bfart(en)?\b/i],
+  ["force", /\bforce\b|\bkraft(en)?\b/i]
+];
+/* claims, most specific first; each is [name, test] */
+var RB_CLAIM = [
+  ["displaced", /(weight|mass) of (the )?(displaced|fortrængte)|displaced (water|fluid|liquid)|fortrængte (vand|væske)/i],
+  ["d_lt", /(less|smaller|lower) than (that of |the density of )?(the )?(water|fluid|liquid|oil|vand(et)?|væske(n)?)|mindre end (vandets|væskens)/i],
+  ["d_gt", /(greater|larger|higher|more) than (that of |the density of )?(the )?(water|fluid|liquid|oil|vand(et)?|væske(n)?)|større end (vandets|væskens)/i],
+  ["d_eq", /(equal|equals|same as) (to )?(that of |the density of )?(the )?(water|fluid|liquid|vand(et)?|væske(n)?)/i],
+  ["againstE", /opposite (to |of )?(the )?(electric )?field|against the (electric )?field|antiparallel to the field|modsat (feltet|feltretningen)/i],
+  ["alongE", /(in|along) the (same )?direction (of|as) the (electric )?field|along the (electric )?field|parallel to the (electric )?field|in the field direction|i feltets retning|med feltet/i],
+  ["gsin_eq", /(equal|equals|is|=|lig med)\s*(to\s*)?g\s*·?\s*sin/i], ["gsin_lt", /(less|smaller) than g\s*·?\s*sin|mindre end g\s*·?\s*sin/i], ["gsin_gt", /(greater|larger|more) than g\s*·?\s*sin|større end g\s*·?\s*sin/i],
+  ["w_gt", /(greater|larger|more|bigger) than (?:its |the |his |her |\w+'s )*(weight|gravitational force|force of gravity|mg)|større end (tyngdekraften|vægten|mg)/i],
+  ["w_lt", /(less|smaller|lower) than (?:its |the |his |her |\w+'s )*(weight|gravitational force|force of gravity|mg)|mindre end (tyngdekraften|vægten|mg)/i],
+  ["w_eq", /(equal|equals|same as|=|lig med)\s*(to\s*)?(?:its |the |his |her |\w+'s )*(weight|gravitational force|force of gravity|mg\b|tyngdekraften|vægten)|is mg\b/i],
+  ["opp", /opposite (to |of )?(the )?(velocity|motion|direction of (the )?motion)|against the (motion|velocity|direction of motion)|modsat (hastigheden|bevægelse(n|sretningen))/i],
+  ["fwd", /\bforwards?\b|in the direction of (the )?(motion|velocity)|same direction as (the )?(velocity|motion)|along the (velocity|motion)|fremad|i bevægelsesretningen/i],
+  ["back", /\bbackwards?\b|\bbagud\b|\bbaglæns\b/i],
+  ["upslope", /up (the |along the )?(slope|incline|inclined plane|plane|ramp|hill)|op ad (skråplanet|bakken|skrænten)/i],
+  ["downslope", /down (the |along the )?(slope|incline|inclined plane|plane|ramp|hill)|ned ad (skråplanet|bakken|skrænten)/i],
+  ["centre", /toward(s)? the (cent(er|re)|middle)|mod centrum|ind mod centrum|\binward|\bindad|centripetal/i],
+  ["down", /\bdown(ward)?s?\b|\bnedad\b|lodret ned/i],
+  ["up", /\bup(ward)?s?\b|\bopad\b|lodret op/i],
+  ["surface", /on (the )?(outer |its )?surface|at the surface|på overfladen/i],
+  ["interior", /through(out)? the (whole )?(volume|interior|sphere|conductor)|in the interior|evenly (spread|distributed) (in|through)|i hele (rumfanget|volumenet)/i],
+  ["perp", /perpendicular|at right angles|vinkelret/i], ["par", /\bparallel\b/i],
+  ["circle", /\bcircle\b|\bcircular\b|\bcirkel/i], ["line", /straight line|straight path|ret linje|retlinet/i],
+  ["static", /\bstatic\b|\bstatisk\b|hvilefriktion/i],
+  ["kinetic", /\bkinetic\b|\bkinematic\b|sliding friction|\bkinetisk\b|\bkinematisk\b|glidefriktion|gnidningsfriktion/i],
+  ["in", /\babsorb|\bis added|added to|flows? into|\breceives?\b|is supplied|supplied to|\btakes in\b|tilføres|optager|modtager|strømmer ind/i],
+  ["out", /\breleases?\b|gives? (off|up|out)|given off|is removed|removed from|flows? out|\brejects?\b|afgiver|afgives|fjernes|strømmer ud/i],
+  ["max", /\bmaxim|\blargest\b|\bgreatest\b|\bhighest\b|\bstørst\b|\bmaksimal/i],
+  ["min", /\bminim|\bsmallest\b|\blowest\b|\bmindst\b|\bminimal/i],
+  ["zero", /\bzero\b|\bnul\b|=\s*0\b|\bvanish|there is no\b|\bno \w+ (acts|is present)|\bis absent\b|\bder er ingen\b/i],
+  ["pos", /\bpositive\b|\bpositiv\b/i], ["neg", /\bnegative\b|\bnegativ\b/i],
+  ["inc", /increas|\bgrows?\b|\bgrowing\b|\brises\b|gets (larger|bigger|greater)|speeds? up|\b(higher|greater|larger|faster|bigger|brighter|stronger|more|longer)\b|\bøges\b|\bstiger\b|\bvokser\b|bliver større|\b(højere|større|hurtigere)\b/i],
+  ["dec", /decreas|\breduc|\bfalls\b|\bdrops\b|gets smaller|slows? down|\b(lower|smaller|less|slower|dimmer|weaker|fewer|shorter)\b|\baftager\b|\bfalder\b|\bmindskes\b|bliver mindre|\b(lavere|mindre|langsommere)\b/i],
+  ["const", /\bconstant\b|\bunchanged\b|\bconserved\b|stays the same|remains the same|\bthe same\b|\bkonstant\b|\buændret\b|\bbevaret\b|\b(den |det )?samme\b/i],
+  ["changes", /\bchang|\bvar(y|ies)\b|\bændrer\b|\bvarierer\b/i],
+  ["holds", /\bholds?\b|\bobeys?\b|\bis based on\b|\bsatisf|\bfollows?\b|from the start|\bgælder\b|\boverholder\b|\bopfylder\b|\brolls?\b|\bruller\b|\bbevæger sig efter\b/i],
+  ["acts", /\bacts?\b|\bis present\b|\bvirker\b|there is\b|\bflows?\b|is induced|\bappears\b|is produced|\bopstår\b|\binduceres\b|\bløber\b/i]
+];
+var RB_DIRS = {opp:1, fwd:1, back:1, upslope:1, downslope:1, centre:1, down:1, up:1, alongE:1, againstE:1, perp:1, par:1};
+/* the facts for a straight-line motion that speeds up, slows down or keeps its speed */
+function rbMotion(t, adir){
+  var f = {speed:{trend:t, zero:false}, vel:{trend:t, zero:false}, ke:{trend:t}, mom:{trend:t}};
+  if(t === "const"){ f.acc = {zero:true}; f.net = {zero:true}; }
+  else { var d = adir || (t === "inc" ? ["fwd"] : ["back", "opp"]); f.acc = {zero:false, dir:d, sign:t === "inc" ? 1 : -1, trend:"const"}; f.net = {zero:false, dir:d, sign:t === "inc" ? 1 : -1}; }
+  return f;
+}
+function rbAdd(f, more){ for(var k in more) f[k] = more[k]; return f; }
+/* situations from the other topics; tried before the mechanics ones, since their words are specific */
+function rbTr(up){ return up ? "inc" : "dec"; }
+function rbGasDir(s, upRx, downRx){ var u = upRx.test(s), d = downRx.test(s); return u && !d ? true : d && !u ? false : null; }
+var RB_EXPAND = /expan|udvid|ekspan|increases? (its )?volume/i, RB_COMPRESS = /compress|sammenpres|komprim|decreases? (its )?volume/i;
+var RB_HEAT = /\bheated\b|\bwarmed\b|\bwarms( up)?\b|heats up|gets warmer|left in the sun|opvarm|varmes op|bliver varm|heat is (added|supplied)|temperature (is )?(increased|raised)|tilføres varme/i, RB_COOL = /\bcooled\b|cools( down)?|gets colder|afkøl|køles|heat is (removed|extracted)|temperature (is )?(decreased|lowered)/i;
+var RB_GAS = /\bgas|\bair\b|helium|nitrogen|oxygen|argon|hydrogen|\bluft|\bilt\b|kvælstof|brint/i;
+var RB_SIT2 = [
+  {id:"free expansion", name:"a gas expanding freely into vacuum", test:function(s){ return /free(ly)? expan|expands? freely|into (a |the )?vacuum|vakuum|fri ekspansion|udvider sig frit/i.test(s); },
+    facts:function(){ return {heat:{flow:"none", zero:true}, work:{by:"none", zero:true}, dU:{zero:true}, U:{trend:"const"}, temp:{trend:"const"}, pressure:{trend:"dec"}, volume:{trend:"inc"}, ent:{trend:"inc"}, entU:{trend:"inc"}}; }},
+  {id:"isothermal", name:"an isothermal process of an ideal gas", test:function(s){ return /isotherm|constant temperature|temperature (is |being )?(kept|held|remains|stays) (constant|the same|fixed)|fixed temperature|konstant temperatur|temperaturen holdes konstant/i.test(s) && RB_GAS.test(s) && (RB_EXPAND.test(s) || RB_COMPRESS.test(s)); },
+    facts:function(s){ var e = rbGasDir(s, RB_EXPAND, RB_COMPRESS); if(e === null) return null;
+      return {temp:{trend:"const"}, U:{trend:"const"}, dU:{zero:true}, heat:{flow:e ? "in" : "out", zero:false}, work:{by:e ? "by" : "on", zero:false}, pressure:{trend:rbTr(!e)}, volume:{trend:rbTr(e)}, ent:{trend:rbTr(e)}}; }},
+  {id:"isobaric", name:"a gas at constant pressure", test:function(s){ return /isobar|constant pressure|pressure (is |being )?(kept|held|remains|stays) (constant|the same)|konstant tryk/i.test(s) && RB_GAS.test(s); },
+    facts:function(s){ var e = rbGasDir(s, new RegExp(RB_EXPAND.source + "|" + RB_HEAT.source, "i"), new RegExp(RB_COMPRESS.source + "|" + RB_COOL.source, "i")); if(e === null) return null;
+      return {temp:{trend:rbTr(e)}, U:{trend:rbTr(e)}, dU:{sign:e ? 1 : -1, zero:false}, heat:{flow:e ? "in" : "out", zero:false}, work:{by:e ? "by" : "on", zero:false}, pressure:{trend:"const"}, volume:{trend:rbTr(e)}, ent:{trend:rbTr(e)}}; }},
+  {id:"isochoric", name:"a gas at constant volume", test:function(s){ return /isochor|isokor|constant volume|volume (is |being )?(kept|held|remains|stays) (constant|the same)|konstant volumen|(rigid|sealed|closed)\s+(\w+\s+)?(container|tank|vessel|cylinder|bottle|can|flask)|faste? beholder|lukket beholder/i.test(s) && RB_GAS.test(s); },
+    facts:function(s){ var e = rbGasDir(s, RB_HEAT, RB_COOL); if(e === null) return null;
+      return {temp:{trend:rbTr(e)}, U:{trend:rbTr(e)}, dU:{sign:e ? 1 : -1, zero:false}, heat:{flow:e ? "in" : "out", zero:false}, work:{by:"none", zero:true}, volume:{trend:"const"}, pressure:{trend:rbTr(e)}, ent:{trend:rbTr(e)}}; }},
+  {id:"adiabatic", name:"an adiabatic process (no heat exchanged)", test:function(s){ return /adiabat|(thermally )?insulated|no heat (is |can be )?(exchanged|transferred|enters|leaves|escapes|lost|gets (in|out))|without (any )?heat exchange|so (quickly|fast|rapidly) that|varmeisoleret|isoleret/i.test(s) && RB_GAS.test(s) && (RB_EXPAND.test(s) || RB_COMPRESS.test(s)); },
+    facts:function(s){ var e = rbGasDir(s, RB_EXPAND, RB_COMPRESS); if(e === null) return null;
+      var f = {heat:{flow:"none", zero:true}, temp:{trend:rbTr(!e)}, U:{trend:rbTr(!e)}, dU:{sign:e ? -1 : 1, zero:false}, pressure:{trend:rbTr(!e)}, volume:{trend:rbTr(e)}, work:{by:e ? "by" : "on", zero:false}};
+      if(/slow|reversib|quasi|langsomt/i.test(s)) f.ent = {trend:"const"};
+      return f; }},
+  {id:"phase change", name:"a phase change at constant temperature", test:function(s){ return /\bmelt|\bboil|evaporat|vapori[sz]|sublimat|\bsmelt|\bkoger|fordamp|\bfreez|condens|solidif|\bfryser|kondens|størkn/i.test(s) && !/isotherm|adiabat|isobar|expan|compress/i.test(s); },
+    facts:function(s){ var up = /\bmelt|\bboil|evaporat|vapori[sz]|sublimat|\bsmelt|\bkoger|fordamp/i.test(s), dn = /\bfreez|condens|solidif|\bfryser|kondens|størkn/i.test(s); if(up === dn) return null;
+      return {temp:{trend:"const"}, heat:{flow:up ? "in" : "out", zero:false}, U:{trend:rbTr(up)}, ent:{trend:rbTr(up)}}; }},
+  {id:"charge in E field", name:"a charge set free in a uniform electric field", test:function(s){ return /electric field|elektriske? felt|between (two )?(oppositely )?(charged )?(parallel )?plates|mellem (to )?(ladede )?plader/i.test(s) && /released|starts? from rest|placed|slippes|i hvile|accelerat|set free/i.test(s) && !/magnetic|magnet/i.test(s); },
+    facts:function(s){ var neg = /electron|negative(ly)? (charge|ion|particle)|negative charge|elektron|negativ/i.test(s), pos = /proton|positive(ly)?|positron|alpha|positiv/i.test(s); if(neg === pos) return null;
+      var d = [neg ? "againstE" : "alongE", "fwd"];
+      return {acc:{zero:false, dir:d, trend:"const"}, net:{zero:false, dir:d}, speed:{trend:"inc", zero:false}, vel:{trend:"inc"}, ke:{trend:"inc"}, pe:{trend:"dec"}, epot:{trend:neg ? "inc" : "dec"}, mech:{trend:"const"}, efield:{trend:"const"}}; }},
+  {id:"conductor", name:"a conductor in electrostatic equilibrium", test:function(s){ return /conductor|\bmetal|\bleder\b|metallisk|copper|kobber/i.test(s) && /equilibrium|ligevægt|excess charge|is charged|carries (a |an )?(net |excess )?charge|overskudsladning|ladet/i.test(s) && !/current|\bstrøm|battery|circuit|wire carries|resistor/i.test(s); },
+    facts:function(){ return {efield_in:{zero:true}, efield:{dir:["perp"]}, charge:{where:"surface"}, epot:{trend:"const"}, epot_in:{trend:"const"}}; }},
+  {id:"capacitor change", name:"a capacitor whose plates or filling are changed", test:function(s){ return /capacitor|kondensator/i.test(s) && /apart|separation|distance between the plates|closer|together|dielectric|dielektrik|afstanden/i.test(s); },
+    facts:function(s){
+      var iso = /disconnected|isolated|removed from the battery|not connected|afbrudt|frakoblet|taget fra batteriet/i.test(s), conn = !iso && /connected|tilsluttet|forbundet/i.test(s);
+      if(!iso && !conn) return null;
+      var apart = /(pulled|moved|drawn|pushed) (further |farther )?apart|separation (is |between the plates is )?(increased|doubled)|distance between the plates (is )?(increased|doubled)|afstanden[^.]*(øges|fordobles)/i.test(s),
+          closer = /(pushed|moved) (closer|together)|separation (is )?(decreased|reduced|halved)|distance between the plates (is )?(decreased|reduced|halved)|afstanden[^.]*(mindskes|halveres)/i.test(s),
+          diel = /dielectric|dielektrik/i.test(s) && /insert|placed|put|slid|filled|indsættes|sættes ind/i.test(s);
+      var capUp; if(apart && !closer && !diel) capUp = false; else if((closer || diel) && !apart) capUp = true; else return null;
+      if(iso) return {cap:{trend:rbTr(capUp)}, charge:{trend:"const"}, voltage:{trend:rbTr(!capUp)}, efield:{trend:diel ? "dec" : "const"}, estored:{trend:rbTr(!capUp)}};
+      return {cap:{trend:rbTr(capUp)}, voltage:{trend:"const"}, charge:{trend:rbTr(capUp)}, efield:{trend:diel ? "const" : rbTr(capUp)}, estored:{trend:rbTr(capUp)}}; }},
+  {id:"RC", name:"a capacitor charging or discharging through a resistor", test:function(s){ return /capacitor|kondensator/i.test(s) && /charg|oplad|aflad/i.test(s) && /resistor|resistance|modstand|\bRC\b/i.test(s); },
+    facts:function(s){ var up = !/discharg|aflad/i.test(s);
+      return {current:{trend:"dec"}, voltage:{trend:rbTr(up)}, voltage_R:{trend:"dec"}, charge:{trend:rbTr(up)}, estored:{trend:rbTr(up)}}; }},
+  {id:"bulb added", name:"one more bulb added to a circuit", test:function(s){ return (/(another|a second|an extra|additional|one more|en ekstra|endnu en|en anden)\s+(identical\s+)?(bulb|lamp|resistor|pære|lampe|modstand)/i.test(s) || /(bulb|lamp|resistor|pære|lampe|modstand) (is|are) (then |now |also )?(added|connected|placed|inserted|tilføjes|forbindes)|adding (a |an )?(second |identical |extra )*(bulb|lamp|resistor)/i.test(s)) && /series|parallel|serie/i.test(s); },
+    facts:function(s){ var ser = /in series|i serie|serieforbind/i.test(s), par = /in parallel|i parallel|parallelforbind/i.test(s); if(ser === par) return null;
+      if(ser) return {Rtot:{trend:"inc"}, current:{trend:"dec"}, current_b:{trend:"dec"}, power_b:{trend:"dec"}, voltage_b:{trend:"dec"}, power:{trend:"dec"}};
+      return {Rtot:{trend:"dec"}, current:{trend:"inc"}, current_b:{trend:"const"}, power_b:{trend:"const"}, voltage_b:{trend:"const"}, power:{trend:"inc"}}; }},
+  {id:"charge in B field", name:"a charged particle moving in a uniform magnetic field", test:function(s){ return /magnetic field|magnetfelt|\bB[- ]field/i.test(s) && /electron|proton|particle|\bion\b|charge|elektron|partikel|ladning/i.test(s) && /moves|moving|enters|travels|shot|fired|bevæger|skydes/i.test(s) && !/loop|coil|wire|\brod\b|ring|spole|sløjfe|ledning|stang/i.test(s); },
+    facts:function(s){ var f = {speed:{trend:"const", zero:false}, ke:{trend:"const"}, work:{by:"none", zero:true}};
+      var par = /parallel/i.test(s) && !/perpendicular|right angles|vinkelret/i.test(s), perp = /perpendicular|right angles|vinkelret|circular/i.test(s);
+      if(par) return rbAdd(f, {mforce:{zero:true}, acc:{zero:true}, net:{zero:true}, vel:{trend:"const"}, path:{shape:"line"}, mom:{trend:"const"}});
+      if(perp) return rbAdd(f, {mforce:{zero:false, dir:["perp", "centre"]}, acc:{zero:false, dir:["perp", "centre"]}, net:{zero:false, dir:["perp", "centre"]}, vel:{trend:"changes"}, path:{shape:"circle"}, mom:{trend:"changes"}});
+      return f; }},
+  {id:"magnet and loop", name:"a magnet and a loop or coil", test:function(s){ return /magnet/i.test(s) && /loop|coil|\bring\b|spole|sløjfe|solenoid/i.test(s); },
+    facts:function(s){
+      if(/at rest|held (still|stationary|at rest)|stationary|not moving|does not move|ligger stille|i hvile|holdes stille/i.test(s)) return {flux:{trend:"const"}, ind:{zero:true}, current:{zero:true}};
+      if(/away from|pulled (out|away)|withdrawn|taken (out|away)|væk fra|ud af|trækkes (ud|væk)/i.test(s)) return {flux:{trend:"dec"}, ind:{zero:false}};
+      if(/toward|towards|into|closer|approach|inserted|dropped|falls|ind i|hen mod|nærmer|skubbes ind/i.test(s)) return {flux:{trend:"inc"}, ind:{zero:false}};
+      return null; }},
+  {id:"floating", name:"a body floating in a liquid", test:function(s){ return /\bfloat|flyder/i.test(s) && /water|liquid|fluid|\boil\b|lake|sea|pool|ocean|\bvand|væske|olie|\bsø\b|\bhav/i.test(s) && !/sink|synk|space|orbit|astronaut|\brum/i.test(s); },
+    facts:function(){ return {buoy:{w:"eq", displaced:true, zero:false, dir:["up"]}, density:{d:"lt"}, net:{zero:true}, acc:{zero:true}}; }},
+  {id:"sinking", name:"a body sinking in a liquid", test:function(s){ return /\bsinks?\b|sinking|synker/i.test(s) && /water|liquid|fluid|\boil\b|lake|sea|pool|ocean|\bvand|væske|olie|\bsø\b|\bhav/i.test(s); },
+    facts:function(){ return {buoy:{w:"lt", displaced:true, zero:false, dir:["up"]}, density:{d:"gt"}, net:{zero:false, dir:["down"]}}; }},
+  {id:"narrowing pipe", name:"a liquid flowing into a narrower part of a pipe", test:function(s){ return /narrow|constrict|smaller (cross|diameter|radius|area)|tapers|indsnævr|smallere/i.test(s) && /\bflow|strøm/i.test(s) && /water|blood|liquid|fluid|\boil\b|\bair\b|vand|blod|væske|olie|pipe|tube|hose|artery|\brør|slange|åre/i.test(s); },
+    facts:function(){ return {speed:{trend:"inc"}, vel:{trend:"inc"}, pressure:{trend:"dec"}, flowrate:{trend:"const"}}; }},
+  {id:"oscillator change", name:"an oscillator with one property changed", test:function(s){ return /pendul|spring|fjeder|oscillat|sving/i.test(s) && /increas|doubl|decreas|halv|longer|shorter|heavier|lighter|stiffer|softer|larger|smaller|replaced|moon|måne|øges|fordobl|mindsk|halver|tungere|lettere|længere|kortere/i.test(s); },
+    facts:function(s){
+      var pend = /pendul/i.test(s), inc = "increas|doubl|larger|greater|longer|øges|fordobl|større|længere", dec = "decreas|halv|reduc|smaller|shorter|mindsk|halver|mindre|kortere";
+      /* "the mass on the spring is doubled", "the length is increased", "double the mass", "længden fordobles" */
+      var ch = function(word){
+        var pat = function(v, verb){ return new RegExp("(" + word + ")\\w*(\\s+(of|on|af|på)\\s+[\\w\\s-]{1,40}?)?(\\s+(is|are|was|were|gets|becomes|bliver))?\\s+(" + v + ")|\\b(" + verb + ")\\s+(the\\s+|its\\s+)?(" + word + ")", "i"); };
+        var u = pat(inc, "increas\\w*|doubl\\w*|øger|fordobler").test(s), d = pat(dec, "decreas\\w*|halv\\w*|reduc\\w*|mindsker|halverer").test(s); return u && !d ? 1 : d && !u ? -1 : 0; };
+      var L = pend ? (ch("length|længde|string|snor") || (/longer (string|pendulum|snor)|lengthen/i.test(s) ? 1 : /shorter (string|pendulum|snor)|shorten/i.test(s) ? -1 : 0)) : 0;
+      var M = ch("\\bmass\\b|\\bmasse\\b|\\bbob\\b|\\blod\\b") || (/heavier|tungere/i.test(s) ? 1 : /lighter|lettere/i.test(s) ? -1 : 0);
+      var A = ch("amplitude");
+      var K = pend ? 0 : (/stiffer|stivere/i.test(s) ? 1 : /softer|weaker spring|blødere/i.test(s) ? -1 : ch("spring constant|fjederkonstant|stiffness"));
+      var G = pend && /moon|månen|mars/i.test(s) ? -1 : 0;
+      if([L, M, A, K, G].filter(function(x){ return x; }).length !== 1) return null;
+      var T;  /* how the period goes: +1 longer, -1 shorter, 0 the same */
+      if(L) T = L; else if(G) T = 1; else if(K) T = -K; else if(M) T = pend ? 0 : M; else T = 0;
+      var f = {period:{trend:T ? rbTr(T > 0) : "const"}, freq:{trend:T ? rbTr(T < 0) : "const"}};
+      if(A){ f.speed_max = {trend:rbTr(A > 0)}; f.acc_max = {trend:rbTr(A > 0)}; f.mech = {trend:rbTr(A > 0)}; f.amp = {trend:rbTr(A > 0)}; }
+      return f; }},
+  {id:"orbit change", name:"a satellite moved to another circular orbit", test:function(s){ return /satellite|\bmoon\b|planet|spacecraft|space station|satellit|rumstation/i.test(s) && /orbit|\bbane|kredser/i.test(s) && /higher|larger (radius|orbit)|greater radius|farther|further (out|from)|moved out|raised|lower|smaller (radius|orbit)|closer to|højere|lavere|større radius|mindre radius/i.test(s); },
+    facts:function(s){ var up = /higher|larger (radius|orbit)|greater radius|farther|further (out|from)|moved out|raised|højere|større radius/i.test(s), dn = /\blower|smaller (radius|orbit)|closer to|lavere|mindre radius/i.test(s); if(up === dn) return null;
+      return {speed:{trend:rbTr(!up)}, period:{trend:rbTr(up)}, ke:{trend:rbTr(!up)}, pe:{trend:rbTr(up)}, mech:{trend:rbTr(up)}, gforce:{trend:rbTr(!up)}, acc:{trend:rbTr(!up)}, omega:{trend:rbTr(!up)}}; }},
+  {id:"new medium", name:"a wave passing into another medium", test:function(s){ return /light|\blys\b|laser|sound|\blyd\b|wave|bølge/i.test(s) && /\bfrom\b|\bfra\b|enters|passes into|går ind i/i.test(s); },
+    facts:function(s){
+      var light = /light|\blys\b|laser|electromagnetic|photon/i.test(s), sound = /sound|\blyd\b/i.test(s); if(light === sound) return null;
+      var V = light ? {vacuum:1, air:1, luft:1, water:0.75, vand:0.75, glass:0.67, glas:0.67, diamond:0.41, diamant:0.41, oil:0.68, olie:0.68, plastic:0.67, ice:0.76, is:0.76}
+                    : {air:343, luft:343, water:1480, vand:1480, steel:5000, stål:5000, iron:5000, jern:5000, metal:5000, glass:5000, glas:5000, wood:3500, træ:3500, helium:1000, concrete:3400, beton:3400};
+      var names = Object.keys(V).join("|"), from = new RegExp("\\b(from|fra) (the )?(" + names + ")\\b", "i").exec(s), to = new RegExp("\\b(into|enters|to|ind i|til) (the )?(" + names + ")\\b", "i").exec(s);
+      if(!from || !to) return null;
+      var a = V[from[3].toLowerCase()], b = V[to[3].toLowerCase()]; if(!a || !b || a === b) return null;
+      return {freq:{trend:"const"}, period:{trend:"const"}, speed:{trend:rbTr(b > a)}, wavelength:{trend:rbTr(b > a)}}; }}
+];
+var RB_SIT = [
+  {id:"spin set down", name:"a spinning body set down without forward speed", test:function(s){ return /(spin|rotat|roter)/i.test(s) && /(set|placed|put|lowered|dropped) (down|on)|not moving forward|no forward (speed|velocity|motion)|without moving forward|backspin|sættes ned|stillestående/i.test(s) && /rough|\bru\b|friction|gnidning|friktion|ground|floor|gulv|underlag/i.test(s); },
+    facts:function(){ return rbAdd(rbMotion("inc"), {omega:{trend:"dec", zero:false}, angacc:{zero:false, sign:-1}, fric:{kind:"kinetic", dir:["fwd"], zero:false, acts:true}, rolling:{holds:false}, mech:{trend:"dec"}}); }},
+  {id:"slide no spin", name:"sliding without spinning on a rough surface", test:function(s){ return /(without|no|not|uden)\s+(any\s+)?(rotation|rotating|spin(ning)?|at rotere|at dreje)/i.test(s) && /slid|glid|skid|rough|\bru\b|\bru(e|t)\b|skrid/i.test(s) && !/frictionless|smooth|glat|gnidningsfri/i.test(s); },
+    facts:function(s){ return rbAdd(rbMotion("dec"), {omega:{trend:"inc"}, angacc:{zero:false, sign:1}, fric:{kind:"kinetic", dir:["back", "opp"], zero:false, acts:true}, rolling:{holds:false}, mech:{trend:"dec"}, normal:/horizontal|level|vandret|lane|table|ice|floor|gulv|bord|is\b/i.test(s) ? {w:"eq"} : {}}); }},
+  {id:"roll up slope", name:"rolling without slipping up a slope", test:function(s){ return /\broll|\bruller/i.test(s) && /\bup (the |a |an )?(incline|slope|ramp|hill|inclined plane)|op ad/i.test(s); },
+    facts:function(){ return rbAdd(rbMotion("dec", ["back", "opp", "downslope"]), {omega:{trend:"dec"}, angacc:{zero:false}, fric:{kind:"static", dir:["upslope"], zero:false, acts:true}, rolling:{holds:true}, mech:{trend:"const"}, accg:{gsin:"lt"}, normal:{w:"lt"}}); }},
+  {id:"roll down slope", name:"rolling without slipping down a slope", test:function(s){ return /\broll|\bruller/i.test(s) && /incline|slope|ramp|hill|skråplan|bakke/i.test(s) && !/\bup (the|a|an) (slope|incline|ramp|hill)|op ad/i.test(s); },
+    facts:function(){ return rbAdd(rbMotion("inc", ["fwd", "downslope"]), {omega:{trend:"inc", zero:false}, angacc:{zero:false}, fric:{kind:"static", dir:["upslope", "back", "opp"], zero:false, acts:true}, rolling:{holds:true}, mech:{trend:"const"}, accg:{gsin:"lt"}, normal:{w:"lt"}}); }},
+  {id:"slide down smooth slope", name:"sliding down a frictionless slope", test:function(s){ return /slid|glid|released|slippes|moves down|glider/i.test(s) && /incline|slope|ramp|skråplan/i.test(s) && /frictionless|smooth|\bglat|gnidningsfri|no friction|uden friktion/i.test(s); },
+    facts:function(){ return rbAdd(rbMotion("inc", ["fwd", "downslope"]), {fric:{zero:true, kind:"none", acts:false}, mech:{trend:"const"}, accg:{gsin:"eq"}, normal:{w:"lt"}}); }},
+  {id:"slide up rough slope", name:"sliding up a rough slope", test:function(s){ return /\bup (the |a |an )?(rough )?(incline|slope|ramp|inclined plane|hill)|op ad/i.test(s) && /rough|\bru\b|friction|friktion|gnidning/i.test(s) && !/constant (speed|velocity)|konstant/i.test(s) && !/\broll/i.test(s); },
+    facts:function(){ return rbAdd(rbMotion("dec", ["back", "opp", "downslope"]), {fric:{kind:"kinetic", dir:["downslope", "back", "opp"], zero:false, acts:true}, mech:{trend:"dec"}, accg:{gsin:"gt"}, normal:{w:"lt"}}); }},
+  {id:"rest on slope", name:"at rest on a rough slope", test:function(s){ return /(at rest|stationary|does not (slide|move)|doesn.t (slide|move)|remains still|\brests\b|\bresting\b|without (sliding|moving)|ligger stille|i hvile|står stille|hviler)/i.test(s) && /incline|slope|ramp|skråplan|hill/i.test(s); },
+    facts:function(){ return {fric:{kind:"static", dir:["upslope"], zero:false, acts:true}, net:{zero:true}, acc:{zero:true}, speed:{zero:true}, vel:{zero:true}, normal:{w:"lt"}, mech:{trend:"const"}, ke:{zero:true}}; }},
+  {id:"roll level", name:"rolling without slipping on level ground at constant speed", test:function(s){ return /\broll|\bruller/i.test(s) && /level|horizontal|flat|vandret|floor|gulv/i.test(s) && /constant (speed|velocity)|without slipping|uden at glide|konstant fart/i.test(s) && !/slow|aftager|incline|slope/i.test(s); },
+    facts:function(){ return rbAdd(rbMotion("const"), {omega:{trend:"const", zero:false}, angacc:{zero:true}, fric:{zero:true, kind:"none", acts:false}, rolling:{holds:true}, mech:{trend:"const"}, normal:{w:"eq"}}); }},
+  {id:"spring equilibrium", name:"an oscillator passing its equilibrium position", test:function(s){ return /(spring|oscillat|harmonic|fjeder|sving)/i.test(s) && /equilibrium (position|point)|ligevægtsstilling|ligevægtspunkt/i.test(s) && !/pendul/i.test(s); },
+    facts:function(){ return {speed:{zero:false, ext:"max"}, vel:{zero:false}, ke:{ext:"max", zero:false}, pe:{ext:"min"}, acc:{zero:true}, net:{zero:true}, mech:{trend:"const"}}; }},
+  {id:"pendulum bottom", name:"a pendulum at the lowest point of its swing", test:function(s){ return /(pendul|swing|gynge)/i.test(s) && /lowest point|bottom of (the|its) (swing|path|arc)|laveste punkt|nederste punkt/i.test(s); },
+    facts:function(){ return {speed:{zero:false, ext:"max"}, vel:{zero:false}, ke:{ext:"max", zero:false}, pe:{ext:"min"}, acc:{zero:false, dir:["up", "centre"]}, net:{zero:false, dir:["up", "centre"]}, tension:{w:"gt"}, mech:{trend:"const"}}; }},
+  {id:"turning point", name:"an oscillator at a turning point", test:function(s){ return /(spring|pendul|oscillat|harmonic|swing|fjeder|sving)/i.test(s) && /turning point|extreme position|maximum displacement|amplitude position|vendepunkt|yderstilling|yderpunkt/i.test(s); },
+    facts:function(){ return {speed:{zero:true, ext:"min"}, vel:{zero:true}, ke:{zero:true, ext:"min"}, pe:{ext:"max"}, acc:{zero:false, ext:"max"}, net:{zero:false, ext:"max"}, mech:{trend:"const"}}; }},
+  {id:"top of throw", name:"a projectile at its highest point", test:function(s){ return /(thrown|launched|kicked|shot|fired|projectile|kastes|skydes|sparkes)/i.test(s) && /highest point|top of (the|its) (path|trajectory|flight)|maximum height|højeste punkt|toppunkt/i.test(s) && !/air resistance (is not|must not)|with air resistance|luftmodstand(en)? (skal|må)/i.test(s); },
+    facts:function(s){ var vert = /straight up|vertically|lodret op/i.test(s);
+      return {speed:{zero:vert, ext:"min"}, vel:{zero:vert}, vvert:{zero:true}, vhor:{trend:"const", zero:vert}, acc:{zero:false, dir:["down"], trend:"const"}, net:{zero:false, dir:["down"]}, ke:{ext:"min", zero:vert}, pe:{ext:"max"}, mech:{trend:"const"}}; }},
+  {id:"circle", name:"moving in a circle at constant speed", test:function(s){ return /(constant|uniform|steady|konstant|jævn)\s+(speed|fart)|uniform circular/i.test(s) && /circ|orbit|roundabout|loop|curve|bend|carousel|merry|cirkel|kreds|bane|rundkørsel|karrusel/i.test(s); },
+    facts:function(){ return {speed:{trend:"const", zero:false}, vel:{trend:"changes", zero:false}, acc:{zero:false, dir:["centre"]}, net:{zero:false, dir:["centre"]}, ke:{trend:"const"}, mom:{trend:"changes"}, omega:{trend:"const"}, mech:{trend:"const"}}; }},
+  {id:"skid", name:"skidding with locked wheels", test:function(s){ return /skid|locked|lock up|wheels lock|blokere|skrid/i.test(s); },
+    facts:function(){ return rbAdd(rbMotion("dec"), {fric:{kind:"kinetic", dir:["back", "opp"], zero:false, acts:true}, mech:{trend:"dec"}}); }},
+  {id:"lift", name:"a lift or a hanging load", test:function(s){ return /elevator|\blift\b|elevatoren|hangs? from|hænger i|crane|kran/i.test(s); },
+    facts:function(s){
+      var mUp = /(moves|moving|going|travels?|is) (up|upward)|\bupwards?\b|lifted|raised|hoisted|rising|ascend|on the way up|hejses|løftes|kører op/i.test(s), mDn = /(moves|moving|going|travels?|is) (down|downward)|\bdownwards?\b|lowered|descend|on the way down|sænkes|kører ned/i.test(s);
+      var fast = /speeds? up|accelerat|gains speed|faster|øger farten/i.test(s), slow = /slows|decelerat|brak|comes to a stop|stopping|sætter farten ned/i.test(s);
+      var up = (mUp && !mDn && fast) || (mDn && !mUp && slow) || /accelerat\w* (upward|up\b)/i.test(s), dn = (mDn && !mUp && fast) || (mUp && !mDn && slow) || /accelerat\w* (downward|down\b)/i.test(s);
+      if(/(constant|steady|uniform|konstant|jævn)\s+(speed|velocity|fart|hastighed)|at rest|hangs? (still|at rest)/i.test(s) && !up && !dn) return {tension:{w:"eq"}, normal:{w:"eq"}, acc:{zero:true}, net:{zero:true}};
+      if(up) return {tension:{w:"gt"}, normal:{w:"gt"}, acc:{zero:false, dir:["up"]}, net:{zero:false, dir:["up"]}};
+      if(dn) return {tension:{w:"lt"}, normal:{w:"lt"}, acc:{zero:false, dir:["down"]}, net:{zero:false, dir:["down"]}};
+      return null; }},
+  {id:"smooth level", name:"gliding on a frictionless level surface", test:function(s){ return /frictionless|smooth|\bglat|gnidningsfri|no friction|uden friktion/i.test(s) && /slid|glid|moves|skates|horizontal|level|ice|\bis\b|vandret/i.test(s) && !/incline|slope|ramp|skråplan|spring|fjeder|collid|kollid|string|snor|pull|push|force [A-Z]?\s*(acts|is applied)|kraft/i.test(s); },
+    facts:function(){ return rbAdd(rbMotion("const"), {fric:{zero:true, kind:"none", acts:false}, normal:{w:"eq"}, mech:{trend:"const"}}); }},
+  {id:"constant velocity", name:"moving in a straight line at constant velocity", test:function(s){ return /(constant|steady|uniform|konstant|jævn)\s+(velocity|speed|hastighed|fart)/i.test(s) && !/circ|orbit|curve|bend|loop|cirkel|kreds|bane|roll|ruller|incline|slope|skråplan/i.test(s); },
+    facts:function(s){ var f = rbMotion("const"); if(/rough|friction|\bru\b|friktion|gnidning/i.test(s) && /push|pull|drag|tow|skubbe|trække|slæbe/i.test(s)) f.fric = {kind:"kinetic", dir:["back", "opp"], zero:false, acts:true}; return f; }},
+  {id:"slide to a stop", name:"sliding over a rough surface until it stops", test:function(s){ return /slid|skid|glid|skrid/i.test(s) && /rough|friction|\bru\b|friktion|gnidning|comes? to (a )?(stop|rest)|stops|until it stops|slows|standstill|går i stå|standser/i.test(s) && !/frictionless|smooth|\bglat|gnidningsfri|incline|slope|ramp|skråplan|push|pull|drag|skubbe|trække/i.test(s); },
+    facts:function(s){ return rbAdd(rbMotion("dec"), {fric:{kind:"kinetic", dir:["back", "opp"], zero:false, acts:true}, mech:{trend:"dec"}, normal:/horizontal|level|floor|table|ice|vandret|gulv|bord/i.test(s) ? {w:"eq"} : {}}); }},
+  {id:"speeding up", name:"speeding up along a straight line", test:function(s){ return /accelerates?\b|speeds? up|starts? from rest|from rest|gains speed|accelererer|sætter i gang/i.test(s) && /straight|road|track|runway|level|horizontal|lige|vej|bane/i.test(s) && !/circ|orbit|curve|bend|fall|drop|slope|incline|ramp|spring|pendul|charge|electron|proton|field|felt|ladning|fjeder|skråplan|elevator|lift|crane/i.test(s); },
+    facts:function(){ return rbMotion("inc"); }},
+  {id:"free fall", name:"falling freely", test:function(s){ return /(dropped|falls? freely|free fall|released from rest|tabes|slippes|falder frit|frit fald)/i.test(s) && !/(slope|incline|ramp|spring|fjeder|string|snor|parachute|faldskærm|liquid|water|vand|oil|olie|magnet|coil|loop|spole|electr|proton|charge|\bion\b|field|felt|ladning)/i.test(s) && !/air resistance (is not negligible|cannot|must|acts)|with air resistance/i.test(s); },
+    facts:function(){ return rbAdd(rbMotion("inc", ["down", "fwd"]), {mech:{trend:"const"}}); }}
+];
+/* one statement: which quantity it is about, and what it claims.
+   "Both X and Y are zero" and "X is zero and Y is g downward" are read part by part. */
+function rbParts(text){
+  var t = text.replace(/\bboth\b|\bbåde\b/gi, " ");
+  var parts = t.split(/,?\s+\b(?:and|but|while|og|men|mens)\b\s+/i);
+  if(parts.length < 2) return null;
+  var withQ = parts.filter(function(p){ return RB_QTY.some(function(Q){ return Q[1].test(p); }); });
+  if(withQ.length < 2) return null;
+  var out = [], i;
+  for(i = parts.length - 1; i >= 0; i--){
+    var r = rbRead1(parts[i]);
+    /* "the velocity" alone takes the claim of the part after it */
+    if(!r && out.length && RB_QTY.some(function(Q){ return Q[1].test(parts[i]); })){ var q = null, qi = 1e9; RB_QTY.forEach(function(Q){ var m = Q[1].exec(parts[i]); if(m && m.index < qi){ q = Q[0]; qi = m.index; } }); r = {q:q, c:out[0].c, neg:out[0].neg}; }
+    if(!r) return [];
+    out.unshift(r);
+  }
+  return out;
+}
+function rbRead(text){
+  /* a statement that names a value or a formula ("W = 2 p1V1", "the heat 3/2 p1V1") is for the calculation, not for these rules */
+  var bare = text.replace(/v\s*=\s*[±+−-]?\s*r\s*·?\s*ω|=\s*0\b|=\s*mg\b/gi, " ");
+  if(/=/.test(bare) || /\d\s*\/\s*\d|\b[a-zA-Zα-ω][0-9₀-₉]\b|[a-zA-Z][0-9₀-₉][A-Z]/.test(bare)) return null;
+  var parts = rbParts(text);
+  if(parts) return parts.length ? {all:parts} : null;
+  return rbRead1(text);
+}
+var RB_NEG = /\b(no|not|never|ikke|ingen|intet)\b|n't\b/i;
+/* which one of several: inside a conductor, across the resistor, the first bulb, the maximum value */
+var RB_QUAL = [["_max", /\b(maximum|max\.?|peak|largest|greatest|maksimale?|største)\s+(?=(\w+\s+)?(speed|velocity|acceleration|force|kinetic|potential|displacement|current|fart|hastighed|kraft|strøm))/i, true],
+  ["_in", /\binside\b|\binterior\b|\bindeni\b|\binde i\b|\bi det indre\b/i],
+  ["_R", /(across|over|through|in) (the )?resistor|over modstanden|i modstanden|the resistor's/i],
+  ["_b", /\b(first|original|other|existing|old|each|second|that|this) (bulb|lamp|pære|lampe)|\bbulb [A-D]\b|\bpæren\b|\bthe bulb\b/i]];
+function rbRead1(text){
+  var r = rbRead2(text); if(!r) return null;
+  if(!r.qual){ for(var i = 1; i < RB_QUAL.length; i++) if(RB_QUAL[i][1].test(text)){ r.qual = RB_QUAL[i][0]; break; } }
+  return r;
+}
+function rbRead2(text){
+  var t = " " + text.replace(/\s+/g, " ").trim() + " ", qual = null;
+  if(RB_QUAL[0][1].test(t)){ qual = "_max"; t = t.replace(RB_QUAL[0][1], " "); }
+  /* work: "does no work", "work is done on the gas", "the gas does work" */
+  if(/\bwork\b|\barbejde/i.test(t)){
+    if(/\b(no|zero|not|any|ikke|intet|ingen)\b[^.]*\b(work|arbejde)|\bwork\b[^.]*\b(is )?zero|arbejde[^.]*\bnul\b/i.test(t)) return {q:"work", c:"zero", neg:false};
+    if(/work (is |was )?(done|performed) on|work done on|\bon the (gas|system)\b|på (gassen|systemet)/i.test(t)) return {q:"work", c:"on", neg:false};
+    if(/\b(does|do|did|performs?)\b[^.]*\bwork\b|work (is |was )?(done|performed) by|work done by|udfører[^.]*arbejde/i.test(t)) return {q:"work", c:"by", neg:false};
+  }
+  /* "a current is induced", "no emf is induced" */
+  if(/(current|emf|voltage|spænding|strøm)\s+(is|are|will be|gets)\s+induced|induces? an? (current|emf|voltage)|induceres/i.test(t)) return {q:"ind", c:"acts", neg:RB_NEG.test(t), qual:qual};
+  /* "it accelerates in the direction of the field" is about the acceleration */
+  if(/\baccelerat(es|ing|e)\b|\baccelererer\b/i.test(t) && !/acceleration/i.test(t)){
+    for(var k = 0; k < RB_CLAIM.length; k++) if(RB_DIRS[RB_CLAIM[k][0]] && RB_CLAIM[k][1].test(t)) return {q:"acc", c:RB_CLAIM[k][0], neg:/\b(not|ikke)\b|n't\b/i.test(t)};
+  }
+  if(/\b(moves?|travels?|goes|follows?|bevæger sig)\b[^.]*\b(in a circle|circular|cirkel)/i.test(t)) return {q:"path", c:"circle", neg:/\b(not|ikke)\b|n't\b/i.test(t)};
+  if(/\b(moves?|travels?|goes|continues|follows?|bevæger sig)\b[^.]*\b(straight line|straight path|ret linje|retlinet)/i.test(t)) return {q:"path", c:"line", neg:/\b(not|ikke)\b|n't\b/i.test(t)};
+  if(/\b(moves?|flows?|travels?|goes|bevæger sig|strømmer)\b[^.]*\b(faster|more quickly|hurtigere)\b/i.test(t) && !RB_QTY.some(function(Q){ return Q[1].test(t); })) return {q:"speed", c:"inc", neg:/\b(not|ikke)\b|n't\b/i.test(t)};
+  if(/\b(moves?|flows?|travels?|goes|bevæger sig|strømmer)\b[^.]*\b(slower|more slowly|langsommere)\b/i.test(t) && !RB_QTY.some(function(Q){ return Q[1].test(t); })) return {q:"speed", c:"dec", neg:/\b(not|ikke)\b|n't\b/i.test(t)};
+  if(/\b(becomes?|gets|glows?|shines?|lyser)\b[^.]*\b(dimmer|less bright|svagere)\b/i.test(t)) return {q:"power", c:"dec", neg:/\b(not|ikke)\b|n't\b/i.test(t), qual:"_b"};
+  if(/\b(becomes?|gets|glows?|shines?|lyser)\b[^.]*\b(brighter|kraftigere|stærkere)\b/i.test(t)) return {q:"power", c:"inc", neg:/\b(not|ikke)\b|n't\b/i.test(t), qual:"_b"};
+  var r = rbRead3(t); if(r && qual) r.qual = qual; return r;
+}
+function rbRead3(t){
+  /* "does not change" is one claim, not a negation */
+  t = t.replace(/\b(does not|doesn.t|do not|ikke)\s+(change|vary|ændre[sr]?)\b/gi, " stays the same ").replace(/\bis not (changing|varying)\b/gi, " stays the same ");
+  var q = null, qi = 1e9, qm = null;
+  RB_QTY.forEach(function(Q){ var m = Q[1].exec(t); if(m && m.index < qi){ q = Q[0]; qi = m.index; qm = m[0]; } });
+  if(!q){
+    if(/\b(decelerates?|slows? down|is slowing|loses speed|bremses|sætter farten ned)\b/i.test(t)) return {q:"speed", c:"dec", neg:/\b(not|ikke)\b|n't\b/i.test(t)};
+    if(/\b(speeds? up|gains speed|goes faster|sætter farten op|starts? (moving|to move|rolling|to roll)|begins? to (move|roll)|sets? off)\b/i.test(t)) return {q:"speed", c:"inc", neg:/\b(not|ikke)\b|n't\b/i.test(t)};
+    if(/\b(accelerates?|is accelerating|accelererer)\b/i.test(t)) return {q:"acc", c:"zero", neg:!/\b(not|ikke)\b|n't\b/i.test(t)};
+    if(/\b(is|remains|stays) at rest\b|\bstands still\b|\bstår stille\b/i.test(t)) return {q:"speed", c:"zero", neg:/\b(not|no longer|ikke)\b|n't\b/i.test(t)};
+    return null;
+  }
+  if(q === "fric" && /\bsliding friction|\bglidefriktion|\bglidningsfriktion/i.test(t)) return {q:q, c:"kinetic", neg:/\b(not|ikke)\b|n't\b/i.test(t)};
+  /* "v = rω" in the statement is the claim itself */
+  var rest = q === "rolling" && /v\s*=|rω/i.test(qm) ? t.replace(qm, " holds ") : t.replace(qm, " ");
+  var neg = /\b(not|no longer|never|ikke|aldrig)\b|n't\b/i.test(rest.replace(/\bnot only\b/gi, ""));
+  /* "there is no friction" / "no net force" says zero */
+  if(/\b(there is no|no)\s+(net\s+)?(\w+\s+)?(friction|force|acceleration|heat|current|emf|charge|field|flux)\b|ingen (friktion|gnidning|kraft|varme|strøm|ladning)/i.test(t)){ neg = false; return {q:q, c:"zero", neg:false}; }
+  /* the sign words before the quantity ("kinetic friction acts") count too */
+  for(var i = 0; i < RB_CLAIM.length; i++) if(RB_CLAIM[i][1].test(rest)) return {q:q, c:RB_CLAIM[i][0], neg:neg};
+  return null;
+}
+function rbJudge(r, F){
+  if(r.all){ var vs = r.all.map(function(p){ return rbJudge(p, F); }); return vs.indexOf(null) > -1 ? null : vs.every(function(v){ return v; }); }
+  var base = r.q === "force" ? "net" : r.q, key = base + (r.qual || ""), f = F[key];
+  /* "inside the tank" changes nothing unless the facts differ inside (a conductor) */
+  if(!f && r.qual === "_in") f = F[base];
+  if(r.q === "acc" && /^gsin/.test(r.c)) f = F.accg;
+  if(!f && r.q === "pe" && F.estored) f = F.estored;
+  if(!f) return null;
+  var c = r.c, v = null;
+  if(c === "inc" || c === "dec") v = f.trend ? f.trend === c : (f.zero === true ? false : null);
+  else if(c === "const") v = f.trend ? f.trend === "const" : (f.zero === true ? true : null);
+  else if(c === "changes") v = f.trend ? f.trend !== "const" : (f.zero === true ? false : null);
+  else if(c === "zero") v = f.zero !== undefined ? f.zero : (f.kind === "none" ? true : (f.trend === "inc" || f.trend === "dec" || f.dir ? null : null));
+  else if(c === "max" || c === "min") v = f.ext ? f.ext === c : null;
+  else if(RB_DIRS[c]) v = f.zero === true ? false : f.dir ? f.dir.indexOf(c) > -1 || (c === "back" && f.dir.indexOf("opp") > -1) || (c === "opp" && f.dir.indexOf("back") > -1) : null;
+  else if(c === "pos" || c === "neg") v = f.zero === true ? false : f.sign ? (f.sign > 0) === (c === "pos") : null;
+  else if(c === "static" || c === "kinetic") v = f.kind ? f.kind === c : null;
+  else if(/^w_/.test(c)) v = f.w ? f.w === c.slice(2) : null;
+  else if(/^gsin_/.test(c)) v = f.gsin ? f.gsin === c.slice(5) : null;
+  else if(c === "holds") v = f.holds !== undefined ? f.holds : null;
+  else if(c === "acts") v = f.acts !== undefined ? f.acts : (f.zero !== undefined ? !f.zero : null);
+  else if(c === "in" || c === "out") v = f.flow ? f.flow === c : null;
+  else if(c === "on" || c === "by") v = f.by ? f.by === c : null;
+  else if(/^d_/.test(c)) v = f.d ? f.d === c.slice(2) : null;
+  else if(c === "displaced") v = f.displaced !== undefined ? f.displaced : null;
+  else if(c === "surface" || c === "interior") v = f.where ? f.where === c : null;
+  else if(c === "circle" || c === "line") v = f.shape ? f.shape === c : null;
+  if(v === null || v === undefined) return null;
+  return r.neg ? !v : v;
+}
+var RB_SAY2 = {in:"flows in (is absorbed)", out:"flows out (is given off)", on:"is done on it", by:"is done by it", d_lt:"is less than the fluid's", d_gt:"is greater than the fluid's", d_eq:"equals the fluid's", displaced:"equals the weight of the displaced fluid", surface:"sits on the surface", interior:"is spread through the inside", circle:"is a circle", line:"is a straight line", alongE:"points along the field", againstE:"points against the field", perp:"is perpendicular", par:"is parallel"};
+var RB_SAY = {inc:"increases", dec:"decreases", const:"is constant", changes:"changes", zero:"is zero", max:"is at its maximum", min:"is at its minimum", pos:"is positive", neg:"is negative", fwd:"points forward", back:"points backward", opp:"points against the motion", upslope:"points up the slope", downslope:"points down the slope", centre:"points to the centre", down:"points down", up:"points up", static:"is static", kinetic:"is kinetic", w_eq:"equals the weight", w_lt:"is less than the weight", w_gt:"is greater than the weight", gsin_eq:"equals g sin θ", gsin_lt:"is less than g sin θ", gsin_gt:"is greater than g sin θ", holds:"holds", acts:"acts"};
+var RB_NAMES2 = {ind:"induced current/emf", flux:"magnetic flux", mforce:"magnetic force", gforce:"gravitational force", buoy:"buoyant force", flowrate:"volume flow rate", dU:"ΔU", U:"internal energy", entU:"total entropy", ent:"entropy", temp:"temperature", heat:"heat", work:"work", pressure:"pressure", volume:"volume", density:"density", estored:"stored energy", cap:"capacitance", Rtot:"total resistance", resistance:"resistance", efield:"electric field", voltage:"voltage", epot:"electric potential", current:"current", power:"power/brightness", charge:"charge", period:"period", freq:"frequency", wavelength:"wavelength", amp:"amplitude", path:"path", force:"force"};
+var RB_NAMES = {speed:"speed", vel:"velocity", vvert:"vertical velocity", vhor:"horizontal velocity", acc:"acceleration", net:"net force", fric:"friction", normal:"normal force", tension:"tension", omega:"angular speed", angacc:"angular acceleration", ke:"kinetic energy", pe:"potential energy", mech:"mechanical energy", mom:"momentum", rolling:"v = rω (rolling)"};
+function ruleBase(stem, opts){
+  var s = sxNorm ? sxNorm(stem) : stem, sit = null;
+  var all = RB_SIT2.concat(RB_SIT);
+  for(var i = 0; i < all.length; i++) if(all[i].test(s)){ var F = all[i].facts(s); if(F){ sit = all[i]; break; } }
+  if(!sit) return null;
+  var n = 0, grades = opts.map(function(o){
+    var r = rbRead(o.text || ""), v = r ? rbJudge(r, F) : null;
+    if(v === null) return {o:o, conf:null};
+    n++; return {o:o, conf:v ? 1 : 0, note:"read as: " + (r.all || [r]).map(function(p){ var say = RB_SAY[p.c] || RB_SAY2[p.c] || p.c, nm = (RB_NAMES[p.q] || RB_NAMES2[p.q] || p.q) + ({_max:" (maximum)", _in:" (inside)", _R:" (resistor)", _b:" (that bulb)"}[p.qual] || ""); return nm + " " + (p.neg ? "does not hold: " + say : say); }).join(" and ")};
+  });
+  if(n < 2 || n < opts.length * 0.5) return null;
+  return {grades:grades, how:"physics rules for " + sit.name + ": each statement is read as a quantity and a claim, and checked against what that situation implies", id:"rules:" + sit.id};
+}
+
 function solveFacts(stem, opts){
   var out = factWire(stem, opts) || factSameSeries(stem, opts) || factStatements(stem, opts) || factDevice(stem, opts) || factImpulse(stem, opts) || factGasPath(stem, opts) || (/entrop/i.test(stem + opts.map(function(o){ return o.text; }).join(" ")) ? null : factProcess(stem, opts));
-  if(out) return out;
-  for(var i = 0; i < FACTS.length; i++){
+  var old = out || null;
+  for(var i = 0; !old && i < FACTS.length; i++){
     var F = FACTS[i];
     var all = stem + "\n" + opts.map(function(o){ return o.text; }).join("\n");
     if(!F.when.test(all) || (F.also && !F.also.test(stem))) continue;
@@ -8430,9 +8814,15 @@ function solveFacts(stem, opts){
       for(var j = 0; j < F.rules.length; j++) if(F.rules[j][0].test(o.text.trim())){ n++; return {o:o, conf:F.rules[j][1] ? 1 : 0}; }
       return {o:o, conf:null};
     });
-    if(n >= 2) return {grades:grades, how:"physics rules for this situation"};
+    if(n >= 2){ old = {grades:grades, how:"physics rules for this situation"}; break; }
   }
-  return null;
+  /* the general rule base fills in what the worded rules leave open */
+  var rb = null; try { rb = ruleBase(stem, opts); } catch(err){ console.error(err); }
+  if(!rb) return old;
+  if(!old) return rb;
+  if(!old.grades || old.grades.length !== rb.grades.length) return old;
+  old.grades = old.grades.map(function(g, i){ return rb.grades[i].conf !== null ? rb.grades[i] : g; });
+  return old;
 }
 
 /* ---- 6. Does the question need its figure (or table, or the previous question)? ---- */

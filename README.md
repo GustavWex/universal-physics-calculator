@@ -37,6 +37,31 @@ double-click it.
   formula (the PDF loses the fraction bars, so `mg Bl` is read as mg/(Bl)) and checked by putting test
   numbers in for the symbols and solving the same situation with the tools. Natural-scale questions are
   checked by the units of each option.
+- **Physics rules that read new wording.** Statement questions with no numbers are also checked by a general
+  rule base in three parts. The text is matched to a situation, and that situation gives facts about standard
+  quantities. Each statement is read, in English or Danish, as one quantity and one claim (increases, is zero,
+  points up the slope, is static, equals the weight, flows in, is induced, …), including "not" and statements
+  joined by "and". It can also say which one is meant: inside a conductor, across the resistor, the first bulb,
+  the maximum speed. The answer shows how each statement was read. Where the facts do not say, or a statement
+  names a value or a formula (`W = 2 p1V1`), the statement is left to the calculation instead of guessed.
+  Situations:
+  - Mechanics: sliding without spinning, a spinning ball set down, rolling up or down a slope, sliding on a smooth
+    or rough slope, at rest on a slope, circular motion at constant speed, the top of a throw, free fall, an
+    oscillator at equilibrium or a turning point, a pendulum at its lowest point, a lift or crane, skidding,
+    sliding to a stop, speeding up, constant velocity.
+  - Gases and heat: isothermal, isobaric, isochoric (a sealed tank) and adiabatic processes, free expansion,
+    melting, boiling, freezing and condensing.
+  - Electricity: a charge set free in a uniform field, a conductor in equilibrium, a capacitor whose plates are
+    moved or filled with a dielectric (connected or isolated), RC charging and discharging, a bulb added in
+    series or parallel.
+  - Magnetism: a charge moving along or across a magnetic field, a magnet moved toward, away from or held in a
+    coil.
+  - Fluids, oscillations, orbits and waves: floating and sinking, flow into a narrower part, a pendulum or spring
+    with its length, mass, amplitude, spring constant or g changed, a satellite moved to a higher or lower orbit,
+    light or sound passing into another medium.
+
+  `node tests/rules.js` checks 91 such questions in new words. 40 of them were written blind, before the
+  rules were tuned to them.
 - **Worked situations and statement questions.** Two-step questions the single tools do not reach
   (ice melting in water, a ball thrown up and one dropped, the centre of mass of pushed blocks, energy
   shared after a split, a mass whirled on a fibre) are worked out directly. Statement questions are
