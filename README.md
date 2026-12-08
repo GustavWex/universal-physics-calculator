@@ -31,7 +31,8 @@ double-click it.
 - **Your questions are kept.** Every question you work on is saved in the browser (IndexedDB, on this
   computer only) with its text, added values, corrections and figure input (graph screenshot and clicks,
   described figure, drawing and its image). They are listed on the left (a **☰ Questions** button on narrow
-  screens) with the answer and its confidence; click one to go back to it, × twice to delete it.
+  screens) with the answer and its confidence; click one to go back to it, × twice to delete it, or **Clear all questions** (twice) under the list to
+  delete them all.
 - **Continued questions find the one before.** The question number is read from the heading line of the
   paste ("Question 2. [Continuation of previous question]", "Spørgsmål 2", "Opgave 2"; without one it is the
   next number after your last question, and it can be changed). A question that continues the previous one,

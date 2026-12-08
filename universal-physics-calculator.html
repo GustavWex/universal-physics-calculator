@@ -271,6 +271,7 @@
   .qitem:hover{border-left-color:var(--accent)}.qitem.cur{border-left-color:var(--accent);background:var(--accent-soft)}
   .qi1{display:flex;align-items:center;gap:6px}.qn{font-weight:700;color:var(--accent)}.qa{font-size:12px;color:var(--good);font-weight:600}.qa.none{color:var(--ink-faint);font-weight:400}
   .qdel{margin-left:auto;border:0;background:none;color:var(--ink-faint);cursor:pointer;font-size:15px;line-height:1;padding:0 2px}.qdel:hover,.qdel.sure{color:var(--amber)}.qdel.sure{font-size:12px;font-weight:600}
+  .qclear{display:block;width:100%;margin:12px 0 4px;font-size:12px;color:var(--ink-soft)}.qclear:hover,.qclear.sure{color:var(--amber);border-color:var(--amber)}.qclear.sure{font-weight:600}
   .qt{margin-top:3px;color:var(--ink);line-height:1.35}.qw{font-size:11px;color:var(--ink-faint);margin-top:2px}
   .qs-x{display:inline-block}
   @media (min-width:1240px){ #qSide{transform:none} body{padding-left:250px} #qSideBtn,.qs-x{display:none} body.qside-on #qSide{box-shadow:none} }
@@ -10898,7 +10899,14 @@ function qListDraw(){
       "<button type='button' class='qdel' data-qdel='" + x.id + "' title='delete this question'>×</button></div><div class='qt'>" + esc(x.title || "(no text)") + "</div><div class='qw'>" + qWhen(x.t) +
       (x.fig && ((x.fig.figdraw && x.fig.figdraw.items && x.fig.figdraw.items.length) || (x.fig.graph && x.fig.graph.img) || (x.fig.figdraw && x.fig.figdraw.bg)) ? " · figure" : "") + "</div></div>";
   }).join("") : "<div class='hint'>Upload an exam PDF on the Home page and its questions are listed here, or paste questions one at a time. They are kept with their values and figures, in this browser only. ⚠ marks a question that needs something (its figure, a table, the question before).</div>") +
-    (QDB.mem ? "<div class='hint warn'>This browser does not let the page store data: the list is lost when the page is closed.</div>" : "");
+    (QDB.mem ? "<div class='hint warn'>This browser does not let the page store data: the list is lost when the page is closed.</div>" : "") +
+    (L.length ? "<button type='button' class='tbtn qclear' data-qclear='1' title='delete every question in this list'>Clear all questions</button>" : "");
+}
+/* every question in the list deleted, after a second click */
+function qClearAll(){
+  var ids = Q_LIST.map(function(x){ return x.id; }); Q_LIST = []; CUR_Q = null;
+  ids.forEach(function(id){ QDB.del(id); });
+  qClear(); var o = document.getElementById("pdfOut"); if(o) o.innerHTML = ""; qListDraw(); showTab("home"); window.scrollTo(0, 0);
 }
 function qSide(on){ document.body.classList.toggle("qside-on", on === undefined ? !document.body.classList.contains("qside-on") : on); }
 function runQuestion(){
@@ -11335,6 +11343,7 @@ function refreshAll(){
         "<span class='mown'><input type='text' class='inp' id='minfOwn' value='" + esc(mf.fix) + "' spellcheck='false' autocomplete='off'><button type='button' class='tbtn' data-minfown='" + mn + "'>Use this</button></span>"; return; }
     var mk = t.closest("[data-minfok],[data-minfkeep],[data-minfown]"); if(mk){ var k2 = mk.hasAttribute("data-minfok") ? "ok" : mk.hasAttribute("data-minfkeep") ? "keep" : "own", n2 = +mk.getAttribute("data-minf" + k2), f2 = Q_MINF[n2]; if(!f2) return;
       if(k2 === "ok") mathFixApply(n2, f2.fix, Q_MINF); else if(k2 === "keep"){ MATH_KEEP[f2.raw.trim()] = 1; runQuestion(); } else { var ow = document.getElementById("minfOwn"); if(ow && ow.value.trim()) mathFixApply(n2, ow.value.trim(), Q_MINF); } return; }
+    var qc = t.closest("[data-qclear]"); if(qc){ if(qc.classList.contains("sure")) qClearAll(); else { qc.classList.add("sure"); qc.textContent = "Delete all " + Q_LIST.length + " questions? Click again"; setTimeout(function(){ if(qc.isConnected){ qc.classList.remove("sure"); qc.textContent = "Clear all questions"; } }, 4000); } return; }
     var ql = t.closest("[data-qload]"); if(ql){ qLoad(ql.getAttribute("data-qload")); return; }
     var qn = t.closest("[data-qnew]"); if(qn){ qNew(); qSide(false); return; }
     var qx = t.closest("[data-qnext]"); if(qx){ qNext(); return; }
