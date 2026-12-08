@@ -62,9 +62,11 @@ double-click it.
 
   `node tests/figreader.js` answers the 15 real exam questions with a graph (v–t, a–t, heating curve, p–V, T–S, B–t)
   from what the graph reader writes after the points are clicked and named: all 15 right. `node tests/figdescribe.js`
-  runs 27 questions through the "Describe the figure" pickers: 9 real exam questions and 18 new ones of the same
-  kinds (other directions, signs and letters); all 27 right. The 8 written last got 5 right and none wrong on
-  their first run. `node tests/rules.js` checks 91 such questions in new words. 40 of them were written blind, before the
+  runs 148 questions through the "Describe the figure" pickers: 9 real exam questions, 18 new ones of the same
+  kinds (other directions, signs and letters) and five sets of 22–25 written from outside the project with other
+  wording and option styles (`tests/figset3.js` … `figset7.js`); all 148 right. Before the rules were widened the
+  five outside sets got 5 of 121 right and none wrong; the rules were then widened using sets 3 and 4 only, and
+  sets 5–7 scored 68 of 71 with none wrong before they were looked at. `node tests/rules.js` checks 91 such questions in new words. 40 of them were written blind, before the
   rules were tuned to them.
 - **Worked situations and statement questions.** Two-step questions the single tools do not reach
   (ice melting in water, a ball thrown up and one dropped, the centre of mass of pushed blocks, energy

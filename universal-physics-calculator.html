@@ -645,14 +645,17 @@ function cleanPaste(raw){
   var numRow = function(l){ return /^\s*-?\d[\d.,eE+-]*(?:[ \t]*[\s,;][ \t]*-?\d[\d.,eE+-]*)+\s*$/.test(l); };
   var isData = function(l, next){ return numRow(l) || /np\.array|=\s*\[[^\]]*\d/.test(l) || /^\s*[A-Za-zα-ω][\w' ]{0,20}?(?:\s*\([^)]{1,10}\))?\s*[:=]?\s+(?:-?\d[\d.,eE-]*[ \t]+){2,}-?\d[\d.,eE-]*\s*$/.test(l) ||
     (next !== undefined && numRow(next) && /^\s*(?:[A-Za-zα-ωΔ][\w']{0,10}\s*(?:\([^)]{1,10}\)|\/\s*\S{1,6})?[ \t|]*){2,6}$/.test(l) && /\(|\/|\t|\s{2,}/.test(l)); };
+  /* options lettered past L (K) … N), P) … S)) count as option lines when every such line follows the one before */
+  var zc = []; lines.forEach(function(l){ var z = /^\s*\(?([A-Z])[).:]\s+\S/.exec(l); if(z) zc.push(z[1].charCodeAt(0)); });
+  var optRx = zc.length >= 2 && zc.some(function(x){ return x > 76; }) && zc.every(function(x, j){ return !j || x === zc[j - 1] + 1; }) ? /^\(?[A-Z][).:]\s+/ : /^\(?[A-L][).:]\s+/;
   lines.forEach(function(l, li){
     var data = isData(l, lines[li + 1]);
     l = data ? l.replace(/^\s+|\s+$/g, "") : l.replace(/[ \t]+/g, " ").replace(/^ | $/g, "");
     if(!l){ return; }
-    var isOpt = /^\(?[A-L][).:]\s+/.test(l);
+    var isOpt = optRx.test(l);
     if(data || lastData){ out.push(l); lastData = data; return; }
-    if(out.length && !isOpt && !/[.?!:]$/.test(out[out.length - 1]) && !/^\(?[A-L][).:]\s+/.test(out[out.length - 1])) out[out.length - 1] += " " + l;
-    else if(out.length && !isOpt && /^\(?[A-L][).:]\s+/.test(out[out.length - 1]) && l.length < 25 && !/[.?!]$/.test(out[out.length - 1])) out[out.length - 1] += " " + l;
+    if(out.length && !isOpt && !/[.?!:]$/.test(out[out.length - 1]) && !optRx.test(out[out.length - 1])) out[out.length - 1] += " " + l;
+    else if(out.length && !isOpt && optRx.test(out[out.length - 1]) && l.length < 25 && !/[.?!]$/.test(out[out.length - 1])) out[out.length - 1] += " " + l;
     else out.push(l);
   });
   return out.join("\n").replace(/\s+([,.;?])(?=\s|$)/g, "$1");
@@ -4493,9 +4496,13 @@ var OPT_RX = /(^|\s)\(?([A-L])[).:]\s+/g;
 function splitOptions(text){
   var lines = String(text).split(/\n/), stem = [], opts = [], seen = {};
   var lineMode = lines.filter(function(l){ return /^\s*\(?[A-L][).:]\s+\S/.test(l); }).length >= 2;
+  /* options lettered further down the alphabet (K) … N), P) … S)) when every such line follows the one before */
+  var zc = []; lines.forEach(function(l){ var z = /^\s*\(?([A-Z])[).:]\s+\S/.exec(l); if(z) zc.push(z[1].charCodeAt(0)); });
+  var wide = zc.length >= 2 && zc.some(function(x){ return x > 76; }) && zc.every(function(x, j){ return !j || x === zc[j - 1] + 1; });
+  if(wide) lineMode = true;
   if(lineMode){
     lines.forEach(function(l){
-      var m = /^\s*\(?([A-L])[).:]\s+(.*)$/.exec(l);
+      var m = (wide ? /^\s*\(?([A-Z])[).:]\s+(.*)$/ : /^\s*\(?([A-L])[).:]\s+(.*)$/).exec(l);
       if(m){ if(!seen[m[1]]){ seen[m[1]] = 1; opts.push({label:m[1], text:m[2].trim()}); } else { var o = opts.filter(function(x){ return x.label === m[1]; })[0]; if(o && o.text.length < m[2].trim().length && !/\d/.test(o.text)) o.text = m[2].trim(); } }
       else stem.push(l);
     });
@@ -5764,135 +5771,242 @@ function dataHTML(D){
 }
 /* option graphs typed as levels: "A is 1 until t = 2, then -1; B is 2, then 1" → {A:[1,-1], B:[2,1]} */
 function figPiecewise(s){
-  var G = {}, m, rx = /(?:^|[;:.]\s*|\s)([A-H])\s+(?:is|:)\s+((?:constant\s+(?:at\s+)?)?[−-]?\d+(?:\.\d+)?(?:\s+until\s+t\s*=\s*\d+(?:\.\d+)?)?(?:\s*,?\s*(?:and\s+)?then\s+(?:constant\s+(?:at\s+)?)?[−-]?\d+(?:\.\d+)?(?:\s+until\s+t\s*=\s*\d+(?:\.\d+)?)?)+)/g;
+  var G = {}, m, rx = /(?:^|[;:.]\s*|\s)([A-Z])\s+(?:is|:)\s+((?:constant\s+(?:at\s+)?)?[−-]?\d+(?:\.\d+)?(?:\s+until\s+t\s*=\s*\d+(?:\.\d+)?)?(?:\s*,?\s*(?:and\s+)?then\s+(?:constant\s+(?:at\s+)?)?[−-]?\d+(?:\.\d+)?(?:\s+until\s+t\s*=\s*\d+(?:\.\d+)?)?)+)/g;
   while((m = rx.exec(s))){ var v = m[2].replace(/until\s+t\s*=\s*\d+(?:\.\d+)?/g, "").replace(/[−]/g, "-").match(/-?\d+(?:\.\d+)?/g); if(v && v.length > 1) G[m[1]] = v.map(Number); }
   return G;
 }
+/* which figure letter an option points at: "A", "Graph A", "Arrow A represents a force on …", "Pair K",
+   "The pair labelled A.", "Diagram pair C.", "Focus D", "A: …" */
+function figRef(t){
+  t = String(t).trim().replace(/[.;]\s*$/, "");
+  var m = /^(?:the\s+)?(?:(?:arrow|graph|figure|figur|pair|diagram(?:\s+pair)?|curve|focus|point|panel|vector)\s+)?(?:labell?ed\s+)?([A-Za-z])(?:\s+(?:represents|shows|is)\b.*)?$/i.exec(t);
+  if(m && /^[A-Z]$/.test(m[1])) return m[1];
+  if((m = /^([A-Z])\s*:/.exec(t))) return m[1];
+  return null;
+}
+/* an option that lists figure letters: "A, B, C and D only", "K and L" */
+function figSet(t){
+  t = String(t).trim().replace(/[.;]\s*$/, "").replace(/\s+only$/i, "");
+  return /^[A-Z](?:\s*(?:,\s*and|,|and)\s*[A-Z])+$/.test(t) ? t.match(/[A-Z]/g) : null;
+}
+/* "uphill" → "up", "rightward" → "right" */
+function figDir(w){ w = String(w || "").toLowerCase().replace(/wards?$/, ""); return w === "uphill" ? "up" : w === "downhill" ? "down" : w; }
 var RECIPES = [
   /* ---- figures described in words (the "Describe the figure" panel writes these sentences) ---- */
+  /* which arrows are forces on a body on an incline or a level floor: gravity, the normal force,
+     a rope or applied pull, and kinetic friction against the motion on a rough surface */
+  {id:"arrowForces", test:/arrow/i, run:function(c){
+    var s = sxNorm(c.stem).replace(/\s+/g, " "), ask = c.ask || s;
+    if(!/\bforces?\b/i.test(ask) && !/force diagram|free[- ]body/i.test(s)) return null;
+    var L = {}, A = {}, k, ar = /\bArrows?:\s*([^.]*(?:\.(?!\s)[^.]*)*)\./.exec(s);
+    if(ar) ar[1].split(/,\s*/).forEach(function(x){ var q = /^\s*(?:and\s+)?([A-Z])\s+(.+)$/.exec(x); if(q && !L[q[1]]) L[q[1]] = q[2]; });
+    if(Object.keys(L).length < 3) L = figLetters(s); if(Object.keys(L).length < 3) return null;
+    for(k in L) A[k] = L[k].toLowerCase().replace(/\b(straight|horizontal(ly)?|vertical(ly)?|pointing)\s+/g, "").replace(/\s+/g, " ").trim();
+    var inc = /\b(incline|inclined|ramp|slope|hill)\b/i.test(s), lvl = !inc && /\b(floor|table|track|ground|level|horizontal surface)\b/i.test(s);
+    if(!inc && !lvl) return null;
+    var smooth = /\b(smooth|frictionless|no friction)\b/i.test(s), rough = !smooth && /\b(rough|friction)/i.test(s);
+    var mv = null, mm;
+    if(inc){ if((mm = /\b(?:moves?|moving|slides?|sliding|travels?|travell?ing|goes|going|glides?|gliding)\s+(?:back\s+)?(up|down|uphill|downhill)\b/i.exec(s))) mv = figDir(mm[1]); }
+    else if((mm = /\b(?:moves?|moving|slides?|sliding|travels?|travell?ing|goes|going|glides?|gliding)\s+(?:to the\s+|towards? the\s+)?(left|right)(?:wards?)?\b/i.exec(s))) mv = mm[1].toLowerCase();
+    if(rough && !mv) return null;
+    /* the pull: from the clauses that name a rope, cable or push */
+    var pull = null, cl = s.split(/[.;]|\bwhile\b|\bwhen\b|,\s*and\b/i).filter(function(x){ return /\b(rope|cable|string|cord|pull\w*|push\w*|drag\w*|applied force|constant force|force F)\b/i.test(x) && !/arrow/i.test(x); }).join(" ; ");
+    if(cl){
+      if((mm = /diagonally\s+(up|down)\w*\s+(?:and\s+)?(?:to the\s+)?(left|right)/i.exec(cl))) pull = mm[1].toLowerCase() + "-" + mm[2].toLowerCase();
+      else if(inc && !/horizontal/i.test(cl)){
+        if(/\b(uphill|up the (incline|ramp|slope|plane|hill)|toward(s)? the top|up along|pulled up|pushed up|pulls? (it |\w+ )?up)\b/i.test(cl)) pull = "up along the incline";
+        else if(/\b(downhill|down the (incline|ramp|slope|plane|hill)|toward(s)? the bottom|down along|pushed down|pulled down)\b/i.test(cl)) pull = "down along the incline";
+        else if(/parallel/i.test(cl)) pull = (mv || "up") + " along the incline"; }
+      else if((mm = /\b(?:pull\w*|push\w*|drag\w*)\s+(?:(?:it|the \w+)\s+)?(?:horizontally\s+)?(?:to the\s+|towards? the\s+)?(left|right)(?:wards?)?\b/i.exec(cl))) pull = mm[1].toLowerCase(); }
+    var F = [{n:"gravity", d:["down"]}];
+    var nrm = inc ? ["perpendicular to the incline (away from it)"] : ["up"];
+    if(inc && (mm = /\b(?:rises?|slopes? up|goes up)\s+(?:toward(?:s)?|to)\s+the\s+(right|left)/i.exec(s))) nrm.push(mm[1].toLowerCase() === "right" ? "up-left" : "up-right");
+    F.push({n:"the normal force", d:nrm});
+    if(pull) F.push({n:"the pull", d:[pull]});
+    if(rough) F.push({n:"kinetic friction (against the motion)", d:[inc ? (mv === "up" ? "down" : "up") + " along the incline" : {left:"right", right:"left"}[mv]]});
+    var hit = Object.keys(A).filter(function(x){ return F.some(function(f){ return f.d.indexOf(A[x]) > -1; }); }).sort();
+    if(!F.slice(0, 2).every(function(f){ return Object.keys(A).some(function(x){ return f.d.indexOf(A[x]) > -1; }); })) return null;
+    var n = 0, gr = c.opts.map(function(o){ var set = figSet(o.text), r = set ? null : figRef(o.text);
+      if(set){ n++; return {o:o, conf:set.slice().sort().join() === hit.join() ? 0.9 : 0}; }
+      if(r && A[r]){ n++; return {o:o, conf:hit.indexOf(r) > -1 ? 0.9 : 0}; }
+      return {o:o, conf:null}; });
+    if(n < 3) return null;
+    return {grades:gr, how:"Forces on it: " + F.map(function(f){ return f.n + " (" + f.d[0] + ")"; }).join(", ") + (smooth ? "; no friction on a smooth surface" : "") + ". Arrows " + hit.join(", ") + "."};
+  }},
   /* a block on a rough surface that first moves against a constant pull and then turns back with it:
      friction flips, the acceleration keeps the pull's sign and is larger while it moves against the pull */
   {id:"frictionTurn", test:/rough|friction|friktion|ru\b/i, run:function(c){
     var s = sxNorm(c.stem).replace(/\s+/g, " ");
-    /* the two directions of motion, in order: "initially moves to the right, … begins to move to the left", "slides to the left; it stops and then slides to the right" */
-    var D = [], dm, drx = /\b(?:moves?|moving|slides?|sliding|goes|glides?|travels?)\s+(?:back\s+)?(?:to the\s+|towards?\s+(?:the\s+)?)?(right|left|up|down)\b/gi;
-    while((dm = drx.exec(s))) D.push(dm[1].toLowerCase());
-    var mv = D.length >= 2 && D[0] !== D[D.length - 1] && /\b(stops|turns|begins to|starts to|then|after (?:some|a) (?:time|while))\b/i.test(s) ? [0, D[0], D[D.length - 1]] : null;
-    var pos = /positive(?:\s+direction)?\s+(?:is\s+)?(?:to the\s+|towards?\s+(?:the\s+)?|in the\s+|along\s+)?(right|left|up|down)/i.exec(s);
-    if(!mv || !pos || mv[1].toLowerCase() === mv[2].toLowerCase()) return null;
-    var G = figPiecewise(s); if(Object.keys(G).length < 3) return null;
-    var sgn = mv[2].toLowerCase() === pos[1].toLowerCase() ? 1 : -1;
-    var gr = c.opts.map(function(o){ var k = o.text.trim().replace(/^(graph|figure|figur)\s+/i, ""), v = G[k]; if(!v || v.length < 2) return {o:o, conf:null};
+    /* the two directions of motion, in order: "initially moves to the right, … begins to move to the left", "slides uphill … slides back downhill" */
+    var D = [], dm, drx = /\b(?:moves?|moving|slides?|sliding|goes|glides?|travels?|velocity|speed)\s+(?:back\s+)?(?:to the\s+|towards?\s+(?:the\s+)?)?(right|left|up|down|uphill|downhill)(?:wards?)?\b/gi;
+    while((dm = drx.exec(s))) D.push(figDir(dm[1]));
+    var mv = D.length >= 2 && D[0] !== D[D.length - 1] && /\b(stops|stops?\s+\w+|comes? (?:momentarily )?to rest|slows to rest|momentarily|reverses|turns|begins to|starts to|then|after (?:some|a) (?:time|while))\b/i.test(s) ? [0, D[0], D[D.length - 1]] : null;
+    var pos = /positive(?:\s+(?:direction|axis))?\s+(?:is\s+|points?\s+|to point\s+)?(?:to the\s+|towards?\s+(?:the\s+)?|in the\s+|along\s+)?(right|left|up|down|uphill|downhill)/i.exec(s)
+      || /(?:take|taking|choose|choosing|with)\s+(?:the\s+)?(?:[\w']+\s+)?(right|left|up|down|uphill|downhill)(?:wards?)?\s+(?:\w+\s+)?(?:as|to be)\s+(?:the\s+)?positive/i.exec(s);
+    if(!mv || !pos || mv[1] === mv[2]) return null;
+    var G = figPiecewise(s), n = 0;
+    var vals = function(o){ var r = figRef(o.text); if(r && G[r]) return G[r];
+      var v = mathToAscii(o.text).replace(/[−–]/g, "-").replace(/m\s*\/\s*s\s*(?:\^?\s*2|²)?/g, " ").match(/[+-]?\d+(?:\.\d+)?/g);
+      return v && v.length === 2 ? v.map(Number) : null; };
+    var sgn = mv[2] === figDir(pos[1]) ? 1 : -1;
+    var gr = c.opts.map(function(o){ var v = vals(o); if(!v || v.length < 2) return {o:o, conf:null}; n++;
       var ok = v[0] * sgn > 0 && v[1] * sgn > 0 && Math.abs(v[0]) > Math.abs(v[1]) + 1e-9; return {o:o, conf:ok ? 0.9 : 0}; });
-    if(gr.filter(function(g){ return g.conf > 0.5; }).length !== 1) return null;
+    if(n < 3 || gr.filter(function(g){ return g.conf > 0.5; }).length !== 1) return null;
     return {grades:gr, how:"The constant pull points " + mv[2] + " (the way it ends up moving). While it moves " + mv[1] + ", friction points " + mv[2] + " too: a = (pull + friction)/m. After it turns, friction points " + mv[1] + ": a = (pull − friction)/m. So a keeps the same sign (" + (sgn > 0 ? "positive" : "negative") + ") and is smaller in size after the turn."};
   }},
   /* a spring held at both ends: each end feels k times the total change in length */
   {id:"springEnds", test:/spring|fjeder/i, run:function(c){
-    var s = sxNorm(c.stem).replace(/\s+/g, " ").replace(/[∆]/g, "Δ").replace(/Δ\s*x\s*_?\s*([AB])/g, "Δx$1");
-    var tot = null, m = /(stretched|compressed|longer|shorter)\s+by\s+(Δx[AB])\s*(?:([+−-])\s*(Δx[AB]))?/i.exec(s);
+    var nx = function(t){ return sxNorm(t).replace(/abs\(([^()]*)\)/g, "|$1|").replace(/[∆]/g, "Δ").replace(/Δ\s*x\s*_?\s*\{?\s*([AB])\s*\}?/g, "Δx$1").replace(/[−–]/g, "-"); };
+    var s = nx(c.stem).replace(/\s+/g, " ");
+    var tot = null, m = /(stretched|compressed|longer|shorter)\s+by\s+(Δx[AB])\s*(?:([+-])\s*(Δx[AB]))?/i.exec(s);
     if(m) tot = m[4] ? m[2] + (m[3] === "+" ? "+" : "-") + m[4] : m[2];
     if(!tot){ var mvRx = function(w){ return new RegExp("\\b" + w + "\\s*(?:\\((?:on the|at the)\\s+(left|right)(?: end)?\\)\\s*)?moves\\s+(?:a distance\\s+\\S+\\s+)?(?:to the\\s+|towards? the\\s+)?(left|right)", "i"); };
       var a = mvRx("A").exec(s), b = mvRx("B").exec(s); if(!a || !b) return null;
       var aL = a[1] ? a[1].toLowerCase() === "left" : b[1] ? b[1].toLowerCase() === "right" : true;
       var ga = (a[2].toLowerCase() === "left") === aL, gb = (b[2].toLowerCase() === "right") === aL;
-      tot = ga && gb ? "ΔxA+ΔxB" : ga ? "ΔxA-ΔxB" : gb ? "ΔxB-ΔxA" : null; if(!tot) return null; }
-    var key = function(t){ return t.replace(/\s+/g, "").replace(/[−–]/g, "-").replace(/^k\(?|\)$/g, ""); }, want = key(tot), alt = want.split("+").reverse().join("+");
-    var n = 0, gr = c.opts.map(function(o){ var t = sxNorm(o.text).replace(/[∆]/g, "Δ").replace(/Δ\s*x\s*_?\s*([AB])/g, "Δx$1"), mm = /magnitude\s+(?:of\s+)?(k\s*\(?[^.]*?\)?)\s*\.?$/i.exec(t.trim()); if(!mm) return {o:o, conf:null};
-      n++; var e = key(mm[1]); return {o:o, conf:e === want || e === alt ? 0.9 : 0}; });
+      /* both ends outward: stretched by the sum; both inward: compressed by the sum; same way: the difference */
+      tot = ga === gb ? "ΔxA+ΔxB" : ga ? "ΔxA-ΔxB" : "ΔxB-ΔxA"; }
+    /* a difference is written larger minus smaller when the text says which end moved further */
+    if(/-/.test(tot)){ var big = /Δx([AB])\s*(?:>|is greater than|is larger than|greater than)\s*Δx[AB]/i.exec(s) || /Δx([AB])\s+(?:is\s+)?(?:greater|larger)\b/i.exec(s);
+      var far = /\b(?:the\s+)?(left|right) end moves (?:a )?(?:farther|further|greater distance|more)/i.exec(s);
+      var bg = big ? big[1] : far ? (far[1].toLowerCase() === "left" ? "A" : "B") : null; if(bg) tot = bg === "A" ? "ΔxA-ΔxB" : "ΔxB-ΔxA"; }
+    var key = function(t){ return t.replace(/\s+/g, "").replace(/^k[·*]?\(?|\)$/g, ""); }, want = key(tot), alt = want.split("+").reverse().join("+"), flip = want.split("-").reverse().join("-");
+    var n = 0, gr = c.opts.map(function(o){ var t = nx(o.text).trim().replace(/\.$/, ""), mm = /magnitude\s+(?:of\s+)?(k\s*\(?[^.]*?\)?)\s*$/i.exec(t) || /^(k\s*[·*]?\s*[(|]?\s*Δx[AB](?:\s*[-+]\s*Δx[AB])?\s*[)|]?)$/.exec(t); if(!mm) return {o:o, conf:null};
+      n++; var e = mm[1].replace(/\s+/g, ""), ab = /\|/.test(e); e = key(e.replace(/\|/g, ""));
+      return {o:o, conf:e === want || e === alt || ab && /-/.test(want) && e === flip ? 0.9 : 0}; });
     if(n < 3 || !gr.some(function(g){ return g.conf > 0.5; })) return null;
     return {grades:gr, how:"The spring's length changes by " + tot.replace("+", " + ").replace(/-/, " − ") + ". A massless spring pulls equally hard on both ends, so A and B both feel k(" + tot.replace("+", " + ").replace(/-/, " − ") + ")."};
   }},
   /* an elliptical orbit: the central body sits at the focus on the side where the orbiting body is fastest */
   {id:"orbitFocus", test:/orbit|bane|ellip/i, run:function(c){
     var s = sxNorm(c.stem).replace(/\s+/g, " ");
-    var ask = c.ask || s; if(!/\b(earth|sun|star|planet|jorden|solen|stjernen|planeten)\b/i.test(ask) || !/\b(where|located|which|hvor|hvilk)/i.test(ask)) return null;
+    var ask = c.ask || s; if(!/\b(earth|sun|star|planet|central body|body|jorden|solen|stjernen|planeten)\b/i.test(ask) || !/\b(where|located|which|situated|contains|hvor|hvilk)/i.test(ask)) return null;
     var f = /(?:arrows? are longest|fastest|largest speed|moves? fastest|largest velocity)[^.]*?\b(?:near|at|by|around)\s+(?:point\s+)?([A-Z])\b/i.exec(s), pick = f ? f[1] : null;
     if(!pick){ var side = /(?:arrows? are longest|fastest|largest speed)[^.]*?\b(right|left|top|bottom)\b/i.exec(s), ax = /\b([A-Z]),\s*([A-Z])\s+and\s+([A-Z])\s+lie on the long axis/i.exec(s);
       if(!side || !ax) return null; pick = /right|bottom/i.test(side[1]) ? ax[3] : ax[1]; }
-    var gr = c.opts.map(function(o){ var t = o.text.trim(); if(/know/i.test(t)) return {o:o, conf:null}; return {o:o, conf:t === pick ? 0.9 : 0}; });
+    var gr = c.opts.map(function(o){ var t = o.text.trim().replace(/\.$/, ""), r = figRef(t), mm;
+      if(/know/i.test(t)) return {o:o, conf:null};
+      if(r) return {o:o, conf:r === pick ? 0.9 : 0};
+      if(/\bcent(re|er)\b|both foci|minor axis|on the (orbit|orbital path|ellipse)|^at point [A-Z]\b/i.test(t)) return {o:o, conf:0};
+      if((mm = /focus\b.*?\b(?:point\s+)?([A-Z])$/i.exec(t)) && mm[1] === pick) return {o:o, conf:/opposite|far|other/i.test(t) ? 0 : /same side|near|close|next to|by/i.test(t) ? 0.9 : null};
+      return {o:o, conf:null}; });
     if(!gr.some(function(g){ return g.conf > 0.5; })) return null;
-    return {grades:gr, how:"Kepler's 2nd law: the orbiting body is fastest closest to the central body, which sits at a focus of the ellipse (not the centre). The fastest point is near " + pick + ", so the focus there, " + pick + ", holds it."};
+    return {grades:gr, how:"Kepler's 2nd law: the orbiting body is fastest closest to the central body, which sits at a focus of the ellipse (not the centre). The fastest point is near " + pick + ", so the central body is at the focus by " + pick + "."};
   }},
   /* field lines: direction from how a released charge moves, |E| from how dense the lines are, V falls along the field */
-  {id:"fieldLines", test:/field lines|feltlinjer/i, run:function(c){
-    var s = sxNorm(c.stem).replace(/\s+/g, " "), dir = null, m;
-    if((m = /(particle|charge|proton|electron|ion)\b[^.]*?\bmoves?\s+(?:to the\s+|towards?\s+(?:the\s+)?)?(right|left|up|down)\b/i.exec(s))){
-      var neg = /electron/i.test(m[1]) || /negative(?:ly)?(?:\s+charged)?\s+(?:particle|charge|ion)/i.test(s) && !/positive(?:ly)?(?:\s+charged)?\s+(?:particle|charge|ion)/i.test(s);
-      var opp = {right:"left", left:"right", up:"down", down:"up"}; dir = neg ? opp[m[2].toLowerCase()] : m[2].toLowerCase(); }
+  {id:"fieldLines", test:/field lines|field-line|feltlinjer|lines are (?:denser|sparser|equally)|electric field|electrostatic/i, run:function(c){
+    var s = sxNorm(c.stem).replace(/\s+/g, " "), dir = null, neg = false, m;
+    var opp = {right:"left", left:"right", up:"down", down:"up"};
+    var sent = s.split(/(?<=\.)\s+/).filter(function(x){ return /\b(particle|charge|proton|electron|ion)\b[^.]*?\b(?:moves?|accelerates?|is pushed|starts? to move|begins? to move)\s+(?:to the\s+|towards?\s+(?:the\s+)?)?(right|left|up|down)\b/i.test(x); })[0];
+    if(sent){ m = /\b(?:moves?|accelerates?|is pushed|starts? to move|begins? to move)\s+(?:to the\s+|towards?\s+(?:the\s+)?)?(right|left|up|down)\b/i.exec(sent);
+      neg = /electron|negative/i.test(sent); dir = neg ? opp[m[1].toLowerCase()] : m[1].toLowerCase(); }
     if(!dir && (m = /(?:the )?(?:field )?lines (?:all )?point\s+(?:to the\s+)?(right|left|up|down)/i.exec(s.replace(/either[^.]*\./i, "")))) dir = m[1].toLowerCase();
     var E = {}, P = {}, eq = function(a, b, v){ E[a + b] = v; E[b + a] = -v; };
     var rx = /lines are (?:denser|closer together|more dense) at ([A-Z]) than at ([A-Z])/gi; while((m = rx.exec(s))) eq(m[1], m[2], 1);
     rx = /lines are (?:sparser|further apart|less dense) at ([A-Z]) than at ([A-Z])/gi; while((m = rx.exec(s))) eq(m[1], m[2], -1);
     rx = /([A-Z]) and ([A-Z]) (?:are|lie) (?:between the same (?:two )?(?:field )?lines|where the lines are equally dense|in a region where the lines are equally dense)/gi; while((m = rx.exec(s))) eq(m[1], m[2], 0);
     rx = /lines are equally dense at ([A-Z]) and ([A-Z])/gi; while((m = rx.exec(s))) eq(m[1], m[2], 0);
-    rx = /([A-Z]) is (?:to the )?(right|left|above|below|up|down)(?: of)? ([A-Z])/gi; while((m = rx.exec(s))){ var w = m[2].toLowerCase().replace("above", "up").replace("below", "down"); P[m[1] + m[3]] = w; P[m[3] + m[1]] = {right:"left", left:"right", up:"down", down:"up"}[w]; }
+    rx = /([A-Z]) is (?:to the )?(right|left|above|below|up|down)(?: of)? ([A-Z])/gi; while((m = rx.exec(s))){ var w = m[2].toLowerCase().replace("above", "up").replace("below", "down"); P[m[1] + m[3]] = w; P[m[3] + m[1]] = opp[w]; }
     rx = /([A-Z]) and ([A-Z]) are (?:at the same (?:horizontal )?position|on the same (?:vertical )?line|straight above each other)/gi; while((m = rx.exec(s))){ P[m[1] + m[2]] = "same"; P[m[2] + m[1]] = "same"; }
     if(!dir && !Object.keys(E).length) return null;
-    var n = 0, why = [], gr = c.opts.map(function(o){ var t = mathToAscii(o.text).split("/").pop().trim(), mm;
-      if((mm = /(?:lines|field)[^.]*?point\s+(?:to the\s+)?(?:towards?\s+(?:the\s+)?)?(right|left|up|down)/i.exec(t)) && dir){ n++; return {o:o, conf:mm[1].toLowerCase() === dir ? 0.9 : 0}; }
+    var n = 0, why = [], gr = c.opts.map(function(o){ var t = mathToAscii(o.text).split("/").pop().trim().replace(/\.$/, "").replace(/\|\s*(E\s*\(\s*[A-Z]\s*\))\s*\|/g, "$1"), mm;
+      if((mm = /(?:lines|field)[^.]*?points?\s+(?:to the\s+|towards?\s+(?:the\s+)?)?(right|left|up|down)/i.exec(t)) && dir && !/force/i.test(t)){ n++; return {o:o, conf:mm[1].toLowerCase() === dir ? 0.9 : 0}; }
+      if((mm = /force on the (?:particle|charge|ion|electron|proton)[^.]*?points?\s+(?:to the\s+|towards?\s+(?:the\s+)?)?(right|left|up|down)/i.exec(t)) && dir && sent){ n++; return {o:o, conf:mm[1].toLowerCase() === (neg ? opp[dir] : dir) ? 0.9 : 0}; }
       if((mm = /^E\s*\(\s*([A-Z])\s*\)\s*([<>=])\s*E\s*\(\s*([A-Z])\s*\)/.exec(t)) && E[mm[1] + mm[3]] !== undefined){ n++; var v = E[mm[1] + mm[3]]; return {o:o, conf:(mm[2] === ">" ? v > 0 : mm[2] === "<" ? v < 0 : v === 0) ? 0.9 : 0}; }
+      var pw = /(?:electric\s+)?potential at ([A-Z]) is (lower|less|smaller|higher|greater|larger|the same as|equal to)(?: than)?(?: (?:that )?at)? ([A-Z])\b/i.exec(t);
+      if(pw) t = "V(" + pw[1] + ") " + (/lower|less|smaller/i.test(pw[2]) ? "<" : /same|equal/i.test(pw[2]) ? "=" : ">") + " V(" + pw[3] + ")";
       if((mm = /^V\s*\(\s*([A-Z])\s*\)\s*([<>=])\s*V\s*\(\s*([A-Z])\s*\)/.exec(t)) && dir && P[mm[1] + mm[3]]){ n++; var p = P[mm[1] + mm[3]], horiz = /right|left/.test(dir), vv;
         if(p === "same") vv = horiz ? 0 : null; else if(horiz !== /right|left/.test(p)) vv = 0; else vv = p === dir ? -1 : 1;
         if(vv === null) return {o:o, conf:null}; return {o:o, conf:(mm[2] === ">" ? vv > 0 : mm[2] === "<" ? vv < 0 : vv === 0) ? 0.9 : 0}; }
       return {o:o, conf:null}; });
     if(n < 2) return null;
-    if(dir) why.push("a positive charge is pushed along the field, so the lines point " + dir);
+    if(dir) why.push("a " + (neg ? "negative charge is pushed against" : "positive charge is pushed along") + " the field, so the lines point " + dir);
     why.push("|E| is larger where the lines are denser"); if(dir) why.push("V falls in the direction the lines point");
     return {grades:gr, how:why.join("; ") + "."};
   }},
   /* two x-t curves that cross at t0: same position and same average velocity; velocity and speed are the slopes;
      the distance differs when one of them turns back */
   {id:"twoXT", test:/position|x\s*[-–(]\s*t|posit/i, run:function(c){
-    var s = sxNorm(c.stem).replace(/\s+/g, " ");
+    var s = sxNorm(c.stem).replace(/\s+/g, " ").replace(/t\s*[₀_]\s*0?/g, "t0");
     if(!/(?:curves|graphs) (?:cross|meet|intersect)(?: each other)? at t\s*_?0|cross at t0/i.test(s) && !/same (?:position|x) at t\s*_?0/i.test(s)) return null;
-    var sameStart = /(?:both|the) (?:curves|particles|graphs) start (?:at the same|at x = 0|in the same)|start(?:s)? in the same position/i.test(s);
-    var steeper = /(?:one|the \w+) curve is steeper at t\s*_?0|at t\s*_?0 the \w+ curve is steeper|different slopes? at t\s*_?0/i.test(s), sameSlope = /same slope at t\s*_?0|parallel at t\s*_?0/i.test(s);
+    var sameStart = /(?:both|the) (?:curves|particles|graphs|objects) start (?:at the same|at x = 0|in the same)|start(?:s)? in the same position/i.test(s);
+    var notStart = /initial positions are different|start (?:at|in) different (?:places|positions)|different (?:initial|starting) positions/i.test(s);
+    var steeper = /(?:one|the \w+) curve is steeper at t\s*_?0|at t\s*_?0 the \w+ curve is steeper|at t0 one curve is steeper|different slopes? at t\s*_?0/i.test(s), sameSlope = /same slope at t\s*_?0|parallel at t\s*_?0/i.test(s);
     var opposite = /slopes? (?:have|of) opposite sign|one (?:rises|goes up) and the other (?:falls|goes down) at t\s*_?0/i.test(s);
-    var turns = /(?:rises?|goes up),? then (?:falls?|goes down)|(?:falls?|goes down),? then (?:rises?|goes up)|turns back|changes direction/i.test(s.replace(/(?:neither|none of them|no curve|not)\s+(?:turns back|changes direction)/gi, ""));
-    var both = /both curves? (?:rise|fall) the whole time|neither turns/i.test(s);
-    var n = 0, gr = c.opts.map(function(o){ var t = o.text.toLowerCase(), v = null;
-      if(/same position|same place|samme position|samme sted/.test(t)) v = true;
-      else if(/same average velocity|same mean velocity|samme gennemsnit\w* hastighed/.test(t)) v = sameStart ? true : null;
-      else if(/same average speed|same distance|traveled the same|travelled the same|samme (strækning|distance|afstand)/.test(t)) v = turns ? false : both && sameStart ? true : null;
-      else if(/same velocity|samme hastighed/.test(t)) v = steeper || opposite ? false : sameSlope ? true : null;
-      else if(/same speed|samme fart/.test(t)) v = steeper ? false : sameSlope || opposite ? (sameSlope ? true : null) : null;
+    var s2 = s.replace(/(?:neither|none of them|no curve|not|never)\s+(?:\w+\s+)?(?:turns back|changes direction|reverses(?: direction)?)/gi, "");
+    var turns = /(?:rises?|goes up),? then (?:falls?|goes down)|(?:falls?|goes down),? then (?:rises?|goes up)|turns back|changes direction|reverses direction/i.test(s2);
+    var both = !turns && /both curves? (?:rise|fall) the whole time|neither (?:\w+ )?(?:turns|reverses|changes)/i.test(s);
+    var must = /must|necessarily|follow|always/i.test(c.ask || s);
+    var claim = function(t){
+      if(/average\s+velocit|mean\s+velocit/.test(t)) return "avgv";
+      if(/average\s+speed|mean\s+speed/.test(t)) return "avgs";
+      if(/distance/.test(t)) return "dist";
+      if(/opposite\s+(?:signs?|directions?)/.test(t)) return "opp";
+      if(/same\s+direction/.test(t)) return "samedir";
+      if(/at rest|zero velocity/.test(t)) return "rest";
+      if(/slopes?/.test(t) && /equal|same/.test(t)) return "slope";
+      if(/x\s*=\s*0\s+at\s+t\s*=\s*0|same (?:starting|initial) position|start (?:at )?the same/.test(t)) return "start";
+      if(/changes? direction|turns? back|reverses?/.test(t)) return /neither|\bnot\b|never|\bno\b/.test(t) ? "noturn" : "turn";
+      if(/velocit/.test(t) && /same|equal/.test(t)) return "vel";
+      if(/speed/.test(t) && /same|equal/.test(t)) return "spd";
+      if(/same position|same place|samme position|samme sted|occupy the same/.test(t)) return "pos";
+      if(/samme gennemsnit\w* hastighed/.test(t)) return "avgv";
+      if(/samme (strækning|distance|afstand)/.test(t)) return "dist";
+      if(/samme hastighed/.test(t)) return "vel";
+      if(/samme fart/.test(t)) return "spd";
+      return null; };
+    var V = {pos:true, avgv:sameStart ? true : notStart ? false : null,
+      dist:turns ? false : both && sameStart ? true : null, avgs:turns ? false : both && sameStart ? true : null,
+      vel:steeper || opposite ? false : sameSlope ? true : null, spd:steeper ? false : sameSlope ? true : null,
+      opp:opposite ? true : sameSlope ? false : null, samedir:sameSlope ? true : opposite ? false : null,
+      rest:opposite || steeper ? false : null, slope:sameSlope ? true : steeper || opposite ? false : null,
+      start:sameStart ? true : notStart ? false : null, turn:turns ? true : both ? false : null, noturn:turns ? false : both ? true : null};
+    var n = 0, gr = c.opts.map(function(o){ var k = claim(o.text.toLowerCase().replace(/t\s*[₀_]\s*0?/g, "t0")), v = k ? V[k] : null;
+      if(k && v === null && must) v = false;
       if(v === null) return {o:o, conf:null}; n++; return {o:o, conf:v ? 0.9 : 0}; });
     if(n < 3) return null;
-    return {grades:gr, how:"Where the x–t curves cross they have the same position; same start and same end position give the same average velocity (Δx/Δt). Velocity is the slope at t0, so a steeper curve means a different velocity and speed. Distance counts the way back too, so a curve that turns back has travelled further."};
+    return {grades:gr, how:"Where the x–t curves cross they have the same position; same start and same end position give the same average velocity (Δx/Δt). Velocity is the slope at t0, so a steeper curve means a different velocity and speed. Distance counts the way back too, so a curve that turns back has travelled further." + (must ? " What the figure does not settle is not necessarily true." : "")};
   }},
-  /* two masses over a pulley (Atwood): one tension, the heavy mass has gravity > tension, the light one tension > gravity */
-  {id:"atwoodFBD", test:/pulley|trisse/i, run:function(c){
+  /* two masses over a pulley (Atwood): one tension, the heavy mass has gravity > tension, the light one tension > gravity;
+     with the masses given, the arrow lengths must also be in the ratio Mg : T : mg = M : 2Mm/(M+m) : m */
+  {id:"atwoodFBD", test:/pulley|trisse|atwood/i, run:function(c){
     var s = sxNorm(c.stem).replace(/\s+/g, " ");
-    if(!/free.body|kraftdiagram|force diagram/i.test(s)) return null;
+    if(!/free.body|kraftdiagram|force diagram|diagrams?\b/i.test(s)) return null;
     var hv = /\b([A-Za-z][A-Za-z0-9]{0,2})\s*>\s*([A-Za-z][A-Za-z0-9]{0,2})\b/.exec(s); if(!hv) return null;
-    var H = hv[1], L = hv[2], D = {}, m, rx = /\b([A-H])\s*:\s*((?:[A-Za-z][A-Za-z0-9]{0,2}\s+(?:up\s+\d+(?:\.\d+)?|down\s+\d+(?:\.\d+)?|no arrows?)(?:\s*,\s*(?:up|down)\s+\d+(?:\.\d+)?)?\s*;?\s*){2})/g;
+    var H = hv[1], L = hv[2], D = {}, m, rx = /\b([A-Z])\s*:\s*((?:[A-Za-z][A-Za-z0-9]{0,2}\s+(?:up\s+\d+(?:\.\d+)?|down\s+\d+(?:\.\d+)?|no arrows?)(?:\s*,\s*(?:up|down)\s+\d+(?:\.\d+)?)?\s*;?\s*){2})/g;
     while((m = rx.exec(s))){ var d = {}; m[2].split(";").forEach(function(part){ var nm = /^\s*([A-Za-z][A-Za-z0-9]{0,2})\b/.exec(part); if(!nm) return; var u = /up\s+(\d+(?:\.\d+)?)/.exec(part), w = /down\s+(\d+(?:\.\d+)?)/.exec(part); d[nm[1]] = {up:u ? +u[1] : 0, down:w ? +w[1] : 0}; }); if(d[H] && d[L]) D[m[1]] = d; }
-    if(Object.keys(D).length < 3) return null;
-    var ok = function(d){ var h = d[H], l = d[L]; return h.up > 0 && l.up > 0 && Math.abs(h.up - l.up) < 1e-9 && h.down > h.up && l.up > l.down && h.down > l.down; };
-    var gr = c.opts.map(function(o){ var t = o.text.trim(); if(!D[t]) return {o:o, conf:null}; return {o:o, conf:ok(D[t]) ? 0.9 : 0}; });
-    if(gr.filter(function(g){ return g.conf > 0.5; }).length !== 1) return null;
-    return {grades:gr, how:"One string over a massless, frictionless pulley: the same tension T (equal up-arrows) pulls on both. " + H + " accelerates down, so its gravity is longer than T; " + L + " accelerates up, so T is longer than its gravity; and " + H + "'s gravity is the longest."};
+    var r = null, mr = /\bM\s*=\s*(\d+(?:\.\d+)?)\s*m\b/.exec(s), kg = (s.match(/\d+(?:\.\d+)?\s*kg\b/g) || []).map(parseFloat);
+    if(mr) r = +mr[1]; else if(kg.length >= 2 && kg[0] !== kg[1]) r = Math.max(kg[0], kg[1]) / Math.min(kg[0], kg[1]);
+    var inl = function(t){ var q = /heavy[^;]*?up\s+(\d+(?:\.\d+)?)[^;]*?down\s+(\d+(?:\.\d+)?)[^;]*;\s*light[^;]*?up\s+(\d+(?:\.\d+)?)[^;]*?down\s+(\d+(?:\.\d+)?)/i.exec(t); if(!q) return null; var o = {}; o[H] = {up:+q[1], down:+q[2]}; o[L] = {up:+q[3], down:+q[4]}; return o; };
+    var near = function(a, b){ return Math.abs(a - b) <= 0.1 * b; };
+    var ok = function(d){ var h = d[H], l = d[L]; if(!(h.up > 0 && l.up > 0 && Math.abs(h.up - l.up) < 1e-9 && h.down > h.up && l.up > l.down && h.down > l.down)) return false;
+      return !r || l.down > 0 && near(h.down / l.down, r) && near(h.up / l.down, 2 * r / (1 + r)); };
+    var n = 0, gr = c.opts.map(function(o){ var t = o.text.trim(), f = figRef(t), d = f && D[f] ? D[f] : inl(t); if(!d) return {o:o, conf:null}; n++; return {o:o, conf:ok(d) ? 0.9 : 0}; });
+    if(n < 3 || gr.filter(function(g){ return g.conf > 0.5; }).length !== 1) return null;
+    return {grades:gr, how:"One string over a massless, frictionless pulley: the same tension T (equal up-arrows) pulls on both. " + H + " accelerates down, so its gravity is longer than T; " + L + " accelerates up, so T is longer than its gravity; and " + H + "'s gravity is the longest." + (r ? " With " + H + " = " + (+r.toFixed(2)) + "·" + L + ": T = 2" + H + L + "g/(" + H + " + " + L + "), so " + H + "g : T : " + L + "g = " + (+r.toFixed(2)) + " : " + (+(2 * r / (1 + r)).toFixed(2)) + " : 1." : "")};
   }},
   /* which graph is the derivative of the given one: zeros of the derivative sit at the turning points,
      and it is positive where the given graph rises */
-  {id:"derivMatch", test:/graph|figure|figur/i, run:function(c){
+  {id:"derivMatch", test:/graph|figure|figur|curve/i, run:function(c){
     var s = sxNorm(c.stem).replace(/\s+/g, " ");
     var tp = /\b(x|v|position|velocity|hastighed)\b(?:[^.]|\.(?=\d))*?\bhas (?:a |its )?(?:maximum|minimum|turning point)s?\b((?:[^.]|\.(?=\d))*)\./i.exec(s); if(!tp) return null;
     var T = [], m, rx = /(maximum|minimum)\s+at\s+t\s*=\s*(-?\d+(?:\.\d+)?)/gi; while((m = rx.exec(tp[2] + " " + tp[0]))) if(!T.some(function(z){ return z.t === +m[2]; })) T.push({t:+m[2], max:/max/i.test(m[1])});
     if(T.length < 2) return null; T.sort(function(a, b){ return a.t - b.t; });
-    var G = {}; rx = /\b([A-H])\s+(?:starts|begins)\s+(positive|negative)\s+and\s+is\s+zero\s+at\s+t\s*=\s*((?:-?\d+(?:\.\d+)?\s*(?:,|and)?\s*)+)/gi;
-    while((m = rx.exec(s))) G[m[1]] = {pos:/pos/i.test(m[2]), z:m[3].split(/,|and/).map(function(x){ return parseFloat(x); }).filter(function(x){ return !isNaN(x); }).sort(function(a, b){ return a - b; })};
-    if(Object.keys(G).length < 3) return null;
-    var sp = (T[T.length - 1].t - T[0].t) / (T.length - 1), tol = 0.2 * sp, startPos = T[0].max;
-    var fit = function(g){ if(g.pos !== startPos || g.z.length !== T.length) return false; return g.z.every(function(z, i){ return Math.abs(z - T[i].t) <= tol; }); };
-    var hits = Object.keys(G).filter(function(k){ return fit(G[k]); });
-    var gr = c.opts.map(function(o){ var t = o.text.trim().replace(/^(graph|figure|figur)\s+/i, "");
-      if(G[t]) return {o:o, conf:hits.length === 1 && hits[0] === t ? 0.9 : 0};
-      if(/none of|ingen af/i.test(t)) return {o:o, conf:hits.length ? 0 : 0.85};
-      return {o:o, conf:null}; });
-    if(hits.length > 1) return null;
-    return {grades:gr, how:"The derivative is zero where the graph turns (t = " + T.map(function(z){ return z.t; }).join(", ") + ") and positive where it rises, so it starts " + (startPos ? "positive" : "negative") + "." + (hits.length ? " Only " + hits[0] + " fits." : " None of them fits.")};
+    var G = {}; rx = /\b([A-Z])\s+(?:starts|begins)\s+(positive|negative)\s+and\s+is\s+zero\s+at\s+t\s*=\s*((?:-?\d+(?:\.\d+)?\s*(?:,|and)?\s*)+)/gi;
+    var zl = function(x){ return x.split(/,|and/).map(function(y){ return parseFloat(y); }).filter(function(y){ return !isNaN(y); }).sort(function(a, b){ return a - b; }); };
+    while((m = rx.exec(s))) G[m[1]] = {pos:/pos/i.test(m[2]), z:zl(m[3])};
+    /* an option that says it itself: "Initially positive; zero at 0.5, 2.0 and 3.5 s", "Starts negative; crosses zero at …" */
+    var inl = function(t){ t = mathToAscii(t).replace(/[−–]/g, "-"); var sg = /\b(?:initially|starts?|begins?)\s+(positive|negative)/i.exec(t), z = /zeros?\s+(?:at\s+)?(?:t\s*=\s*)?((?:-?\d+(?:\.\d+)?\s*s?\s*(?:,\s*and|,|and)?\s*)+)/i.exec(t);
+      return sg && z ? {pos:/pos/i.test(sg[1]), z:zl(z[1].replace(/\bs\b/g, "")), strict:true} : null; };
+    var sp = (T[T.length - 1].t - T[0].t) / (T.length - 1), startPos = T[0].max;
+    var err = function(g){ if(g.pos !== startPos || g.z.length !== T.length) return Infinity; return Math.max.apply(null, g.z.map(function(z, i){ return Math.abs(z - T[i].t); })); };
+    var C = c.opts.map(function(o){ var t = o.text.trim(), r = figRef(t.replace(/^(graph|figure|figur)\s+/i, "")); var g = r && G[r] ? G[r] : inl(t); return {o:o, g:g, none:!g && /none of|ingen af/i.test(t)}; });
+    if(C.filter(function(x){ return x.g; }).length < 3) return null;
+    /* a graph read off the figure may be a little off (20 % of the spacing); numbers written in the option must match */
+    var fits = C.filter(function(x){ return x.g && err(x.g) <= (x.g.strict ? Math.max(0.06, 0.03 * sp) : 0.2 * sp); });
+    if(fits.length > 1){ var exact = fits.filter(function(x){ return err(x.g) <= 0.06; }); if(exact.length === 1) fits = exact; else return null; }
+    var gr = C.map(function(x){ if(x.g) return {o:x.o, conf:fits.length === 1 && fits[0] === x ? 0.9 : 0}; if(x.none) return {o:x.o, conf:fits.length ? 0 : 0.85}; return {o:x.o, conf:null}; });
+    return {grades:gr, how:"The derivative is zero where the graph turns (t = " + T.map(function(z){ return z.t; }).join(", ") + ") and positive where it rises, so it starts " + (startPos ? "positive" : "negative") + "." + (fits.length ? " Only option " + fits[0].o.label + " fits." : " None of them fits.")};
   }},
   /* measured data in the text: mean, spread and the uncertainty of the mean of one list */
   {id:"dataStats", test:/mean|average|gennemsnit|middelværdi|standard (deviation|error|uncertainty)|spredning|best estimate|bedste (bud|estimat)/i, run:function(c){
@@ -9218,7 +9332,9 @@ function solveExtra(stem, opts, qty, hits){
   var sx = null; try { sx = sxOptions(stem, opts); } catch(err){ sx = null; }
   var c = {stem:stem, raw:raw, opts:opts, qty:qty, ask:ask, sx:sx, g:K.g || 9.82};
   var res = null;
-  if(sx){ res = recipeScales(stem, opts, sx); if(res){ res.method = "dimensions"; res.id = "dimensions"; } }
+  if(sx){ res = recipeScales(stem, opts, sx); if(res){ res.method = "dimensions"; res.id = "dimensions"; }
+    /* a units check that rules every option out decides nothing: let the rules below try */
+    if(res && !res.grades.some(function(g){ return g.conf > 0.3; })) res = null; }
   for(var i = 0; i < RECIPES.length && !res; i++){
     var R = RECIPES[i];
     if(!R.test.test(stem)) continue;

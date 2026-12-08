@@ -144,6 +144,13 @@ for(const [ex, n, kind, d] of EXAM){
   check(ex + " Q" + n + " " + kind, app.figDescText(kind, d) + "\n" + q.text, q.key, q.type);
 }
 NEW.forEach(([text, kind, d, key], i) => check("new " + (i + 1) + " " + kind, app.figDescText(kind, d) + "\n" + text, key));
+const sets = {};
+for(const n of [3, 4, 5, 6, 7]){
+  const before = { ...s };
+  require("./figset" + n).forEach(([text, kind, d, key], i) => check("set" + n + " " + (i + 1) + " " + kind, app.figDescText(kind, d) + "\n" + text, key));
+  sets[n] = ["right", "part", "wrong", "none"].map(k => s[k] - before[k]);
+}
 if(verbose) console.log(rows.join("\n"));
 console.log(`Figures described with the panel: ${s.right} right, ${s.part} partly, ${s.wrong} wrong, ${s.none} not answered (of ${s.n}).`);
+for(const n in sets) console.log(`  set ${n}: ${sets[n][0]} right, ${sets[n][1]} partly, ${sets[n][2]} wrong, ${sets[n][3]} not answered`);
 if(s.wrong) process.exit(1);
