@@ -12,7 +12,8 @@ double-click it.
 
 ## What it does
 
-- **Paste a question, get the tool.** Paste the question text (Danish or English, straight from the
+- **Paste a question, get the tool.** The **Home** page holds the question box, with the graph reader at the
+  bottom of the same page. Paste the question text (Danish or English, straight from the
   exam PDF). The app ranks the tools, pulls the numbers with units out of the text (`242 tons`,
   `280 km/h`, `0.13 mC`, `5.97 ⋅1024 kg`, `20.0 ℃`), places them in the right boxes using the words
   around each number, and solves. Phrases such as *from rest*, *slides down*, *boil*, *diatomic*,
@@ -69,7 +70,13 @@ double-click it.
 - **Practice on past exams.** The Practice tab holds the 2017, 2024, 2025 and 2026 sets with their
   answer keys; the December 2024 training exam and the 2017 exams are there in English and in Danish. Tick an answer, press Check, keep a running score, or send the question to the
   calculator to see what it would pick.
-- **Questions with a graph.** The graph reader (Kinematics tab) takes a screenshot of the graph: paste
+- **Measured data in the question.** Lists can be pasted or typed with the question, or in the values box:
+  `k = np.array([1.2, 1.5, 2.2])`, `T = [2.56, 2.29, 1.89]`, `l = 0.20, 0.40, 0.60 m`, `A: 1.1 1.2 1.1`, a row
+  per quantity (`l (m) 0.20 0.40 0.60`) or a small table with a header row. The app shows each list's mean,
+  standard deviation and standard error, a straight-line fit (also through the origin) and a power-law fit,
+  and scores options from them: the mean ± its uncertainty, a slope or intercept, an exponent α, or g ± δg from
+  pendulum lengths and periods (T against √l).
+- **Questions with a graph.** The graph reader (bottom of the Home page) takes a screenshot of the graph: paste
   it (also straight into the question box), click two places on each axis where a number is written and type
   that number in the box that pops up, then click along the line: where it starts, every bend, and where it ends.
   The image says what the next click is, a magnifier follows the cursor, placed points can be dragged,
@@ -78,6 +85,8 @@ double-click it.
   impulse from F–t, work and heat for every step of a pV cycle (and whether it is an engine or a
   refrigerator), launch speed and angle from a trajectory. Corner points can also be typed. Only the
   boxes the chosen kind of graph uses are shown, named in its own quantities (p₀ for F–t, x₀ for v–t, …).
+  The points read there are added to the question above ("using the graph you read"), so the answer options
+  are scored with them right away; a link turns that off again.
 - **A whole exam PDF.** Choose the exam PDF, or drop it on the page. The app reads its text layer itself (no
   OCR and nothing uploaded: the PDF's compressed streams, fonts and text positions are read in the browser).
   It splits the text into questions and answers each one in a table, with a button that opens the question with
