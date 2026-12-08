@@ -9291,9 +9291,10 @@ function similarFor(stem, extra, hits){
     .sort(function(a, b){ return (b.twin - a.twin) || b.sc - a.sc; }).slice(0, 3);
 }
 /* the question is a past exam question itself: say so apart from the worked answer, so the two are never mixed up */
-function twinHTML(list, extra){
+function twinHTML(list, extra, toolBest){
   var t = list.filter(function(r){ return r.twin; })[0]; if(!t) return "";
   var x = t.x, key = x.k || [], mine = extra ? extra.grades.filter(function(g){ return g.conf !== null && g.conf > 0.5; }).map(function(g){ return g.o.label; }) : [];
+  if(!mine.length && toolBest && toolBest.length){ var tm = Math.max.apply(null, toolBest.map(function(r){ return r.conf; })); mine = toolBest.filter(function(r){ return r.conf >= 0.9 * tm; }).map(function(r){ return r.o.label; }); }
   var agree = mine.length ? (mine.some(function(l){ return key.indexOf(l) > -1; }) ? "It agrees with the answer worked out above" : "It <b>differs</b> from the answer worked out above: check the reading") + ", whose % comes only from the working, never from the key." : "The app has not worked it out itself" + (x.f ? ": read the figure below to check it" : "") + ".";
   return "<div class='hint twin'><b>This is " + esc(x.x) + " Q" + x.n + "</b> from the past exams. The exam key says <b>" + esc(key.join(", ")) + "</b>. " + agree + "</div>";
 }
@@ -9328,8 +9329,6 @@ function runQuestion(){
   if(extra) html += extraHTML(extra);
   try { html += dataHTML(readData(text)); } catch(err){ console.error(err); }
   var simList = []; try { simList = similarFor(plainStem, extra, hits); } catch(err){ console.error(err); }
-  if(fig && !extra) html = figureHTML(fig) + html;
-  var hg = document.getElementById("homeGraphH"); if(hg) hg.classList.toggle("want", !!(fig && !extra && fig.kind === "figure"));
   if(!extra){ var sk = null; try { sk = answerSketch(text); } catch(err){ console.error(err); } if(sk) html += sketchHTML(sk); }
   var op = null;
   if(sp.opts.length){ try { op = optionPlots(text, sp.opts); } catch(err){ console.error(err); }
@@ -9349,7 +9348,11 @@ function runQuestion(){
   if(extra){ var eg = extra.grades.filter(function(g){ return g.conf !== null; }), emx = Math.max.apply(null, eg.map(function(g){ return g.conf; }).concat([0]));
     var ebest = eg.filter(function(g){ return g.conf > 0.5 && g.conf >= 0.95 * emx; }); if(ebest.length) head = {opts:ebest, conf:emx, how:"worked out"}; }
   if(!head && toolBest.length){ var tmx = Math.max.apply(null, toolBest.map(function(r){ return r.conf; })); head = {opts:toolBest.filter(function(r){ return r.conf >= 0.9 * tmx; }), conf:tmx, how:"from " + esc(hits[0].t.name.replace(/\s*\(.*$/, ""))}; }
-  try { html = twinHTML(simList, extra) + html; } catch(err){ console.error(err); }
+  /* a drawing of the set-up, with every number in the text: the figure is not needed when the tools already agree on one option */
+  var figSoft = !!(fig && fig.kind === "figure" && !fig.hard && !fig.graph && toolBest.some(function(r){ return r.conf >= 0.8; }));
+  if(fig && !extra) html = (figSoft ? "<div class='hint'>It refers to a figure, but the numbers in the text are enough: the figure only shows the set-up, so there is nothing to read from it.</div>" : figureHTML(fig)) + html;
+  var hg = document.getElementById("homeGraphH"); if(hg) hg.classList.toggle("want", !!(fig && !extra && !figSoft && fig.kind === "figure"));
+  try { html = twinHTML(simList, extra, toolBest) + html; } catch(err){ console.error(err); }
   if(head) html = "<div class='anshead'><span class='al'>Answer</span> " + head.opts.map(function(g){ return "<b>" + g.o.label + ")</b> " + esc(mathToAscii(g.o.text).slice(0, 60)); }).join(" · ") + " <span class='alt'>" + Math.round(100 * Math.min(1, head.conf)) + " % · " + head.how + (GRAPH_FEED ? " with the graph you read" : "") + "</span></div>" + html;
   html += similarHTML(simList.filter(function(r){ return !r.twin; }));
   Q_LAST = {extra:extra, fig:fig};
