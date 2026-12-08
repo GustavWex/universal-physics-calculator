@@ -79,10 +79,12 @@ double-click it.
 - **Questions with a graph.** When a question needs its figure, a banner says so at the top of the answer, with a
   button down to the graph reader (bottom of the Home page). The reader goes one step at a time: paste a
   screenshot (also straight into the question box); click two places on the horizontal axis where a number is
-  written and type each number in the box that pops up; the same on the vertical axis; click along the line (where
+  written and type each number in the box that pops up (after the second number it moves on by itself); the same on the vertical axis; click along the line (where
   it starts, every bend, where it ends) and press Done. The last step shows what was read, the sentence added to
   the question, and the answer option it gave. The image says what the next click is, a magnifier follows the cursor, placed points can be dragged,
-  and Undo (or Backspace) steps back. The kind of graph (v–t, a–t, F–x, pV, …) is picked from the question's wording.
+  and Undo (or Backspace) steps back. The answer then shows as one line at the top, and its confidence goes into
+  the usual answer-options table. When the question is a past exam question itself, a separate note names it and
+  gives the exam key's answer, kept apart from the worked-out confidence. The kind of graph (v–t, a–t, F–x, pV, …) is picked from the question's wording.
   It gives slopes, areas and values the way the graph asks: distance from v–t, velocity from a–t,
   impulse from F–t, work and heat for every step of a pV cycle (and whether it is an engine or a
   refrigerator), launch speed and angle from a trajectory. Corner points can also be typed. Only the

@@ -222,6 +222,10 @@
   .grres{border:1px solid var(--rule);background:var(--card);padding:10px 14px;margin:8px 0;font-size:13.5px;display:grid;gap:8px}
   .grres .rh{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:2px}
   .grres .ans{font-size:15px;font-weight:600;color:var(--good)}.grres .noans{color:var(--amber);font-weight:600}
+  .twin{border-left:3px solid var(--ink-faint);padding:6px 10px;background:var(--card)}
+  .anshead{border:2px solid var(--good);background:var(--card);padding:9px 14px;margin:10px 0;font-size:16px;color:var(--ink)}
+  .anshead .al{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--good);font-weight:700;margin-right:6px}
+  .anshead .alt{font-size:12.5px;color:var(--ink-faint);margin-left:6px}
   .needfig{border:2px solid var(--amber);background:var(--amber-soft);padding:10px 14px;margin:10px 0;color:var(--ink)}
   .needfig .nt{font-size:16px;font-weight:700;color:var(--amber)}.needfig .nd{font-size:13px;margin-top:4px}
   #homeGraphH.want{color:var(--amber)}#homeGraphH.want span::after{content:"  ← this question needs it";font-weight:600}
@@ -3064,6 +3068,9 @@ CUSTOM({id:"graph", tab:"home", name:"Graph reader (v–t, a–t, F–t, F–x, 
       box.innerHTML = "Number written here on the " + (ax === "x" ? "horizontal" : "vertical") + " axis:<input id='gr_tickv' inputmode='decimal' autocomplete='off'>";
       asking = [ax, i]; var el = $("gr_tickv"); el.value = $("gr_" + ax + (i + 1)).value; setTimeout(function(){ el.focus(); el.select(); }, 0);
       function done(){ if(!asking) return; var v = el.value.trim(); if(v !== "" && !isNaN(num(v))){ $("gr_" + ax + (i + 1)).value = v; } asking = null; box.style.display = "none";
+        /* both numbers on this axis given: go on to the next step by itself */
+        if(ax === "x" && mode === "x" && clicks.x.length === 2 && xv(1) && xv(2)) mode = "y";
+        else if(ax === "y" && mode === "y" && clicks.y.length === 2 && yv(1) && yv(2)) mode = "p";
         if(pix.length) syncPts(); setStep(); draw(); $("gr_drop").focus(); }
       el.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); done(); } else if(e.key === "Escape"){ asking = null; box.style.display = "none"; draw(); } e.stopPropagation(); });
       el.addEventListener("blur", function(){ setTimeout(done, 0); });
@@ -4450,7 +4457,7 @@ function optionsHTML(scored){
   html += "<table class='dt'><tr><th>Option</th><th>Says</th><th>Closest computed value</th><th style='width:32%'>Confidence</th></tr>" + scored.map(function(r){
     var o = r.o, b = r.best, pc = r.conf === null ? null : Math.round(100 * r.conf);
     var top = r.conf !== null && r.conf === mx && r.conf > 0.3;
-    var comp = b ? b.c.t.vmap[b.c.k].d + " = " + fmtSI(b.c.t, b.c.k, b.c.v) + (b.c.alt ? " (other root)" : "") + (b.c.round ? " (" + b.c.round + ")" : "") + (b.note ? " <span class='warn'>(" + b.note + ")</span>" : "") +
+    var comp = r.worked !== undefined ? "worked out: " + (typeof r.worked === "number" ? sciHTML(r.worked, 3) : "") + " <span class='alt'>(worked answer above)</span>" : b ? b.c.t.vmap[b.c.k].d + " = " + fmtSI(b.c.t, b.c.k, b.c.v) + (b.c.alt ? " (other root)" : "") + (b.c.round ? " (" + b.c.round + ")" : "") + (b.note ? " <span class='warn'>(" + b.note + ")</span>" : "") +
       " <span class='alt'>" + (b.rel < 1e-9 ? "exact" : "off by " + sciHTML(100 * b.rel, 2) + " %") + "</span>" : (r.conf === null ? "<span class='alt'>no number</span>" : "<span class='alt'>nothing comparable</span>");
     return "<tr" + (top ? " class='best'" : "") + "><td><b>" + o.label + "</b></td><td style='font-family:inherit'>" + esc(mathToAscii(o.text).slice(0, 60)) + "</td><td>" + comp + "</td><td>" +
       (pc === null ? "\u2013" : "<div class='cbar'><span style='width:" + pc + "%'></span></div> " + pc + " %") + "</td></tr>";
@@ -4458,6 +4465,7 @@ function optionsHTML(scored){
   var tops = numeric.filter(function(r){ return r.conf > 0.3 && Math.abs(r.conf - mx) < 1e-6; });
   if(tops.length > 1) html += "<div class='hint warn'>Options " + tops.map(function(r){ return "<b>" + r.o.label + "</b>"; }).join(" and ") + " give the same number. What tells them apart (a direction, a sign, a word) is not in the calculation: decide it from the figure or the text.</div>";
   var t = numeric[0].tools && numeric[0].tools[0];
+  if(numeric.some(function(r){ return r.worked !== undefined; })) html += "<div class='hint'>Options marked <i>worked out</i> are scored from the worked answer above (the situation solved step by step), not from a single tool.</div>";
   if(t) html += "<div class='hint'>Computed with " + numeric[0].tools.map(function(x){ return "<b>" + esc(x.name) + "</b>"; }).join(" and ") + ". If no option scores well, open the tool, check the filled boxes, and compare by hand.</div>";
   return html + "</div>";
 }
@@ -5100,7 +5108,13 @@ function graphFromText(c){
     /* sliding to a stop on its own: the last part of the graph is the friction alone, μ = |a|/g */
     if(/coefficient of friction|friction coefficient|\bμ/i.test(ask) && P.length >= 2){
       var la = P[P.length - 2], lb = P[P.length - 1], sl = (lb[1] - la[1]) / (lb[0] - la[0]);
-      if(sl < 0 && Math.abs(lb[1]) < 1e-9 * Math.max(1, Math.abs(la[1])) + 1e-12) return res(-sl / g, "ratio", "sliding to a stop: μ = |slope|/g on the last part");
+      if(sl < 0 && Math.abs(lb[1]) < 1e-9 * Math.max(1, Math.abs(la[1])) + 1e-12){
+        /* many points clicked along a hand-read curve: a straight-line fit from the top speed to the stop */
+        var im = 0; P.forEach(function(p, i){ if(p[1] >= P[im][1]) im = i; });
+        var tail = P.slice(im); if(tail.length >= 4){ var Lf = dLin(tail.map(function(p){ return p[0]; }), tail.map(function(p){ return p[1]; }));
+          if(Lf.b < 0) return res(-Lf.b / g, "ratio", "sliding to a stop: the slowing-down part (from the top speed to the stop) fitted with a straight line, a = " + sciHTML(Lf.b, 3) + " m/s², μ = |a|/g"); }
+        return res(-sl / g, "ratio", "sliding to a stop: μ = |slope|/g on the last part");
+      }
     }
     return null;
   }
@@ -8504,7 +8518,7 @@ function solveExtra(stem, opts, qty, hits){
     if(!r) continue;
     if(r.truth && sx){ var g = sxGrade(sx, r.truth, r.names); if(g && g.some(function(x){ return x.conf > 0; })) res = {grades:g, how:r.how, method:"formula", id:R.id}; }
     else if(r.grades) res = {grades:r.grades, how:r.how, method:"rule", id:R.id};
-    else if(r.values){ var gr = sxMatchNumeric(opts, r, stem); gr = multiValueOpts(gr, r); if(gr.some(function(x){ return x.conf > 0.3; })) res = {grades:gr, how:r.how, method:"worked", id:R.id}; }
+    else if(r.values){ var gr = sxMatchNumeric(opts, r, stem); gr = multiValueOpts(gr, r); if(gr.some(function(x){ return x.conf > 0.3; })) res = {grades:gr, how:r.how, method:"worked", id:R.id, vals:r.values}; }
   }
   if(!res){ var f = solveFacts(stem, opts); if(f) { res = f; res.method = "rule"; res.id = res.id || "facts"; } }
   var nf = needsFigure(stem, opts);
@@ -8521,7 +8535,7 @@ function extraHTML(ex, type){
   var mx = Math.max.apply(null, judged.map(function(g){ return g.conf || 0; }).concat([0]));
   html += "<div class='hs'>" + ex.how + "</div><table class='dt'><tr><th>Option</th><th>Says</th><th>Verdict</th></tr>" + judged.map(function(g){
     var ok = g.conf > 0.5 && g.conf >= 0.95 * mx, maybe = !ok && g.conf > 0.5;
-    return "<tr" + (ok ? " class='best'" : "") + "><td><b>" + g.o.label + "</b></td><td style='font-family:inherit'>" + esc(mathToAscii(g.o.text).slice(0, 70)) + "</td><td>" + (ok ? "correct" : maybe ? "close, less likely" : "no") + (ex.method === "worked" && g.conf > 0 ? " <span class='alt'>" + Math.round(100 * g.conf) + " %</span>" : "") + (g.note ? " <span class='alt'>" + esc(g.note) + "</span>" : "") + "</td></tr>";
+    return "<tr" + (ok ? " class='best'" : "") + "><td><b>" + g.o.label + "</b></td><td style='font-family:inherit'>" + esc(mathToAscii(g.o.text).slice(0, 70)) + "</td><td>" + (ok ? "correct" : maybe ? "close, less likely" : "no") + (g.note ? " <span class='alt'>" + esc(g.note) + "</span>" : "") + "</td></tr>";
   }).join("") + "</table></div>";
   return html;
 }
@@ -9273,8 +9287,15 @@ function similarFor(stem, extra, hits){
     var common = 0, nx = Object.keys(x.tok).length || 1; for(var w in tk) if(x.tok[w]) common++;
     var cos = common / Math.sqrt(nk * nx), same = via && x.via === via, tool = top && (x.top === top || x.via === "t:" + top);
     return {x:x, cos:cos, same:same, tool:tool, sc:(same ? 2 : 0) + (tool ? 1 : 0) + cos + (x.w ? 0.15 : 0)};
-  }).filter(function(r){ return r.cos < 0.9 && (r.same || (r.tool && r.cos > 0.04) || r.cos > 0.4); })
-    .sort(function(a, b){ return b.sc - a.sc; }).slice(0, 3);
+  }).filter(function(r){ r.twin = r.cos >= 0.7; return r.twin || r.same || (r.tool && r.cos > 0.04) || r.cos > 0.4; })
+    .sort(function(a, b){ return (b.twin - a.twin) || b.sc - a.sc; }).slice(0, 3);
+}
+/* the question is a past exam question itself: say so apart from the worked answer, so the two are never mixed up */
+function twinHTML(list, extra){
+  var t = list.filter(function(r){ return r.twin; })[0]; if(!t) return "";
+  var x = t.x, key = x.k || [], mine = extra ? extra.grades.filter(function(g){ return g.conf !== null && g.conf > 0.5; }).map(function(g){ return g.o.label; }) : [];
+  var agree = mine.length ? (mine.some(function(l){ return key.indexOf(l) > -1; }) ? "It agrees with the answer worked out above" : "It <b>differs</b> from the answer worked out above: check the reading") + ", whose % comes only from the working, never from the key." : "The app has not worked it out itself" + (x.f ? ": read the figure below to check it" : "") + ".";
+  return "<div class='hint twin'><b>This is " + esc(x.x) + " Q" + x.n + "</b> from the past exams. The exam key says <b>" + esc(key.join(", ")) + "</b>. " + agree + "</div>";
 }
 function similarHTML(list){
   if(!list.length) return "";
@@ -9290,6 +9311,7 @@ function runQuestion(){
   /* values typed in the box below come first, so they count as part of the question */
   var vt = valuesText(); if(vt) full = vt + full;
   full = applyNumFixes(full);
+  var plainStem = splitOptions(canonText(full)).stem;
   if(GRAPH_FEED) full = GRAPH_FEED.text + "\n" + full;
   var sp = splitOptions(canonText(full)), text = sp.stem, stem0 = splitOptions(full).stem;
   var qty = extractQty(text), hits = wantFirst(rankText(text, qty), optWant(sp.opts)).slice(0, 7);
@@ -9305,7 +9327,7 @@ function runQuestion(){
   try { fig = needsFigure(text, sp.opts); } catch(err){ fig = null; }
   if(extra) html += extraHTML(extra);
   try { html += dataHTML(readData(text)); } catch(err){ console.error(err); }
-  var simList = []; try { simList = similarFor(text, extra, hits); } catch(err){ console.error(err); }
+  var simList = []; try { simList = similarFor(plainStem, extra, hits); } catch(err){ console.error(err); }
   if(fig && !extra) html = figureHTML(fig) + html;
   var hg = document.getElementById("homeGraphH"); if(hg) hg.classList.toggle("want", !!(fig && !extra && fig.kind === "figure"));
   if(!extra){ var sk = null; try { sk = answerSketch(text); } catch(err){ console.error(err); } if(sk) html += sketchHTML(sk); }
@@ -9314,8 +9336,22 @@ function runQuestion(){
     if(op){ var best = extra ? extra.grades.filter(function(g){ return g.conf !== null && g.conf >= 0.75 * Math.max.apply(null, extra.grades.map(function(x){ return x.conf || 0; })) && g.conf >= 0.3; }).map(function(g){ return g.o.label; }) : null;
       html += optionPlotsHTML(op, best && best.length ? best : null); } }
   /* an answer from formulas, units or rules: the number table below would only add noise */
-  if(sp.opts.length && !(extra && extra.method !== "worked") && !(op && !extra && scoreOptions(sp.opts, hits, qty, text).every(function(r){ return r.conf === null; }))){ try { html += optionsHTML(scoreOptions(sp.opts, hits, qty, text)); } catch(err){ console.error(err); } }
-  html += similarHTML(simList);
+  var scored = null; if(sp.opts.length){ try { scored = scoreOptions(sp.opts, hits, qty, text); } catch(err){ console.error(err); } }
+  var toolBest = scored ? scored.filter(function(r){ return r.conf !== null && r.conf > 0.3; }) : [];
+  /* a worked answer's confidence goes into the usual options table, beside what the tools found */
+  if(scored && extra && extra.method === "worked") scored.forEach(function(r){
+    var w = extra.grades.filter(function(g){ return g.o.label === r.o.label; })[0];
+    if(w && w.conf !== null && (w.conf > (r.conf || 0) || !r.best)){ r.conf = w.conf; r.best = null; r.worked = (extra.vals || []).slice().sort(function(a, b){ return Math.abs(a - r.o.q.v) - Math.abs(b - r.o.q.v); })[0]; }
+  });
+  if(scored && !(extra && extra.method !== "worked") && !(op && !extra && scored.every(function(r){ return r.conf === null; }))) html += optionsHTML(scored);
+  /* the answer in one line, at the very top */
+  var head = null;
+  if(extra){ var eg = extra.grades.filter(function(g){ return g.conf !== null; }), emx = Math.max.apply(null, eg.map(function(g){ return g.conf; }).concat([0]));
+    var ebest = eg.filter(function(g){ return g.conf > 0.5 && g.conf >= 0.95 * emx; }); if(ebest.length) head = {opts:ebest, conf:emx, how:"worked out"}; }
+  if(!head && toolBest.length){ var tmx = Math.max.apply(null, toolBest.map(function(r){ return r.conf; })); head = {opts:toolBest.filter(function(r){ return r.conf >= 0.9 * tmx; }), conf:tmx, how:"from " + esc(hits[0].t.name.replace(/\s*\(.*$/, ""))}; }
+  try { html = twinHTML(simList, extra) + html; } catch(err){ console.error(err); }
+  if(head) html = "<div class='anshead'><span class='al'>Answer</span> " + head.opts.map(function(g){ return "<b>" + g.o.label + ")</b> " + esc(mathToAscii(g.o.text).slice(0, 60)); }).join(" · ") + " <span class='alt'>" + Math.round(100 * Math.min(1, head.conf)) + " % · " + head.how + (GRAPH_FEED ? " with the graph you read" : "") + "</span></div>" + html;
+  html += similarHTML(simList.filter(function(r){ return !r.twin; }));
   Q_LAST = {extra:extra, fig:fig};
   hits.forEach(function(h, n){
     var t = h.t, af = t.custom ? null : autoFill(t, qty, text);
