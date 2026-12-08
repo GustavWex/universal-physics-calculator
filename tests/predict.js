@@ -23,7 +23,7 @@ function predict(app, text, type){
     let ex = null; try { ex = app.solveExtra(sp.stem, sp.opts, qty, hits); } catch(e){ ex = null; }
     if(ex){
       const p = pickFrom(ex.grades.filter(g => g.conf !== null), type);
-      if(p && p.pick) return { pick: p.pick, tool: "extra:" + ex.method, conf: p.conf };
+      if(p && p.pick) return { pick: p.pick, tool: "extra:" + ex.method, conf: p.conf, rid: ex.id, how: ex.how, top: hits[0] ? hits[0].t.id : null };
     }
   }
   if(!hits.length) return { why: figWhy || "no tool", figure: !!fig };
@@ -33,6 +33,7 @@ function predict(app, text, type){
   if(!p) return { why: figWhy || "no option matched (best " + Math.round(100 * Math.max(...sc.map(r => r.conf))) + " %)", tool: hits[0].t.id, figure: !!fig };
   /* the same number in two options (only "up" or "down" differs): a coin flip, not an answer */
   if(p.tie) return { why: "tie between " + p.tie.join(", ") + " (needs the figure or the text)", tool: hits[0].t.id, figure: !!fig };
-  return { pick: p.pick, tool: hits[0].t.id, conf: p.conf };
+  const won = sc.filter(r => p.pick.indexOf(r.o.label) > -1)[0];
+  return { pick: p.pick, tool: hits[0].t.id, conf: p.conf, top: hits[0].t.id, best: won && won.best ? won.best.c : null };
 }
 module.exports = { predict };

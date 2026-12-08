@@ -22,11 +22,16 @@ double-click it.
   is asked from all of them rank higher. Other words for the same motion or quantity are read as the usual
   ones ("tossed", "flung" as thrown; "glides", "coasts" as slides; "comes to a halt" as comes to rest; "pace"
   as speed).
-- **Shows how it read the question, and can be taught.** Under the question box the text is shown with every word
-  the reader used marked: numbers with the box they went into, phrases that set a value ("from rest" sets v₁ = 0),
-  words read as other words ("coasts" as slides) and words that point to the tool. Click any word (or edit it to
-  a longer phrase) to teach what it means: the same as another word, a pointer to a tool, a value for one of that
-  tool's boxes, or not important. What you teach is saved in this browser and can be removed again.
+- **Shows how it read the question, and lets you correct it in one click.** Under the question box the text is
+  shown with every word the reader used marked: numbers with the box they went into, phrases that set a value
+  ("from rest" sets v₁ = 0), words read as other words ("coasts" as slides) and words that point to the tool.
+  Click a number to pick the box it belongs in (or ignore it); click a word to pick what it means here from a
+  list ("starts from rest", "no friction", …), which tool the question is about, or that it is not important.
+  Corrections hold for the current question and are cleared when a new one is pasted; tick "remember for later
+  questions" to keep a word's meaning in this browser.
+- **This question looks like.** Below the answer it lists up to three past exam questions solved the same way
+  (the same worked situation or the same tool) or worded alike, each with its official answer and, when the app
+  solves it, the short worked answer. `node tools/embed_similar.js` rebuilds that list after the solvers change.
 - **Options written with symbols.** `I = 2mg Bl`, `1/3 aT2`, `T = 2π√m k`: each option is read as a
   formula (the PDF loses the fraction bars, so `mg Bl` is read as mg/(Bl)) and checked by putting test
   numbers in for the symbols and solving the same situation with the tools. Natural-scale questions are
@@ -65,7 +70,8 @@ double-click it.
   answer keys; the December 2024 training exam and the 2017 exams are there in English and in Danish. Tick an answer, press Check, keep a running score, or send the question to the
   calculator to see what it would pick.
 - **Questions with a graph.** The graph reader (Kinematics tab) takes a screenshot of the graph: paste
-  it (also straight into the question box), click two ticks on each axis, click the corners of the curve.
+  it (also straight into the question box), click two places on each axis where a number is written and type
+  that number in the box that pops up, then click along the line: where it starts, every bend, and where it ends.
   The image says what the next click is, a magnifier follows the cursor, placed points can be dragged,
   and Undo (or Backspace) steps back. The kind of graph (v–t, a–t, F–x, pV, …) is picked from the question's wording.
   It gives slopes, areas and values the way the graph asks: distance from v–t, velocity from a–t,
@@ -194,7 +200,7 @@ options), none otherwise wrong; the other 61 are left for the reader, mostly bec
 reader gives the same answers as the text macOS copies from the PDFs (85 of 170 for both through the question search).
 
 `python3 tools/build_exams.py <exam folder> ./pdftext` (after `swiftc -O tools/pdftext.swift -o pdftext`) rebuilds `data/exams.json` from the PDFs, and
-`python3 tools/embed_exams.py` copies it into the HTML.
+`python3 tools/embed_exams.py` copies it into the HTML, and `node tools/embed_similar.js` refreshes the past questions behind "This question looks like".
 
 ## Data and credits
 
