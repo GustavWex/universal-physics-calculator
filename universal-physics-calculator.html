@@ -248,6 +248,14 @@
   #p_home.noqtext .qnextrow{display:none}
   #qSim:not(:empty){margin-top:10px}
   .symrow{display:flex;gap:6px;align-items:center}.symrow input{flex:1}
+  .vals{margin-top:10px}.vrow{display:flex;gap:8px;align-items:center;margin-top:4px}.vrow .vname{min-width:7em;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-soft);font-size:13px}
+  .vrow input{font-family:"SF Mono",Menlo,monospace;font-size:13px}.vread input{width:8em}.vrow .vu{font-family:"SF Mono",Menlo,monospace;font-size:13px;flex:1}
+  .vadd .vsym{width:7em;flex:none}.vadd input[data-vval]{flex:1}.vrow .veq{color:var(--ink-faint)}.vrow .vsrc{font-size:11px;color:var(--ink-faint);min-width:3.5em;text-align:right}
+  .mview{border:1px solid var(--rule);background:var(--card);padding:8px 12px;margin:8px 0;font-size:14px;line-height:1.7}
+  .minf{border:0;border-bottom:2px dashed var(--amber);background:var(--amber-soft);color:inherit;font:inherit;padding:0 3px;cursor:pointer}.minfkey{border-bottom:2px dashed var(--amber);background:var(--amber-soft);padding:0 3px}
+  .minfrow{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+  .minfrow .mown{display:flex;gap:6px;flex:1 1 100%}.minfrow #minfOwn{flex:1}.qprev a,.qnum a{color:var(--accent)}
+  .qnum{margin-top:8px;font-size:13px;color:var(--ink-soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap}.qnum input[type=text]{width:3.5em;padding:3px 6px}.qprev{margin-top:6px}
   .optedit{margin-top:10px}.oprow{display:flex;gap:8px;align-items:center;margin-top:4px}.oprow b{min-width:1.6em}.oprow input{flex:1;font-family:"SF Mono",Menlo,monospace;font-size:13px}
   .oprow input[data-optnew]{border-style:dashed}
   .qnextrow{margin-top:14px;align-items:center;gap:12px}
@@ -748,6 +756,44 @@ function mathFlags(text){
     pos += l.length + 1;
   });
   return out;
+}
+/* Math the copy lost but the app can fill in by itself: a root whose bracket is gone ("√δt(h)2 + δt(v)2", the root
+   covering the rest of the expression) and squares written as a plain 2 after a bracket ("(h)2"). These are not
+   asked about like the flags above: the question is shown with them filled in, marked, and can be corrected. */
+function mathInfer(text){
+  var out = [], pos = 0, lines = String(text).split("\n"), stem = lines.filter(function(l){ return !/^\s*\(?[A-Z][).:]\s/.test(l); }).join(" ");
+  var sq = function(t){ return mfSym(t.replace(/\)\s?([23])(?![\d.])/g, function(m0, d){ return ")" + (d === "2" ? "²" : "³"); }), stem); };
+  lines.forEach(function(l){
+    var add = function(i0, raw, fix, why){ if(MATH_KEEP[raw.trim()] || fix === raw) return; out.push({start:pos + i0, end:pos + i0 + raw.length, raw:raw, line:l, fix:fix, why:why, cands:[fix]}); };
+    var m, rr = /√(?!\s*[(√])/g, taken = [];
+    while((m = rr.exec(l))){
+      /* the root runs to the end of the expression: a full stop, a comma or semicolon, a relation, or the line end */
+      var rest = l.slice(m.index + 1), end = rest.search(/\.(\s|$)|[,;]\s|\s(and|og|where|hvor|i\.e\.)\s|[<>≤≥]|\s=\s|$/), rad = rest.slice(0, end).replace(/\s+$/, "");
+      /* only a sum under the root, each term written in one piece: a gap inside a term is a stacked fraction (flagged above) */
+      var terms = rad.trim().split(/\s*[+\-−]\s*/);
+      if(!rad || /√/.test(rad) || terms.length < 2 || terms.some(function(t){ return !t || /\s/.test(t); })) continue;
+      add(m.index, "√" + rad, "√(" + sq(rad.trim()) + ")", "the root sign lost its bracket: it is read as covering " + sq(rad.trim()));
+      taken.push([m.index, m.index + 1 + rad.length]);
+    }
+    var re = /[A-Za-zα-ωΑ-Ω]\([A-Za-zα-ωΑ-Ω0-9]{1,4}\)([23])(?=\s*[+\-−=<>.,;)]|\s*$)/g;
+    while((m = re.exec(l))){ var a = m.index, b = a + m[0].length; if(taken.some(function(t){ return a >= t[0] && b <= t[1]; })) continue;
+      add(a, m[0], m[0].slice(0, -1) + (m[1] === "2" ? "²" : "³"), "a plain " + m[1] + " after a bracket is read as a power"); }
+    pos += l.length + 1;
+  });
+  return out;
+}
+/* the question's lines with the filled-in math drawn as math and marked; lines with nothing filled in are left out of the options */
+function mathViewHTML(text, infs){
+  if(!infs.length) return "";
+  var lines = String(text).split("\n"), pos = 0, h = "";
+  lines.forEach(function(l){
+    var mine = infs.map(function(f, n){ return [f, n]; }).filter(function(x){ return x[0].start >= pos && x[0].end <= pos + l.length; }), isOpt = /^\s*\(?[A-Z][).:]\s/.test(l);
+    if(!isOpt || mine.length){ var at = 0, row = "";
+      mine.forEach(function(x){ var f = x[0], a = f.start - pos; row += esc(l.slice(at, a)) + "<button type='button' class='minf' data-minf='" + x[1] + "' title='" + esc("Filled in: " + f.why + ". Click to change it.") + "'>" + mathHTML(f.fix) + "</button>"; at = a + f.raw.length; });
+      h += "<div>" + row + esc(l.slice(at)) + "</div>"; }
+    pos += l.length + 1;
+  });
+  return "<div class='mview'><div class='rdh'>The question with its math · <span class='minfkey'>marked</span> = filled in by the app, click to change</div>" + h + "<div class='minfrow' id='minfRow' style='display:none'></div></div>";
 }
 /* a reading as HTML: fractions stacked, roots with a bar over what they cover, |x| as bars */
 function mathHTML(src){
@@ -3549,7 +3595,7 @@ function figToolGuess(stem, fg){
 function homeFigShow(id, scroll){
   FIG_TOOLS.forEach(function(f){ var sec = document.getElementById("sec_" + f[0]); if(sec) sec.classList.toggle("shut", f[0] !== id); });
   var vi = document.getElementById("symIn"); if(vi) vi.classList.toggle("want", id === "values");
-  if(id === "values"){ homeOpen("vals"); if(scroll && vi){ vi.scrollIntoView({block:"center", behavior:"smooth"}); vi.focus(); } return; }
+  if(id === "values"){ homeOpen("vals"); if(scroll) valAddRow(); return; }
   var sec = id && document.getElementById("sec_" + id); if(sec && scroll) sec.scrollIntoView({block:"start", behavior:"smooth"});
 }
 var DESC_FEED = null, DESC_T = null;
@@ -10582,8 +10628,8 @@ function similarHTML(list){
 }
 var FIG_LASTQ = null, Q_MFLAGS = [];
 /* put a picked reading of a broken expression into the question box */
-function mathFixApply(n, txt){
-  var f = Q_MFLAGS[n], el = $("qText"); if(!f || !el) return; var v = el.value, at = v.slice(f.start, f.end) === f.raw ? f.start : v.indexOf(f.raw); if(at < 0) return;
+function mathFixApply(n, txt, list){
+  var f = (list || Q_MFLAGS)[n], el = $("qText"); if(!f || !el) return; var v = el.value, at = v.slice(f.start, f.end) === f.raw ? f.start : v.indexOf(f.raw); if(at < 0) return;
   txt = String(txt).replace(/sqrt\s*\(/gi, "√(").replace(/\^\s*2(?![\d.])/g, "²").replace(/\^\s*3(?![\d.])/g, "³").replace(/\s+$/, "");
   var lead = (f.raw.match(/^\s*/) || [""])[0]; el.value = v.slice(0, at) + lead + txt + v.slice(at + f.raw.length); runQuestion();
 }
@@ -10593,7 +10639,34 @@ function mathFixApply(n, txt){
    figure, 4 the answer. Every question is kept in this browser
    (IndexedDB) with its values and figure, listed on the left.
    ================================================================ */
-var Q_ANS = null, Q_FREE = false;
+var Q_ANS = null, Q_FREE = false, Q_MINF = [];
+/* the question number from the line above the question ("Question 2. [Continuation of previous question]",
+   "Spørgsmål 2", "Opgave 2"), and whether that line says it continues the previous question */
+var Q_NUM = null, Q_NUMG = false, Q_CONT = false, Q_PREVOFF = false;
+function qNumRead(raw){
+  var m = /^\s*(?:Spørgsmål\/)?(?:Question|Spørgsmål|Opgave|Problem)s?\s*(\d{1,2})\b/im.exec(raw);
+  return {n:m ? +m[1] : null, cont:/continu\w* (of|from) (the )?previous|fortsættelse af (det |den )?(forrige|foregående)|fortsat fra|continued from/i.test(raw)};
+}
+/* the saved question this one continues: number one lower, saved last; used when the line says so or the
+   text has no set-up of its own (the same test that asks to paste the previous question) */
+function qPrevFor(full){
+  if(Q_PREVOFF || !Q_NUM || Q_NUM < 2) return null;
+  var cand = Q_LIST.filter(function(x){ return x.num === Q_NUM - 1 && x.id !== CUR_Q && x.q && x.q.trim(); }).sort(function(a, b){ return b.t - a.t; })[0];
+  if(!cand) return null;
+  if(!Q_CONT){ var sp0 = splitOptions(canonText(full)), f0 = null; try { f0 = needsFigure(sp0.stem, sp0.opts); } catch(err){} if(!f0 || f0.kind !== "previous") return null; }
+  var st = splitOptions(cand.q).stem.replace(/\s+$/, ""), vt = "";
+  if(cand.vals){ var A = parseAssign(cand.vals).filter(function(a){ return !a.ask && !a.bad; }); if(A.length) vt = A.map(function(a){ return a.sym + " = " + a.v + (a.u ? " " + a.u : ""); }).join(", ") + ". "; }
+  return {x:cand, text:vt + st};
+}
+function qNumHTML(prevQ, fig){
+  var h = "<div class='qnum'>Question no. <input type='text' id='qNum' inputmode='numeric' size='3' value='" + (Q_NUM || "") + "' placeholder='?'>" + (Q_NUM && Q_NUMG ? " <span class='hint'>(guessed: the one after the last question)</span>" : "") +
+    " <label class='prchk'><input type='checkbox' id='qCont'" + (Q_CONT ? " checked" : "") + "> continues the previous question</label></div>";
+  if(prevQ) h += "<div class='hint twin qprev'><b>Continues question " + prevQ.x.num + "</b> (saved " + qWhen(prevQ.x.t) + "): “" + esc(prevQ.x.title.replace(/^Q\d+ · /, "")) + "”. Its set-up is used with this one. <a href='#' data-prevoff='1'>stop using it</a></div>";
+  else if(Q_PREVOFF) h += "<div class='hint'>The previous question is not used. <a href='#' data-prevoff='0'>use it again</a></div>";
+  else if((Q_CONT || fig && fig.kind === "previous") && Q_NUM > 1) h += "<div class='hint'>Question " + (Q_NUM - 1) + " is not in your list yet. Work it here first (paste it, then <b>Next question</b>), and this one will use it.</div>";
+  else if((Q_CONT || fig && fig.kind === "previous") && !Q_NUM) h += "<div class='hint'>Give the question number above: the question before it in your list is then used.</div>";
+  return h;
+}
 /* steps 2 to 4 appear once there is a question (or values, or a figure tool was opened by hand) */
 function homeShape(){
   var p = document.getElementById("p_home"); if(!p) return;
@@ -10607,6 +10680,43 @@ function valsSum(qs, opts){
   if(!qs){ el.textContent = ""; return; }
   var nv = parseAssign($("symIn").value).filter(function(a){ return !a.ask && !a.bad; }).length;
   el.textContent = qs.length + " value" + (qs.length === 1 ? "" : "s") + " read" + (nv ? " + " + nv + " added" : "") + " · " + (opts && opts.length ? opts.length + " answer options" : "no answer options found") + (Q_MFLAGS.length ? " · " + Q_MFLAGS.length + " to check" : "");
+}
+/* the values: the ones read from the question (change a number and it is changed in the question text), then the
+   ones you add, one row each (kept as "sym = value, …" in the hidden symIn box), and a row to add one more */
+var VAL_NEW = null;
+function valSegs(){ return $("symIn").value.split(/,\s*(?=[A-Za-zα-ωΑ-ΩΔ][\w'₀-₉]*\s*=)/).map(function(x){ return x.trim(); }).filter(Boolean).map(function(sg){ var m = /^([^=]+?)\s*=\s*([\s\S]*)$/.exec(sg); return m ? [m[1], m[2]] : [sg, ""]; }); }
+function valSegsSet(R){ $("symIn").value = R.filter(function(r){ return r[0].trim() && r[1].trim(); }).map(function(r){ return r[0].trim() + " = " + r[1].trim(); }).join(", "); $("symIn").dispatchEvent(new Event("input")); }
+var VAL_STOP = /^(of|is|are|the|a|an|at|to|from|with|by|in|on|and|its|it|has|have|was|af|er|på|med|til|fra|en|et|den|det|og|i|ved|har|initial|start|=|about|approximately|ca\.?)$/i;
+function valReadList(){
+  var v = $("qText").value, st = splitOptions(v).stem, qs = [], off = v.indexOf(st);
+  try { qs = extractQty(st).filter(function(q){ return !q.bare; }); } catch(err){ return []; }
+  return qs.map(function(q){
+    var m = /^[-−]?\d+(?:[.,]\d+)?(?:\s*[·⋅×x*]\s*10\s*\^?\s*[-−]?\d+|[eE][-−]?\d+)?/.exec(st.slice(q.pos)), lit = m ? m[0] : null, at = -1;
+    if(lit !== null){ if(off > -1 && v.substr(off + q.pos, lit.length) === lit) at = off + q.pos; else { var i = v.indexOf((q.pre || "") + lit); at = i > -1 ? i + (q.pre || "").length : v.indexOf(lit); } }
+    var words = st.slice(Math.max(0, q.pos - 40), q.pos).replace(/^\S*\s/, "").replace(/[^A-Za-zÆØÅæøåα-ωΑ-Ω0-9_ ]+/g, " ").trim().split(/\s+/).filter(function(w){ return w && !VAL_STOP.test(w) && !/^\d/.test(w); });
+    return {q:q, lit:lit, at:at, name:q.sym || words.slice(-1)[0] || ""};
+  }).filter(function(r){ return r.lit !== null && r.at > -1; });
+}
+function valRowsHTML(){
+  var rd = valReadList(), R = valSegs(), h = "<div class='vals' id='valRows'><div class='vals-h'>Values <span class='hint' style='font-weight:400'>(read from the question: change a number and press Enter; add the ones it misses)</span></div>";
+  h += rd.map(function(r, i){ return "<div class='vrow vread'><span class='vname'>" + esc(r.name) + "</span><input type='text' class='inp' data-vread='" + r.at + "' data-lit='" + esc(r.lit) + "' value='" + esc(r.lit) + "' spellcheck='false'><span class='vu'>" + esc(r.q.u || "") + (r.q.unc ? " <span class='hint'>± " + r.q.unc + "</span>" : "") + "</span><span class='vsrc'>read</span></div>"; }).join("");
+  if(!rd.length && $("qText").value.trim()) h += "<div class='hint'>No values with units were read from the text.</div>";
+  h += R.map(function(r, i){ return "<div class='vrow vadd' data-vi='" + i + "'><input type='text' class='inp vsym' data-vsym='" + i + "' value='" + esc(r[0]) + "' spellcheck='false' placeholder='symbol'><span class='veq'>=</span><input type='text' class='inp' data-vval='" + i + "' value='" + esc(r[1]) + "' spellcheck='false' placeholder='value and unit'><span class='vsrc'>added</span><button type='button' class='fdx' data-vx='" + i + "' title='remove'>×</button></div>"; }).join("");
+  if(VAL_NEW) h += "<div class='vrow vadd' data-vi='new'><input type='text' class='inp vsym' data-vsym='new' value='" + esc(VAL_NEW[0]) + "' spellcheck='false' placeholder='symbol, e.g. m'><span class='veq'>=</span><input type='text' class='inp' data-vval='new' value='" + esc(VAL_NEW[1]) + "' spellcheck='false' placeholder='value and unit, e.g. 2.5 kg, or ?'><span class='vsrc'></span></div>";
+  return h + "<div class='rowb'><button type='button' class='tbtn' data-vaddrow='1'>+ Add value</button></div></div>";
+}
+function valAddRow(){ homeOpen("vals"); Q_FREE = true; homeShape(); if(!VAL_NEW) VAL_NEW = ["", ""]; var b = document.getElementById("valRows"); if(b) b.outerHTML = valRowsHTML(); else if($("qVals")) $("qVals").innerHTML = valRowsHTML();
+  var s = document.querySelector("[data-vsym='new']"); if(s){ s.focus(); s.scrollIntoView({block:"center"}); } }
+function valRowSet(row){
+  var i = row.getAttribute("data-vi"), sy = row.querySelector("[data-vsym]").value, vv = row.querySelector("[data-vval]").value, R = valSegs();
+  if(i === "new"){ if(!sy.trim() || !vv.trim()){ VAL_NEW = [sy, vv]; return; } VAL_NEW = null; R.push([sy, vv]); } else R[+i] = [sy, vv];
+  valSegsSet(R);
+}
+function valReadSet(inp){
+  var el = $("qText"), v = el.value, lit = inp.getAttribute("data-lit"), at = +inp.getAttribute("data-vread"), nv = inp.value.trim();
+  if(!nv || nv === lit || !/^[-−]?\d/.test(nv)) { inp.value = lit; return; }
+  if(v.substr(at, lit.length) !== lit){ at = v.indexOf(lit); if(at < 0) return; }
+  el.value = v.slice(0, at) + nv + v.slice(at + lit.length); runQuestion();
 }
 /* the answer options as boxes: change one and it is changed in the question text; add or remove one */
 function optEditHTML(opts){
@@ -10668,8 +10778,8 @@ function qTitle(q){
 }
 function qSnapshot(){
   var fig = {}; Object.keys(FIG_STATE).forEach(function(k){ try { fig[k] = FIG_STATE[k].get(); } catch(err){ console.error(err); } });
-  return {id:CUR_Q, t:Date.now(), q:$("qText").value, vals:$("symIn").value, title:qTitle($("qText").value || $("symIn").value), ans:Q_ANS,
-    keep:JSON.parse(JSON.stringify(MATH_KEEP)), nums:JSON.parse(JSON.stringify(Q_NUMS)), taught:JSON.parse(JSON.stringify(TAUGHT_Q)), tool:Q_TOOL, fig:fig};
+  return {id:CUR_Q, t:Date.now(), q:$("qText").value, vals:$("symIn").value, title:(Q_NUM ? "Q" + Q_NUM + " · " : "") + qTitle($("qText").value || $("symIn").value).replace(/^Q\d+ · /, ""), ans:Q_ANS,
+    keep:JSON.parse(JSON.stringify(MATH_KEEP)), nums:JSON.parse(JSON.stringify(Q_NUMS)), taught:JSON.parse(JSON.stringify(TAUGHT_Q)), tool:Q_TOOL, fig:fig, num:Q_NUM, numg:Q_NUMG, cont:Q_CONT, prevoff:Q_PREVOFF};
 }
 function qHasWork(){ return !!($("qText").value.trim() || $("symIn").value.trim()); }
 function qSaveSoon(){ if(Q_LOADING) return; clearTimeout(QSAVE_T); QSAVE_T = setTimeout(qSaveNow, 700); }
@@ -10682,7 +10792,7 @@ function qSaveNow(){
 }
 /* the home page back to empty, figure tools included */
 function qClear(){
-  $("qText").value = ""; $("symIn").value = ""; MATH_KEEP = {}; Q_FREE = false; FIG_LASTQ = null;
+  $("qText").value = ""; $("symIn").value = ""; MATH_KEEP = {}; Q_FREE = false; FIG_LASTQ = null; Q_NUM = null; Q_NUMG = false; Q_CONT = false; Q_PREVOFF = false;
   clearQuestionFixes(); Q_NUMS = {}; Q_TOOL = null;
   Object.keys(FIG_STATE).forEach(function(k){ try { FIG_STATE[k].set(null); } catch(err){ console.error(err); } });
   GRAPH_FEED = null; DESC_FEED = null; DRAW_FEED = null; homeFigShow(null, false);
@@ -10697,7 +10807,7 @@ function qLoad(id){
   var p = qHasWork() && CUR_Q !== id ? qSaveNow() : Promise.resolve();
   return p.then(function(){
     Q_LOADING = true; CUR_Q = id; qClear(); Q_LOADING = true;
-    $("qText").value = x.q || ""; $("symIn").value = x.vals || ""; MATH_KEEP = x.keep || {}; Q_TOOL = x.tool || null;
+    $("qText").value = x.q || ""; $("symIn").value = x.vals || ""; Q_NUM = x.num || null; Q_NUMG = !!x.numg; Q_CONT = !!x.cont; Q_PREVOFF = !!x.prevoff; MATH_KEEP = x.keep || {}; Q_TOOL = x.tool || null;
     if(x.nums) Object.keys(x.nums).forEach(function(k){ Q_NUMS[k] = x.nums[k]; });
     if(x.taught){ TAUGHT_Q = JSON.parse(JSON.stringify(x.taught)); try { mergeTaught(); applyTaught(); } catch(err){ console.error(err); } }
     var f = x.fig || {}; Object.keys(FIG_STATE).forEach(function(k){ if(f[k]) try { FIG_STATE[k].set(f[k]); } catch(err){ console.error(err); } });
@@ -10731,7 +10841,8 @@ function qSide(on){ document.body.classList.toggle("qside-on", on === undefined 
 function runQuestion(){
   var full = $("qText").value, out = $("qOut"), vbox = $("qVals"), sbox = $("qSim"), fbox = $("qFig");
   homeShape(); Q_ANS = null;
-  if(!full.trim()){ out.innerHTML = ""; vbox.innerHTML = ""; sbox.innerHTML = ""; fbox.innerHTML = ""; Q_MFLAGS = []; valsSum(null); qSaveSoon(); return; }
+  var qn0 = qNumRead(full); if(qn0.n && qn0.n !== Q_NUM){ Q_NUM = qn0.n; Q_NUMG = false; } if(qn0.cont) Q_CONT = true;
+  if(!full.trim()){ Q_NUM = null; Q_CONT = false; Q_PREVOFF = false; out.innerHTML = ""; vbox.innerHTML = valRowsHTML(); sbox.innerHTML = ""; fbox.innerHTML = ""; Q_MFLAGS = []; valsSum(null); qSaveSoon(); return; }
   /* values typed in the box below come first, so they count as part of the question */
   var vt = valuesText(); if(vt) full = vt + full;
   full = applyNumFixes(full);
@@ -10739,7 +10850,11 @@ function runQuestion(){
   if(GRAPH_FEED) full = GRAPH_FEED.text + "\n" + full;
   if(DESC_FEED) full = DESC_FEED.text + "\n" + full;
   if(DRAW_FEED) full = DRAW_FEED.text + "\n" + full;
-  var sp = splitOptions(canonText(full)), text = sp.stem, stem0 = splitOptions(full).stem;
+  /* a question that continues the one before: that one's set-up (from the saved list) goes in front */
+  var prevQ = null; try { prevQ = qPrevFor(full); } catch(err){ console.error(err); }
+  var stem0 = splitOptions(full).stem;
+  if(prevQ) full = prevQ.text + "\n" + full;
+  var sp = splitOptions(canonText(full)), text = sp.stem;
   /* the figure tools are offered by the figure banner, not as formula tools */
   var qty = extractQty(text), hits = wantFirst(rankText(text, qty).filter(function(h){ return !(h.t.tab === "home" && h.t.custom); }), optWant(sp.opts)).slice(0, 7);
   /* the tool picked by hand for this question goes first */
@@ -10747,13 +10862,14 @@ function runQuestion(){
   Q_STATE = {hits:hits, qty:qty, text:text};
   var optsRaw = splitOptions($("qText").value).opts, hv = "", hs = "", hf = "";
   try { Q_MFLAGS = mathFlags($("qText").value); hv += mathFixHTML(Q_MFLAGS); } catch(err){ console.error(err); Q_MFLAGS = []; }
-  if(!hits.length){ out.innerHTML = "<div class='hint'>No tool matched. Try other words, or add the values you know in step 2.</div>"; vbox.innerHTML = hv + optEditHTML(optsRaw); sbox.innerHTML = ""; fbox.innerHTML = ""; valsSum([], optsRaw); qSaveSoon(); return; }
+  try { Q_MINF = mathInfer($("qText").value); hv += mathViewHTML($("qText").value, Q_MINF); } catch(err){ console.error(err); Q_MINF = []; }
+  if(!hits.length){ out.innerHTML = "<div class='hint'>No tool matched. Try other words, or add the values you know in step 2.</div>"; vbox.innerHTML = hv + valRowsHTML() + optEditHTML(optsRaw); sbox.innerHTML = ""; fbox.innerHTML = ""; valsSum([], optsRaw); qSaveSoon(); return; }
   var top = hits[0].s, html = "";
   if(DRAW_FEED) hf += "<div class='hint' style='border-left:3px solid var(--accent);padding:6px 10px;background:var(--card)'><b>Using the figure you drew:</b> " + esc(DRAW_FEED.text) + " <a href='#' data-drawoff='1'>stop using it</a></div>";
   if(DESC_FEED) hf += "<div class='hint' style='border-left:3px solid var(--accent);padding:6px 10px;background:var(--card)'><b>Using the figure you described:</b> " + esc(DESC_FEED.text) + " <a href='#' data-descoff='1'>stop using it</a></div>";
   if(GRAPH_FEED) hf += "<div class='hint' style='border-left:3px solid var(--accent);padding:6px 10px;background:var(--card)'><b>Using the graph you read:</b> " + esc(GRAPH_FEED.text.replace(/ \(read from the figure\)/, "")) + " <a href='#' data-graphoff='1'>stop using it</a></div>";
   try { hv += readingHTML(stem0, hits, extractQty(stem0)); } catch(err){ console.error(err); if(qty.some(function(q){ return !q.bare; })) hv += "<div class='hint'>Quantities found in the text: " + qty.filter(function(q){ return !q.bare; }).map(function(q){ return "<span class='chip'>" + esc(q.txt) + "</span>"; }).join(" ") + "</div>"; }
-  hv += optEditHTML(optsRaw);
+  hv += valRowsHTML() + optEditHTML(optsRaw);
   var extra = null, fig = null;
   if(sp.opts.length){ try { extra = solveExtra(text, sp.opts, qty, hits); } catch(err){ console.error(err); } }
   try { fig = needsFigure(text, sp.opts); } catch(err){ fig = null; }
@@ -10787,6 +10903,7 @@ function runQuestion(){
   /* a new question: open the figure tool it most likely needs (or none), without scrolling away from the question */
   if(plainStem !== FIG_LASTQ){ FIG_LASTQ = plainStem; if(!GRAPH_FEED && !DESC_FEED && !DRAW_FEED){ var fgs = wantFig ? figToolGuess(text, fig) : null; homeFigShow(fgs, false);
     if(fgs === "graph" && fig.graph) try { setGraphKind(fig.graph); } catch(err){} if(fgs === "figdesc") try { FD_SET(fdGuess(text)); } catch(err){} } }
+  hs = qNumHTML(prevQ, fig) + hs;
   try { hs += twinHTML(simList, extra, toolBest); } catch(err){ console.error(err); }
   if(head) Q_ANS = {l:head.opts.map(function(g){ return g.o.label; }).join(""), c:Math.round(100 * Math.min(1, head.conf))};
   if(head) html = "<div class='anshead'><span class='al'>Answer</span> " + head.opts.map(function(g){ var ot = mathToAscii(g.o.text).slice(0, 60); return "<b>" + g.o.label + ")</b> " + (/√|\/\(|\)\/|[A-Za-z²]\/[A-Za-z(]/.test(ot) && !/[a-z]{4,}/i.test(ot) ? mathHTML(ot) : esc(ot)); }).join(" · ") + " <span class='alt'>" + Math.round(100 * Math.min(1, head.conf)) + " % · " + head.how + (GRAPH_FEED ? " with the graph you read" : "") + "</span></div>" + html;
@@ -11019,10 +11136,9 @@ function homeHTML(){
     "<div id='qSim'></div></section>" +
     "<section class='sol-sec hstep homefold step2' id='sec_vals'><div class='sol-h' data-fold='vals'><span><i class='stepn'>2</i>Values and answer options</span><span class='vsum' id='valsSum'></span></div>" +
     "<div id='qVals'></div>" +
-    "<div class='vals-h'>Values you add <span class='hint' style='font-weight:400'>(values the text misses or the reader got wrong; they count as part of the question)</span></div>" +
-    "<div class='symrow'><input type='text' id='symIn' autocomplete='off' spellcheck='false' placeholder='v0 = 0, F = 400 kN, m = 242 t, x = ?   or data: l = [0.2, 0.4, 0.6], T = [0.90, 1.27, 1.55]'><button type='button' class='tbtn' id='symAdd'>+ Add value</button></div>" +
+    "<input type='text' id='symIn' autocomplete='off' spellcheck='false' style='display:none' aria-hidden='true'>" +
     "<div class='sympal' id='symPal' aria-label='Insert a symbol'>" + SYM_PAL.map(function(p){ return "<button type='button' data-ins='" + esc(p[0]) + "' title='" + esc(p[1]) + "'>" + esc(p[2] || p[0]) + "</button>"; }).join("") + "</div>" +
-    "<p class='hint'>Write <span class='mono'>symbol = value unit</span>, separated by commas; add <span class='mono'>x = ?</span> for the unknown. Greek letters can also be typed as names (theta, omega, mu) and subscripts plainly (v0, T1).</p>" +
+    "<p class='hint'>The symbol row types into the box you used last. In a value write the number and unit (<span class='mono'>400 kN</span>), <span class='mono'>?</span> for the unknown, or a data list (<span class='mono'>[0.2, 0.4, 0.6]</span>). Greek letters can also be typed as names (theta, omega, mu) and subscripts plainly (v0, T1).</p>" +
     "<div id='symOut'></div></section>" +
     "<section class='sol-sec hstep step3' id='h_fig'><div class='sol-h' id='homeGraphH'><span><i class='stepn'>3</i>Figure in the question</span></div><div id='qFig'></div></section>";
 }
@@ -11117,7 +11233,12 @@ function refreshAll(){
     ev.preventDefault();
     var el = $("qText"), c = cleanPaste(raw), a0 = el.selectionStart, a1 = el.selectionEnd, wasEmpty = !el.value.trim();
     /* the whole box replaced: the old question stays in the list and this one is a new one */
-    if(!wasEmpty && a0 === 0 && a1 === el.value.length){ qSaveNow(); CUR_Q = null; }
+    var whole = wasEmpty || a0 === 0 && a1 === el.value.length;
+    if(!wasEmpty && whole){ qSaveNow(); CUR_Q = null; }
+    /* the question number from the line above the question (which the clean-up drops), or the next one after the last question */
+    var qn = qNumRead(raw);
+    if(qn.n){ Q_NUM = qn.n; Q_NUMG = false; Q_CONT = qn.cont; Q_PREVOFF = false; }
+    else if(whole){ var last = Q_LIST.filter(function(x){ return x.num && x.id !== CUR_Q; }).sort(function(a, b){ return b.t - a.t; })[0]; Q_NUM = last ? last.num + 1 : null; Q_NUMG = !!last; Q_CONT = qn.cont; Q_PREVOFF = false; }
     el.value = el.value.slice(0, a0) + c + el.value.slice(a1);
     el.selectionStart = el.selectionEnd = a0 + c.length;
     clearQuestionFixes(); MATH_KEEP = {};
@@ -11126,16 +11247,27 @@ function refreshAll(){
     clearTimeout(qT); runQuestion();
   });
   $("symIn").addEventListener("input", function(){ clearTimeout(sT); sT = setTimeout(function(){ runSymbols(); if($("qText").value.trim()) runQuestion(); else { homeShape(); qSaveSoon(); } }, 200); });
-  $("symAdd").addEventListener("click", function(){ var el = $("symIn"), v = el.value.replace(/\s+$/, ""); if(v && !/,$/.test(v)) v += ","; el.value = v ? v + " " : ""; el.focus(); el.setSelectionRange(el.value.length, el.value.length); });
+  $("panels").addEventListener("click", function(ev){ var b = ev.target.closest ? ev.target.closest("[data-vaddrow],[data-vx]") : null; if(!b) return;
+    if(b.hasAttribute("data-vaddrow")) valAddRow(); else { var R = valSegs(); R.splice(+b.getAttribute("data-vx"), 1); valSegsSet(R); } });
   /* the answer options as boxes */
-  $("panels").addEventListener("change", function(ev){ var t = ev.target; if(t.hasAttribute && (t.hasAttribute("data-opt") || t.hasAttribute("data-optnew"))) optSet(t); });
-  $("panels").addEventListener("keydown", function(ev){ var t = ev.target; if(ev.key === "Enter" && t.hasAttribute && (t.hasAttribute("data-opt") || t.hasAttribute("data-optnew"))){ ev.preventDefault(); t.blur(); } });
+  $("panels").addEventListener("change", function(ev){ var t = ev.target; if(!t.hasAttribute) return; if(t.hasAttribute("data-opt") || t.hasAttribute("data-optnew")) optSet(t);
+    else if(t.hasAttribute("data-vread")) valReadSet(t); else if(t.closest(".vadd")) valRowSet(t.closest(".vadd")); else if(t.id === "qNum"){ Q_NUM = +t.value.replace(/\D/g, "") || null; Q_NUMG = false; Q_PREVOFF = false; runQuestion(); }
+    else if(t.id === "qCont"){ Q_CONT = t.checked; Q_PREVOFF = false; runQuestion(); } });
+  $("panels").addEventListener("keydown", function(ev){ var t = ev.target; if(ev.key === "Enter" && t.matches && t.matches("[data-opt],[data-optnew],[data-vread],.vadd input,#qNum")){ ev.preventDefault();
+    var nx = t.closest(".vadd") && t.hasAttribute("data-vsym") ? t.parentNode.querySelector("[data-vval]") : null; if(nx && !nx.value.trim()){ nx.focus(); return; } t.blur(); } });
   /* anything done on the home page is saved with the question */
   ["input", "change", "pointerup", "paste", "drop"].forEach(function(e){ $("p_home").addEventListener(e, function(){ if(qHasWork()) qSaveSoon(); }); });
   document.addEventListener("click", function(ev){
     var t = ev.target.closest ? ev.target : null; if(!t) return;
     var dx = t.closest("[data-qdel]"); if(dx){ ev.stopPropagation(); if(dx.classList.contains("sure")) qDel(dx.getAttribute("data-qdel")); else { dx.classList.add("sure"); dx.textContent = "delete?"; setTimeout(function(){ if(dx.isConnected){ dx.classList.remove("sure"); dx.textContent = "×"; } }, 3000); } return; }
     var ox = t.closest("[data-optx]"); if(ox){ optDel(ox.getAttribute("data-optx")); return; }
+    var po = t.closest("[data-prevoff]"); if(po){ ev.preventDefault(); Q_PREVOFF = po.getAttribute("data-prevoff") === "1"; runQuestion(); return; }
+    /* math the app filled in: open a row to confirm it into the text, keep the text as written, or type it */
+    var mi = t.closest("[data-minf]"); if(mi){ var mn = +mi.getAttribute("data-minf"), mf = Q_MINF[mn], row = document.getElementById("minfRow"); if(!mf || !row) return;
+      row.style.display = ""; row.innerHTML = "<span><b>" + esc(mf.raw.trim()) + "</b> was read as " + mathHTML(mf.fix) + "</span><button type='button' class='tbtn pri' data-minfok='" + mn + "'>✓ Right: write it into the question</button><button type='button' class='tbtn' data-minfkeep='" + mn + "'>Not like that: keep the text as it is</button>" +
+        "<span class='mown'><input type='text' class='inp' id='minfOwn' value='" + esc(mf.fix) + "' spellcheck='false' autocomplete='off'><button type='button' class='tbtn' data-minfown='" + mn + "'>Use this</button></span>"; return; }
+    var mk = t.closest("[data-minfok],[data-minfkeep],[data-minfown]"); if(mk){ var k2 = mk.hasAttribute("data-minfok") ? "ok" : mk.hasAttribute("data-minfkeep") ? "keep" : "own", n2 = +mk.getAttribute("data-minf" + k2), f2 = Q_MINF[n2]; if(!f2) return;
+      if(k2 === "ok") mathFixApply(n2, f2.fix, Q_MINF); else if(k2 === "keep"){ MATH_KEEP[f2.raw.trim()] = 1; runQuestion(); } else { var ow = document.getElementById("minfOwn"); if(ow && ow.value.trim()) mathFixApply(n2, ow.value.trim(), Q_MINF); } return; }
     var ql = t.closest("[data-qload]"); if(ql){ qLoad(ql.getAttribute("data-qload")); return; }
     var qn = t.closest("[data-qnew]"); if(qn){ qNew(); qSide(false); return; }
     var qs = t.closest("[data-qside]"); if(qs){ qSide(qs.getAttribute("data-qside") === "1"); return; }
@@ -11159,7 +11291,7 @@ function refreshAll(){
     if(qHasWork()) qSaveNow(); CUR_Q = null; qClear(); showTab("home"); $("qText").value = cleanPaste(a.text); runQuestion(); $("qText").scrollIntoView({block:"start"});
   });
   var lastBox = $("symIn");
-  [$("qText"), $("symIn")].forEach(function(el){ el.addEventListener("focus", function(){ lastBox = el; }); });
+  $("p_home").addEventListener("focusin", function(ev){ var el = ev.target; if(el.tagName === "TEXTAREA" || el.tagName === "INPUT" && el.type === "text") lastBox = el; });
   $("symPal").addEventListener("mousedown", function(ev){ if(ev.target.closest("[data-ins]")) ev.preventDefault(); });
   $("symPal").addEventListener("click", function(ev){
     var b = ev.target.closest("[data-ins]"); if(!b) return;

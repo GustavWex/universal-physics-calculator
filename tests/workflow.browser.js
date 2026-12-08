@@ -69,6 +69,11 @@
       var r = document.querySelector("#dr_svg rect").getBoundingClientRect(), svg = document.getElementById("dr_svg"), p = svg.createSVGPoint(); p.x = r.x + r.width / 2; p.y = r.y + r.height / 2;
       var c = p.matrixTransform(svg.getScreenCTM().inverse()), cx = (c.x - 320) / 40, cy = (200 - c.y) / 40, up = Math.atan2(6, 11) * 180 / Math.PI;
       B.tool("arrow"); [90, up, 0, 270, up + 180, 180, up + 90].forEach(function(a){ B.arrow(cx, cy, a, 1.8); }); await done("dr_use"); }},
+    {group:"continuation from the saved list", id:"2024-05", n:2, banner:["previous"], run:async function(){
+      /* question 1 worked first and kept; question 2 pasted with its heading finds it by number */
+      reset(); await paste("Question 1.\n" + Q("2024-05", 1).text); await qSaveNow(); await qNew(); await wait(200);
+      await paste("Question 2. [Continuation of previous question]\n" + Q("2024-05", 2).text);
+      if(!document.querySelector("#qSim .qprev")) throw new Error("the saved question 1 was not used"); }},
     {group:"draw: particles with velocities", id:"2024-12", n:10, banner:["figdraw"], run:async function(){
       var B = board(); await B.show(); B.tool("point"); B.click(-1, 1); B.click(1, 1); B.click(-1, -1); B.click(1, -1); B.tool("arrow");
       B.arrow(-1, 1, 90, 1); B.arrow(1, 1, 0, 2); B.arrow(-1, -1, 225, 2); B.arrow(1, -1, 45, 2); await done("dr_use"); }}
