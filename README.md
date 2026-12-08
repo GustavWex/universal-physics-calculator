@@ -68,7 +68,10 @@ double-click it.
   widened they got 5 of 121 right and none wrong; the rules were then widened using sets 3 and 4 only, and sets 5–7
   scored 68 of 71 with none wrong before they were looked at. Sets 8–11 (harder distractors, statement lists,
   numbers, other option styles) then got 67 of 99 right with 1 wrong on their first run; after widening with sets
-  8–10 only, set 11 scored 23 of 25 with none wrong before it was looked at. `node tests/rules.js` checks 91 such questions in new words. 40 of them were written blind, before the
+  8–10 only, set 11 scored 23 of 25 with none wrong before it was looked at. `node tests/figdraw.js` redraws real exam figures in the
+  "Redraw the figure" box (a box on an incline with force arrows, charges with arrows, four point charges,
+  particles with velocity arrows, a block on a table pulled over a pulley) plus three new set-ups (a mirrored
+  incline, a level floor, other particle positions); the drawing is read as geometry and all 9 are answered right. `node tests/rules.js` checks 91 such questions in new words. 40 of them were written blind, before the
   rules were tuned to them.
 - **Worked situations and statement questions.** Two-step questions the single tools do not reach
   (ice melting in water, a ball thrown up and one dropped, the centre of mass of pushed blocks, energy
@@ -127,6 +130,15 @@ double-click it.
   boxes the chosen kind of graph uses are shown, named in its own quantities (p₀ for F–t, x₀ for v–t, …).
   The points read there are added to the question above ("using the graph you read"), so the answer options
   are scored with them right away; a link turns that off again.
+- **Redraw the figure.** For figures of bodies, ropes, arrows and charges, a third button in the "needs its
+  figure" banner opens a drawing board. Paste or load the figure behind it, then place the parts on top: floors
+  and inclines (snapped to 5°), blocks (they land on the nearest surface, tilted with an incline, or on top of
+  another block), pulleys, ropes (click the parts they connect), lettered arrows (snapped to 15° and to along or
+  across an incline), lettered points (an arrow from a point is its velocity, its length the speed) and charges
+  (±q, proton, electron, neutron, unknown). The drawing is read as geometry, not as a picture: what rests on what,
+  which side a pulley pulls toward, which way each arrow points, where each charge sits. It is shown as sentences
+  the user can check and switch off, and added to the question. Angles and masses still come from the question
+  text. No AI is used.
 - **Figures that are not graphs to read: "Describe the figure".** Under the graph reader on the Home page (and
   as a second button in the "needs its figure" banner, opened at the kind of figure the question most likely
   has) is a panel of pickers. Pick what the figure shows and click in what you see; the app writes it as

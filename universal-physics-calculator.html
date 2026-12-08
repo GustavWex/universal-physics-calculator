@@ -3414,6 +3414,201 @@ CUSTOM({id:"figdesc", tab:"home", name:"Describe the figure (arrows, option grap
     build();
   }});
 
+/* ---- Redraw the figure: physics parts placed over the pasted figure; the drawing is read as geometry ----
+   Screen coordinates (y down) on a 640 × 400 board, grid step 40 = one unit. Items:
+   surf {x1,y1,x2,y2,rough}, block {x,y,w,h,rot,sup,name,move}, pulley {x,y,name}, rope {path:[ids]},
+   arrow {x1,y1,x2,y2,name}, point {x,y,name}, charge {x,y,kind,name}. */
+var DR_W = 640, DR_H = 400, DR_G = 40;
+function drAng(x1, y1, x2, y2){ return (Math.atan2(-(y2 - y1), x2 - x1) * 180 / Math.PI + 360) % 360; }
+/* the uphill direction of a slanted surface (degrees, y up), or null for a level one */
+function drUphill(s){ var a = drAng(s.x1, s.y1, s.x2, s.y2) % 180; if(Math.min(a, 180 - a) < 2.5) return null; var hi = s.y1 < s.y2 ? [s.x1, s.y1, s.x2, s.y2] : [s.x2, s.y2, s.x1, s.y1]; return drAng(hi[2], hi[3], hi[0], hi[1]); }
+/* an arrow's direction in words, relative to the incline when there is one */
+function drDirWord(a, up){
+  if(up !== null && up !== undefined){ var n = angDiff(up + 90, 90) < 90 ? (up + 90) % 360 : (up + 270) % 360;
+    if(angDiff(a, up) < 8) return "up along the incline"; if(angDiff(a, up + 180) < 8) return "down along the incline";
+    if(angDiff(a, n) < 8) return "perpendicular to the incline (away from it)"; if(angDiff(a, n + 180) < 8) return "into the incline"; }
+  var W = [[0, "right"], [45, "up-right"], [90, "up"], [135, "up-left"], [180, "left"], [225, "down-left"], [270, "down"], [315, "down-right"]];
+  for(var i = 0; i < W.length; i++) if(angDiff(a, W[i][0]) < 8) return W[i][1];
+  return "pointing at " + Math.round(a) + "°";
+}
+/* grid coordinates of a point: the board's centre is (0, 0), one grid step is one unit, y up */
+function drXY(p){ var r = function(v){ return Math.round(v * 2) / 2; }; return [r((p.x - DR_W / 2) / DR_G), r((DR_H / 2 - p.y) / DR_G)]; }
+function drFmt(v, u){ if(!u) return String(v); if(v === 0) return "0"; if(v === 1) return u; if(v === -1) return "-" + u; return v + u; }
+/* the drawing as sentences the rules read */
+function drawText(items){
+  var by = {}, out = [], K = function(t){ return items.filter(function(i){ return i.t === t; }); };
+  items.forEach(function(i){ by[i.id] = i; });
+  var surfs = K("surf"), blocks = K("block"), ropes = K("rope"), arrows = K("arrow"), points = K("point"), charges = K("charge");
+  var bname = function(b){ return "block " + b.name; }, cap = function(w){ return w.charAt(0).toUpperCase() + w.slice(1); };
+  /* the incline the arrows are measured against: the one a block rests on, else the first one */
+  var inc = surfs.filter(function(s){ return drUphill(s) !== null; }), main = inc.filter(function(s){ return blocks.some(function(b){ return b.sup === s.id; }); })[0] || inc[0] || null, up = main ? drUphill(main) : null;
+  inc.forEach(function(s){ out.push((inc.length > 1 ? "An" : "The") + " incline rises toward the " + (Math.cos(drUphill(s) * Math.PI / 180) > 0 ? "right" : "left") + "."); });
+  var hung = {}; ropes.forEach(function(r){ [r.path[0], r.path[r.path.length - 1]].forEach(function(id){ hung[id] = 1; }); });
+  blocks.forEach(function(b){ var s = by[b.sup], w;
+    if(s && s.t === "surf"){ var sl = drUphill(s) !== null; w = cap(bname(b)) + " rests on " + (sl ? "the incline" : "a horizontal surface") + "."; if(s.rough === "rough") w += " The surface under " + b.name + " is rough."; else if(s.rough === "smooth") w += " The surface under " + b.name + " is frictionless."; out.push(w); }
+    else if(s && s.t === "block") out.push(cap(bname(b)) + " rests on top of block " + s.name + ".");
+    else if(hung[b.id]) out.push(cap(bname(b)) + " hangs from the rope.");
+    if(b.move === "rest") out.push(cap(bname(b)) + " is at rest.");
+    else if(b.move) out.push(cap(bname(b)) + " moves " + ({left:"to the left", right:"to the right", upslope:"up the incline", downslope:"down the incline", up:"up", down:"down"}[b.move] || b.move) + "."); });
+  ropes.forEach(function(r){ var P = r.path.map(function(id){ return by[id]; }).filter(Boolean); if(P.length < 2) return;
+    var nm = function(i){ return i.t === "block" ? bname(i) : i.t === "pulley" ? "pulley " + i.name : "point " + i.name; };
+    var ends = [P[0], P[P.length - 1]], mid = P.slice(1, -1);
+    out.push("A rope from " + nm(ends[0]) + (mid.length ? " runs over " + mid.map(nm).join(" and ") + " to " : " runs to ") + nm(ends[1]) + ".");
+    /* which side a block on a surface is pulled toward: the first pulley along the rope from it */
+    [[0, 1], [P.length - 1, P.length - 2]].forEach(function(e){ var b = P[e[0]], p = P[e[1]]; if(b.t !== "block" || p.t !== "pulley" || !by[b.sup] || Math.abs(p.x - b.x) < 20) return;
+      var side = p.x < b.x ? "left" : "right", sl = by[b.sup].t === "surf" && drUphill(by[b.sup]) !== null;
+      out.push("The pulley at the " + side + (sl ? " end of the incline" : " end of the surface") + " pulls " + bname(b) + " toward the " + side + "."); }); });
+  /* charges: ±q in units of d (charge 1 (+q) at (-d, 0)); particles in grid numbers (the proton (+e) at (0, 0)) */
+  var cq = charges.map(function(c){ var p = drXY(c);
+    if(c.kind === "+q" || c.kind === "-q") return "charge " + c.name + " (" + (c.kind === "+q" ? "+" : "-") + "q) at (" + drFmt(p[0], "d") + ", " + drFmt(p[1], "d") + ")";
+    return "the " + (c.kind === "unknown" ? "unknown particle" : c.kind + (c.kind === "proton" ? " (+e)" : c.kind === "electron" ? " (-e)" : "")) + " at (" + p[0] + ", " + p[1] + ")"; });
+  if(cq.length) out.push("Figure: " + cq.join(", ") + ".");
+  /* points; a point with an arrow from it is a moving particle (A at (-1, 1) moves up with speed v) */
+  var from = function(o){ return arrows.filter(function(a){ return Math.hypot(a.x1 - o.x, a.y1 - o.y) < 14; }); };
+  points.forEach(function(p){ var xy = drXY(p), f = from(p)[0];
+    if(f){ var len = Math.round(Math.hypot(f.x2 - f.x1, f.y2 - f.y1) / DR_G * 2) / 2 || 1; out.push(p.name + " at (" + xy[0] + ", " + xy[1] + ") moves " + drDirWord(drAng(f.x1, f.y1, f.x2, f.y2), null) + " with speed " + (len === 1 ? "" : len) + "v."); }
+    else out.push("Point " + p.name + " is at (" + xy[0] + ", " + xy[1] + ")."); });
+  /* lettered arrows */
+  var la = arrows.filter(function(a){ return a.name; });
+  if(la.length) out.push("Arrows: " + la.map(function(a){ var w = drDirWord(drAng(a.x1, a.y1, a.x2, a.y2), up); return a.name + " " + (w === "up" ? "straight up" : w === "down" ? "straight down" : w === "right" ? "horizontal right" : w === "left" ? "horizontal left" : w); }).join(", ") + ".");
+  return out.join(" ");
+}
+/* where a block lands: on the nearest surface (tilted with it) or on top of another block */
+function drSnapBlock(b, items){
+  var best = null, bd = 50;
+  items.forEach(function(s){
+    if(s.t === "surf"){ var dx = s.x2 - s.x1, dy = s.y2 - s.y1, L2 = dx * dx + dy * dy; if(!L2) return; var t = ((b.x - s.x1) * dx + (b.y - s.y1) * dy) / L2; if(t < 0 || t > 1) return;
+      var fx = s.x1 + t * dx, fy = s.y1 + t * dy, d = Math.hypot(b.x - fx, b.y - fy); if(d < bd){ var L = Math.sqrt(L2), nx = dy / L, ny = -dx / L; if(ny > 0){ nx = -nx; ny = -ny; } bd = d; best = {x:fx + nx * b.h / 2, y:fy + ny * b.h / 2, rot:Math.atan2(dy, dx) * 180 / Math.PI, sup:s.id}; } }
+    if(s.t === "block" && s.id !== b.id && !s.rot){ var top = s.y - s.h / 2, d2 = Math.abs(b.y + b.h / 2 - top); if(Math.abs(b.x - s.x) < s.w / 2 + 10 && b.y < s.y && d2 < bd){ bd = d2; best = {x:b.x, y:top - b.h / 2, rot:0, sup:s.id}; } } });
+  if(best){ if(Math.abs(best.rot) > 90) best.rot += best.rot > 0 ? -180 : 180; b.x = best.x; b.y = best.y; b.rot = best.rot; b.sup = best.sup; } else { b.rot = 0; b.sup = null; }
+  return b;
+}
+var DRAW_FEED = null, DRAW_T = null;
+function setDrawFeed(txt){
+  if((DRAW_FEED && DRAW_FEED.text) === (txt || undefined)) return;
+  DRAW_FEED = txt ? {text:txt} : null;
+  var q = document.getElementById("qText"); if(!q || !q.value.trim()) return;
+  clearTimeout(DRAW_T); DRAW_T = setTimeout(runQuestion, 300);
+}
+var DR_TOOLS = [["select", "Select / move"], ["surf", "Floor / incline"], ["block", "Block"], ["pulley", "Pulley"], ["rope", "Rope"], ["arrow", "Arrow"], ["point", "Point"], ["charge", "Charge"]];
+CUSTOM({id:"figdraw", tab:"home", name:"Redraw the figure (blocks, inclines, pulleys, arrows, charges)",
+  lead:"For figures of bodies, ropes, arrows or charges. Paste the figure, then place the parts on top of it: the app reads what rests on what, what each rope connects, which way each arrow points (along or across an incline too) and where each charge sits, and adds it to the question above. Numbers such as angles and masses still come from the question text.",
+  kw:"redraw, draw the figure, figure, block, blocks, incline, ramp, pulley, rope, string, arrows, vectors, forces, charges, point charges, stacked, on top of, hanging mass",
+  da:"tegn figuren, figur, klods, skråplan, trisse, snor, pile, vektorer, kræfter, ladninger, punktladninger, ovenpå, hængende lod",
+  hint:"Paste the figure, then place blocks, surfaces, ropes, arrows and charges on it",
+  html:"<div class='rowb' id='dr_tools'>" + DR_TOOLS.map(function(t, i){ return "<button type='button' class='tbtn" + (i ? "" : " pri") + "' data-dt='" + t[0] + "'>" + t[1] + "</button>"; }).join("") + "</div>" +
+    "<div class='rowb' style='margin-top:6px'><button type='button' class='tbtn' id='dr_undo'>Undo</button><button type='button' class='tbtn' id='dr_del'>Delete selected</button><button type='button' class='tbtn' id='dr_clear'>Clear drawing</button>" +
+    "<label class='prchk'><input type='file' id='dr_file' accept='image/*' style='display:none'><a href='#' id='dr_pick'>load the figure image</a></label> <label class='prchk'>figure <input type='range' id='dr_op' min='0' max='100' value='45' style='width:80px;vertical-align:middle'></label></div>" +
+    "<div id='dr_msg' class='hint' style='margin:6px 0'></div>" +
+    "<div id='dr_drop' class='grdrop' tabindex='0' style='padding:4px'><svg id='dr_svg' viewBox='0 0 " + DR_W + " " + DR_H + "' style='display:block;width:100%;max-width:" + DR_W + "px;touch-action:none;cursor:crosshair;user-select:none' font-family='inherit'></svg></div>" +
+    "<div id='dr_props' class='sol-grid'></div><div class='grres' id='dr_res'></div>",
+  init:function(){
+    var items = [], tool = "select", sel = null, nid = 1, hist = [], rope = null, drag = null, bg = null, svg = $("dr_svg");
+    var MSG = {select:"Click a part to select it; drag to move it. Arrows and surfaces move as a whole.", surf:"Drag along the floor, table or incline in the figure.", block:"Click where a block is: it lands on the nearest surface, or on top of a block.",
+      pulley:"Click where a pulley is.", rope:"Click the parts the rope connects, in order (block, pulley, …, block). The rope ends at the second block or point.", arrow:"Drag from the tail of an arrow to its tip. It snaps to 15° and to along/across an incline.",
+      point:"Click to place a lettered point (on the grid). Drag an arrow from it to give it a velocity.", charge:"Click a grid crossing to place a charge, then pick its kind below."};
+    var save = function(){ hist.push(JSON.stringify([items, nid])); if(hist.length > 60) hist.shift(); };
+    var letter = function(){ var used = {}; items.forEach(function(i){ if(i.name) used[i.name] = 1; }); for(var c = 65; c < 91; c++){ var L = String.fromCharCode(c); if(!used[L]) return L; } return "?"; };
+    var count = function(t){ return items.filter(function(i){ return i.t === t; }).length + 1; };
+    var pt = function(ev){ var p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; var q = p.matrixTransform(svg.getScreenCTM().inverse()); return {x:q.x, y:q.y}; };
+    var snap = function(v, s){ return Math.round(v / s) * s; };
+    var arrowSnap = function(x1, y1, x2, y2){ var a = drAng(x1, y1, x2, y2), L = Math.hypot(x2 - x1, y2 - y1), cand = [];
+      for(var k = 0; k < 360; k += 15) cand.push(k); items.forEach(function(s){ var u = s.t === "surf" ? drUphill(s) : null; if(u !== null) for(var j = 0; j < 4; j++) cand.push((u + 90 * j) % 360); });
+      var best = a, bd = 8; cand.forEach(function(c){ var d = angDiff(a, c); if(d < bd){ bd = d; best = c; } });
+      return [x1 + L * Math.cos(best * Math.PI / 180), y1 - L * Math.sin(best * Math.PI / 180)]; };
+    var hitId = function(ev){ var t = ev.target; while(t && t !== svg){ if(t.getAttribute && t.getAttribute("data-id")) return +t.getAttribute("data-id"); t = t.parentNode; } return null; };
+    var get = function(id){ return items.filter(function(i){ return i.id === id; })[0]; };
+    var head = "<defs><marker id='dr_ah' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'><path d='M0,0 L10,5 L0,10 z' fill='currentColor'/></marker></defs>";
+    function render(){
+      var h = head, ac = "var(--accent)", ink = "currentColor";
+      if(bg) h += "<image href='" + bg.src + "' x='" + bg.x + "' y='" + bg.y + "' width='" + bg.w + "' height='" + bg.h + "' opacity='" + ($("dr_op").value / 100) + "' preserveAspectRatio='none'/>";
+      for(var gx = 0; gx <= DR_W; gx += DR_G) h += "<line x1='" + gx + "' y1='0' x2='" + gx + "' y2='" + DR_H + "' stroke='" + ink + "' stroke-opacity='" + (gx === DR_W / 2 ? 0.22 : 0.07) + "'/>";
+      for(var gy = 0; gy <= DR_H; gy += DR_G) h += "<line x1='0' y1='" + gy + "' x2='" + DR_W + "' y2='" + gy + "' stroke='" + ink + "' stroke-opacity='" + (gy === DR_H / 2 ? 0.22 : 0.07) + "'/>";
+      var col = function(i){ return sel === i.id ? ac : ink; };
+      items.forEach(function(i){ var c = col(i);
+        if(i.t === "rope"){ var P = i.path.map(get).filter(Boolean); if(P.length > 1) h += "<polyline data-id='" + i.id + "' points='" + P.map(function(p){ return p.x + "," + (p.t === "pulley" ? p.y - 14 : p.y); }).join(" ") + "' fill='none' stroke='" + c + "' stroke-width='2'/>"; } });
+      items.forEach(function(i){ var c = col(i), g = "<g data-id='" + i.id + "' style='color:" + c + "'>";
+        if(i.t === "surf"){ var dx = i.x2 - i.x1, dy = i.y2 - i.y1, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L; if(ny < 0){ nx = -nx; ny = -ny; }
+          h += g + "<line x1='" + i.x1 + "' y1='" + i.y1 + "' x2='" + i.x2 + "' y2='" + i.y2 + "' stroke='" + c + "' stroke-width='3'/><line x1='" + i.x1 + "' y1='" + i.y1 + "' x2='" + i.x2 + "' y2='" + i.y2 + "' stroke='transparent' stroke-width='14'/>";
+          for(var k = 8; k < L; k += 14){ var px = i.x1 + dx * k / L, py = i.y1 + dy * k / L; h += "<line x1='" + px + "' y1='" + py + "' x2='" + (px + nx * 8 - dx / L * 6) + "' y2='" + (py + ny * 8 - dy / L * 6) + "' stroke='" + c + "' stroke-opacity='.5'/>"; }
+          h += (i.rough ? "<text x='" + ((i.x1 + i.x2) / 2 + nx * 22) + "' y='" + ((i.y1 + i.y2) / 2 + ny * 22) + "' font-size='11' fill='" + c + "' text-anchor='middle'>" + i.rough + "</text>" : "") + "</g>"; }
+        if(i.t === "block") h += g + "<g transform='rotate(" + (i.rot || 0) + " " + i.x + " " + i.y + ")'><rect x='" + (i.x - i.w / 2) + "' y='" + (i.y - i.h / 2) + "' width='" + i.w + "' height='" + i.h + "' fill='var(--card)' fill-opacity='.85' stroke='" + c + "' stroke-width='2'/><text x='" + i.x + "' y='" + (i.y + 5) + "' font-size='14' text-anchor='middle' fill='" + c + "'>" + esc(i.name) + "</text></g></g>";
+        if(i.t === "pulley") h += g + "<circle cx='" + i.x + "' cy='" + i.y + "' r='14' fill='var(--card)' stroke='" + c + "' stroke-width='2'/><circle cx='" + i.x + "' cy='" + i.y + "' r='2.5' fill='" + c + "'/><text x='" + (i.x + 18) + "' y='" + (i.y - 14) + "' font-size='11' fill='" + c + "'>" + esc(i.name) + "</text></g>";
+        if(i.t === "arrow"){ var a = drAng(i.x1, i.y1, i.x2, i.y2) * Math.PI / 180;
+          h += g + "<line x1='" + i.x1 + "' y1='" + i.y1 + "' x2='" + i.x2 + "' y2='" + i.y2 + "' stroke='" + c + "' stroke-width='2.2' marker-end='url(#dr_ah)'/><line x1='" + i.x1 + "' y1='" + i.y1 + "' x2='" + i.x2 + "' y2='" + i.y2 + "' stroke='transparent' stroke-width='14'/>" +
+            (i.name ? "<text x='" + (i.x2 + 12 * Math.cos(a)) + "' y='" + (i.y2 - 12 * Math.sin(a) + 5) + "' font-size='14' font-weight='600' text-anchor='middle' fill='" + c + "'>" + esc(i.name) + "</text>" : "") + "</g>"; }
+        if(i.t === "point") h += g + "<circle cx='" + i.x + "' cy='" + i.y + "' r='9' fill='transparent'/><circle cx='" + i.x + "' cy='" + i.y + "' r='4' fill='" + c + "'/><text x='" + (i.x - 10) + "' y='" + (i.y - 9) + "' font-size='13' font-weight='600' text-anchor='end' fill='" + c + "'>" + esc(i.name) + "</text></g>";
+        if(i.t === "charge"){ var sy = {"+q":"+", "-q":"−", proton:"p", electron:"e", neutron:"n", unknown:"?"}[i.kind] || "?";
+          h += g + "<circle cx='" + i.x + "' cy='" + i.y + "' r='12' fill='var(--card)' stroke='" + c + "' stroke-width='2'/><text x='" + i.x + "' y='" + (i.y + 5) + "' font-size='14' text-anchor='middle' fill='" + c + "'>" + sy + "</text>" +
+            (/q$/.test(i.kind) ? "<text x='" + (i.x + 15) + "' y='" + (i.y - 12) + "' font-size='11' fill='" + c + "'>" + esc(i.name) + "</text>" : "") + "</g>"; } });
+      if(rope && rope.path.length) h += "<text x='8' y='" + (DR_H - 8) + "' font-size='12' fill='var(--accent)'>rope: " + rope.path.map(function(id){ var x = get(id); return x ? (x.t === "pulley" ? x.name : x.name) : "?"; }).join(" → ") + " → …</text>";
+      if(drag && drag.prev) h += drag.prev;
+      svg.innerHTML = h; props(); read();
+    }
+    function props(){
+      var i = sel ? get(sel) : null, h = "";
+      if(!i){ $("dr_props").innerHTML = ""; return; }
+      var opt = function(v, list){ return list.map(function(o){ return "<option value='" + o[0] + "'" + (o[0] === (v || "") ? " selected" : "") + ">" + o[1] + "</option>"; }).join(""); };
+      if(i.t === "block") h = cell("Block name", "<input class='inp' id='dr_p_name' value='" + esc(i.name) + "' style='width:70px'>") + cell("It moves", "<select class='pick' id='dr_p_move'>" + opt(i.move, [["", "— (not stated)"], ["rest", "at rest"], ["left", "to the left"], ["right", "to the right"], ["upslope", "up the incline"], ["downslope", "down the incline"], ["up", "up"], ["down", "down"]]) + "</select>");
+      if(i.t === "surf") h = cell("Surface", "<select class='pick' id='dr_p_rough'>" + opt(i.rough, [["", "— (not stated)"], ["rough", "rough"], ["smooth", "smooth / frictionless"]]) + "</select>");
+      if(i.t === "arrow") h = cell("Arrow letter (empty for a velocity arrow from a point)", "<input class='inp' id='dr_p_name' value='" + esc(i.name) + "' style='width:70px'>");
+      if(i.t === "point" || i.t === "pulley") h = cell((i.t === "point" ? "Point" : "Pulley") + " name", "<input class='inp' id='dr_p_name' value='" + esc(i.name) + "' style='width:70px'>");
+      if(i.t === "charge") h = cell("Charge", "<select class='pick' id='dr_p_kind'>" + opt(i.kind, [["+q", "+q"], ["-q", "−q"], ["proton", "proton"], ["electron", "electron"], ["neutron", "neutron"], ["unknown", "unknown particle"]]) + "</select>") + cell("Number", "<input class='inp' id='dr_p_name' value='" + esc(i.name) + "' style='width:60px'>");
+      $("dr_props").innerHTML = h;
+    }
+    function read(){
+      var txt = drawText(items), on = $("dr_use") ? $("dr_use").checked : true;
+      $("dr_res").innerHTML = txt ? "<div class='rh'>The app reads your drawing as</div>“" + esc(txt) + "”<div><label class='prchk'><input type='checkbox' id='dr_use'" + (on ? " checked" : "") + "> use it with the question</label></div>" : "<div class='hint'>Nothing drawn yet.</div>";
+      setDrawFeed(on ? txt : null);
+    }
+    var setTool = function(t){ tool = t; rope = null; Array.prototype.forEach.call(document.querySelectorAll("#dr_tools [data-dt]"), function(b){ b.classList.toggle("pri", b.getAttribute("data-dt") === t); }); $("dr_msg").textContent = MSG[t] || ""; render(); };
+    $("dr_tools").addEventListener("click", function(ev){ var b = ev.target.closest("[data-dt]"); if(b) setTool(b.getAttribute("data-dt")); });
+    svg.addEventListener("pointerdown", function(ev){
+      var p = pt(ev), id = hitId(ev), it = id ? get(id) : null; $("dr_drop").focus();
+      if(tool === "select"){ sel = id; if(it && it.t !== "rope"){ save(); drag = {it:it, p:p, o:JSON.parse(JSON.stringify(it))}; svg.setPointerCapture(ev.pointerId); } render(); return; }
+      if(tool === "surf" || tool === "arrow"){ var s = {x:snap(p.x, tool === "surf" ? 10 : 5), y:snap(p.y, tool === "surf" ? 10 : 5)};
+        if(tool === "arrow"){ var near = items.filter(function(i){ return /point|charge|block/.test(i.t) && Math.hypot(i.x - p.x, i.y - p.y) < 14; })[0]; if(near){ s = {x:near.x, y:near.y}; } }
+        drag = {mk:tool, s:s}; svg.setPointerCapture(ev.pointerId); return; }
+      if(tool === "block"){ save(); var b = drSnapBlock({t:"block", id:nid++, x:p.x, y:p.y, w:56, h:36, name:String(count("block")), move:""}, items); items.push(b); sel = b.id; render(); return; }
+      if(tool === "pulley"){ save(); items.push({t:"pulley", id:nid++, x:snap(p.x, 10), y:snap(p.y, 10), name:"P" + count("pulley")}); sel = nid - 1; render(); return; }
+      if(tool === "point" || tool === "charge"){ save(); var q = {t:tool, id:nid++, x:snap(p.x, DR_G / 2), y:snap(p.y, DR_G / 2)};
+        if(tool === "point") q.name = letter(); else { q.kind = "+q"; q.name = String(count("charge")); } items.push(q); sel = q.id; render(); return; }
+      if(tool === "rope"){ if(!it || !/block|pulley|point/.test(it.t)) return; if(!rope){ rope = {path:[it.id]}; render(); return; }
+        if(rope.path[rope.path.length - 1] === it.id) return; rope.path.push(it.id);
+        if(it.t !== "pulley"){ save(); items.push({t:"rope", id:nid++, path:rope.path}); rope = null; } render(); }
+    });
+    svg.addEventListener("pointermove", function(ev){ if(!drag) return; var p = pt(ev);
+      if(drag.mk){ var e = drag.mk === "arrow" ? arrowSnap(drag.s.x, drag.s.y, p.x, p.y) : (function(){ var a = drAng(drag.s.x, drag.s.y, p.x, p.y), L = Math.hypot(p.x - drag.s.x, p.y - drag.s.y), r = Math.round(a / 5) * 5 * Math.PI / 180; return [drag.s.x + L * Math.cos(r), drag.s.y - L * Math.sin(r)]; })();
+        drag.e = e; drag.prev = "<line x1='" + drag.s.x + "' y1='" + drag.s.y + "' x2='" + e[0] + "' y2='" + e[1] + "' stroke='var(--accent)' stroke-width='2.5'" + (drag.mk === "arrow" ? " marker-end='url(#dr_ah)' style='color:var(--accent)'" : "") + "/>"; render(); return; }
+      var dx = p.x - drag.p.x, dy = p.y - drag.p.y, it = drag.it, o = drag.o;
+      if(it.t === "surf" || it.t === "arrow"){ it.x1 = o.x1 + dx; it.y1 = o.y1 + dy; it.x2 = o.x2 + dx; it.y2 = o.y2 + dy; }
+      else { it.x = o.x + dx; it.y = o.y + dy; if(it.t === "point" || it.t === "charge"){ it.x = snap(it.x, DR_G / 2); it.y = snap(it.y, DR_G / 2); } }
+      render(); });
+    svg.addEventListener("pointerup", function(){ if(!drag) return;
+      if(drag.mk && drag.e && Math.hypot(drag.e[0] - drag.s.x, drag.e[1] - drag.s.y) > 18){ save();
+        if(drag.mk === "surf"){ items.push({t:"surf", id:nid++, x1:drag.s.x, y1:drag.s.y, x2:drag.e[0], y2:drag.e[1], rough:""}); sel = nid - 1; }
+        else { var fromPt = items.some(function(i){ return i.t === "point" && i.x === drag.s.x && i.y === drag.s.y; }); items.push({t:"arrow", id:nid++, x1:drag.s.x, y1:drag.s.y, x2:drag.e[0], y2:drag.e[1], name:fromPt ? "" : letter()}); sel = nid - 1; } }
+      if(drag.it && drag.it.t === "block"){ drSnapBlock(drag.it, items); items.forEach(function(b){ if(b.t === "block" && b.sup === drag.it.id) drSnapBlock(b, items); }); }
+      drag = null; render(); });
+    $("dr_props").addEventListener("input", function(ev){ var i = get(sel); if(!i) return; var t = ev.target;
+      if(t.id === "dr_p_name") i.name = t.value.trim(); if(t.id === "dr_p_move") i.move = t.value; if(t.id === "dr_p_rough") i.rough = t.value; if(t.id === "dr_p_kind") i.kind = t.value;
+      var f = document.activeElement && document.activeElement.id; render(); if(f && $(f)){ $(f).focus(); if($(f).setSelectionRange && $(f).value) $(f).setSelectionRange($(f).value.length, $(f).value.length); } });
+    $("dr_res").addEventListener("change", function(ev){ if(ev.target.id === "dr_use") read(); });
+    var del = function(){ if(!sel) return; save(); var gone = {}; gone[sel] = 1; items = items.filter(function(i){ return !gone[i.id] && !(i.t === "rope" && i.path.some(function(id){ return gone[id]; })); }); items.forEach(function(b){ if(b.sup === sel) drSnapBlock(b, items); }); sel = null; render(); };
+    $("dr_del").addEventListener("click", del);
+    $("dr_drop").addEventListener("keydown", function(ev){ if((ev.key === "Delete" || ev.key === "Backspace") && sel && !/input|select/i.test(ev.target.tagName)){ ev.preventDefault(); del(); } if(ev.key === "Escape"){ rope = null; render(); } });
+    $("dr_undo").addEventListener("click", function(){ var h = hist.pop(); if(!h) return; var s = JSON.parse(h); items = s[0]; nid = s[1]; sel = null; rope = null; render(); });
+    $("dr_clear").addEventListener("click", function(){ if(!items.length) return; save(); items = []; sel = null; rope = null; render(); });
+    $("dr_op").addEventListener("input", render);
+    var load = function(file){ var r = new FileReader(); r.onload = function(){ var im = new Image(); im.onload = function(){ var sc = Math.min(DR_W / im.width, DR_H / im.height); bg = {src:r.result, w:im.width * sc, h:im.height * sc}; bg.x = (DR_W - bg.w) / 2; bg.y = (DR_H - bg.h) / 2; render(); }; im.src = r.result; }; r.readAsDataURL(file); };
+    $("dr_pick").addEventListener("click", function(ev){ ev.preventDefault(); $("dr_file").click(); });
+    $("dr_file").addEventListener("change", function(){ var f = $("dr_file").files[0]; if(f) load(f); });
+    $("dr_drop").addEventListener("paste", function(ev){ var it = ev.clipboardData ? ev.clipboardData.items : []; for(var i = 0; i < it.length; i++) if(it[i].type.indexOf("image") === 0){ ev.preventDefault(); load(it[i].getAsFile()); return; } });
+    $("dr_drop").addEventListener("dragover", function(ev){ ev.preventDefault(); });
+    $("dr_drop").addEventListener("drop", function(ev){ ev.preventDefault(); var f = ev.dataTransfer.files[0]; if(f && f.type.indexOf("image") === 0) load(f); });
+    setTool("select"); $("dr_msg").textContent = "Click the box below and paste the figure (⌘V), or load the image; then pick a part and place it. " + MSG.select;
+  }});
+
 CUSTOM({id:"dim", tab:"basic", name:"Natural scales and dimensional analysis",
   lead:"Tick the quantities in the model. The tool lists every combination (exponents up to ±2, halves allowed) that has the dimension of a length, a time or a mass, and any dimensionless groups. You can also check the dimension of an expression.",
   html:"<div class='picks' id='dim_box'>" + DIM_Q.map(function(q, i){ return "<label><input type='checkbox' id='dim_c" + i + "'" + (q[0] === "v" || q[0] === "g" ? " checked" : "") + "> <b>" + q[0] + "</b> " + q[1] + "</label>"; }).join("") + "</div>" +
@@ -5691,6 +5886,7 @@ function figLetters(s){
 /* a direction in words, as an angle in degrees from "right", counter-clockwise */
 function dirWord(t){
   t = String(t).toLowerCase();
+  var pa = /pointing at (-?\d+(?:\.\d+)?)\s*°/.exec(t); if(pa) return ((+pa[1]) % 360 + 360) % 360;
   if(/up[\s-]*(?:and\s+(?:to\s+the\s+)?)?right/.test(t)) return 45;
   if(/up[\s-]*(?:and\s+(?:to\s+the\s+)?)?left/.test(t)) return 135;
   if(/down[\s-]*(?:and\s+(?:to\s+the\s+)?)?left/.test(t)) return 225;
@@ -6526,7 +6722,13 @@ var RECIPES = [
     var P = {}, m, rx = /\b([A-D])\s+(?:is\s+)?at\s+\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\),?\s+(?:and\s+)?mov(?:es|ing)\s+([a-z\s-]+?)(?:\s+at\s+45°)?(?:\s*\([^)]*\))?\s+with\s+(?:a\s+)?speed\s+(?:of\s+)?(\d*(?:\.\d+)?)\s*v\b/gi;
     while((m = rx.exec(c.stem))){ var a = dirWord(m[4]) * Math.PI / 180, sp = m[5] ? +m[5] : 1; P[m[1]] = Math.abs(+m[2] * sp * Math.sin(a) - +m[3] * sp * Math.cos(a)); }
     if(Object.keys(P).length < 3) return null;
-    return {grades:c.opts.map(function(o){ var mm = /L\s*_?\s*([A-D])\s*([<>=])\s*L\s*_?\s*([A-D])/.exec(o.text); if(!mm || !(mm[1] in P) || !(mm[3] in P)) return {o:o, conf:null};
+    var K = Object.keys(P), vals = K.map(function(k){ return P[k]; }), hi = /largest|greatest|biggest|most|maximum|størst/i.test(c.ask), lo = /smallest|least|lowest|minimum|mindst/i.test(c.ask), same = Math.max.apply(null, vals) - Math.min.apply(null, vals) < 1e-9;
+    var ext = hi ? Math.max.apply(null, vals) : Math.min.apply(null, vals), top = K.filter(function(k){ return Math.abs(P[k] - ext) < 1e-9; });
+    return {grades:c.opts.map(function(o){ var mm = /L\s*_?\s*([A-D])\s*([<>=])\s*L\s*_?\s*([A-D])/.exec(o.text);
+      if(!mm && (hi || lo)){ if(/all (?:the )?(?:same|equal)|are (?:all )?equal|same for all/i.test(o.text)) return {o:o, conf:same ? 0.9 : 0};
+        var r = /^\s*(?:particle\s+)?([A-D])\s*\.?\s*$/i.exec(o.text) || (typeof figRef === "function" && figRef(o.text) ? [0, figRef(o.text)] : null);
+        if(r && (r[1].toUpperCase() in P)) return {o:o, conf:!same && top.length === 1 && top[0] === r[1].toUpperCase() ? 0.9 : 0}; }
+      if(!mm || !(mm[1] in P) || !(mm[3] in P)) return {o:o, conf:null};
       var x = P[mm[1]], y = P[mm[3]], v = mm[2] === ">" ? x > y + 1e-9 : mm[2] === "<" ? x < y - 1e-9 : Math.abs(x - y) < 1e-9; return {o:o, conf:v ? 0.9 : 0}; }),
       how:"|L| = m|x v_y − y v_x|: " + Object.keys(P).map(function(k){ return "L" + k + " = " + +P[k].toFixed(3) + " m·v"; }).join(", ")};
   }},
@@ -9669,7 +9871,7 @@ function figureHTML(fg){
   return "<div class='needfig'><div class='nt'>⚠ This question needs its " + what + "</div><div class='nd'>" + esc(fg.why) +
     (fg.kind === "figure" ? (fg.graph ? " It looks like a " + esc((GKINDS.filter(function(k){ return k[0] === fg.graph; })[0] || [0, fg.graph])[1].replace(/:.*/, "")) + " graph: read it with the graph reader at the bottom of this page (or paste the screenshot straight into the question box). The answer options are then scored with it." : " If it is a graph, read it with the graph reader at the bottom of this page. Otherwise type what the figure shows (values, directions, labels) into the question box, above the question.") :
       fg.kind === "table" ? " Type or paste the numbers into the question box (for example l = [0.2, 0.4, 0.6] and T = [0.90, 1.27, 1.55], or a small table)." : "") + "</div>" +
-    (fg.kind === "figure" ? "<div class='rowb'><button type='button' class='tbtn pri' data-open='graph'" + (fg.graph ? " data-gk='" + fg.graph + "'" : "") + ">↓ Read the graph</button><button type='button' class='tbtn' data-open='figdesc' data-fk='" + fdGuess(Q_STATE && Q_STATE.text) + "'>↓ Describe the figure</button></div>" : "") + "</div>";
+    (fg.kind === "figure" ? "<div class='rowb'><button type='button' class='tbtn pri' data-open='graph'" + (fg.graph ? " data-gk='" + fg.graph + "'" : "") + ">↓ Read the graph</button><button type='button' class='tbtn' data-open='figdesc' data-fk='" + fdGuess(Q_STATE && Q_STATE.text) + "'>↓ Describe the figure</button><button type='button' class='tbtn' data-open='figdraw'>✎ Redraw the figure</button></div>" : "") + "</div>";
 }
 
 function fmtSI(t, k, si){ var v = t.vmap[k], u = v.u, x = fromSI(si, u, v.kind); return v.kind === "angle" ? sciHTML(si * 180 / Math.PI, 4) + "\u00B0" : sciHTML(x, 4) + (u ? " " + esc(u) : ""); }
@@ -9844,6 +10046,7 @@ function rdSave(kind, arg){
 document.addEventListener("click", function(ev){
   var t = ev.target; if(!t.closest) return;
   var go = t.closest("[data-graphoff]"); if(go){ ev.preventDefault(); GRAPH_FEED = null; runQuestion(); return; }
+  var gw = t.closest("[data-drawoff]"); if(gw){ ev.preventDefault(); DRAW_FEED = null; var w = document.getElementById("dr_use"); if(w) w.checked = false; runQuestion(); return; }
   var gd = t.closest("[data-descoff]"); if(gd){ ev.preventDefault(); DESC_FEED = null; var u = document.getElementById("fd_use"); if(u) u.checked = false; runQuestion(); return; }
   var f = t.closest("[data-rdforget]"); if(f){ ev.preventDefault(); forgetTaught(f.getAttribute("data-rdforget")); saveTaught(); runQuestion(); return; }
   var b = t.closest("#rdPop [data-rd]"); if(b){ var k = b.getAttribute("data-rd"); if(k === "del"){ var pw = document.getElementById("rdPop").getAttribute("data-w"); forgetTaught(numKey(pw)); forgetTaught(pw); forgetTaught(rdPhrase()); saveTaught(); runQuestion(); } else rdSave(k); return; }
@@ -10172,6 +10375,7 @@ function runQuestion(){
   var plainStem = splitOptions(canonText(full)).stem;
   if(GRAPH_FEED) full = GRAPH_FEED.text + "\n" + full;
   if(DESC_FEED) full = DESC_FEED.text + "\n" + full;
+  if(DRAW_FEED) full = DRAW_FEED.text + "\n" + full;
   var sp = splitOptions(canonText(full)), text = sp.stem, stem0 = splitOptions(full).stem;
   var qty = extractQty(text), hits = wantFirst(rankText(text, qty), optWant(sp.opts)).slice(0, 7);
   /* the tool picked by hand for this question goes first */
@@ -10179,6 +10383,7 @@ function runQuestion(){
   Q_STATE = {hits:hits, qty:qty, text:text};
   if(!hits.length){ out.innerHTML = "<div class='hint'>No tool matched. Try other words, or write the values you know in the box below.</div>"; return; }
   var top = hits[0].s, html = "";
+  if(DRAW_FEED) html += "<div class='hint' style='border-left:3px solid var(--accent);padding:6px 10px;background:var(--card)'><b>Using the figure you drew below:</b> " + esc(DRAW_FEED.text) + " <a href='#' data-drawoff='1'>stop using it</a></div>";
   if(DESC_FEED) html += "<div class='hint' style='border-left:3px solid var(--accent);padding:6px 10px;background:var(--card)'><b>Using the figure you described below:</b> " + esc(DESC_FEED.text) + " <a href='#' data-descoff='1'>stop using it</a></div>";
   if(GRAPH_FEED) html += "<div class='hint' style='border-left:3px solid var(--accent);padding:6px 10px;background:var(--card)'><b>Using the graph you read below:</b> " + esc(GRAPH_FEED.text.replace(/ \(read from the figure\)/, "")) + " <a href='#' data-graphoff='1'>stop using it</a></div>";
   try { html += readingHTML(stem0, hits, extractQty(stem0)); } catch(err){ console.error(err); if(qty.some(function(q){ return !q.bare; })) html += "<div class='hint'>Quantities found in the text: " + qty.filter(function(q){ return !q.bare; }).map(function(q){ return "<span class='chip'>" + esc(q.txt) + "</span>"; }).join(" ") + "</div>"; }
@@ -10511,7 +10716,7 @@ function refreshAll(){
     var el = $("qText"), c = cleanPaste(raw), a0 = el.selectionStart, a1 = el.selectionEnd;
     el.value = el.value.slice(0, a0) + c + el.value.slice(a1);
     el.selectionStart = el.selectionEnd = a0 + c.length;
-    clearQuestionFixes(); GRAPH_FEED = null; DESC_FEED = null; var fdu = document.getElementById("fd_use"); if(fdu) fdu.checked = false; clearTimeout(qT); runQuestion();
+    clearQuestionFixes(); GRAPH_FEED = null; DESC_FEED = null; DRAW_FEED = null; var fdu = document.getElementById("fd_use"); if(fdu) fdu.checked = false; var dru = document.getElementById("dr_use"); if(dru) dru.checked = false; clearTimeout(qT); runQuestion();
   });
   $("symIn").addEventListener("input", function(){ clearTimeout(sT); sT = setTimeout(function(){ runSymbols(); if($("qText").value.trim()) runQuestion(); }, 200); });
   /* the symbol menu types into the box that was used last (the values box by default) */
