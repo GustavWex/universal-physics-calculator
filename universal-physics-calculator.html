@@ -167,6 +167,9 @@
   .rdpop .rdsec{margin-top:8px;color:var(--ink-soft);font-size:12px}
   .rdpop details{margin-top:8px;font-size:12px;color:var(--ink-faint)}
   .rd .rdtaught{margin-top:8px;font-size:12px;color:var(--ink-faint)}
+  details.fold{margin-top:8px}details.fold>summary{cursor:pointer;font-size:13px;color:var(--ink-soft);padding:6px 2px}details.fold>summary b{color:var(--ink)}
+  .sol-sec.shut>:not(.sol-h){display:none}.sol-sec.homefold>.sol-h{cursor:pointer}.sol-sec.homefold>.sol-h>span:first-child::before{content:"▾ ";color:var(--accent)}.sol-sec.homefold.shut>.sol-h>span:first-child::before{content:"▸ "}
+  .figask{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.figask button{text-align:left;max-width:15em}.figask button small{display:block;font-weight:400;color:var(--ink-faint);font-size:11px}
   .sim .simq{border-top:1px solid var(--rule);padding:6px 0;font-size:13px}
   .sim .simq summary{cursor:pointer;list-style-position:outside}
   .sim .simlead{color:var(--ink-soft)}
@@ -1019,7 +1022,7 @@ function CUSTOM(spec){
 function fid(t, k){ return t.id + "_" + k; }
 
 function toolHTML(t){
-  var h = "<section class='sol-sec' id='sec_" + t.id + "'><div class='sol-h'><span>" + esc(t.name) + "</span>" +
+  var h = "<section class='sol-sec" + (t.tab === "home" && t.custom ? " homefold shut" : "") + "' id='sec_" + t.id + "'><div class='sol-h'" + (t.tab === "home" && t.custom ? " data-fold='" + t.id + "' title='Click to open or close'" : "") + "><span>" + esc(t.name) + "</span>" +
           "<span class='tid'>" + TABMAP[t.tab] + "</span></div>";
   if(t.lead) h += "<p class='conv-lead'>" + t.lead + "</p>";
   if(t.custom){ return h + t.html + "</section>"; }
@@ -1211,6 +1214,7 @@ function openTool(id, fills, picks){
   }
   var sec = $("sec_" + id);
   if(sec){
+    if(sec.classList.contains("homefold")) homeFigShow(id, false);
     sec.scrollIntoView({block:"start"});
     sec.classList.remove("flash"); void sec.offsetWidth; sec.classList.add("flash");
   }
@@ -3386,6 +3390,24 @@ function fdGuess(stem){
   return "arrows";
 }
 var FD_SET = function(){};
+/* which figure tool a question needs: a graph to read numbers from, option graphs or lettered arrows to describe,
+   or bodies, ropes and charges to redraw; null when the wording does not tell */
+var FIG_TOOLS = [["graph", "A graph to read numbers from", "v–t, x–t, F–x, p–V, a heating curve …"], ["figdesc", "Lettered arrows or option graphs", "pick an arrow or graph; free-body diagrams, field lines, orbits, two x–t curves"], ["figdraw", "Bodies, ropes or charges", "blocks, inclines, pulleys, force or velocity arrows, point charges"]];
+function figToolGuess(stem, fg){
+  var s = String(stem || ""), k = fdGuess(s);
+  if(k !== "arrows") return "figdesc";
+  if(fg && fg.graph) return "graph";
+  if(/\b(point charges?|charges? \d|punktladning|at \(\s*-?\d)/i.test(s) || /\b(proton|electron|neutron|elektron)/i.test(s) && /\b(placed|located|positioned|placeret|sits? at|lies at)\b/i.test(s) && !/magnetic|magnetfelt/i.test(s) || /\b(stacked|on top of|ovenpå|pulley|trisse|incline|ramp|skråplan)\b/i.test(s) && !/arrows?|pile|forces? (shown|displayed)|viste kræfter|\(A\s*[-–]\s*[C-H]\)/i.test(s)) return "figdraw";
+  if(/arrows?|pile|vectors?|vektor|forces? (shown|displayed|labelled)|\(A\s*[-–]\s*[C-H]\)/i.test(s)) return "figdesc";
+  if(/\b(block|box|crate|klods|kasse|rope|string|snor)\b/i.test(s)) return "figdraw";
+  if(/graph|graf|as a function of|som funktion af|plot/i.test(s)) return "graph";
+  return null;
+}
+/* open one of the figure tools on the home page and close the other two */
+function homeFigShow(id, scroll){
+  FIG_TOOLS.forEach(function(f){ var sec = document.getElementById("sec_" + f[0]); if(sec) sec.classList.toggle("shut", f[0] !== id); });
+  var sec = id && document.getElementById("sec_" + id); if(sec && scroll) sec.scrollIntoView({block:"start", behavior:"smooth"});
+}
 var DESC_FEED = null, DESC_T = null;
 function setDescFeed(txt){
   if((DESC_FEED && DESC_FEED.text) === (txt || undefined)) return;
@@ -3450,6 +3472,11 @@ function drawText(items){
     else if(hung[b.id]) out.push(cap(bname(b)) + " hangs from the rope.");
     if(b.move === "rest") out.push(cap(bname(b)) + " is at rest.");
     else if(b.move) out.push(cap(bname(b)) + " moves " + ({left:"to the left", right:"to the right", upslope:"up the incline", downslope:"down the incline", up:"up", down:"down"}[b.move] || b.move) + "."); });
+  /* stacks of three or more: from the top block down to the one on the surface */
+  blocks.forEach(function(b){ if(blocks.some(function(u){ return u.sup === b.id; })) return; var ch = [b], c = b, guard = 0;
+    while(c && by[c.sup] && by[c.sup].t === "block" && guard++ < 20){ c = by[c.sup]; ch.push(c); }
+    if(ch.length < 3) return; var base = by[c.sup], nms = ch.map(function(x){ return x.name; });
+    out.push("The blocks " + nms.slice(0, -1).join(", ") + " and " + nms[nms.length - 1] + " are stacked on each other: block " + nms[0] + " is the top block, block " + nms[nms.length - 1] + " is the bottom block" + (base && base.t === "surf" ? " and rests on " + (drUphill(base) !== null ? "the incline" : "a horizontal surface") : "") + ", and " + (ch.length === 3 ? "block " + nms[1] + " is" : "blocks " + nms.slice(1, -1).join(", ") + " are") + " in the middle."); });
   ropes.forEach(function(r){ var P = r.path.map(function(id){ return by[id]; }).filter(Boolean); if(P.length < 2) return;
     var nm = function(i){ return i.t === "block" ? bname(i) : i.t === "pulley" ? "pulley " + i.name : "point " + i.name; };
     var ends = [P[0], P[P.length - 1]], mid = P.slice(1, -1);
@@ -3504,7 +3531,7 @@ CUSTOM({id:"figdraw", tab:"home", name:"Redraw the figure (blocks, inclines, pul
     "<div id='dr_props' class='sol-grid'></div><div class='grres' id='dr_res'></div>",
   init:function(){
     var items = [], tool = "select", sel = null, nid = 1, hist = [], rope = null, drag = null, bg = null, svg = $("dr_svg");
-    var MSG = {select:"Click a part to select it; drag to move it. Arrows and surfaces move as a whole.", surf:"Drag along the floor, table or incline in the figure.", block:"Click where a block is: it lands on the nearest surface, or on top of a block.",
+    var MSG = {select:"Click a part to select it; drag to move it (dragging a part works with the other tools too). Arrows and surfaces move as a whole.", surf:"Drag along the floor, table or incline in the figure.", block:"Click where a block is: it lands on the nearest surface, or on top of a block (click just above it). Drag a block to move it; blocks on top move with it.",
       pulley:"Click where a pulley is.", rope:"Click the parts the rope connects, in order (block, pulley, …, block). The rope ends at the second block or point.", arrow:"Drag from the tail of an arrow to its tip. It snaps to 15° and to along/across an incline.",
       point:"Click to place a lettered point (on the grid). Drag an arrow from it to give it a velocity.", charge:"Click a grid crossing to place a charge, then pick its kind below."};
     var save = function(){ hist.push(JSON.stringify([items, nid])); if(hist.length > 60) hist.shift(); };
@@ -3565,8 +3592,13 @@ CUSTOM({id:"figdraw", tab:"home", name:"Redraw the figure (blocks, inclines, pul
     $("dr_tools").addEventListener("click", function(ev){ var b = ev.target.closest("[data-dt]"); if(b) setTool(b.getAttribute("data-dt")); });
     svg.addEventListener("pointerdown", function(ev){
       var p = pt(ev), id = hitId(ev), it = id ? get(id) : null; $("dr_drop").focus();
-      if(tool === "select"){ sel = id; if(it && it.t !== "rope"){ save(); drag = {it:it, p:p, o:JSON.parse(JSON.stringify(it))}; svg.setPointerCapture(ev.pointerId); } render(); return; }
+      /* pressing on a part moves it with any tool, except: the arrow tool starts an arrow at a point, charge or block,
+         the rope tool picks parts, and the surface tool starts a new surface at a surface's end */
+      var endHit = it && it.t === "surf" && (Math.hypot(p.x - it.x1, p.y - it.y1) < 12 || Math.hypot(p.x - it.x2, p.y - it.y2) < 12);
+      var moveIt = it && it.t !== "rope" && tool !== "rope" && !(tool === "arrow" && /point|charge|block/.test(it.t)) && !(tool === "surf" && endHit);
+      if(tool === "select" || moveIt){ sel = id; if(it && it.t !== "rope"){ save(); drag = {it:it, p:p, o:JSON.parse(JSON.stringify(it))}; svg.setPointerCapture(ev.pointerId); } render(); return; }
       if(tool === "surf" || tool === "arrow"){ var s = {x:snap(p.x, tool === "surf" ? 10 : 5), y:snap(p.y, tool === "surf" ? 10 : 5)};
+        if(endHit) s = Math.hypot(p.x - it.x1, p.y - it.y1) < 12 ? {x:it.x1, y:it.y1} : {x:it.x2, y:it.y2};
         if(tool === "arrow"){ var near = items.filter(function(i){ return /point|charge|block/.test(i.t) && Math.hypot(i.x - p.x, i.y - p.y) < 14; })[0]; if(near){ s = {x:near.x, y:near.y}; } }
         drag = {mk:tool, s:s}; svg.setPointerCapture(ev.pointerId); return; }
       if(tool === "block"){ save(); var b = drSnapBlock({t:"block", id:nid++, x:p.x, y:p.y, w:56, h:36, name:String(count("block")), move:""}, items); items.push(b); sel = b.id; render(); return; }
@@ -3588,13 +3620,18 @@ CUSTOM({id:"figdraw", tab:"home", name:"Redraw the figure (blocks, inclines, pul
       if(drag.mk && drag.e && Math.hypot(drag.e[0] - drag.s.x, drag.e[1] - drag.s.y) > 18){ save();
         if(drag.mk === "surf"){ items.push({t:"surf", id:nid++, x1:drag.s.x, y1:drag.s.y, x2:drag.e[0], y2:drag.e[1], rough:""}); sel = nid - 1; }
         else { var fromPt = items.some(function(i){ return i.t === "point" && i.x === drag.s.x && i.y === drag.s.y; }); items.push({t:"arrow", id:nid++, x1:drag.s.x, y1:drag.s.y, x2:drag.e[0], y2:drag.e[1], name:fromPt ? "" : letter()}); sel = nid - 1; } }
-      if(drag.it && drag.it.t === "block"){ drSnapBlock(drag.it, items); items.forEach(function(b){ if(b.t === "block" && b.sup === drag.it.id) drSnapBlock(b, items); }); }
+      if(drag.it && drag.it.t === "block"){ var top0 = drag.it; drSnapBlock(top0, items);
+        /* the blocks resting on it move along with it, all the way up the stack */
+        var carry = function(b, dx, dy, seen){ items.forEach(function(u){ if(u.t === "block" && u.sup === b.id && !seen[u.id]){ seen[u.id] = 1; u.x += dx; u.y += dy; drSnapBlock(u, items); carry(u, dx, dy, seen); } }); };
+        carry(top0, top0.x - drag.o.x, top0.y - drag.o.y, {}); }
       drag = null; render(); });
     $("dr_props").addEventListener("input", function(ev){ var i = get(sel); if(!i) return; var t = ev.target;
       if(t.id === "dr_p_name") i.name = t.value.trim(); if(t.id === "dr_p_move") i.move = t.value; if(t.id === "dr_p_rough") i.rough = t.value; if(t.id === "dr_p_kind") i.kind = t.value;
       var f = document.activeElement && document.activeElement.id; render(); if(f && $(f)){ $(f).focus(); if($(f).setSelectionRange && $(f).value) $(f).setSelectionRange($(f).value.length, $(f).value.length); } });
     $("dr_res").addEventListener("change", function(ev){ if(ev.target.id === "dr_use") read(); });
-    var del = function(){ if(!sel) return; save(); var gone = {}; gone[sel] = 1; items = items.filter(function(i){ return !gone[i.id] && !(i.t === "rope" && i.path.some(function(id){ return gone[id]; })); }); items.forEach(function(b){ if(b.sup === sel) drSnapBlock(b, items); }); sel = null; render(); };
+    var del = function(){ if(!sel) return; save(); var gone = {}; gone[sel] = 1; items = items.filter(function(i){ return !gone[i.id] && !(i.t === "rope" && i.path.some(function(id){ return gone[id]; })); });
+      /* blocks that rested on it drop onto what is below, then the ones on them */
+      var drop = function(id){ items.forEach(function(b){ if(b.t === "block" && b.sup === id){ b.y += 20; drSnapBlock(b, items); drop(b.id); } }); }; drop(sel); sel = null; render(); };
     $("dr_del").addEventListener("click", del);
     $("dr_drop").addEventListener("keydown", function(ev){ if((ev.key === "Delete" || ev.key === "Backspace") && sel && !/input|select/i.test(ev.target.tagName)){ ev.preventDefault(); del(); } if(ev.key === "Escape"){ rope = null; render(); } });
     $("dr_undo").addEventListener("click", function(){ var h = hist.pop(); if(!h) return; var s = JSON.parse(h); items = s[0]; nid = s[1]; sel = null; rope = null; render(); });
@@ -9869,9 +9906,14 @@ function sketchHTML(sk){
 function figureHTML(fg){
   var what = fg.kind === "table" ? "data table" : fg.kind === "previous" ? "previous question" : "figure";
   return "<div class='needfig'><div class='nt'>⚠ This question needs its " + what + "</div><div class='nd'>" + esc(fg.why) +
-    (fg.kind === "figure" ? (fg.graph ? " It looks like a " + esc((GKINDS.filter(function(k){ return k[0] === fg.graph; })[0] || [0, fg.graph])[1].replace(/:.*/, "")) + " graph: read it with the graph reader at the bottom of this page (or paste the screenshot straight into the question box). The answer options are then scored with it." : " If it is a graph, read it with the graph reader at the bottom of this page. Otherwise type what the figure shows (values, directions, labels) into the question box, above the question.") :
+    (fg.kind === "figure" ? "" :
       fg.kind === "table" ? " Type or paste the numbers into the question box (for example l = [0.2, 0.4, 0.6] and T = [0.90, 1.27, 1.55], or a small table)." : "") + "</div>" +
-    (fg.kind === "figure" ? "<div class='rowb'><button type='button' class='tbtn pri' data-open='graph'" + (fg.graph ? " data-gk='" + fg.graph + "'" : "") + ">↓ Read the graph</button><button type='button' class='tbtn' data-open='figdesc' data-fk='" + fdGuess(Q_STATE && Q_STATE.text) + "'>↓ Describe the figure</button><button type='button' class='tbtn' data-open='figdraw'>✎ Redraw the figure</button></div>" : "") + "</div>";
+    (fg.kind === "figure" ? figAskHTML(fg) : "") + "</div>";
+}
+function figAskHTML(fg){
+  var st = Q_STATE && Q_STATE.text, g = figToolGuess(st, fg), nm = {graph:"the graph reader", figdesc:"the describe panel", figdraw:"the drawing board"};
+  return "<div style='margin-top:6px'>" + (g ? "The figure looks like <b>" + esc(FIG_TOOLS.filter(function(f){ return f[0] === g; })[0][1].toLowerCase()) + "</b>, so " + nm[g] + " is open below. Not right? Pick what it shows:" : "<b>What does the figure show?</b> Pick one and its tool opens below:") + "</div>" +
+    "<div class='figask'>" + FIG_TOOLS.map(function(f){ return "<button type='button' class='tbtn" + (f[0] === g ? " pri" : "") + "' data-figpick='" + f[0] + "'" + (f[0] === "graph" && fg.graph ? " data-gk='" + fg.graph + "'" : "") + (f[0] === "figdesc" ? " data-fk='" + fdGuess(st) + "'" : "") + ">" + (f[0] === g ? "↓ " : "") + f[1] + "<small>" + f[2] + "</small></button>"; }).join("") + "</div>";
 }
 
 function fmtSI(t, k, si){ var v = t.vmap[k], u = v.u, x = fromSI(si, u, v.kind); return v.kind === "angle" ? sciHTML(si * 180 / Math.PI, 4) + "\u00B0" : sciHTML(x, 4) + (u ? " " + esc(u) : ""); }
@@ -10360,12 +10402,13 @@ function twinHTML(list, extra, toolBest){
 }
 function similarHTML(list){
   if(!list.length) return "";
-  return "<div class='hit sim'><div class='ht'><b>This question looks like</b><em>past exam questions</em></div>" + list.map(function(r){
+  return "<details class='fold'><summary><b>This question looks like</b> " + list.length + " past exam question" + (list.length > 1 ? "s" : "") + " (click to show)</summary><div class='hit sim' style='margin-top:4px'>" + list.map(function(r){
     var x = r.x, first = x.s.split(/\n/).filter(function(l){ return l.trim(); }), lead = first.join(" ");
     return "<details class='simq'><summary><b>" + esc(x.x) + " · Q" + x.n + "</b> <span class='alt'>" + (r.same ? "solved the same way" : r.tool ? "same tool" : "similar wording") + (x.w ? "" : " · answer from the exam key" + (x.f ? ", has a figure" : "")) + "</span><br><span class='simlead'>" + esc(lead.length > 170 ? lead.slice(0, 167) + "…" : lead) + "</span></summary>" +
       "<div class='simbody'><div style='white-space:pre-wrap'>" + esc(x.s) + "</div><div><b>Answer:</b> " + esc(x.o || x.k.join(", ")) + "</div>" + (x.h ? "<div class='hs'><b>How:</b> " + x.h + "</div>" : "") + "</div></details>";
-  }).join("") + "</div>";
+  }).join("") + "</div></details>";
 }
+var FIG_LASTQ = null;
 function runQuestion(){
   var full = $("qText").value, out = $("qOut");
   if(!full.trim()){ out.innerHTML = ""; return; }
@@ -10377,7 +10420,8 @@ function runQuestion(){
   if(DESC_FEED) full = DESC_FEED.text + "\n" + full;
   if(DRAW_FEED) full = DRAW_FEED.text + "\n" + full;
   var sp = splitOptions(canonText(full)), text = sp.stem, stem0 = splitOptions(full).stem;
-  var qty = extractQty(text), hits = wantFirst(rankText(text, qty), optWant(sp.opts)).slice(0, 7);
+  /* the figure tools are offered by the figure banner, not as formula tools */
+  var qty = extractQty(text), hits = wantFirst(rankText(text, qty).filter(function(h){ return !(h.t.tab === "home" && h.t.custom); }), optWant(sp.opts)).slice(0, 7);
   /* the tool picked by hand for this question goes first */
   if(Q_TOOL && TOOL[Q_TOOL]){ var qi = -1; hits.forEach(function(h, i){ if(h.t.id === Q_TOOL) qi = i; }); var qh = qi > -1 ? hits.splice(qi, 1)[0] : {t:TOOL[Q_TOOL], s:hits[0] ? hits[0].s : 1, why:[]}; hits.unshift(qh); hits = hits.slice(0, 7); }
   Q_STATE = {hits:hits, qty:qty, text:text};
@@ -10415,13 +10459,18 @@ function runQuestion(){
   /* a drawing of the set-up, with every number in the text: the figure is not needed when the tools already agree on one option */
   var figSoft = !!(fig && fig.kind === "figure" && !fig.hard && !fig.graph && toolBest.some(function(r){ return r.conf >= 0.8; }));
   if(fig && !extra) html = (figSoft ? "<div class='hint'>It refers to a figure, but the numbers in the text are enough: the figure only shows the set-up, so there is nothing to read from it.</div>" : figureHTML(fig)) + html;
-  var hg = document.getElementById("homeGraphH"); if(hg) hg.classList.toggle("want", !!(fig && !extra && !figSoft && fig.kind === "figure"));
+  var hg = document.getElementById("homeGraphH"), wantFig = !!(fig && !extra && !figSoft && fig.kind === "figure"); if(hg) hg.classList.toggle("want", wantFig);
+  /* a new question: open the figure tool it most likely needs (or none), without scrolling away from the question */
+  if(plainStem !== FIG_LASTQ){ FIG_LASTQ = plainStem; if(!GRAPH_FEED && !DESC_FEED && !DRAW_FEED){ var fgs = wantFig ? figToolGuess(text, fig) : null; homeFigShow(fgs, false);
+    if(fgs === "graph" && fig.graph) try { setGraphKind(fig.graph); } catch(err){} if(fgs === "figdesc") try { FD_SET(fdGuess(text)); } catch(err){} } }
   try { html = twinHTML(simList, extra, toolBest) + html; } catch(err){ console.error(err); }
   if(head) html = "<div class='anshead'><span class='al'>Answer</span> " + head.opts.map(function(g){ return "<b>" + g.o.label + ")</b> " + esc(mathToAscii(g.o.text).slice(0, 60)); }).join(" · ") + " <span class='alt'>" + Math.round(100 * Math.min(1, head.conf)) + " % · " + head.how + (GRAPH_FEED ? " with the graph you read" : "") + "</span></div>" + html;
   html += similarHTML(simList.filter(function(r){ return !r.twin; }));
   Q_LAST = {extra:extra, fig:fig};
+  var nFull = hits.filter(function(h, n){ return n === 0 || h.s >= 0.995 * top; }).length;
   hits.forEach(function(h, n){
     var t = h.t, af = t.custom ? null : autoFill(t, qty, text);
+    if(n === nFull) html += "<details class='fold'><summary><b>" + (hits.length - nFull) + " more formula tool" + (hits.length - nFull > 1 ? "s" : "") + "</b> that may fit (match " + Math.round(100 * hits[hits.length - 1].s / top) + "–" + Math.round(100 * h.s / top) + " %, click to show)</summary>";
     html += "<div class='hit'><div class='ht'><b>" + esc(t.name) + "</b><em>" + TABMAP[t.tab] + "</em><span class='sc'>match " + Math.round(100 * h.s / top) + "%</span></div>";
     html += "<div class='hs'>" + t.hint + "</div>";
     if(af && Object.keys(af.fills).length){
@@ -10437,10 +10486,16 @@ function runQuestion(){
     }
     html += "<div class='rowb'><button type='button' class='tbtn pri' data-open='" + t.id + "' data-n='" + n + "'>" + (af && Object.keys(af.fills).length ? "Open and fill" : "Open") + "</button></div></div>";
   });
+  if(hits.length > nFull) html += "</details>";
   out.innerHTML = html;
   try { GRAPH_RESULT(); } catch(err){ console.error(err); }
 }
 $("panels").addEventListener("click", function(ev){
+  var fp = ev.target.closest ? ev.target.closest("[data-figpick]") : null;
+  if(fp){ var fid2 = fp.getAttribute("data-figpick"); homeFigShow(fid2, true); if(fp.hasAttribute("data-gk")) setGraphKind(fp.getAttribute("data-gk")); if(fp.hasAttribute("data-fk")) FD_SET(fp.getAttribute("data-fk"));
+    Array.prototype.forEach.call(document.querySelectorAll("[data-figpick]"), function(x){ x.classList.toggle("pri", x === fp); }); return; }
+  var fh = ev.target.closest ? ev.target.closest("[data-fold]") : null;
+  if(fh){ var fs = document.getElementById("sec_" + fh.getAttribute("data-fold")); if(fs) fs.classList.toggle("shut"); return; }
   var b = ev.target.closest ? ev.target.closest("[data-open]") : null;
   if(!b) return;
   var id = b.getAttribute("data-open"), t = TOOL[id];

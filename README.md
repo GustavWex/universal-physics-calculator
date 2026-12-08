@@ -130,13 +130,20 @@ double-click it.
   boxes the chosen kind of graph uses are shown, named in its own quantities (p₀ for F–t, x₀ for v–t, …).
   The points read there are added to the question above ("using the graph you read"), so the answer options
   are scored with them right away; a link turns that off again.
-- **Redraw the figure.** For figures of bodies, ropes, arrows and charges, a third button in the "needs its
-  figure" banner opens a drawing board. Paste or load the figure behind it, then place the parts on top: floors
+- **One figure tool at a time.** The three figure tools on the Home page start folded. When a pasted question
+  needs its figure, the app guesses from the wording what the figure shows (a graph to read numbers from, lettered
+  arrows or option graphs, or bodies, ropes and charges) and unfolds that tool; the banner asks "what does the
+  figure show?" with one button per kind when the wording does not tell, or when the guess is wrong. Below the
+  answer only the formula tools with a 100 % match are shown; the others, and the past exam questions that look
+  alike, are folded under one line each.
+- **Redraw the figure.** For figures of bodies, ropes, arrows and charges, the "Bodies, ropes or charges" choice
+  in the "needs its figure" banner opens a drawing board. Paste or load the figure behind it, then place the parts on top: floors
   and inclines (snapped to 5°), blocks (they land on the nearest surface, tilted with an incline, or on top of
   another block), pulleys, ropes (click the parts they connect), lettered arrows (snapped to 15° and to along or
   across an incline), lettered points (an arrow from a point is its velocity, its length the speed) and charges
   (±q, proton, electron, neutron, unknown). The drawing is read as geometry, not as a picture: what rests on what,
-  which side a pulley pulls toward, which way each arrow points, where each charge sits. It is shown as sentences
+  which side a pulley pulls toward, which way each arrow points, where each charge sits, and which blocks form a
+  stack (top, middle, bottom). Dragging a part moves it whatever tool is picked; blocks on top move with the one below. It is shown as sentences
   the user can check and switch off, and added to the question. Angles and masses still come from the question
   text. No AI is used.
 - **Figures that are not graphs to read: "Describe the figure".** Under the graph reader on the Home page (and
