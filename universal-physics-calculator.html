@@ -237,6 +237,7 @@
   .anshead .alt{font-size:12.5px;color:var(--ink-faint);margin-left:6px}
   .needfig{border:2px solid var(--amber);background:var(--amber-soft);padding:10px 14px;margin:10px 0;color:var(--ink)}
   .needfig .nt{font-size:16px;font-weight:700;color:var(--amber)}.needfig .nd{font-size:13px;margin-top:4px}
+  #symIn.want{outline:2px solid var(--amber);outline-offset:1px}
   #homeGraphH.want{color:var(--amber)}#homeGraphH.want span::after{content:"  ← this question needs it";font-weight:600}
 </style>
 </head>
@@ -3484,9 +3485,11 @@ function fdGuess(stem){
 var FD_SET = function(){};
 /* which figure tool a question needs: a graph to read numbers from, option graphs or lettered arrows to describe,
    or bodies, ropes and charges to redraw; null when the wording does not tell */
-var FIG_TOOLS = [["graph", "A graph to read numbers from", "v–t, x–t, F–x, p–V, a heating curve …"], ["figdesc", "Lettered arrows or option graphs", "pick an arrow or graph; free-body diagrams, field lines, orbits, two x–t curves"], ["figdraw", "Bodies, ropes or charges", "blocks, inclines, pulleys, force or velocity arrows, point charges"]];
+var FIG_TOOLS = [["graph", "A graph to read numbers from", "v–t, x–t, F–x, p–V, a heating curve …"], ["figdesc", "Lettered arrows or option graphs", "pick an arrow or graph; free-body diagrams, field lines, orbits, two x–t curves"], ["figdraw", "Bodies, ropes or charges", "blocks, inclines, pulleys, force or velocity arrows, point charges"], ["values", "Numbers written in the figure", "R = 1.00 m, m = 2.0 kg …: type them in the values box"]];
 function figToolGuess(stem, fg){
   var s = String(stem || ""), k = fdGuess(s);
+  /* "Values are given in the figure": the numbers go in the values box, nothing to draw */
+  if(/\b(?:values?|data|numbers|quantities)\s+(?:are\s+|is\s+)?(?:given|shown|stated|indicated|written|marked)\s+(?:in|on)\s+the\s+(?:figure|drawing|sketch)|(?:værdier(?:ne)?|data|tal(?:lene)?|størrelser(?:ne)?)\s+(?:er\s+)?(?:givet|angivet|vist|opgivet)\s+(?:i|på)\s+(?:figuren|tegningen|skitsen)/i.test(s)) return "values";
   if(k !== "arrows") return "figdesc";
   if(fg && fg.graph) return "graph";
   if(/\b(point charges?|charges? \d|punktladning|at \(\s*-?\d)/i.test(s) || /\b(proton|electron|neutron|elektron)/i.test(s) && /\b(placed|located|positioned|placeret|sits? at|lies at)\b/i.test(s) && !/magnetic|magnetfelt/i.test(s) || /\b(stacked|on top of|ovenpå|pulley|trisse|incline|ramp|skråplan)\b/i.test(s) && !/arrows?|pile|forces? (shown|displayed)|viste kræfter|\(A\s*[-–]\s*[C-H]\)/i.test(s)) return "figdraw";
@@ -3498,6 +3501,8 @@ function figToolGuess(stem, fg){
 /* open one of the figure tools on the home page and close the other two */
 function homeFigShow(id, scroll){
   FIG_TOOLS.forEach(function(f){ var sec = document.getElementById("sec_" + f[0]); if(sec) sec.classList.toggle("shut", f[0] !== id); });
+  var vi = document.getElementById("symIn"); if(vi) vi.classList.toggle("want", id === "values");
+  if(id === "values"){ if(scroll && vi){ vi.scrollIntoView({block:"center", behavior:"smooth"}); vi.focus(); } return; }
   var sec = id && document.getElementById("sec_" + id); if(sec && scroll) sec.scrollIntoView({block:"start", behavior:"smooth"});
 }
 var DESC_FEED = null, DESC_T = null;
@@ -10021,7 +10026,8 @@ function figureHTML(fg){
 }
 function figAskHTML(fg){
   var st = Q_STATE && Q_STATE.text, g = figToolGuess(st, fg), nm = {graph:"the graph reader", figdesc:"the describe panel", figdraw:"the drawing board"};
-  return "<div style='margin-top:6px'>" + (g ? "The figure looks like <b>" + esc(FIG_TOOLS.filter(function(f){ return f[0] === g; })[0][1].toLowerCase()) + "</b>, so " + nm[g] + " is open below. Not right? Pick what it shows:" : "<b>What does the figure show?</b> Pick one and its tool opens below:") + "</div>" +
+  return "<div style='margin-top:6px'>" + (g === "values" ? "The values are <b>written in the figure</b>: type them into the <b>Values you know</b> box above (marked), for example <span class='mono'>R = 0.50 m, m = 2.0 kg, v = 4.0 m/s</span>. They count as part of the question. Not right? Pick what the figure shows:" :
+      g ? "The figure looks like <b>" + esc(FIG_TOOLS.filter(function(f){ return f[0] === g; })[0][1].toLowerCase()) + "</b>, so " + nm[g] + " is open below. Not right? Pick what it shows:" : "<b>What does the figure show?</b> Pick one and its tool opens below:") + "</div>" +
     "<div class='figask'>" + FIG_TOOLS.map(function(f){ return "<button type='button' class='tbtn" + (f[0] === g ? " pri" : "") + "' data-figpick='" + f[0] + "'" + (f[0] === "graph" && fg.graph ? " data-gk='" + fg.graph + "'" : "") + (f[0] === "figdesc" ? " data-fk='" + fdGuess(st) + "'" : "") + ">" + (f[0] === g ? "↓ " : "") + f[1] + "<small>" + f[2] + "</small></button>"; }).join("") + "</div>";
 }
 
