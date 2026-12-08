@@ -238,10 +238,37 @@
   .needfig{border:2px solid var(--amber);background:var(--amber-soft);padding:10px 14px;margin:10px 0;color:var(--ink)}
   .needfig .nt{font-size:16px;font-weight:700;color:var(--amber)}.needfig .nd{font-size:13px;margin-top:4px}
   #symIn.want{outline:2px solid var(--amber);outline-offset:1px}
+  /* the home page as steps, and the saved questions on the left */
+  .stepn{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:50%;background:var(--accent);color:var(--card);font-style:normal;text-align:center;font-size:10.5px;letter-spacing:0;margin-right:8px}
+  .sol-sec.hstep>.sol-h{display:flex;align-items:center;gap:10px}.sol-sec.hstep>.sol-h .vsum{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400;font-size:12px;color:var(--ink-soft)}
+  .qnewtop{margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px}
+  #p_home.noq .step2,#p_home.noq .step3,#p_home.noq .step4,#p_home.noq #sec_graph,#p_home.noq #sec_figdesc,#p_home.noq #sec_figdraw{display:none}
+  #p_home:not(.noqtext) .noq-only{display:none}
+  .noq-only a{color:var(--accent)}
+  #p_home.noqtext .qnextrow{display:none}
+  #qSim:not(:empty){margin-top:10px}
+  .symrow{display:flex;gap:6px;align-items:center}.symrow input{flex:1}
+  .optedit{margin-top:10px}.oprow{display:flex;gap:8px;align-items:center;margin-top:4px}.oprow b{min-width:1.6em}.oprow input{flex:1;font-family:"SF Mono",Menlo,monospace;font-size:13px}
+  .oprow input[data-optnew]{border-style:dashed}
+  .qnextrow{margin-top:14px;align-items:center;gap:12px}
+  #qSide{position:fixed;left:0;top:0;bottom:0;width:250px;overflow-y:auto;background:var(--card);border-right:1px solid var(--rule);padding:14px 12px;z-index:50;transform:translateX(-100%);transition:transform .15s;font-size:13px}
+  body.qside-on #qSide{transform:none;box-shadow:2px 0 14px rgba(0,0,0,.2)}
+  .qs-h{display:flex;align-items:center;gap:6px;margin-bottom:10px}.qs-h b{flex:1;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint)}
+  .qs-h .tbtn{font-size:12px;padding:3px 9px}
+  #qSideBtn{position:fixed;left:10px;top:10px;z-index:49;font-size:12px;padding:5px 10px}
+  .qitem{border:1px solid var(--rule);border-left:3px solid var(--rule);padding:6px 8px;margin-bottom:6px;cursor:pointer;background:var(--paper)}
+  .qitem:hover{border-left-color:var(--accent)}.qitem.cur{border-left-color:var(--accent);background:var(--accent-soft)}
+  .qi1{display:flex;align-items:center;gap:6px}.qn{font-weight:700;color:var(--accent)}.qa{font-size:12px;color:var(--good);font-weight:600}.qa.none{color:var(--ink-faint);font-weight:400}
+  .qdel{margin-left:auto;border:0;background:none;color:var(--ink-faint);cursor:pointer;font-size:15px;line-height:1;padding:0 2px}.qdel:hover,.qdel.sure{color:var(--amber)}.qdel.sure{font-size:12px;font-weight:600}
+  .qt{margin-top:3px;color:var(--ink);line-height:1.35}.qw{font-size:11px;color:var(--ink-faint);margin-top:2px}
+  .qs-x{display:inline-block}
+  @media (min-width:1240px){ #qSide{transform:none} body{padding-left:250px} #qSideBtn,.qs-x{display:none} body.qside-on #qSide{box-shadow:none} }
   #homeGraphH.want{color:var(--amber)}#homeGraphH.want span::after{content:"  ← this question needs it";font-weight:600}
 </style>
 </head>
 <body>
+<button type="button" class="tbtn" id="qSideBtn" data-qside="1">☰ Questions<span id="qSideN"></span></button>
+<aside id="qSide" aria-label="Saved questions"><div class="qs-h"><b>Your questions</b><button type="button" class="tbtn pri" data-qnew="1">+ New</button><button type="button" class="tbtn qs-x" data-qside="0" title="close">×</button></div><div id="qList"></div></aside>
 <div class="wrap">
   <div class="eyebrow">DTU 10060 Fysik (Polyteknisk grundlag) · works offline</div>
   <h1>Universal Physics Calculator</h1>
@@ -1299,7 +1326,7 @@ function openTool(id, fills, picks){
   }
   var sec = $("sec_" + id);
   if(sec){
-    if(sec.classList.contains("homefold")) homeFigShow(id, false);
+    if(sec.classList.contains("homefold")){ Q_FREE = true; homeShape(); homeFigShow(id, false); }
     sec.scrollIntoView({block:"start"});
     sec.classList.remove("flash"); void sec.offsetWidth; sec.classList.add("flash");
   }
@@ -2907,7 +2934,12 @@ var GKINDS = [
 function graphKind(s){
   s = String(s || "");
   if(/\bp\s*[-–]?\s*V\b|pV[- ]?diagram|pv-diagram|p–V|cycle shown|kredsproces/i.test(s)) return "pV";
+  /* "a thermodynamic cycle ... as shown in the diagram", or states named by letter with their volume or pressure */
+  if(/(thermodynamic|cyclic)\s+(cycle|process)[^.]{0,80}(diagram|shown|figure)|(cycle|process)[^.]{0,40}diagram to the (right|left)/i.test(s) || /\b(point|state|punkt(et)?|tilstand(en)?)\s+[a-dA-D]\b/i.test(s) && /\b[Vp]\s*_?\s*[a-dA-D]\s*=|\b(volume|pressure|volumen|tryk(ket)?)\s+(at|in|i)\s+(point|state|punkt(et)?|tilstand(en)?)\s+[a-dA-D]\b/i.test(s)) return "pV";
   if(/trajector|\bbane\b|banekurve/i.test(s) && /throw|thrown|kast|launch|ball|bold|projectile|stone|sten/i.test(s) && !/field|felt/i.test(s)) return "traj";
+  if(/\b(velocity|speed|hastighed(en)?)\b[^.]{0,30}\b(is|are|er)\s+(shown|plotted|given|drawn|vist|afbildet)\b/i.test(s)) return "vt";
+  if(/\b(acceleration(en)?)\b[^.]{0,30}\b(is|are|er)\s+(shown|plotted|given|drawn|vist|afbildet)\b/i.test(s)) return "at";
+  if(/\b(position(en)?)\b[^.]{0,30}\b(is|are|er)\s+(shown|plotted|given|drawn|vist|afbildet)\b/i.test(s)) return "xt";
   if(/\bv\s*[-–(]\s*t\b|velocity.{0,40}(graph|function of time|against time)|(graph|plot).{0,30}velocity|hastighed.{0,30}(graf|funktion af tiden)|graf.{0,20}hastighed/i.test(s)) return "vt";
   if(/\ba\s*[-–(]\s*t\b|acceleration.{0,40}(graph|function of time|against time)|accelerationen.{0,30}(graf|funktion af tiden)/i.test(s)) return "at";
   if(/\bx\s*[-–(]\s*t\b|position.{0,40}(graph|function of time|against time)|stedfunktion|position.{0,30}funktion af tiden/i.test(s)) return "xt";
@@ -3320,6 +3352,19 @@ CUSTOM({id:"graph", tab:"home", name:"Graph reader (v–t, a–t, F–t, F–x, 
     onAll(["gr_k","gr_pts","gr_x0","gr_vk","gr_tk","gr_qa","gr_qb","gr_lab","gr_pu","gr_vu","gr_f","gr_c"], calc);
     onAll(["gr_x1","gr_x2","gr_y1","gr_y2","gr_snap"], function(){ if(pix.length) syncPts(); setStep(); });
     onAll(["gr_pts", "gr_k"], setStep);
+    /* saved with the question: the screenshot, the clicks and every box */
+    var GR_IDS = ["gr_k","gr_x1","gr_x2","gr_y1","gr_y2","gr_pts","gr_x0","gr_vk","gr_tk","gr_qa","gr_qb","gr_lab","gr_pu","gr_vu","gr_f","gr_c"];
+    FIG_STATE.graph = {
+      get:function(){ var v = {}; GR_IDS.forEach(function(k){ v[k] = $(k).value; }); v.gr_snap = $("gr_snap").checked;
+        return {v:v, img:img ? img.src : null, cw:cv.width, ch:cv.height, clicks:JSON.parse(JSON.stringify(clicks)), pix:JSON.parse(JSON.stringify(pix)), mode:mode, done:done}; },
+      set:function(st){ st = st || {}; var v = st.v || {};
+        GR_IDS.forEach(function(k){ var el = $(k); el.value = v[k] !== undefined ? v[k] : el.tagName === "SELECT" ? el.options[0].value : el.defaultValue; });
+        $("gr_snap").checked = v.gr_snap !== false; fields();
+        clicks = st.clicks || {x:[], y:[]}; pix = st.pix || []; mode = st.mode || "x"; done = !!st.done; asking = null; img = null; cv.width = cv.height = 10;
+        var tk = $("gr_tick"); if(tk) tk.style.display = "none";
+        if(st.img){ var im = new Image(); im.onload = function(){ img = im; cv.width = st.cw || im.width; cv.height = st.ch || im.height; draw(); setStep(); calc(); }; im.src = st.img; }
+        draw(); calc(); setStep(); }
+    };
     setStep();
   }});
 var GRAPH_LOAD = null, GRAPH_FEED = null, GRAPH_FEED_T = null, GRAPH_RESULT = function(){}, Q_LAST = null;
@@ -3492,6 +3537,8 @@ function figToolGuess(stem, fg){
   if(/\b(?:values?|data|numbers|quantities)\s+(?:are\s+|is\s+)?(?:given|shown|stated|indicated|written|marked)\s+(?:in|on)\s+the\s+(?:figure|drawing|sketch)|(?:værdier(?:ne)?|data|tal(?:lene)?|størrelser(?:ne)?)\s+(?:er\s+)?(?:givet|angivet|vist|opgivet)\s+(?:i|på)\s+(?:figuren|tegningen|skitsen)/i.test(s)) return "values";
   if(k !== "arrows") return "figdesc";
   if(fg && fg.graph) return "graph";
+  /* particles with their velocity vectors drawn: placed as points with arrows on the drawing board */
+  if(/\bparticles?\b[^.]{0,120}\b(velocity|velocities|hastighed\w*)\b[^.]{0,40}\b(vectors?|arrows?|vektor\w*|pile)\b|\bvelocity vectors\b/i.test(s)) return "figdraw";
   if(/\b(point charges?|charges? \d|punktladning|at \(\s*-?\d)/i.test(s) || /\b(proton|electron|neutron|elektron)/i.test(s) && /\b(placed|located|positioned|placeret|sits? at|lies at)\b/i.test(s) && !/magnetic|magnetfelt/i.test(s) || /\b(stacked|on top of|ovenpå|pulley|trisse|incline|ramp|skråplan)\b/i.test(s) && !/arrows?|pile|forces? (shown|displayed)|viste kræfter|\(A\s*[-–]\s*[C-H]\)/i.test(s)) return "figdraw";
   if(/arrows?|pile|vectors?|vektor|forces? (shown|displayed|labelled)|\(A\s*[-–]\s*[C-H]\)/i.test(s)) return "figdesc";
   if(/\b(block|box|crate|klods|kasse|rope|string|snor)\b/i.test(s)) return "figdraw";
@@ -3502,7 +3549,7 @@ function figToolGuess(stem, fg){
 function homeFigShow(id, scroll){
   FIG_TOOLS.forEach(function(f){ var sec = document.getElementById("sec_" + f[0]); if(sec) sec.classList.toggle("shut", f[0] !== id); });
   var vi = document.getElementById("symIn"); if(vi) vi.classList.toggle("want", id === "values");
-  if(id === "values"){ if(scroll && vi){ vi.scrollIntoView({block:"center", behavior:"smooth"}); vi.focus(); } return; }
+  if(id === "values"){ homeOpen("vals"); if(scroll && vi){ vi.scrollIntoView({block:"center", behavior:"smooth"}); vi.focus(); } return; }
   var sec = id && document.getElementById("sec_" + id); if(sec && scroll) sec.scrollIntoView({block:"start", behavior:"smooth"});
 }
 var DESC_FEED = null, DESC_T = null;
@@ -3537,6 +3584,11 @@ CUSTOM({id:"figdesc", tab:"home", name:"Describe the figure (arrows, option grap
     $("fd_form").addEventListener("change", show);
     $("fd_res").addEventListener("change", function(ev){ if(ev.target.id === "fd_use") show(); });
     build();
+    FIG_STATE.figdesc = {
+      get:function(){ return {kind:kind, keep:JSON.parse(JSON.stringify(keep)), use:$("fd_use") ? $("fd_use").checked : true}; },
+      set:function(st){ st = st || {}; kind = st.kind || "arrows"; keep = st.keep ? JSON.parse(JSON.stringify(st.keep)) : {}; $("fd_k").value = kind;
+        var u = $("fd_use"); if(u) u.checked = st.use !== false; build(); u = $("fd_use"); if(u && st.use === false && u.checked){ u.checked = false; show(); } }
+    };
   }});
 
 /* ---- Redraw the figure: physics parts placed over the pasted figure; the drawing is read as geometry ----
@@ -3749,6 +3801,11 @@ CUSTOM({id:"figdraw", tab:"home", name:"Redraw the figure (blocks, inclines, pul
     $("dr_drop").addEventListener("dragover", function(ev){ ev.preventDefault(); });
     $("dr_drop").addEventListener("drop", function(ev){ ev.preventDefault(); var f = ev.dataTransfer.files[0]; if(f && f.type.indexOf("image") === 0) load(f); });
     setTool("select"); $("dr_msg").textContent = "Click the box below and paste the figure (⌘V), or load the image; then pick a part and place it. " + MSG.select;
+    FIG_STATE.figdraw = {
+      get:function(){ return {items:JSON.parse(JSON.stringify(items)), nid:nid, bg:bg, op:$("dr_op").value, use:$("dr_use") ? $("dr_use").checked : true}; },
+      set:function(st){ st = st || {}; items = st.items ? JSON.parse(JSON.stringify(st.items)) : []; nid = st.nid || 1; bg = st.bg || null; hist = []; sel = null; rope = null; drag = null;
+        $("dr_op").value = st.op || 45; var u = $("dr_use"); if(u) u.checked = st.use !== false; render(); u = $("dr_use"); if(u && st.use === false && u.checked){ u.checked = false; read(); } }
+    };
   }});
 
 CUSTOM({id:"dim", tab:"basic", name:"Natural scales and dimensional analysis",
@@ -10152,7 +10209,7 @@ function rdVarOptions(id){
 }
 function rdOpen(el){
   var pop = document.getElementById("rdPop"); if(!pop) return;
-  var qo = document.getElementById("qOut"); Array.prototype.forEach.call(qo.querySelectorAll(".rd .w.sel"), function(x){ x.classList.remove("sel"); }); el.classList.add("sel");
+  var qo = document.getElementById("qVals"); Array.prototype.forEach.call(qo.querySelectorAll(".rd .w.sel"), function(x){ x.classList.remove("sel"); }); el.classList.add("sel");
   var w = el.getAttribute("data-w"), tip = el.getAttribute("data-tip"), hits = Q_STATE ? Q_STATE.hits : [], top = hits[0] ? hits[0].t : null, isNum = el.classList.contains("a-q");
   var lw = w.toLowerCase(), isT = TAUGHT.syn[lw] || TAUGHT.ign[lw] || TAUGHT.kw[lw] || TAUGHT.val[lw] || Q_NUMS[numKey(w)] !== undefined;
   var h = "<div><b>“" + esc(w) + "”</b> · " + esc(tip || "not used by the reader") + "</div>";
@@ -10210,7 +10267,7 @@ document.addEventListener("click", function(ev){
   var bm = t.closest("#rdPop [data-rdmean]"); if(bm){ rdSave("syn", bm.getAttribute("data-rdmean")); return; }
   var bt = t.closest("#rdPop [data-rdtool]"); if(bt){ Q_TOOL = bt.getAttribute("data-rdtool"); var kp = document.getElementById("rdKeep"); if(kp && kp.checked) rdSave("kw", Q_TOOL); else runQuestion(); return; }
   var bn = t.closest("#rdPop [data-rdnum]"); if(bn){ Q_NUMS[numKey(document.getElementById("rdPop").getAttribute("data-w"))] = bn.getAttribute("data-rdnum"); runQuestion(); return; }
-  var w = t.closest("#qOut .rd .w"); if(w) rdOpen(w);
+  var w = t.closest("#qVals .rd .w"); if(w) rdOpen(w);
 });
 document.addEventListener("change", function(ev){ if(ev.target && ev.target.id === "rdTool"){ var v = document.getElementById("rdVar"); if(v) v.innerHTML = rdVarOptions(ev.target.value); } });
 loadTaught();
@@ -10512,7 +10569,7 @@ function twinHTML(list, extra, toolBest){
   var t = list.filter(function(r){ return r.twin; })[0]; if(!t) return "";
   var x = t.x, key = x.k || [], mine = extra ? extra.grades.filter(function(g){ return g.conf !== null && g.conf > 0.5; }).map(function(g){ return g.o.label; }) : [];
   if(!mine.length && toolBest && toolBest.length){ var tm = Math.max.apply(null, toolBest.map(function(r){ return r.conf; })); mine = toolBest.filter(function(r){ return r.conf >= 0.9 * tm; }).map(function(r){ return r.o.label; }); }
-  var agree = mine.length ? (mine.some(function(l){ return key.indexOf(l) > -1; }) ? "It agrees with the answer worked out above" : "It <b>differs</b> from the answer worked out above: check the reading") + ", whose % comes only from the working, never from the key." : "The app has not worked it out itself" + (x.f ? ": read the figure below to check it" : "") + ".";
+  var agree = mine.length ? (mine.some(function(l){ return key.indexOf(l) > -1; }) ? "It agrees with the answer worked out below" : "It <b>differs</b> from the answer worked out below: check the reading") + ", whose % comes only from the working, never from the key." : "The app has not worked it out itself" + (x.f ? ": read the figure below to check it" : "") + ".";
   return "<div class='hint twin'><b>This is " + esc(x.x) + " Q" + x.n + "</b> from the past exams. The exam key says <b>" + esc(key.join(", ")) + "</b>. " + agree + "</div>";
 }
 function similarHTML(list){
@@ -10530,9 +10587,151 @@ function mathFixApply(n, txt){
   txt = String(txt).replace(/sqrt\s*\(/gi, "√(").replace(/\^\s*2(?![\d.])/g, "²").replace(/\^\s*3(?![\d.])/g, "³").replace(/\s+$/, "");
   var lead = (f.raw.match(/^\s*/) || [""])[0]; el.value = v.slice(0, at) + lead + txt + v.slice(at + f.raw.length); runQuestion();
 }
+/* ================================================================
+   The home page, top to bottom: 1 the question (and similar past
+   questions), 2 the values and answer options read from it, 3 the
+   figure, 4 the answer. Every question is kept in this browser
+   (IndexedDB) with its values and figure, listed on the left.
+   ================================================================ */
+var Q_ANS = null, Q_FREE = false;
+/* steps 2 to 4 appear once there is a question (or values, or a figure tool was opened by hand) */
+function homeShape(){
+  var p = document.getElementById("p_home"); if(!p) return;
+  var q = $("qText").value.trim(), any = q || $("symIn").value.trim() || GRAPH_FEED || DESC_FEED || DRAW_FEED || Q_FREE;
+  p.classList.toggle("noq", !any); p.classList.toggle("noqtext", !q);
+}
+function homeOpen(id){ var s = document.getElementById("sec_" + id); if(s) s.classList.remove("shut"); }
+/* the folded values step says in one line what is inside */
+function valsSum(qs, opts){
+  var el = document.getElementById("valsSum"); if(!el) return;
+  if(!qs){ el.textContent = ""; return; }
+  var nv = parseAssign($("symIn").value).filter(function(a){ return !a.ask && !a.bad; }).length;
+  el.textContent = qs.length + " value" + (qs.length === 1 ? "" : "s") + " read" + (nv ? " + " + nv + " added" : "") + " · " + (opts && opts.length ? opts.length + " answer options" : "no answer options found") + (Q_MFLAGS.length ? " · " + Q_MFLAGS.length + " to check" : "");
+}
+/* the answer options as boxes: change one and it is changed in the question text; add or remove one */
+function optEditHTML(opts){
+  var h = "<div class='optedit'><div class='vals-h'>Answer options <span class='hint' style='font-weight:400'>(as read from the text: correct one here and press Enter)</span></div>";
+  if(!opts.length) h += "<div class='hint'>No answer options were found. Paste them with the question (A) … B) …), or add them here.</div>";
+  h += opts.map(function(o){ return "<div class='oprow'><b>" + o.label + ")</b><input type='text' class='inp' data-opt='" + o.label + "' value='" + esc(o.text) + "' data-was='" + esc(o.text) + "' spellcheck='false'><button type='button' class='fdx' data-optx='" + o.label + "' title='remove this option'>×</button></div>"; }).join("");
+  var nxt = String.fromCharCode(65 + opts.length);
+  h += "<div class='oprow'><b>" + nxt + ")</b><input type='text' class='inp' data-optnew='" + nxt + "' placeholder='add an option: type it and press Enter' spellcheck='false'></div>";
+  return h + "</div>";
+}
+/* where option L's text starts in the question box */
+function optFind(v, L, t){
+  var rx = new RegExp("(^|[\\s(])\\(?" + L + "[).:]\\s*", "g"), m;
+  while((m = rx.exec(v))){ var s = m.index + m[0].length; if(v.slice(s, s + t.length) === t) return {mark:m.index + m[1].length, at:s}; }
+  var i = v.indexOf(t); return i > -1 ? {mark:i, at:i} : null;
+}
+function optSet(inp){
+  var el = $("qText"), v = el.value, L, t = inp.value.replace(/\s*\n\s*/g, " ").trim();
+  if(inp.hasAttribute("data-optnew")){ if(!t) return; L = inp.getAttribute("data-optnew"); el.value = v.replace(/\s*$/, "") + "\n" + L + ") " + t; }
+  else { var was = inp.getAttribute("data-was"); if(t === was) return; var f = optFind(v, inp.getAttribute("data-opt"), was); if(!f) return; el.value = v.slice(0, f.at) + t + v.slice(f.at + was.length); }
+  MATH_KEEP = {}; runQuestion();
+  var nx = document.querySelector("[data-optnew]"); if(inp.hasAttribute("data-optnew") && nx) nx.focus();
+}
+function optDel(L){
+  var el = $("qText"), v = el.value, all = splitOptions(v).opts, k = -1; all.forEach(function(x, i){ if(x.label === L) k = i; }); if(k < 0) return;
+  var o = all[k], f = optFind(v, L, o.text); if(!f) return;
+  var head = v.slice(0, f.mark).replace(/[ \t]*$/, ""), tail = v.slice(f.at + o.text.length).replace(/^[ \t]*\n?/, "");
+  v = (head + (tail && !/\n$/.test(head) ? "\n" : "") + tail).replace(/\n{3,}/g, "\n\n").replace(/\s+$/, "");
+  /* the options after it move up a letter, so they still run A, B, C … */
+  all.slice(k + 1).forEach(function(x){ var g = optFind(v, x.label, x.text); if(!g) return; var at = v.indexOf(x.label, g.mark); if(at < 0 || at >= g.at) return;
+    v = v.slice(0, at) + String.fromCharCode(x.label.charCodeAt(0) - 1) + v.slice(at + 1); });
+  el.value = v; MATH_KEEP = {}; runQuestion();
+}
+
+/* ---- saved questions ---- */
+var QDB = (function(){
+  var dbp = null, mem = {};
+  function open(){
+    if(!dbp) dbp = new Promise(function(res, rej){
+      try { var r = indexedDB.open("physcalc", 1); r.onupgradeneeded = function(){ r.result.createObjectStore("questions", {keyPath:"id"}); };
+        r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ rej(r.error); }; } catch(err){ rej(err); } });
+    return dbp;
+  }
+  function run(mode, fn){
+    return open().then(function(d){ return new Promise(function(res, rej){ var t = d.transaction("questions", mode), q = fn(t.objectStore("questions")); t.oncomplete = function(){ res(q ? q.result : null); }; t.onerror = function(){ rej(t.error); }; }); });
+  }
+  /* without IndexedDB (some private windows) the list lives until the page is closed */
+  return {
+    all:function(){ return run("readonly", function(s){ return s.getAll(); }).catch(function(){ QDB.mem = true; return Object.keys(mem).map(function(k){ return mem[k]; }); }); },
+    put:function(x){ return run("readwrite", function(s){ s.put(x); }).catch(function(){ QDB.mem = true; mem[x.id] = JSON.parse(JSON.stringify(x)); }); },
+    del:function(id){ return run("readwrite", function(s){ s.delete(id); }).catch(function(){ delete mem[id]; }); }
+  };
+})();
+var FIG_STATE = {}, CUR_Q = null, Q_LIST = [], QSAVE_T = null, Q_LOADING = false;
+function qTitle(q){
+  var t = String(q).replace(/^\s*(question|opgave|spørgsmål)\s*\d+\s*[.:)]?\s*/i, "").replace(/\s+/g, " ").trim();
+  var m = /^\s*(?:question|opgave|spørgsmål)\s*(\d+)/i.exec(q);
+  return (m ? "Q" + m[1] + " · " : "") + (t.length > 70 ? t.slice(0, 68) + "…" : t);
+}
+function qSnapshot(){
+  var fig = {}; Object.keys(FIG_STATE).forEach(function(k){ try { fig[k] = FIG_STATE[k].get(); } catch(err){ console.error(err); } });
+  return {id:CUR_Q, t:Date.now(), q:$("qText").value, vals:$("symIn").value, title:qTitle($("qText").value || $("symIn").value), ans:Q_ANS,
+    keep:JSON.parse(JSON.stringify(MATH_KEEP)), nums:JSON.parse(JSON.stringify(Q_NUMS)), taught:JSON.parse(JSON.stringify(TAUGHT_Q)), tool:Q_TOOL, fig:fig};
+}
+function qHasWork(){ return !!($("qText").value.trim() || $("symIn").value.trim()); }
+function qSaveSoon(){ if(Q_LOADING) return; clearTimeout(QSAVE_T); QSAVE_T = setTimeout(qSaveNow, 700); }
+function qSaveNow(){
+  clearTimeout(QSAVE_T); if(Q_LOADING || !qHasWork()) return Promise.resolve();
+  if(!CUR_Q) CUR_Q = "q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  var x = qSnapshot(), old = Q_LIST.filter(function(e){ return e.id === x.id; })[0]; x.made = old ? old.made : x.t;
+  Q_LIST = Q_LIST.filter(function(e){ return e.id !== x.id; }).concat([x]); qListDraw();
+  return QDB.put(x);
+}
+/* the home page back to empty, figure tools included */
+function qClear(){
+  $("qText").value = ""; $("symIn").value = ""; MATH_KEEP = {}; Q_FREE = false; FIG_LASTQ = null;
+  clearQuestionFixes(); Q_NUMS = {}; Q_TOOL = null;
+  Object.keys(FIG_STATE).forEach(function(k){ try { FIG_STATE[k].set(null); } catch(err){ console.error(err); } });
+  GRAPH_FEED = null; DESC_FEED = null; DRAW_FEED = null; homeFigShow(null, false);
+  runSymbols(); runQuestion();
+}
+function qNew(){
+  var p = qHasWork() ? qSaveNow() : Promise.resolve();
+  return p.then(function(){ CUR_Q = null; qClear(); qListDraw(); showTab("home"); window.scrollTo(0, 0); $("qText").focus(); });
+}
+function qLoad(id){
+  var x = Q_LIST.filter(function(e){ return e.id === id; })[0]; if(!x) return;
+  var p = qHasWork() && CUR_Q !== id ? qSaveNow() : Promise.resolve();
+  return p.then(function(){
+    Q_LOADING = true; CUR_Q = id; qClear(); Q_LOADING = true;
+    $("qText").value = x.q || ""; $("symIn").value = x.vals || ""; MATH_KEEP = x.keep || {}; Q_TOOL = x.tool || null;
+    if(x.nums) Object.keys(x.nums).forEach(function(k){ Q_NUMS[k] = x.nums[k]; });
+    if(x.taught){ TAUGHT_Q = JSON.parse(JSON.stringify(x.taught)); try { mergeTaught(); applyTaught(); } catch(err){ console.error(err); } }
+    var f = x.fig || {}; Object.keys(FIG_STATE).forEach(function(k){ if(f[k]) try { FIG_STATE[k].set(f[k]); } catch(err){ console.error(err); } });
+    var open = f.figdraw && f.figdraw.items && f.figdraw.items.length ? "figdraw" : f.figdesc && DESC_FEED ? "figdesc" : f.graph && (f.graph.img || (f.graph.v && f.graph.v.gr_pts)) ? "graph" : null;
+    FIG_LASTQ = splitOptions(canonText(applyNumFixes(valuesText() + x.q))).stem;
+    runSymbols(); runQuestion(); if(open) homeFigShow(open, false);
+    Q_LOADING = false; qListDraw(); showTab("home"); window.scrollTo(0, 0); qSide(false);
+  });
+}
+function qDel(id){
+  Q_LIST = Q_LIST.filter(function(e){ return e.id !== id; }); QDB.del(id);
+  if(CUR_Q === id){ CUR_Q = null; qClear(); }
+  qListDraw();
+}
+function qWhen(t){
+  var d = new Date(t), now = new Date(), hm = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  return d.toDateString() === now.toDateString() ? hm : d.getDate() + "/" + (d.getMonth() + 1) + " " + hm;
+}
+function qListDraw(){
+  var box = document.getElementById("qList"), n = document.getElementById("qSideN"); if(!box) return;
+  var L = Q_LIST.slice().sort(function(a, b){ return (a.made || a.t) - (b.made || b.t); });
+  if(n) n.textContent = L.length ? " (" + L.length + ")" : "";
+  box.innerHTML = (L.length ? L.map(function(x, i){
+    return "<div class='qitem" + (x.id === CUR_Q ? " cur" : "") + "' data-qload='" + x.id + "'><div class='qi1'><span class='qn'>" + (i + 1) + "</span>" + (x.ans && x.ans.l ? "<span class='qa'>" + esc(x.ans.l.split("").join(", ")) + " · " + x.ans.c + " %</span>" : "<span class='qa none'>no answer yet</span>") +
+      "<button type='button' class='qdel' data-qdel='" + x.id + "' title='delete this question'>×</button></div><div class='qt'>" + esc(x.title || "(no text)") + "</div><div class='qw'>" + qWhen(x.t) +
+      (x.fig && ((x.fig.figdraw && x.fig.figdraw.items && x.fig.figdraw.items.length) || (x.fig.graph && x.fig.graph.img) || (x.fig.figdraw && x.fig.figdraw.bg)) ? " · figure" : "") + "</div></div>";
+  }).join("") : "<div class='hint'>The questions you work on are kept here, with their values and figures. They stay in this browser only.</div>") +
+    (QDB.mem ? "<div class='hint warn'>This browser does not let the page store data: the list is lost when the page is closed.</div>" : "");
+}
+function qSide(on){ document.body.classList.toggle("qside-on", on === undefined ? !document.body.classList.contains("qside-on") : on); }
 function runQuestion(){
-  var full = $("qText").value, out = $("qOut");
-  if(!full.trim()){ out.innerHTML = ""; return; }
+  var full = $("qText").value, out = $("qOut"), vbox = $("qVals"), sbox = $("qSim"), fbox = $("qFig");
+  homeShape(); Q_ANS = null;
+  if(!full.trim()){ out.innerHTML = ""; vbox.innerHTML = ""; sbox.innerHTML = ""; fbox.innerHTML = ""; Q_MFLAGS = []; valsSum(null); qSaveSoon(); return; }
   /* values typed in the box below come first, so they count as part of the question */
   var vt = valuesText(); if(vt) full = vt + full;
   full = applyNumFixes(full);
@@ -10546,17 +10745,20 @@ function runQuestion(){
   /* the tool picked by hand for this question goes first */
   if(Q_TOOL && TOOL[Q_TOOL]){ var qi = -1; hits.forEach(function(h, i){ if(h.t.id === Q_TOOL) qi = i; }); var qh = qi > -1 ? hits.splice(qi, 1)[0] : {t:TOOL[Q_TOOL], s:hits[0] ? hits[0].s : 1, why:[]}; hits.unshift(qh); hits = hits.slice(0, 7); }
   Q_STATE = {hits:hits, qty:qty, text:text};
-  if(!hits.length){ out.innerHTML = "<div class='hint'>No tool matched. Try other words, or write the values you know in the box below.</div>"; return; }
+  var optsRaw = splitOptions($("qText").value).opts, hv = "", hs = "", hf = "";
+  try { Q_MFLAGS = mathFlags($("qText").value); hv += mathFixHTML(Q_MFLAGS); } catch(err){ console.error(err); Q_MFLAGS = []; }
+  if(!hits.length){ out.innerHTML = "<div class='hint'>No tool matched. Try other words, or add the values you know in step 2.</div>"; vbox.innerHTML = hv + optEditHTML(optsRaw); sbox.innerHTML = ""; fbox.innerHTML = ""; valsSum([], optsRaw); qSaveSoon(); return; }
   var top = hits[0].s, html = "";
-  if(DRAW_FEED) html += "<div class='hint' style='border-left:3px solid var(--accent);padding:6px 10px;background:var(--card)'><b>Using the figure you drew below:</b> " + esc(DRAW_FEED.text) + " <a href='#' data-drawoff='1'>stop using it</a></div>";
-  if(DESC_FEED) html += "<div class='hint' style='border-left:3px solid var(--accent);padding:6px 10px;background:var(--card)'><b>Using the figure you described below:</b> " + esc(DESC_FEED.text) + " <a href='#' data-descoff='1'>stop using it</a></div>";
-  if(GRAPH_FEED) html += "<div class='hint' style='border-left:3px solid var(--accent);padding:6px 10px;background:var(--card)'><b>Using the graph you read below:</b> " + esc(GRAPH_FEED.text.replace(/ \(read from the figure\)/, "")) + " <a href='#' data-graphoff='1'>stop using it</a></div>";
-  try { html += readingHTML(stem0, hits, extractQty(stem0)); } catch(err){ console.error(err); if(qty.some(function(q){ return !q.bare; })) html += "<div class='hint'>Quantities found in the text: " + qty.filter(function(q){ return !q.bare; }).map(function(q){ return "<span class='chip'>" + esc(q.txt) + "</span>"; }).join(" ") + "</div>"; }
+  if(DRAW_FEED) hf += "<div class='hint' style='border-left:3px solid var(--accent);padding:6px 10px;background:var(--card)'><b>Using the figure you drew:</b> " + esc(DRAW_FEED.text) + " <a href='#' data-drawoff='1'>stop using it</a></div>";
+  if(DESC_FEED) hf += "<div class='hint' style='border-left:3px solid var(--accent);padding:6px 10px;background:var(--card)'><b>Using the figure you described:</b> " + esc(DESC_FEED.text) + " <a href='#' data-descoff='1'>stop using it</a></div>";
+  if(GRAPH_FEED) hf += "<div class='hint' style='border-left:3px solid var(--accent);padding:6px 10px;background:var(--card)'><b>Using the graph you read:</b> " + esc(GRAPH_FEED.text.replace(/ \(read from the figure\)/, "")) + " <a href='#' data-graphoff='1'>stop using it</a></div>";
+  try { hv += readingHTML(stem0, hits, extractQty(stem0)); } catch(err){ console.error(err); if(qty.some(function(q){ return !q.bare; })) hv += "<div class='hint'>Quantities found in the text: " + qty.filter(function(q){ return !q.bare; }).map(function(q){ return "<span class='chip'>" + esc(q.txt) + "</span>"; }).join(" ") + "</div>"; }
+  hv += optEditHTML(optsRaw);
   var extra = null, fig = null;
   if(sp.opts.length){ try { extra = solveExtra(text, sp.opts, qty, hits); } catch(err){ console.error(err); } }
   try { fig = needsFigure(text, sp.opts); } catch(err){ fig = null; }
   if(extra) html += extraHTML(extra);
-  try { html += dataHTML(readData(text)); } catch(err){ console.error(err); }
+  try { hv += dataHTML(readData(text)); } catch(err){ console.error(err); }
   var simList = []; try { simList = similarFor(plainStem, extra, hits); } catch(err){ console.error(err); }
   if(!extra){ var sk = null; try { sk = answerSketch(text); } catch(err){ console.error(err); } if(sk) html += sketchHTML(sk); }
   var op = null;
@@ -10579,16 +10781,18 @@ function runQuestion(){
   if(!head && toolBest.length){ var tmx = Math.max.apply(null, toolBest.map(function(r){ return r.conf; })); head = {opts:toolBest.filter(function(r){ return r.conf >= 0.9 * tmx; }), conf:tmx, how:"from " + esc(hits[0].t.name.replace(/\s*\(.*$/, ""))}; }
   /* a drawing of the set-up, with every number in the text: the figure is not needed when the tools already agree on one option */
   var figSoft = !!(fig && fig.kind === "figure" && !fig.hard && !fig.graph && toolBest.some(function(r){ return r.conf >= 0.8; }));
-  if(fig && !extra) html = (figSoft ? "<div class='hint'>It refers to a figure, but the numbers in the text are enough: the figure only shows the set-up, so there is nothing to read from it.</div>" : figureHTML(fig)) + html;
+  if(fig && !extra) hf += figSoft ? "<div class='hint'>It refers to a figure, but the numbers in the text are enough: the figure only shows the set-up, so there is nothing to read from it.</div>" : figureHTML(fig);
+  if(!hf) hf = "<div class='hint'>" + (extra ? "The answer is worked out from the text, so no figure is needed." : "This question does not seem to need its figure. If it has one with numbers or arrows in it, open a tool below.") + "</div>";
   var hg = document.getElementById("homeGraphH"), wantFig = !!(fig && !extra && !figSoft && fig.kind === "figure"); if(hg) hg.classList.toggle("want", wantFig);
   /* a new question: open the figure tool it most likely needs (or none), without scrolling away from the question */
   if(plainStem !== FIG_LASTQ){ FIG_LASTQ = plainStem; if(!GRAPH_FEED && !DESC_FEED && !DRAW_FEED){ var fgs = wantFig ? figToolGuess(text, fig) : null; homeFigShow(fgs, false);
     if(fgs === "graph" && fig.graph) try { setGraphKind(fig.graph); } catch(err){} if(fgs === "figdesc") try { FD_SET(fdGuess(text)); } catch(err){} } }
-  try { html = twinHTML(simList, extra, toolBest) + html; } catch(err){ console.error(err); }
+  try { hs += twinHTML(simList, extra, toolBest); } catch(err){ console.error(err); }
+  if(head) Q_ANS = {l:head.opts.map(function(g){ return g.o.label; }).join(""), c:Math.round(100 * Math.min(1, head.conf))};
   if(head) html = "<div class='anshead'><span class='al'>Answer</span> " + head.opts.map(function(g){ var ot = mathToAscii(g.o.text).slice(0, 60); return "<b>" + g.o.label + ")</b> " + (/√|\/\(|\)\/|[A-Za-z²]\/[A-Za-z(]/.test(ot) && !/[a-z]{4,}/i.test(ot) ? mathHTML(ot) : esc(ot)); }).join(" · ") + " <span class='alt'>" + Math.round(100 * Math.min(1, head.conf)) + " % · " + head.how + (GRAPH_FEED ? " with the graph you read" : "") + "</span></div>" + html;
-  html += similarHTML(simList.filter(function(r){ return !r.twin; }));
-  try { Q_MFLAGS = mathFlags($("qText").value); html = mathFixHTML(Q_MFLAGS) + html; } catch(err){ console.error(err); Q_MFLAGS = []; }
+  hs += similarHTML(simList.filter(function(r){ return !r.twin; }));
   Q_LAST = {extra:extra, fig:fig};
+  html += "<div class='vals-h' style='margin-top:14px'>Formula tools for this question <span class='hint' style='font-weight:400'>(open one to see the working)</span></div>";
   var nFull = hits.filter(function(h, n){ return n === 0 || h.s >= 0.995 * top; }).length;
   hits.forEach(function(h, n){
     var t = h.t, af = t.custom ? null : autoFill(t, qty, text);
@@ -10609,7 +10813,10 @@ function runQuestion(){
     html += "<div class='rowb'><button type='button' class='tbtn pri' data-open='" + t.id + "' data-n='" + n + "'>" + (af && Object.keys(af.fills).length ? "Open and fill" : "Open") + "</button></div></div>";
   });
   if(hits.length > nFull) html += "</details>";
-  out.innerHTML = html;
+  if(!head && sp.opts.length) html = "<div class='hint noans'>No answer option stands out yet. Check what was read in step 2, or read the figure in step 3.</div>" + html;
+  out.innerHTML = html; vbox.innerHTML = hv; sbox.innerHTML = hs; fbox.innerHTML = hf; valsSum(extractQty(stem0).filter(function(q){ return !q.bare; }), optsRaw);
+  if(Q_MFLAGS.length) homeOpen("vals");
+  qSaveSoon();
   try { GRAPH_RESULT(); } catch(err){ console.error(err); }
 }
 $("panels").addEventListener("click", function(ev){
@@ -10805,15 +11012,24 @@ function wirePractice(){
 var SYM_PAL = [["θ","theta: angle"],["ω","omega: angular velocity"],["α","alpha: angular acceleration"],["φ","phi: phase or angle"],["Δ","Delta: change, e.g. Δx"],["μ","mu: friction coefficient, μ₀, or micro (μC)"],["ρ","rho: density or resistivity"],["σ","sigma: charge density or stress"],["τ","tau: torque or time constant"],["λ","lambda: wavelength or charge per length"],["ε","epsilon: emf, or ε₀"],["γ","gamma: adiabatic index"],["η","eta: efficiency"],["π","pi"],
   ["₀","subscript 0, e.g. v₀"],["₁","subscript 1"],["₂","subscript 2"],["²","squared"],["³","cubed"],["√","square root"],["°","degrees (°C, 30°)"],["×10^","times ten to the power","×10ⁿ"],["Ω","ohm"],[" = ?","mark the unknown","= ?"]];
 function homeHTML(){
-  return "<section class='sol-sec'><div class='sol-h'><span>Question and answer</span></div>" +
-    "<p class='conv-lead'>Paste the whole question with its answer options (Danish or English, straight from the PDF) or type a few words. Each option gets a confidence score. Measured data can go in too: <span class='mono'>k = np.array([1.2, 1.5, 2.2])</span>, <span class='mono'>T = 2.56, 2.29, 1.89</span> or a small table. If the question has a graph, read it with the graph reader at the bottom of this page: the points feed straight into the answer. Shortcut: press <span class='mono'>/</span> to jump here.</p>" +
-    "<textarea id='qText' rows='4' placeholder='A cyclist is driving at 45.0 km/h ... the speed is 30.0 km/h ... height difference 5.00 m ... What is the work the wind has done?'></textarea>" +
-    "<div class='vals-h'>Values you know <span class='hint' style='font-weight:400'>(optional: add values the text misses, or use them alone without a question)</span></div>" +
-    "<input type='text' id='symIn' autocomplete='off' spellcheck='false' placeholder='v0 = 0, F = 400 kN, m = 242 t, x = ?   or data: l = [0.2, 0.4, 0.6], T = [0.90, 1.27, 1.55]'>" +
+  return "<section class='sol-sec hstep' id='h_q'><div class='sol-h'><span><i class='stepn'>1</i>Question and answer options</span><button type='button' class='tbtn qnewtop' data-qnew='1'>+ New question</button></div>" +
+    "<p class='conv-lead'>Paste the whole question with its answer options (Danish or English, straight from the PDF) or type a few words. Each option gets a confidence score. Measured data can go in too: <span class='mono'>k = np.array([1.2, 1.5, 2.2])</span>, <span class='mono'>T = 2.56, 2.29, 1.80 s</span>.</p>" +
+    "<textarea id='qText' rows='5' placeholder='A cyclist is driving at 45.0 km/h ... the speed is 30.0 km/h ... height difference 5.00 m ... What is the work the wind has done?'></textarea>" +
+    "<div class='hint noq-only' style='margin-top:6px'>No question text? Start from <a href='#' data-free='vals'>values you know</a>, <a href='#' data-free='graph'>a graph</a>, <a href='#' data-free='figdesc'>a described figure</a> or <a href='#' data-free='figdraw'>a drawing</a>.</div>" +
+    "<div id='qSim'></div></section>" +
+    "<section class='sol-sec hstep homefold step2' id='sec_vals'><div class='sol-h' data-fold='vals'><span><i class='stepn'>2</i>Values and answer options</span><span class='vsum' id='valsSum'></span></div>" +
+    "<div id='qVals'></div>" +
+    "<div class='vals-h'>Values you add <span class='hint' style='font-weight:400'>(values the text misses or the reader got wrong; they count as part of the question)</span></div>" +
+    "<div class='symrow'><input type='text' id='symIn' autocomplete='off' spellcheck='false' placeholder='v0 = 0, F = 400 kN, m = 242 t, x = ?   or data: l = [0.2, 0.4, 0.6], T = [0.90, 1.27, 1.55]'><button type='button' class='tbtn' id='symAdd'>+ Add value</button></div>" +
     "<div class='sympal' id='symPal' aria-label='Insert a symbol'>" + SYM_PAL.map(function(p){ return "<button type='button' data-ins='" + esc(p[0]) + "' title='" + esc(p[1]) + "'>" + esc(p[2] || p[0]) + "</button>"; }).join("") + "</div>" +
     "<p class='hint'>Write <span class='mono'>symbol = value unit</span>, separated by commas; add <span class='mono'>x = ?</span> for the unknown. Greek letters can also be typed as names (theta, omega, mu) and subscripts plainly (v0, T1).</p>" +
-    "<div id='symOut'></div><div id='qOut'></div></section>" +
-    "<div class='sol-h' id='homeGraphH' style='margin-top:18px'><span>Graph or figure in the question</span></div>";
+    "<div id='symOut'></div></section>" +
+    "<section class='sol-sec hstep step3' id='h_fig'><div class='sol-h' id='homeGraphH'><span><i class='stepn'>3</i>Figure in the question</span></div><div id='qFig'></div></section>";
+}
+/* after the figure tools: the answer, and on to the next question */
+function homeTailHTML(){
+  return "<section class='sol-sec hstep step4' id='h_ans'><div class='sol-h'><span><i class='stepn'>4</i>Answer</span></div><div id='qOut'></div>" +
+    "<div class='rowb qnextrow'><button type='button' class='tbtn pri' data-qnew='1'>Next question →</button><span class='hint'>This question is kept in the list on the left.</span></div></section>";
 }
 function indexHTML(){
   return "<details class='tutbox'><summary>How to use it (read once before the exam)</summary><ol class='tut'>" +
@@ -10822,7 +11038,7 @@ function indexHTML(){
     "<li><b>In every tool, leave the unknowns empty.</b> Each equation is solved as soon as only one of its symbols is missing, and the answers feed the next equation. Blue bold boxes are computed; type in one of them and it becomes your input instead.</li>" +
     "<li><b>Every box has its own unit</b> (km/h, °C, mL, µC, rpm, eV, × g …). Grey boxes hold constants and defaults (g, a start height of 0); overwrite them with the exam's values, or clear one to solve for it.</li>" +
     "<li><b>The working is printed</b>: the formula, the numbers substituted in SI units, and every root when there are two (a quadratic in t, two launch angles). Pick the physical one.</li>" +
-    "<li><b>Nothing is loaded from the network</b> and nothing is stored. Reloading the page resets it.</li></ol></details>" +
+    "<li><b>Your questions are kept.</b> Each question you work on is saved in this browser (not sent anywhere) with its values, corrections and figure, and listed on the left. Click one to go back to it; <b>Next question</b> starts a new one. Nothing is loaded from the network.</li></ol></details>" +
     "<section class='sol-sec'><div class='sol-h'><span>Whole exam PDF</span></div>" +
     "<p class='conv-lead'>Choose the exam PDF (or drop it anywhere on the page): the app reads its text, splits it into questions and answers each one. Nothing leaves this computer.</p>" +
     "<div class='rowb'><label class='tbtn pri' style='cursor:pointer'>Choose exam PDF<input type='file' id='examFile' accept='application/pdf,.pdf' style='display:none'></label></div><div id='examOut'></div></section>" +
@@ -10881,7 +11097,7 @@ function refreshAll(){
 (function init(){
   $("tabBar").innerHTML = TABS.map(function(tb){ return "<button class='tab' type='button' role='tab' data-panel='" + tb.id + "'>" + tb.label + "</button>"; }).join("");
   $("panels").innerHTML = TABS.map(function(tb){
-    return "<div id='p_" + tb.id + "' class='hidden'>" + (tb.id === "home" ? homeHTML() + TOOLS.filter(function(t){ return t.tab === "home"; }).map(toolHTML).join("") : tb.id === "idx" ? indexHTML() : tb.id === "prac" ? practiceHTML() : TOOLS.filter(function(t){ return t.tab === tb.id; }).map(toolHTML).join("")) + "</div>";
+    return "<div id='p_" + tb.id + "' class='hidden'>" + (tb.id === "home" ? homeHTML() + TOOLS.filter(function(t){ return t.tab === "home"; }).map(toolHTML).join("") + homeTailHTML() : tb.id === "idx" ? indexHTML() : tb.id === "prac" ? practiceHTML() : TOOLS.filter(function(t){ return t.tab === tb.id; }).map(toolHTML).join("")) + "</div>";
   }).join("");
   Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(b){ b.addEventListener("click", function(){ showTab(b.getAttribute("data-panel")); window.scrollTo(0, 0); }); });
   TOOLS.forEach(function(t){
@@ -10900,6 +11116,8 @@ function refreshAll(){
     if(!raw) return;
     ev.preventDefault();
     var el = $("qText"), c = cleanPaste(raw), a0 = el.selectionStart, a1 = el.selectionEnd, wasEmpty = !el.value.trim();
+    /* the whole box replaced: the old question stays in the list and this one is a new one */
+    if(!wasEmpty && a0 === 0 && a1 === el.value.length){ qSaveNow(); CUR_Q = null; }
     el.value = el.value.slice(0, a0) + c + el.value.slice(a1);
     el.selectionStart = el.selectionEnd = a0 + c.length;
     clearQuestionFixes(); MATH_KEEP = {};
@@ -10907,7 +11125,26 @@ function refreshAll(){
     if(!wasEmpty){ GRAPH_FEED = null; DESC_FEED = null; DRAW_FEED = null; var fdu = document.getElementById("fd_use"); if(fdu) fdu.checked = false; var dru = document.getElementById("dr_use"); if(dru) dru.checked = false; }
     clearTimeout(qT); runQuestion();
   });
-  $("symIn").addEventListener("input", function(){ clearTimeout(sT); sT = setTimeout(function(){ runSymbols(); if($("qText").value.trim()) runQuestion(); }, 200); });
+  $("symIn").addEventListener("input", function(){ clearTimeout(sT); sT = setTimeout(function(){ runSymbols(); if($("qText").value.trim()) runQuestion(); else { homeShape(); qSaveSoon(); } }, 200); });
+  $("symAdd").addEventListener("click", function(){ var el = $("symIn"), v = el.value.replace(/\s+$/, ""); if(v && !/,$/.test(v)) v += ","; el.value = v ? v + " " : ""; el.focus(); el.setSelectionRange(el.value.length, el.value.length); });
+  /* the answer options as boxes */
+  $("panels").addEventListener("change", function(ev){ var t = ev.target; if(t.hasAttribute && (t.hasAttribute("data-opt") || t.hasAttribute("data-optnew"))) optSet(t); });
+  $("panels").addEventListener("keydown", function(ev){ var t = ev.target; if(ev.key === "Enter" && t.hasAttribute && (t.hasAttribute("data-opt") || t.hasAttribute("data-optnew"))){ ev.preventDefault(); t.blur(); } });
+  /* anything done on the home page is saved with the question */
+  ["input", "change", "pointerup", "paste", "drop"].forEach(function(e){ $("p_home").addEventListener(e, function(){ if(qHasWork()) qSaveSoon(); }); });
+  document.addEventListener("click", function(ev){
+    var t = ev.target.closest ? ev.target : null; if(!t) return;
+    var dx = t.closest("[data-qdel]"); if(dx){ ev.stopPropagation(); if(dx.classList.contains("sure")) qDel(dx.getAttribute("data-qdel")); else { dx.classList.add("sure"); dx.textContent = "delete?"; setTimeout(function(){ if(dx.isConnected){ dx.classList.remove("sure"); dx.textContent = "×"; } }, 3000); } return; }
+    var ox = t.closest("[data-optx]"); if(ox){ optDel(ox.getAttribute("data-optx")); return; }
+    var ql = t.closest("[data-qload]"); if(ql){ qLoad(ql.getAttribute("data-qload")); return; }
+    var qn = t.closest("[data-qnew]"); if(qn){ qNew(); qSide(false); return; }
+    var qs = t.closest("[data-qside]"); if(qs){ qSide(qs.getAttribute("data-qside") === "1"); return; }
+    var fr = t.closest("[data-free]"); if(fr){ ev.preventDefault(); Q_FREE = true; homeShape(); var k = fr.getAttribute("data-free");
+      if(k === "vals"){ homeOpen("vals"); $("symIn").focus(); } else homeFigShow(k, true); return; }
+    if(document.body.classList.contains("qside-on") && !t.closest("#qSide")) qSide(false);
+  });
+  QDB.all().then(function(L){ Q_LIST = L || []; qListDraw(); });
+  window.addEventListener("pagehide", function(){ if(qHasWork()) qSaveNow(); });
   /* the symbol menu types into the box that was used last (the values box by default) */
   $("examFile").addEventListener("change", function(){ if(this.files && this.files[0]) loadExamPdf(this.files[0]); this.value = ""; });
   document.addEventListener("dragover", function(ev){ if(ev.dataTransfer && Array.prototype.some.call(ev.dataTransfer.items || [], function(it){ return it.kind === "file"; })) ev.preventDefault(); });
@@ -10919,7 +11156,7 @@ function refreshAll(){
   $("examOut").addEventListener("click", function(ev){
     var b = ev.target.closest("[data-examq]"); if(!b) return;
     var a = examAnswer(EXAM_QS, +b.getAttribute("data-examq"));
-    clearQuestionFixes(); showTab("home"); $("qText").value = cleanPaste(a.text); runQuestion(); $("qText").scrollIntoView({block:"start"});
+    if(qHasWork()) qSaveNow(); CUR_Q = null; qClear(); showTab("home"); $("qText").value = cleanPaste(a.text); runQuestion(); $("qText").scrollIntoView({block:"start"});
   });
   var lastBox = $("symIn");
   [$("qText"), $("symIn")].forEach(function(el){ el.addEventListener("focus", function(){ lastBox = el; }); });
@@ -10934,7 +11171,7 @@ function refreshAll(){
     var tg = document.activeElement ? document.activeElement.tagName : "";
     if(ev.key === "/" && tg !== "INPUT" && tg !== "TEXTAREA" && tg !== "SELECT"){ ev.preventDefault(); showTab("home"); $("qText").focus(); }
   });
-  showTab("home");
+  showTab("home"); homeShape();
 })();
 </script>
 </body>

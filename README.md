@@ -12,6 +12,17 @@ double-click it.
 
 ## What it does
 
+- **One question, top to bottom.** The **Home** page starts as just the question box. Once a question is in,
+  the page fills in below it in the order you work: (1) the question, with the past exam questions that look
+  like it and how they were solved; (2) a folding **Values and answer options** step showing the values read
+  from the text (click one to correct it), the answer options as boxes you can correct, remove or add to, the
+  broken-math flags, and **+ Add value** for values the text misses; (3) the **figure** step, with the banner
+  that says whether the figure is needed and the graph reader, describe panel and drawing board under it; (4)
+  the **answer** with its confidence, the options table and the formula tools, and a **Next question** button.
+- **Your questions are kept.** Every question you work on is saved in the browser (IndexedDB, on this
+  computer only) with its text, added values, corrections and figure input (graph screenshot and clicks,
+  described figure, drawing and its image). They are listed on the left (a **☰ Questions** button on narrow
+  screens) with the answer and its confidence; click one to go back to it, × twice to delete it.
 - **Paste a question, get the tool.** The **Home** page holds the question box, with the graph reader at the
   bottom of the same page. Paste the question text (Danish or English, straight from the
   exam PDF). The app ranks the tools, pulls the numbers with units out of the text (`242 tons`,
@@ -71,7 +82,15 @@ double-click it.
   8–10 only, set 11 scored 23 of 25 with none wrong before it was looked at. `node tests/figdraw.js` redraws real exam figures in the
   "Redraw the figure" box (a box on an incline with force arrows, charges with arrows, four point charges,
   particles with velocity arrows, a block on a table pulled over a pulley) plus three new set-ups (a mirrored
-  incline, a level floor, other particle positions); the drawing is read as geometry and all 9 are answered right. `node tests/rules.js` checks 91 such questions in new words. 40 of them were written blind, before the
+  incline, a level floor, other particle positions); the drawing is read as geometry and all 9 are answered right. `node tests/routing.js` checks which figure tool the "needs its figure" banner opens for the 28 real exam
+  figure questions that other tests answer (all 28 open the tool they are answered with, or first ask for the
+  question they continue). `tests/workflow.browser.js` runs the whole workflow in the page, one representative
+  question per kind of input (text only, broken math, values or a data table from the figure, a graph, a graph the
+  wording does not mention, a follow-on question, option graphs, an orbit, charges, a box on an incline, particles
+  with velocity arrows): it pastes the exam text, checks the banner, enters the figure with the real controls,
+  presses Done and compares the answer with the key, then saves the question, loads it back from the list and
+  checks that the answer is the same; all 12 pass. Run it in the page with
+  `eval(await (await fetch("tests/workflow.browser.js")).text()); await runWorkflow()`. `node tests/rules.js` checks 91 such questions in new words. 40 of them were written blind, before the
   rules were tuned to them.
 - **Worked situations and statement questions.** Two-step questions the single tools do not reach
   (ice melting in water, a ball thrown up and one dropped, the centre of mass of pushed blocks, energy
@@ -223,7 +242,8 @@ double-click it.
 ## How to use
 
 Download `universal-physics-calculator.html` and open it in any browser. Nothing is loaded from the
-network and nothing is stored: reloading resets it. Press `/` to jump to the question box.
+network. The questions you work on are kept in that browser only (clearing the site data removes them).
+Press `/` to jump to the question box.
 
 ## Screenshot to text (macOS)
 
