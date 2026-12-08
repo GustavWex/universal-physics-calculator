@@ -256,6 +256,9 @@
   .minfrow{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
   .minfrow .mown{display:flex;gap:6px;flex:1 1 100%}.minfrow #minfOwn{flex:1}.qprev a,.qnum a{color:var(--accent)}
   .qnum{margin-top:8px;font-size:13px;color:var(--ink-soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap}.qnum input[type=text]{width:3.5em;padding:3px 6px}.qprev{margin-top:6px}
+  .qways{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.qway{border:1px solid var(--rule);background:var(--card);padding:10px 12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+  .qway b{font-size:14px}#p_home:not(.noqtext) .qways{display:none}@media (max-width:560px){ .qways{grid-template-columns:1fr} }
+  .qwarn{color:var(--amber);font-size:14px;line-height:1}.qexam{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);margin:12px 0 6px;font-weight:600}
   .optedit{margin-top:10px}.oprow{display:flex;gap:8px;align-items:center;margin-top:4px}.oprow b{min-width:1.6em}.oprow input{flex:1;font-family:"SF Mono",Menlo,monospace;font-size:13px}
   .oprow input[data-optnew]{border-style:dashed}
   .qnextrow{margin-top:14px;align-items:center;gap:12px}
@@ -10528,7 +10531,7 @@ function splitExam(t){
       .replace(/(Side\s*\d+\s*af\s*\d+\s*(sider)?\s*\/?\s*)?(Side\/)?Page\s*\d+\s*(af\/)?of\s*\d+/gi, "").replace(/^\s*Side\s+\d+\s+af\s+\d+\s+sider\s*$/gim, "").replace(/￼/g, "").replace(/\n{3,}/g, "\n\n").trim();
     var typ = /MULTIPLE/i.test(h.rest) ? "multiple" : /SINGLE/i.test(h.rest) ? "single" : "";
     if(out[h.n]){ out[h.n].text += "\n" + body; return; }
-    out[h.n] = {n:h.n, type:typ, text:body}; order.push(h.n);
+    out[h.n] = {n:h.n, type:typ, text:body, rest:h.rest}; order.push(h.n);
   });
   return order.map(function(n){ return out[n]; });
 }
@@ -10572,26 +10575,30 @@ function examAnswer(qs, i){
   }
   a.via = a.pick ? via : ""; a.text = stem; a.type = type; return a;
 }
+/* a whole exam PDF: split into its questions, each kept in the list on the left with what the app gives it
+   (an answer, or a yellow triangle for what is missing); the first one is opened */
 async function loadExamPdf(file){
-  var out = $("examOut");
+  var out = $("pdfOut"); showTab("home");
   out.innerHTML = "<div class='hint'>Reading " + esc(file.name) + " …</div>";
   try {
     var txt = await PDFR.text(new Uint8Array(await file.arrayBuffer()));
     var qs = splitExam(txt);
     if(!qs.length){ out.innerHTML = "<div class='warn'>No questions found. The PDF may be a scan without a text layer; copy the questions from it instead.</div>"; return; }
     EXAM_QS = qs;
-    var rows = qs.map(function(q, i){
-      if(/Danish or (the )?English|danske eller engelske/i.test(q.text)) return null;
-      var a = examAnswer(qs, i), via = a.via;
-      var ans = a.pick ? "<b>" + a.pick.join(", ") + "</b>" : "<span class='hint'>—</span>";
-      var note = a.pick ? esc(a.how || "") + via + " · " + Math.round(100 * Math.min(1, a.conf)) + " %" : esc(a.kind === "figure" ? "needs the figure" : a.kind === "table" ? "needs the data table" : a.kind === "previous" ? "continues the previous question" : a.why || "not answered");
-      var line = esc((cleanPaste(q.text).match(/[^\n]*\?/) || [cleanPaste(q.text).split("\n")[0]])[0].slice(0, 110));
-      return "<tr><td>" + q.n + "</td><td style='font-family:inherit'>" + line + "</td><td>" + ans + "</td><td style='font-family:inherit' class='hint'>" + note + "</td><td><button type='button' class='tbtn' data-examq='" + i + "'>Open</button></td></tr>";
-    }).filter(Boolean);
-    var n = rows.length, got = rows.filter(function(r){ return r.indexOf("<b>") > -1; }).length;
-    out.innerHTML = "<div class='hit opts'><div class='ht'><b>" + esc(file.name) + "</b><em>" + qs.length + " questions, " + got + " of " + n + " answered</em></div>" +
-      "<div class='hs'>Check every answer with <b>Open</b>: it shows the working. Questions that need their figure are left for you; open them and read the values off the figure into the values box.</div>" +
-      "<table class='dt'><tr><th>Q</th><th>Asks</th><th>Answer</th><th>How</th><th></th></tr>" + rows.join("") + "</table></div>";
+    if(qHasWork()) await qSaveNow();
+    var exam = file.name.replace(/\.pdf$/i, ""), base = Date.now(), made = [], got = 0, need = 0;
+    qs.forEach(function(q, i){
+      if(/Danish or (the )?English|danske eller engelske/i.test(q.text)) return;
+      var a = {}; try { a = examAnswer(qs, i); } catch(err){ console.error(err); }
+      var hd = qNumRead("Question " + q.n + "." + (q.rest || "")), body = cleanPaste(q.text);
+      var x = {id:"q" + (base + i).toString(36) + Math.random().toString(36).slice(2, 6), t:base + i, made:base + i, q:body, vals:"", exam:exam, num:q.n, numg:false, cont:hd.cont, prevoff:false,
+        title:"Q" + q.n + " · " + qTitle(body), ans:a.pick ? {l:a.pick.join(""), c:Math.round(100 * Math.min(1, a.conf))} : null, need:a.pick ? null : (a.kind === "figure" || a.kind === "table" || a.kind === "previous" ? a.kind : "noans"),
+        keep:{}, nums:{}, taught:{syn:{}, ign:{}, kw:{}, val:{}}, tool:null, fig:{}};
+      if(x.ans) got++; else need++;
+      made.push(x); Q_LIST.push(x); QDB.put(x);
+    });
+    out.innerHTML = "<div class='hint twin'><b>" + esc(file.name) + "</b>: " + made.length + " questions added to the list on the left. " + got + " answered" + (need ? ", " + need + " marked ⚠ need something (the figure, a table, the question before, or a check)" : "") + ". Check every answer: open each one to see the working.</div>";
+    qListDraw(); if(made.length) qLoad(made[0].id);
   } catch(err){ console.error(err); out.innerHTML = "<div class='warn'>Could not read this PDF (" + esc(String(err.message || err)) + ").</div>"; }
 }
 /* ---- "This question looks like": past exam questions the app solved the same way ----
@@ -10639,7 +10646,7 @@ function mathFixApply(n, txt, list){
    figure, 4 the answer. Every question is kept in this browser
    (IndexedDB) with its values and figure, listed on the left.
    ================================================================ */
-var Q_ANS = null, Q_FREE = false, Q_MINF = [];
+var Q_ANS = null, Q_FREE = false, Q_MINF = [], Q_NEED = null, Q_EXAM = null;
 /* the question number from the line above the question ("Question 2. [Continuation of previous question]",
    "Spørgsmål 2", "Opgave 2"), and whether that line says it continues the previous question */
 var Q_NUM = null, Q_NUMG = false, Q_CONT = false, Q_PREVOFF = false;
@@ -10649,19 +10656,29 @@ function qNumRead(raw){
 }
 /* the saved question this one continues: number one lower, saved last; used when the line says so or the
    text has no set-up of its own (the same test that asks to paste the previous question) */
+var Q_PREVOFFER = null;
 function qPrevFor(full){
+  Q_PREVOFFER = null;
   if(Q_PREVOFF || !Q_NUM || Q_NUM < 2) return null;
-  var cand = Q_LIST.filter(function(x){ return x.num === Q_NUM - 1 && x.id !== CUR_Q && x.q && x.q.trim(); }).sort(function(a, b){ return b.t - a.t; })[0];
-  if(!cand) return null;
   if(!Q_CONT){ var sp0 = splitOptions(canonText(full)), f0 = null; try { f0 = needsFigure(sp0.stem, sp0.opts); } catch(err){} if(!f0 || f0.kind !== "previous") return null; }
-  var st = splitOptions(cand.q).stem.replace(/\s+$/, ""), vt = "";
-  if(cand.vals){ var A = parseAssign(cand.vals).filter(function(a){ return !a.ask && !a.bad; }); if(A.length) vt = A.map(function(a){ return a.sym + " = " + a.v + (a.u ? " " + a.u : ""); }).join(", ") + ". "; }
-  return {x:cand, text:vt + st};
+  var find = function(n){ return Q_LIST.filter(function(x){ return x.num === n && x.id !== CUR_Q && (x.exam || null) === Q_EXAM && x.q && x.q.trim(); }).sort(function(a, b){ return b.t - a.t; })[0]; };
+  var part = function(x){ var st = splitOptions(x.q).stem.replace(/\s+$/, ""), vt = "";
+    if(x.vals){ var A = parseAssign(x.vals).filter(function(a){ return !a.ask && !a.bad; }); if(A.length) vt = A.map(function(a){ return a.sym + " = " + a.v + (a.u ? " " + a.u : ""); }).join(", ") + ". "; }
+    return vt + st; };
+  var cand = find(Q_NUM - 1); if(!cand) return null;
+  /* a guessed number only offers the question before; the heading, a typed number or a click makes it count */
+  if(Q_NUMG && !Q_CONT){ Q_PREVOFFER = cand; return null; }
+  /* the question before may itself continue the one before it (up to three back) */
+  var text = part(cand), x = cand;
+  for(var k = 0; k < 2; k++){ var f1 = null; try { var s1 = splitOptions(canonText(x.q)); f1 = needsFigure(s1.stem, s1.opts); } catch(err){}
+    if(!(x.cont || f1 && f1.kind === "previous")) break; var y = find(x.num - 1); if(!y) break; text = part(y) + "\n" + text; x = y; }
+  return {x:cand, text:text};
 }
 function qNumHTML(prevQ, fig){
   var h = "<div class='qnum'>Question no. <input type='text' id='qNum' inputmode='numeric' size='3' value='" + (Q_NUM || "") + "' placeholder='?'>" + (Q_NUM && Q_NUMG ? " <span class='hint'>(guessed: the one after the last question)</span>" : "") +
     " <label class='prchk'><input type='checkbox' id='qCont'" + (Q_CONT ? " checked" : "") + "> continues the previous question</label></div>";
   if(prevQ) h += "<div class='hint twin qprev'><b>Continues question " + prevQ.x.num + "</b> (saved " + qWhen(prevQ.x.t) + "): “" + esc(prevQ.x.title.replace(/^Q\d+ · /, "")) + "”. Its set-up is used with this one. <a href='#' data-prevoff='1'>stop using it</a></div>";
+  else if(Q_PREVOFFER) h += "<div class='hint twin qprev'>This seems to continue the question before it. Is that question " + Q_PREVOFFER.num + ", “" + esc(Q_PREVOFFER.title.replace(/^Q\d+ · /, "")) + "”? <a href='#' data-prevuse='1'>yes, use it</a></div>";
   else if(Q_PREVOFF) h += "<div class='hint'>The previous question is not used. <a href='#' data-prevoff='0'>use it again</a></div>";
   else if((Q_CONT || fig && fig.kind === "previous") && Q_NUM > 1) h += "<div class='hint'>Question " + (Q_NUM - 1) + " is not in your list yet. Work it here first (paste it, then <b>Next question</b>), and this one will use it.</div>";
   else if((Q_CONT || fig && fig.kind === "previous") && !Q_NUM) h += "<div class='hint'>Give the question number above: the question before it in your list is then used.</div>";
@@ -10779,7 +10796,7 @@ function qTitle(q){
 function qSnapshot(){
   var fig = {}; Object.keys(FIG_STATE).forEach(function(k){ try { fig[k] = FIG_STATE[k].get(); } catch(err){ console.error(err); } });
   return {id:CUR_Q, t:Date.now(), q:$("qText").value, vals:$("symIn").value, title:(Q_NUM ? "Q" + Q_NUM + " · " : "") + qTitle($("qText").value || $("symIn").value).replace(/^Q\d+ · /, ""), ans:Q_ANS,
-    keep:JSON.parse(JSON.stringify(MATH_KEEP)), nums:JSON.parse(JSON.stringify(Q_NUMS)), taught:JSON.parse(JSON.stringify(TAUGHT_Q)), tool:Q_TOOL, fig:fig, num:Q_NUM, numg:Q_NUMG, cont:Q_CONT, prevoff:Q_PREVOFF};
+    keep:JSON.parse(JSON.stringify(MATH_KEEP)), nums:JSON.parse(JSON.stringify(Q_NUMS)), taught:JSON.parse(JSON.stringify(TAUGHT_Q)), tool:Q_TOOL, fig:fig, num:Q_NUM, numg:Q_NUMG, cont:Q_CONT, prevoff:Q_PREVOFF, need:Q_ANS ? null : Q_NEED || "noans", exam:Q_EXAM};
 }
 function qHasWork(){ return !!($("qText").value.trim() || $("symIn").value.trim()); }
 function qSaveSoon(){ if(Q_LOADING) return; clearTimeout(QSAVE_T); QSAVE_T = setTimeout(qSaveNow, 700); }
@@ -10792,7 +10809,7 @@ function qSaveNow(){
 }
 /* the home page back to empty, figure tools included */
 function qClear(){
-  $("qText").value = ""; $("symIn").value = ""; MATH_KEEP = {}; Q_FREE = false; FIG_LASTQ = null; Q_NUM = null; Q_NUMG = false; Q_CONT = false; Q_PREVOFF = false;
+  $("qText").value = ""; $("symIn").value = ""; MATH_KEEP = {}; Q_FREE = false; FIG_LASTQ = null; Q_NUM = null; Q_NUMG = false; Q_CONT = false; Q_PREVOFF = false; Q_EXAM = null;
   clearQuestionFixes(); Q_NUMS = {}; Q_TOOL = null;
   Object.keys(FIG_STATE).forEach(function(k){ try { FIG_STATE[k].set(null); } catch(err){ console.error(err); } });
   GRAPH_FEED = null; DESC_FEED = null; DRAW_FEED = null; homeFigShow(null, false);
@@ -10802,12 +10819,18 @@ function qNew(){
   var p = qHasWork() ? qSaveNow() : Promise.resolve();
   return p.then(function(){ CUR_Q = null; qClear(); qListDraw(); showTab("home"); window.scrollTo(0, 0); $("qText").focus(); });
 }
+/* in an uploaded exam: on to its next question; otherwise a new, empty one */
+function qNext(){
+  var me = Q_LIST.filter(function(e){ return e.id === CUR_Q; })[0];
+  if(me && me.exam){ var nx = Q_LIST.filter(function(e){ return e.exam === me.exam && e.num > me.num; }).sort(function(a, b){ return a.num - b.num; })[0]; if(nx) return qLoad(nx.id); }
+  return qNew();
+}
 function qLoad(id){
   var x = Q_LIST.filter(function(e){ return e.id === id; })[0]; if(!x) return;
   var p = qHasWork() && CUR_Q !== id ? qSaveNow() : Promise.resolve();
   return p.then(function(){
     Q_LOADING = true; CUR_Q = id; qClear(); Q_LOADING = true;
-    $("qText").value = x.q || ""; $("symIn").value = x.vals || ""; Q_NUM = x.num || null; Q_NUMG = !!x.numg; Q_CONT = !!x.cont; Q_PREVOFF = !!x.prevoff; MATH_KEEP = x.keep || {}; Q_TOOL = x.tool || null;
+    $("qText").value = x.q || ""; $("symIn").value = x.vals || ""; Q_NUM = x.num || null; Q_NUMG = !!x.numg; Q_CONT = !!x.cont; Q_PREVOFF = !!x.prevoff; Q_EXAM = x.exam || null; MATH_KEEP = x.keep || {}; Q_TOOL = x.tool || null;
     if(x.nums) Object.keys(x.nums).forEach(function(k){ Q_NUMS[k] = x.nums[k]; });
     if(x.taught){ TAUGHT_Q = JSON.parse(JSON.stringify(x.taught)); try { mergeTaught(); applyTaught(); } catch(err){ console.error(err); } }
     var f = x.fig || {}; Object.keys(FIG_STATE).forEach(function(k){ if(f[k]) try { FIG_STATE[k].set(f[k]); } catch(err){ console.error(err); } });
@@ -10828,19 +10851,24 @@ function qWhen(t){
 }
 function qListDraw(){
   var box = document.getElementById("qList"), n = document.getElementById("qSideN"); if(!box) return;
-  var L = Q_LIST.slice().sort(function(a, b){ return (a.made || a.t) - (b.made || b.t); });
+  /* each exam together, in question order; the groups in the order they were started */
+  var g0 = {}; Q_LIST.forEach(function(x){ var g = x.exam || "", m = x.made || x.t; if(g0[g] === undefined || m < g0[g]) g0[g] = m; });
+  var L = Q_LIST.slice().sort(function(a, b){ return (g0[a.exam || ""] - g0[b.exam || ""]) || (a.exam && b.exam && a.num && b.num ? a.num - b.num : 0) || (a.made || a.t) - (b.made || b.t); });
   if(n) n.textContent = L.length ? " (" + L.length + ")" : "";
+  var NEED = {figure:"needs the figure", table:"needs the data table", previous:"needs the question before it", noans:"no answer yet: check what was read"}, lastEx;
   box.innerHTML = (L.length ? L.map(function(x, i){
-    return "<div class='qitem" + (x.id === CUR_Q ? " cur" : "") + "' data-qload='" + x.id + "'><div class='qi1'><span class='qn'>" + (i + 1) + "</span>" + (x.ans && x.ans.l ? "<span class='qa'>" + esc(x.ans.l.split("").join(", ")) + " · " + x.ans.c + " %</span>" : "<span class='qa none'>no answer yet</span>") +
+    var head = (x.exam || "") !== lastEx ? "<div class='qexam'>" + esc(x.exam || "Your own questions") + "</div>" : ""; lastEx = x.exam || "";
+    var warn = !x.ans && x.need ? "<span class='qwarn' title='" + esc(NEED[x.need] || "") + "'>⚠</span>" : "";
+    return head + "<div class='qitem" + (x.id === CUR_Q ? " cur" : "") + "' data-qload='" + x.id + "'><div class='qi1'><span class='qn'>" + (x.num || i + 1) + "</span>" + warn + (x.ans && x.ans.l ? "<span class='qa'>" + esc(x.ans.l.split("").join(", ")) + " · " + x.ans.c + " %</span>" : "<span class='qa none'>" + esc(NEED[x.need] || "no answer yet") + "</span>") +
       "<button type='button' class='qdel' data-qdel='" + x.id + "' title='delete this question'>×</button></div><div class='qt'>" + esc(x.title || "(no text)") + "</div><div class='qw'>" + qWhen(x.t) +
       (x.fig && ((x.fig.figdraw && x.fig.figdraw.items && x.fig.figdraw.items.length) || (x.fig.graph && x.fig.graph.img) || (x.fig.figdraw && x.fig.figdraw.bg)) ? " · figure" : "") + "</div></div>";
-  }).join("") : "<div class='hint'>The questions you work on are kept here, with their values and figures. They stay in this browser only.</div>") +
+  }).join("") : "<div class='hint'>Upload an exam PDF on the Home page and its questions are listed here, or paste questions one at a time. They are kept with their values and figures, in this browser only. ⚠ marks a question that needs something (its figure, a table, the question before).</div>") +
     (QDB.mem ? "<div class='hint warn'>This browser does not let the page store data: the list is lost when the page is closed.</div>" : "");
 }
 function qSide(on){ document.body.classList.toggle("qside-on", on === undefined ? !document.body.classList.contains("qside-on") : on); }
 function runQuestion(){
   var full = $("qText").value, out = $("qOut"), vbox = $("qVals"), sbox = $("qSim"), fbox = $("qFig");
-  homeShape(); Q_ANS = null;
+  homeShape(); Q_ANS = null; Q_NEED = "noans";
   var qn0 = qNumRead(full); if(qn0.n && qn0.n !== Q_NUM){ Q_NUM = qn0.n; Q_NUMG = false; } if(qn0.cont) Q_CONT = true;
   if(!full.trim()){ Q_NUM = null; Q_CONT = false; Q_PREVOFF = false; out.innerHTML = ""; vbox.innerHTML = valRowsHTML(); sbox.innerHTML = ""; fbox.innerHTML = ""; Q_MFLAGS = []; valsSum(null); qSaveSoon(); return; }
   /* values typed in the box below come first, so they count as part of the question */
@@ -10905,6 +10933,7 @@ function runQuestion(){
     if(fgs === "graph" && fig.graph) try { setGraphKind(fig.graph); } catch(err){} if(fgs === "figdesc") try { FD_SET(fdGuess(text)); } catch(err){} } }
   hs = qNumHTML(prevQ, fig) + hs;
   try { hs += twinHTML(simList, extra, toolBest); } catch(err){ console.error(err); }
+  Q_NEED = head ? null : fig && !extra && !figSoft && /figure|table|previous/.test(fig.kind) && !prevQ ? fig.kind : "noans";
   if(head) Q_ANS = {l:head.opts.map(function(g){ return g.o.label; }).join(""), c:Math.round(100 * Math.min(1, head.conf))};
   if(head) html = "<div class='anshead'><span class='al'>Answer</span> " + head.opts.map(function(g){ var ot = mathToAscii(g.o.text).slice(0, 60); return "<b>" + g.o.label + ")</b> " + (/√|\/\(|\)\/|[A-Za-z²]\/[A-Za-z(]/.test(ot) && !/[a-z]{4,}/i.test(ot) ? mathHTML(ot) : esc(ot)); }).join(" · ") + " <span class='alt'>" + Math.round(100 * Math.min(1, head.conf)) + " % · " + head.how + (GRAPH_FEED ? " with the graph you read" : "") + "</span></div>" + html;
   hs += similarHTML(simList.filter(function(r){ return !r.twin; }));
@@ -11130,7 +11159,10 @@ var SYM_PAL = [["θ","theta: angle"],["ω","omega: angular velocity"],["α","alp
   ["₀","subscript 0, e.g. v₀"],["₁","subscript 1"],["₂","subscript 2"],["²","squared"],["³","cubed"],["√","square root"],["°","degrees (°C, 30°)"],["×10^","times ten to the power","×10ⁿ"],["Ω","ohm"],[" = ?","mark the unknown","= ?"]];
 function homeHTML(){
   return "<section class='sol-sec hstep' id='h_q'><div class='sol-h'><span><i class='stepn'>1</i>Question and answer options</span><button type='button' class='tbtn qnewtop' data-qnew='1'>+ New question</button></div>" +
-    "<p class='conv-lead'>Paste the whole question with its answer options (Danish or English, straight from the PDF) or type a few words. Each option gets a confidence score. Measured data can go in too: <span class='mono'>k = np.array([1.2, 1.5, 2.2])</span>, <span class='mono'>T = 2.56, 2.29, 1.80 s</span>.</p>" +
+    "<div class='qways'><div class='qway'><b>A whole exam</b><span class='hint'>Upload the exam PDF: it is split into its questions, listed on the left; go through them one at a time.</span>" +
+    "<label class='tbtn pri' style='cursor:pointer'>Upload exam PDF<input type='file' id='examFile' accept='application/pdf,.pdf' style='display:none'></label><span class='hint'>or drop it anywhere on the page</span></div>" +
+    "<div class='qway'><b>One question</b><span class='hint'>Paste it in the box below with its answer options (Danish or English, straight from the PDF), or type it.</span></div></div><div id='pdfOut'></div>" +
+    "<p class='conv-lead'>Each option gets a confidence score. Measured data can go in too: <span class='mono'>k = np.array([1.2, 1.5, 2.2])</span>, <span class='mono'>T = 2.56, 2.29, 1.80 s</span>.</p>" +
     "<textarea id='qText' rows='5' placeholder='A cyclist is driving at 45.0 km/h ... the speed is 30.0 km/h ... height difference 5.00 m ... What is the work the wind has done?'></textarea>" +
     "<div class='hint noq-only' style='margin-top:6px'>No question text? Start from <a href='#' data-free='vals'>values you know</a>, <a href='#' data-free='graph'>a graph</a>, <a href='#' data-free='figdesc'>a described figure</a> or <a href='#' data-free='figdraw'>a drawing</a>.</div>" +
     "<div id='qSim'></div></section>" +
@@ -11145,7 +11177,7 @@ function homeHTML(){
 /* after the figure tools: the answer, and on to the next question */
 function homeTailHTML(){
   return "<section class='sol-sec hstep step4' id='h_ans'><div class='sol-h'><span><i class='stepn'>4</i>Answer</span></div><div id='qOut'></div>" +
-    "<div class='rowb qnextrow'><button type='button' class='tbtn pri' data-qnew='1'>Next question →</button><span class='hint'>This question is kept in the list on the left.</span></div></section>";
+    "<div class='rowb qnextrow'><button type='button' class='tbtn pri' data-qnext='1'>Next question →</button><span class='hint' id='qNextHint'>This question is kept in the list on the left.</span></div></section>";
 }
 function indexHTML(){
   return "<details class='tutbox'><summary>How to use it (read once before the exam)</summary><ol class='tut'>" +
@@ -11156,8 +11188,7 @@ function indexHTML(){
     "<li><b>The working is printed</b>: the formula, the numbers substituted in SI units, and every root when there are two (a quadratic in t, two launch angles). Pick the physical one.</li>" +
     "<li><b>Your questions are kept.</b> Each question you work on is saved in this browser (not sent anywhere) with its values, corrections and figure, and listed on the left. Click one to go back to it; <b>Next question</b> starts a new one. Nothing is loaded from the network.</li></ol></details>" +
     "<section class='sol-sec'><div class='sol-h'><span>Whole exam PDF</span></div>" +
-    "<p class='conv-lead'>Choose the exam PDF (or drop it anywhere on the page): the app reads its text, splits it into questions and answers each one. Nothing leaves this computer.</p>" +
-    "<div class='rowb'><label class='tbtn pri' style='cursor:pointer'>Choose exam PDF<input type='file' id='examFile' accept='application/pdf,.pdf' style='display:none'></label></div><div id='examOut'></div></section>" +
+    "<p class='conv-lead'>Upload the exam PDF at the top of the <b>Home</b> page (or drop it anywhere on the page): it is split into its questions, which go into the list on the left. Nothing leaves this computer.</p></section>" +
     "<section class='sol-sec'><div class='sol-h'><span>All tools</span></div><input type='text' id='idxSearch' placeholder='filter the list by a word' autocomplete='off'>" +
     "<div class='hint' id='idxCount'></div><div id='idxList'></div></section>";
 }
@@ -11261,6 +11292,7 @@ function refreshAll(){
     var t = ev.target.closest ? ev.target : null; if(!t) return;
     var dx = t.closest("[data-qdel]"); if(dx){ ev.stopPropagation(); if(dx.classList.contains("sure")) qDel(dx.getAttribute("data-qdel")); else { dx.classList.add("sure"); dx.textContent = "delete?"; setTimeout(function(){ if(dx.isConnected){ dx.classList.remove("sure"); dx.textContent = "×"; } }, 3000); } return; }
     var ox = t.closest("[data-optx]"); if(ox){ optDel(ox.getAttribute("data-optx")); return; }
+    var pu = t.closest("[data-prevuse]"); if(pu){ ev.preventDefault(); Q_NUMG = false; Q_PREVOFF = false; runQuestion(); return; }
     var po = t.closest("[data-prevoff]"); if(po){ ev.preventDefault(); Q_PREVOFF = po.getAttribute("data-prevoff") === "1"; runQuestion(); return; }
     /* math the app filled in: open a row to confirm it into the text, keep the text as written, or type it */
     var mi = t.closest("[data-minf]"); if(mi){ var mn = +mi.getAttribute("data-minf"), mf = Q_MINF[mn], row = document.getElementById("minfRow"); if(!mf || !row) return;
@@ -11270,6 +11302,7 @@ function refreshAll(){
       if(k2 === "ok") mathFixApply(n2, f2.fix, Q_MINF); else if(k2 === "keep"){ MATH_KEEP[f2.raw.trim()] = 1; runQuestion(); } else { var ow = document.getElementById("minfOwn"); if(ow && ow.value.trim()) mathFixApply(n2, ow.value.trim(), Q_MINF); } return; }
     var ql = t.closest("[data-qload]"); if(ql){ qLoad(ql.getAttribute("data-qload")); return; }
     var qn = t.closest("[data-qnew]"); if(qn){ qNew(); qSide(false); return; }
+    var qx = t.closest("[data-qnext]"); if(qx){ qNext(); return; }
     var qs = t.closest("[data-qside]"); if(qs){ qSide(qs.getAttribute("data-qside") === "1"); return; }
     var fr = t.closest("[data-free]"); if(fr){ ev.preventDefault(); Q_FREE = true; homeShape(); var k = fr.getAttribute("data-free");
       if(k === "vals"){ homeOpen("vals"); $("symIn").focus(); } else homeFigShow(k, true); return; }
@@ -11279,16 +11312,12 @@ function refreshAll(){
   window.addEventListener("pagehide", function(){ if(qHasWork()) qSaveNow(); });
   /* the symbol menu types into the box that was used last (the values box by default) */
   $("examFile").addEventListener("change", function(){ if(this.files && this.files[0]) loadExamPdf(this.files[0]); this.value = ""; });
+  $("qText").addEventListener("input", function(){ var o = document.getElementById("pdfOut"); if(o && !Q_LIST.some(function(x){ return x.exam; })) o.innerHTML = ""; });
   document.addEventListener("dragover", function(ev){ if(ev.dataTransfer && Array.prototype.some.call(ev.dataTransfer.items || [], function(it){ return it.kind === "file"; })) ev.preventDefault(); });
   document.addEventListener("drop", function(ev){
     var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
     if(!f || !/pdf$/i.test(f.name + f.type)) return;
-    ev.preventDefault(); showTab("idx"); loadExamPdf(f); $("examOut").scrollIntoView({block:"start"});
-  });
-  $("examOut").addEventListener("click", function(ev){
-    var b = ev.target.closest("[data-examq]"); if(!b) return;
-    var a = examAnswer(EXAM_QS, +b.getAttribute("data-examq"));
-    if(qHasWork()) qSaveNow(); CUR_Q = null; qClear(); showTab("home"); $("qText").value = cleanPaste(a.text); runQuestion(); $("qText").scrollIntoView({block:"start"});
+    ev.preventDefault(); loadExamPdf(f); window.scrollTo(0, 0);
   });
   var lastBox = $("symIn");
   $("p_home").addEventListener("focusin", function(ev){ var el = ev.target; if(el.tagName === "TEXTAREA" || el.tagName === "INPUT" && el.type === "text") lastBox = el; });
