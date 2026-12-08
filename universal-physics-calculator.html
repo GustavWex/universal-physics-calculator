@@ -8994,23 +8994,11 @@ async function loadExamPdf(file){
       "<table class='dt'><tr><th>Q</th><th>Asks</th><th>Answer</th><th>How</th><th></th></tr>" + rows.join("") + "</table></div>";
   } catch(err){ console.error(err); out.innerHTML = "<div class='warn'>Could not read this PDF (" + esc(String(err.message || err)) + ").</div>"; }
 }
-/* the options box as "A) …" lines: letters added when missing; one per line, or split at ; (or at commas between values) */
-function optionsText(){
-  var t = $("optIn") ? $("optIn").value.trim() : ""; if(!t) return "";
-  var items;
-  if(/\n/.test(t)) items = t.split(/\n+/);
-  else if(/(^|\s)[A-L][).:]\s/.test(t)) items = t.split(/\s+(?=[A-L][).:]\s)/);
-  else if(/;/.test(t)) items = t.split(/;/);
-  else items = t.split(/,\s+/);
-  items = items.map(function(x){ return x.trim(); }).filter(Boolean);
-  return items.map(function(x, i){ return /^\(?[A-L][).:]\s*/.test(x) ? x.replace(/^\(?([A-L])[).:]\s*/, "$1) ") : String.fromCharCode(65 + i) + ") " + x; }).join("\n");
-}
 function runQuestion(){
   var full = $("qText").value, out = $("qOut");
   if(!full.trim()){ out.innerHTML = ""; return; }
   /* values typed in the box below come first, so they count as part of the question */
   var vt = valuesText(); if(vt) full = vt + full;
-  var ot = optionsText(); if(ot && !splitOptions(full).opts.length) full = full.replace(/\s+$/, "") + "\n" + ot;
   var sp = splitOptions(canonText(full)), text = sp.stem, stem0 = splitOptions(full).stem;
   var qty = extractQty(text), hits = wantFirst(rankText(text, qty), optWant(sp.opts)).slice(0, 7);
   Q_STATE = {hits:hits, qty:qty, text:text};
@@ -9131,11 +9119,11 @@ function runSymbols(){
     html += "<div class='rowb'><button type='button' class='tbtn pri' data-open='" + t.id + "' data-sym='" + n + "'>Open with these values</button></div></div>";
   });
   /* with a pasted question: which option the most likely value matches */
-  var head = "", qt = $("qText").value.trim(), ot = optionsText();
-  if(qt || ot){
-    if(qt) head = "<div class='vals-h'>From the values alone</div>";
+  var head = "", qt = $("qText").value.trim();
+  if(qt){
+    head = "<div class='vals-h'>From the values alone</div>";
     try {
-      var sp = splitOptions(canonText(qt)); if(!sp.opts.length && ot) sp = splitOptions(canonText((qt ? qt + "\n" : "Options:\n") + ot));
+      var sp = splitOptions(canonText(qt));
       var e0 = res[0], k0 = e0.asks.length ? e0.asks[0] : (e0.r.steps[0] || {}).n, v0 = k0 && e0.t.vmap[k0];
       if(sp.opts.length && v0 && isFinite(e0.r.vals[k0])){
         var gr = sxMatchNumeric(sp.opts, {values:[e0.r.vals[k0]], kind:v0.kind}, sp.stem).filter(function(g){ return g.conf !== null && g.conf > 0.3; }).sort(function(a, b){ return b.conf - a.conf; });
@@ -9244,8 +9232,6 @@ function indexHTML(){
     "<input type='text' id='symIn' autocomplete='off' spellcheck='false' placeholder='v0 = 0, F = 400 kN, m = 242 t, v = 280 km/h, x = ?'>" +
     "<div class='sympal' id='symPal' aria-label='Insert a symbol'>" + SYM_PAL.map(function(p){ return "<button type='button' data-ins='" + esc(p[0]) + "' title='" + esc(p[1]) + "'>" + esc(p[2] || p[0]) + "</button>"; }).join("") + "</div>" +
     "<p class='hint'>Write <span class='mono'>symbol = value unit</span>, separated by commas; add <span class='mono'>x = ?</span> for the unknown. Greek letters can also be typed as names (theta, omega, mu) and subscripts plainly (v0, T1).</p>" +
-    "<div class='vals-h'>Answer options <span class='hint' style='font-weight:400'>(optional: if they are not in the question box; one per line, or separated by ;)</span></div>" +
-    "<textarea id='optIn' rows='3' spellcheck='false' placeholder='A) 4.4 m/s\nB) 6.3 m/s\nC) 8.9 m/s'></textarea>" +
     "<div id='symOut'></div><div id='qOut'></div></section>" +
     "<section class='sol-sec'><div class='sol-h'><span>All tools</span></div><input type='text' id='idxSearch' placeholder='filter the list by a word' autocomplete='off'>" +
     "<div class='hint' id='idxCount'></div><div id='idxList'></div></section>";
@@ -9327,7 +9313,6 @@ function refreshAll(){
   });
   $("symIn").addEventListener("input", function(){ clearTimeout(sT); sT = setTimeout(function(){ runSymbols(); if($("qText").value.trim()) runQuestion(); }, 200); });
   /* the symbol menu types into the box that was used last (the values box by default) */
-  $("optIn").addEventListener("input", function(){ clearTimeout(sT); sT = setTimeout(function(){ if($("symIn").value.trim()) runSymbols(); if($("qText").value.trim()) runQuestion(); }, 200); });
   $("examFile").addEventListener("change", function(){ if(this.files && this.files[0]) loadExamPdf(this.files[0]); this.value = ""; });
   document.addEventListener("dragover", function(ev){ if(ev.dataTransfer && Array.prototype.some.call(ev.dataTransfer.items || [], function(it){ return it.kind === "file"; })) ev.preventDefault(); });
   document.addEventListener("drop", function(ev){
@@ -9338,10 +9323,10 @@ function refreshAll(){
   $("examOut").addEventListener("click", function(ev){
     var b = ev.target.closest("[data-examq]"); if(!b) return;
     var a = examAnswer(EXAM_QS, +b.getAttribute("data-examq"));
-    $("qText").value = cleanPaste(a.text); $("optIn").value = ""; runQuestion(); $("qText").scrollIntoView({block:"start"});
+    $("qText").value = cleanPaste(a.text); runQuestion(); $("qText").scrollIntoView({block:"start"});
   });
   var lastBox = $("symIn");
-  [$("qText"), $("symIn"), $("optIn")].forEach(function(el){ el.addEventListener("focus", function(){ lastBox = el; }); });
+  [$("qText"), $("symIn")].forEach(function(el){ el.addEventListener("focus", function(){ lastBox = el; }); });
   $("symPal").addEventListener("mousedown", function(ev){ if(ev.target.closest("[data-ins]")) ev.preventDefault(); });
   $("symPal").addEventListener("click", function(ev){
     var b = ev.target.closest("[data-ins]"); if(!b) return;
