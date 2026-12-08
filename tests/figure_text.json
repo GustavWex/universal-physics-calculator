@@ -1,0 +1,1280 @@
+[
+ {
+  "id": "18-43 Q2",
+  "type": "pV diagram",
+  "fig": "A pressure-volume (pV) diagram showing a right-triangular cycle with straight lines connecting three states. State 1 is at V = 1.0 L, p = 1.0 atm. State 2 is at V = 3.0 L, p = 1.0 atm. State 3 is at V = 1.0 L, p = 3.0 atm. The arrows indicate the cycle proceeds in a counterclockwise direction from 1 to 2, 2 to 3, and 3 back to 1.",
+  "text": "An ideal monatomic gas undergoes the cyclic process shown in the pV-diagram in the figure. What is the total net heat added to the gas during one complete cycle?\nA) Q = -507 J\nB) Q = -203 J\nC) Q = 0 J\nD) Q = 203 J\nE) Q = 405 J\nF) Q = 507 J",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "18-43 Q3",
+  "type": "circuit",
+  "fig": "A circuit diagram containing a DC voltage source labeled 12.0 V. The positive terminal connects to a resistor R1 = 10.0 Ω. After R1, the circuit splits into two parallel branches. The upper branch contains resistor R2 = 20.0 Ω, and the lower branch contains resistor R3 = 20.0 Ω. The parallel branches then recombine and connect back to the negative terminal of the voltage source.",
+  "text": "In the direct current circuit shown in the figure, a battery is connected to three resistors. What is the current flowing through resistor R3?\nA) I3 = 0.15 A\nB) I3 = 0.20 A\nC) I3 = 0.30 A\nD) I3 = 0.40 A\nE) I3 = 0.60 A\nF) I3 = 1.20 A",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "18-43 Q4",
+  "type": "F-x graph",
+  "fig": "A plot of force F in Newtons on the y-axis versus position x in meters on the x-axis. The graph connects the points (0, 0), (4.0, 10.0), and (8.0, 10.0) with straight lines.",
+  "text": "A 2.00 kg box starts from rest at x = 0 m and is pushed along a horizontal frictionless floor by a varying net force F, as shown in the graph in the figure. What is the speed of the box when it reaches x = 8.0 m?\nA) v = 3.87 m/s\nB) v = 5.48 m/s\nC) v = 7.75 m/s\nD) v = 10.9 m/s\nE) v = 15.5 m/s\nF) v = 30.0 m/s",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "18-43 Q5",
+  "type": "heating curve",
+  "fig": "A graph of temperature T in °C versus time t in minutes. The curve consists of three straight line segments connecting the coordinates: (0, 20), (5.0, 80), (15.0, 80), and (20.0, 110).",
+  "text": "The figure shows the temperature of a 0.500 kg sample of a pure substance as it is heated uniformly at a constant rate of 200. W. What is the specific latent heat of the phase change that occurs at 80 °C?\nA) L = 60.0 kJ/kg\nB) L = 120 kJ/kg\nC) L = 240 kJ/kg\nD) L = 480 kJ/kg\nE) L = 960 kJ/kg",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "18-43 Q6",
+  "type": "circuit",
+  "fig": "A single-loop circuit diagram comprising a 10.0 V battery and two capacitors connected in series. The capacitors are labeled C1 = 4.0 μF and C2 = 6.0 μF.",
+  "text": "Two completely uncharged capacitors are connected to a 10.0 V battery in a series circuit as shown in the figure. What is the total electric potential energy stored in the circuit after the capacitors are fully charged?\nA) E = 24.0 μJ\nB) E = 48.0 μJ\nC) E = 120 μJ\nD) E = 240 μJ\nE) E = 500 μJ",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "18-43 Q7",
+  "type": "table of data",
+  "fig": "A table with two rows of data. The columns are 'Moon', 'Radius R (m)', and 'Period T (s)'. The first row is Moon A: R = 1.0 × 10^8, T = 1.0 × 10^5. The second row is Moon B: R = 4.0 × 10^8, T = ?.",
+  "text": "A student analyzes observational data for two moons orbiting an exoplanet in circular orbits. The orbital radius R and period T for the moons are provided in the table in the figure. Assuming both moons follow Kepler's laws, what is the orbital period of Moon B?\nA) T = 1.2 × 10⁵ s\nB) T = 2.0 × 10⁵ s\nC) T = 4.0 × 10⁵ s\nD) T = 8.0 × 10⁵ s\nE) T = 1.6 × 10⁶ s\nF) T = 6.4 × 10⁶ s",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "18-43 Q8",
+  "type": "free-body or force diagram",
+  "fig": "Six free-body diagrams labeled A through F showing vectors on a dot representing a block on a slanted dashed line. Diagram A: Normal force up the page, gravity straight down. Diagram B: Normal force perpendicular to the incline, gravity straight down, friction parallel to the incline pointing downwards. Diagram C: Normal force perpendicular to the incline, gravity straight down, friction parallel to the incline pointing upwards. Diagram D: Normal force straight up the page, gravity straight down, friction parallel to the incline pointing upwards. Diagram E: Normal force perpendicular to the incline, gravity perpendicular into the incline. Diagram F: Normal force parallel to the incline upwards, gravity straight down.",
+  "text": "A block of mass m is sliding down a rough inclined plane at a constant velocity. Which of the free-body diagrams in the figure correctly represents the forces acting on the block?\nA) Diagram A\nB) Diagram B\nC) Diagram C\nD) Diagram D\nE) Diagram E\nF) Diagram F",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "18-43 Q9",
+  "type": "charges or field lines",
+  "fig": "A drawing showing electric field lines originating from a positive point charge on the left and terminating at a negative point charge on the right. Arrows on the lines point from left to right. Point A is placed near the positive charge. Point B is placed midway between the charges. Point C is placed near the negative charge.",
+  "text": "The figure shows the electric field lines in a region of space between two stationary point charges. Three specific locations are marked as A, B, and C. Which of the following correctly describes the relationship between the electric potentials at these points?\nA) VA < VB < VC\nB) VA = VB = VC\nC) VA > VC > VB\nD) VA > VB > VC\nE) VC > VA > VB",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "18-43 Q10",
+  "type": "F-t graph",
+  "fig": "A graph of force F in Newtons against time t in milliseconds. A triangular pulse starts at (0, 0), rises to a peak at (4.0, 500), and falls back to (8.0, 0).",
+  "text": "A 0.400 kg cart is initially moving horizontally to the left at a speed of 2.00 m/s. It collides with a bumper, which exerts a time-varying force on the cart to the right, as recorded by a sensor and shown in the figure. What is the final velocity of the cart after the collision? (Assume the rightward direction is positive).\nA) v = -3.00 m/s\nB) v = -1.00 m/s\nC) v = 1.00 m/s\nD) v = 2.00 m/s\nE) v = 3.00 m/s\nF) v = 5.00 m/s",
+  "key": [
+   "E"
+  ]
+ },
+ {
+  "id": "18-43 Q11",
+  "type": "rotating body or lever",
+  "fig": "A sketch showing a horizontal beam of length L = 2.00 m. The left end is attached to a wall with a hinge pin. A point mass labeled M = 30.0 kg hangs from a string attached to the beam at a distance of 1.50 m from the hinge. A vertical cable is attached to the far right end of the beam (2.00 m from the hinge) and extends upwards, marked with tension vector T.",
+  "text": "A uniform beam of length 2.00 m and mass 10.0 kg is hinged at its left end and held horizontal by a vertical cable attached to its right end, as shown in the figure. A 30.0 kg load hangs from the beam at a distance of 1.50 m from the hinge. What is the magnitude of the tension T in the vertical cable?\nA) T = 221 N\nB) T = 270 N\nC) T = 319 N\nD) T = 393 N\nE) T = 458 N\nF) T = 540 N",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "18-43 Q12",
+  "type": "other graph",
+  "fig": "A linear graph of absolute pressure p (in kPa) on the vertical axis versus depth h (in m) on the horizontal axis. The line passes exactly through the coordinates (0, 101.3) and (10.0, 219.1).",
+  "text": "A submarine descends into a tank of unknown liquid. The absolute pressure as a function of depth h is recorded and shown in the figure. Assuming the liquid is incompressible, what is the density of the liquid?\nA) ρ = 1000 kg/m³\nB) ρ = 1030 kg/m³\nC) ρ = 1100 kg/m³\nD) ρ = 1200 kg/m³\nE) ρ = 2190 kg/m³\nF) ρ = 2230 kg/m³",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "18-43 Q13",
+  "type": "other graph",
+  "fig": "A rectangular cyclic path on a Temperature vs Entropy graph. The y-axis is Temperature T in K, and the x-axis is Entropy S in kJ/K. The corners of the rectangle are (1.0, 300), (4.0, 300), (4.0, 600), and (1.0, 600). Arrows indicate a clockwise cycle.",
+  "text": "A heat engine operates on the reversible thermodynamic cycle shown in the Temperature-Entropy (T-S) diagram in the figure. What is the thermodynamic efficiency of this engine?\nA) e = 10 %\nB) e = 25 %\nC) e = 33 %\nD) e = 50 %\nE) e = 75 %\nF) e = 100 %",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "18-43 Q14",
+  "type": "v-t graph",
+  "fig": "A velocity-time graph with velocity v in m/s on the y-axis and time t in s on the x-axis. The line starts at (0, 0), rises with constant slope to (4.0, 20.0), stays horizontal to (10.0, 20.0), and then falls with constant slope to (14.0, 0).",
+  "text": "The velocity of a motorcycle traveling along a straight road is given by the graph shown in the figure. What is the average velocity of the motorcycle over the entire 14-second time interval?\nA) v = 10.0 m/s\nB) v = 11.4 m/s\nC) v = 14.3 m/s\nD) v = 17.5 m/s\nE) v = 20.0 m/s",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "18-43 Q16",
+  "type": "x-t graph",
+  "fig": "A sinusoidal wave graph displaying position x in meters on the vertical axis against time t in seconds on the horizontal axis. The curve starts at (0, 0), peaks at (1.0, 0.20), crosses the axis at (2.0, 0), has a trough at (3.0, -0.20), and returns to the axis at (4.0, 0).",
+  "text": "An object attached to an ideal spring undergoes simple harmonic motion on a frictionless horizontal surface. Its position as a function of time is shown in the figure. What is the maximum speed of the object during its motion?\nA) v = 0.050 m/s\nB) v = 0.157 m/s\nC) v = 0.314 m/s\nD) v = 0.628 m/s\nE) v = 1.26 m/s\nF) v = 3.14 m/s",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "18-43 Q17",
+  "type": "other graph",
+  "fig": "A linear graph with squared speed v² in m²/s² on the y-axis and height h in meters on the x-axis. A straight line of best fit passes through the origin (0, 0) and the point (5.0, 98.0).",
+  "text": "In a physics lab, a group of students measures the final speed v of an object dropped from rest from various heights h. They plot v² against h as shown in the figure, and fit a straight line to the data. Assuming the object is in free fall without air resistance, what is the value of the acceleration due to gravity g determined from the slope of this graph?\nA) g = 2.45 m/s²\nB) g = 4.90 m/s²\nC) g = 9.80 m/s²\nD) g = 19.6 m/s²\nE) g = 39.2 m/s²",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "18-43 Q18",
+  "type": "trajectory",
+  "fig": "A parabolic curve on a Cartesian coordinate system, with horizontal position x in meters and vertical position y in meters. The parabola starts at the origin (0, 0), reaches a maximum peak exactly at x = 10.0 m, y = 5.0 m, and returns to the horizontal axis at x = 20.0 m.",
+  "text": "A ball is launched from the ground over level terrain. Its trajectory is plotted in the figure, where air resistance is negligible. What was the launch angle of the ball relative to the horizontal?\nA) θ = 15.0°\nB) θ = 30.0°\nC) θ = 45.0°\nD) θ = 60.0°\nE) θ = 75.0°",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "18-43 Q19",
+  "type": "charges or field lines",
+  "fig": "A coordinate system with a square of side length 'a'. A point charge q1 is at the origin (0,0). A point charge q2 is on the x-axis at (a,0). A point charge q3 is on the y-axis at (0,a). Point P is located at the opposite corner of the square at (a,a).",
+  "text": "Three point charges are fixed at the corners of a square of side length a = 0.50 m, as shown in the figure. The charges are q1 = +2.0 μC at the origin (0,0), and q2 = -2.0 μC and q3 = -2.0 μC at (a,0) and (0,a) respectively. What is the electric potential at the empty corner P located at (a,a)? (Assume the potential is zero at infinity).\nA) V = -97.0 kV\nB) V = -71.9 kV\nC) V = -46.5 kV\nD) V = 0.00 kV\nE) V = 46.5 kV\nF) V = 71.9 kV\nG) V = 97.0 kV",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "18-43 Q20",
+  "type": "free-body or force diagram",
+  "fig": "A diagram showing two blocks. A smaller block labeled B is resting on top of a larger block labeled A. Block A sits on a flat, horizontal surface marked as frictionless. An arrow representing a horizontal pulling force F points to the right, attached only to the lower block A.",
+  "text": "Two blocks, A and B, are arranged as shown in the figure. A horizontal force F = 15.0 N is applied to the bottom block A. Both blocks accelerate together to the right on a frictionless horizontal table without slipping against each other. If the mass of A is 3.00 kg and the mass of B is 2.00 kg, what is the magnitude of the static friction force acting on block B?\nA) f = 0.00 N\nB) f = 4.00 N\nC) f = 6.00 N\nD) f = 9.00 N\nE) f = 15.0 N",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "18-57 Q1",
+  "type": "circuit",
+  "fig": "A circuit diagram showing a battery with voltage V = 24.0 V connected to a resistor network. Resistors R1 = 10.0 Ω and R2 = 20.0 Ω are connected in parallel to form a first pair. Resistors R3 = 30.0 Ω and R4 = 40.0 Ω are connected in parallel to form a second pair. The two parallel pairs are connected in series with each other across the battery.",
+  "text": "A battery and four resistors are connected in a direct current circuit, see the figure. What is the current flowing through resistor R3?\nA) I3 = 0.240 A\nB) I3 = 0.480 A\nC) I3 = 0.576 A\nD) I3 = 0.800 A\nE) I3 = 1.01 A\nF) I3 = 1.37 A",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "18-57 Q2",
+  "type": "F-t graph",
+  "fig": "A coordinate system with time t in seconds on the x-axis and force F in Newtons on the y-axis. The graph shows a triangular pulse. The force is 0 N at t = 0 s, drops linearly to a minimum of -15.0 N at t = 0.20 s, and then rises linearly back to 0 N at t = 0.40 s. It remains 0 N thereafter.",
+  "text": "A cart of mass m = 1.20 kg is initially moving to the right with a velocity of 2.00 m/s. It experiences a time-varying force F as shown in the figure. What is the velocity of the cart at time t = 0.40 s? (Positive direction is to the right).\nA) v = -3.00 m/s\nB) v = -2.50 m/s\nC) v = -0.500 m/s\nD) v = 0.500 m/s\nE) v = 3.25 m/s\nF) v = 4.50 m/s",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "18-57 Q3",
+  "type": "x-t graph",
+  "fig": "A coordinate system with time t in seconds on the x-axis and position x in meters on the y-axis. A sinusoidal curve starts at a maximum of x = 0.20 m at t = 0 s, passes through x = 0 m at t = 0.50 s, reaches a minimum of x = -0.20 m at t = 1.00 s, passes through x = 0 m at t = 1.50 s, and returns to the maximum of x = 0.20 m at t = 2.00 s.",
+  "text": "An object of mass m = 0.500 kg is attached to an ideal spring and undergoes simple harmonic motion on a horizontal frictionless surface. Its position x as a function of time t is shown in the figure. What is the maximum kinetic energy of the object?\nA) K_max = 0.0395 J\nB) K_max = 0.0493 J\nC) K_max = 0.0987 J\nD) K_max = 0.197 J\nE) K_max = 0.395 J",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "18-57 Q4",
+  "type": "F-x graph",
+  "fig": "A coordinate system with position x in meters on the x-axis and force F in Newtons on the y-axis. The graph shows a line that is horizontal at F = 20.0 N from x = 0 m to x = 4.0 m. From x = 4.0 m, the line slopes downward linearly, reaching F = 0 N at x = 8.0 m.",
+  "text": "A 3.00 kg block starts from rest at x = 0 m and is pushed along a horizontal frictionless surface by a force F that varies with position as shown in the figure. What is the speed of the block at x = 8.0 m?\nA) v = 7.30 m/s\nB) v = 8.94 m/s\nC) v = 10.3 m/s\nD) v = 15.5 m/s\nE) v = 40.0 m/s",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "18-57 Q5",
+  "type": "fluid set-up",
+  "fig": "A U-shaped tube open at both ends containing water and an unknown oil. The two liquids do not mix. In the left arm, the oil floats on top of the water. The interface between the oil and water is shown with a dashed horizontal line. The top surface of the oil in the left arm is 15.0 cm above this interface. The top surface of the water in the right arm is 12.0 cm above the level of the interface.",
+  "text": "A U-tube contains water (density 1000 kg/m³) and an unknown oil in static equilibrium, as shown in the figure. What is the density of the oil?\nA) ρ = 200 kg/m³\nB) ρ = 250 kg/m³\nC) ρ = 800 kg/m³\nD) ρ = 1200 kg/m³\nE) ρ = 1250 kg/m³",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "18-57 Q6",
+  "type": "incline or pulley set-up",
+  "fig": "A block of mass m rests on an inclined plane that makes an angle θ with the horizontal. A strictly horizontal force vector labeled F points to the right, pushing the block into the incline. The incline rises to the right.",
+  "text": "A block of mass m rests on a frictionless inclined plane as shown in the figure. It is held in place by a horizontal applied force F. Which expression gives the magnitude of the normal force acting on the block?\nA) N = m g cos(θ)\nB) N = m g cos(θ) - F sin(θ)\nC) N = m g cos(θ) + F sin(θ)\nD) N = m g sin(θ) + F cos(θ)\nE) N = (m g + F) cos(θ)",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "18-57 Q7",
+  "type": "other",
+  "fig": "A block diagram of a thermodynamic cycle. A central circle represents a device. An arrow labeled Qh = 1500 J points from a hot reservoir at Th = 600 K into the device. An arrow labeled W = 600 J points out from the device to the right. An arrow labeled Qc points from the device down to a cold reservoir at Tc = 400 K.",
+  "text": "The figure outlines a schematic representation of a proposed thermodynamic device operating between two thermal reservoirs in one cycle. Which of the following statements about this device is correct?\nA) It can operate as a reversible heat engine.\nB) It can operate as an irreversible heat engine.\nC) It violates the First Law of Thermodynamics.\nD) It violates the Second Law of Thermodynamics.\nE) It operates with an efficiency of 33.3 %.",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "18-57 Q8",
+  "type": "pV diagram",
+  "fig": "A pressure-volume (pV) diagram showing a cyclic process for an ideal gas with three states: A, B, and C. State A is at volume V0 and pressure P0. State B is at volume 3V0 and pressure P0. State C is at volume V0 and pressure 3P0. The process consists of straight-line paths passing from A to C, from C to B, and from B to A, forming a right-angled triangle in the diagram. Arrows on the paths indicate this clockwise direction.",
+  "text": "An ideal gas undergoes the cyclic process A → C → B → A shown in the figure. What is the net work done by the gas during one complete cycle?\nA) W = -2 P₀ V₀\nB) W = 0\nC) W = P₀ V₀\nD) W = 2 P₀ V₀\nE) W = 4 P₀ V₀",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "18-57 Q9",
+  "type": "rotating body or lever",
+  "fig": "A uniform rigid horizontal beam of length 4.00 m is attached to a vertical wall on the left by a hinge. A box of mass 25.0 kg hangs from the right end of the beam. A supporting cable is attached to the beam at a distance of 3.00 m from the wall and extends upward and to the left, attaching to the wall. The cable makes an angle of 40.0° with the horizontal beam.",
+  "text": "A uniform rigid beam is supported by a hinge and a cable, as shown in the figure. The beam has a mass of 15.0 kg. What is the tension in the supporting cable?\nA) T = 491 N\nB) T = 496 N\nC) T = 509 N\nD) T = 662 N\nE) T = 789 N\nF) T = 982 N",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "18-57 Q10",
+  "type": "circuit",
+  "fig": "A circuit diagram with a 12.0 V battery connected to three capacitors. Capacitors C1 = 2.00 μF and C2 = 4.00 μF are connected in parallel. This parallel combination is connected in series with a third capacitor C3 = 3.00 μF across the battery.",
+  "text": "Three capacitors are connected to a direct current source as shown in the figure. What is the final charge stored on capacitor C1?\nA) Q1 = 4.00 μC\nB) Q1 = 8.00 μC\nC) Q1 = 12.0 μC\nD) Q1 = 16.0 μC\nE) Q1 = 24.0 μC",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "18-57 Q11",
+  "type": "wires or loops in a magnetic field",
+  "fig": "A rectangular wire loop with height b and width a is moving to the right with a constant velocity v. The loop is partially outside a region of uniform magnetic field B that points perpendicularly into the plane. The right side of the loop has exited the field, while the left side of height b is still inside the field. The total resistance of the loop is R.",
+  "text": "A rectangular wire loop is being pulled at a constant velocity out of a uniform magnetic field, as shown in the figure. What is the magnitude of the external force required to maintain this constant velocity?\nA) F = B b v / R\nB) F = B² a² v / R\nC) F = B² b² v / R\nD) F = B² a b v / R\nE) F = B² b² v² / R",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "18-57 Q12",
+  "type": "heating curve",
+  "fig": "A heating curve graph with added heat Q in kilojoules on the x-axis and absolute temperature T in Kelvin on the y-axis. The curve starts at the origin (0, 0) and rises linearly to a point at (10.0 kJ, 50.0 K). It then forms a horizontal line from (10.0 kJ, 50.0 K) to (30.0 kJ, 50.0 K). From there, it rises linearly to (50.0 kJ, 100.0 K).",
+  "text": "The figure shows the temperature of a 0.200 kg sample of a substance as a function of the heat added to it. The substance starts as a solid at 0 K. What is the latent heat of fusion of the substance?\nA) L = 10.0 kJ/kg\nB) L = 50.0 kJ/kg\nC) L = 100 kJ/kg\nD) L = 150 kJ/kg\nE) L = 200 kJ/kg",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "18-57 Q13",
+  "type": "wires or loops in a magnetic field",
+  "fig": "Two long, straight, parallel wires are shown vertical. The left wire carries a current I1 = 3.00 A pointing straight up. The right wire carries a current I2 = 5.00 A pointing straight down. The distance between the wires is 4.00 cm. A point is marked exactly halfway between the two wires.",
+  "text": "Two long, straight wires run parallel to each other as shown in the figure. What is the net magnetic field at the point located exactly halfway between them?\nA) B = 0 T\nB) B = 20.0 μT into the page\nC) B = 20.0 μT out of the page\nD) B = 40.0 μT into the page\nE) B = 80.0 μT into the page\nF) B = 80.0 μT out of the page",
+  "key": [
+   "E"
+  ]
+ },
+ {
+  "id": "18-57 Q14",
+  "type": "pV diagram",
+  "fig": "A pressure-volume (pV) diagram showing a single straight-line process path from a state A to a state B. State A is located at V = 4.00 L and p = 2.00 atm. State B is located at V = 2.00 L and p = 4.00 atm. An arrow indicates the process goes from A to B.",
+  "text": "A fixed amount of an ideal gas undergoes a thermodynamic process from state A to state B, as shown in the pV-diagram. What is the work done by the gas during this process?\nA) W = -811 J\nB) W = -608 J\nC) W = -405 J\nD) W = 405 J\nE) W = 608 J\nF) W = 811 J",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "18-57 Q15",
+  "type": "v-t graph",
+  "fig": "A velocity-time (v-t) graph with time t in seconds on the x-axis and velocity v in m/s on the y-axis. The velocity starts at 10.0 m/s at t = 0 s and remains constant at 10.0 m/s until t = 4.0 s. It then decreases linearly, passing through v = 0 m/s at t = 8.0 s, and ends at v = -5.0 m/s at t = 10.0 s.",
+  "text": "The figure shows the velocity as a function of time for a vehicle moving along a straight road. What is the total distance traveled by the vehicle over the 10.0 s interval?\nA) d = 40.0 m\nB) d = 50.0 m\nC) d = 55.0 m\nD) d = 60.0 m\nE) d = 65.0 m\nF) d = 75.0 m",
+  "key": [
+   "E"
+  ]
+ },
+ {
+  "id": "18-57 Q16",
+  "type": "trajectory",
+  "fig": "An elliptical orbit of a satellite around Earth. The Earth is located at one focus of the ellipse. Two points on the orbit are labeled: the perigee (closest approach) at a distance of 7000 km from Earth's center, and the apogee (farthest point) at a distance of 21000 km from Earth's center.",
+  "text": "A satellite moves in an elliptical orbit around Earth, as shown in the figure. If the speed of the satellite at the perigee is 9000 m/s, what is its speed when it passes through the apogee?\nA) v = 1000 m/s\nB) v = 1500 m/s\nC) v = 3000 m/s\nD) v = 4500 m/s\nE) v = 9000 m/s\nF) v = 27000 m/s",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "18-57 Q17",
+  "type": "charges or field lines",
+  "fig": "A Cartesian coordinate system with two positive point charges. A charge +Q is located on the y-axis at y = a. Another identical charge +Q is located on the y-axis at y = -a. A point of interest is marked on the x-axis at x = a.",
+  "text": "Two positive point charges are positioned on the y-axis, as sketched in the figure. What is the magnitude of the net electric field at the marked point on the x-axis?\nA) E = 0\nB) E = k Q / a²\nC) E = √2 k Q / (2 a²)\nD) E = √2 k Q / a²\nE) E = 2 k Q / a²",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "18-57 Q18",
+  "type": "circuit",
+  "fig": "A circuit diagram showing a 12.0 V battery connected to two parallel branches. The top branch contains resistors R1 = 4.00 Ω and R2 = 2.00 Ω in series. The bottom branch contains resistors R3 = 3.00 Ω and R4 = 3.00 Ω in series. A point A is marked between R1 and R2. A point B is marked between R3 and R4.",
+  "text": "The figure shows a direct current circuit with two parallel branches connected to a battery. What is the magnitude of the potential difference between point A and point B?\nA) ΔV = 0.00 V\nB) ΔV = 1.00 V\nC) ΔV = 2.00 V\nD) ΔV = 3.00 V\nE) ΔV = 4.00 V\nF) ΔV = 6.00 V",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "18-57 Q19",
+  "type": "options are drawings",
+  "fig": "An explosion of a particle initially at rest into three pieces in a 2D plane. Piece 1 has a momentum vector p1 = 4.00 kg·m/s pointing straight up. Piece 2 has a momentum vector p2 = 3.00 kg·m/s pointing straight to the right. Piece 3 moves down and to the left, but its momentum vector is not labeled.",
+  "text": "A particle initially at rest explodes into three pieces, see the figure. If the third piece has a mass of 2.00 kg, what is its speed immediately after the explosion?\nA) v = 1.00 m/s\nB) v = 2.00 m/s\nC) v = 2.50 m/s\nD) v = 3.50 m/s\nE) v = 5.00 m/s\nF) v = 7.00 m/s",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "18-57 Q20",
+  "type": "incline or pulley set-up",
+  "fig": "A mass m is attached to a spring with spring constant k. The mass rests on a frictionless inclined plane that makes an angle θ with the horizontal. The top end of the spring is attached to a fixed wall at the top of the incline. The spring is parallel to the incline.",
+  "text": "A mass is attached to a spring on a frictionless inclined plane, as shown in the figure. When the mass is at rest in its equilibrium position, how much is the spring stretched from its natural length?\nA) x = m g cos(θ) / k\nB) x = m g sin(θ) / k\nC) x = m g / (k sin(θ))\nD) x = k m g sin(θ)\nE) x = m g / k",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "18-57 Q21",
+  "type": "trajectory",
+  "fig": "A projectile is launched horizontally from the edge of a vertical cliff. The cliff has a height of h = 20.0 m. The initial velocity vector is horizontal and labeled v0 = 15.0 m/s. A dashed curved trajectory shows the projectile falling to the flat ground below. The horizontal distance from the base of the cliff to the landing point is labeled x.",
+  "text": "A projectile is launched horizontally from a cliff, see the figure. What is the horizontal distance x it travels before hitting the ground?\nA) x = 20.0 m\nB) x = 30.3 m\nC) x = 45.4 m\nD) x = 60.5 m\nE) x = 90.0 m",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "18-57 Q22",
+  "type": "fluid set-up",
+  "fig": "A large tank filled with water stands on the ground. A small hole is located in the side of the tank at a depth of h = 5.00 m below the water surface. The hole is at a height of H = 2.00 m above the ground. Water squirts horizontally out of the hole and follows a curved path to the ground, landing at a horizontal distance x from the hole.",
+  "text": "Water leaks from a hole in the side of a tank and follows the trajectory sketched in the figure. What is the horizontal distance x where the water hits the ground?\nA) x = 3.16 m\nB) x = 4.47 m\nC) x = 6.32 m\nD) x = 10.0 m\nE) x = 12.6 m",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "18-57 Q23",
+  "type": "incline or pulley set-up",
+  "fig": "Two objects, a solid sphere and a thin hoop, are shown at the top of a tilted ramp at a vertical height h. They both roll without slipping down the ramp. An arrow points from the objects down the ramp. The solid sphere has moment of inertia I = 2/5 MR², and the thin hoop has I = MR².",
+  "text": "A solid sphere and a thin hoop are released from rest at the same height on an incline and roll without slipping, as depicted in the figure. What is the ratio of the final speed of the sphere to the final speed of the hoop at the bottom?\nA) v_s / v_h = 1\nB) v_s / v_h = √(2/5)\nC) v_s / v_h = √(5/7)\nD) v_s / v_h = √(7/5)\nE) v_s / v_h = √(10/7)",
+  "key": [
+   "E"
+  ]
+ },
+ {
+  "id": "18-57 Q24",
+  "type": "other",
+  "fig": "A composite cylindrical rod formed by joining two different metals end-to-end. The left section is made of Copper with length 20.0 cm and thermal conductivity k = 400 W/(m·K). The right section is Aluminum with length 30.0 cm and k = 200 W/(m·K). The left end of the Copper is maintained at 100 °C. The right end of the Aluminum is maintained at 0 °C. Both rods have the same cross-sectional area.",
+  "text": "A composite rod is constructed from two different metals and placed between two heat reservoirs, as shown in the figure. What is the steady-state temperature at the junction between the Copper and Aluminum?\nA) T = 25.0 °C\nB) T = 33.3 °C\nC) T = 40.0 °C\nD) T = 50.0 °C\nE) T = 60.0 °C\nF) T = 75.0 °C",
+  "key": [
+   "F"
+  ]
+ },
+ {
+  "id": "18-57 Q25",
+  "type": "charges or field lines",
+  "fig": "An electron is shown entering the space between two parallel horizontal plates with an initial horizontal velocity v = 3.00 × 10⁶ m/s. The plates have a length of 10.0 cm. A uniform electric field E = 400 N/C points straight down between the plates. A curved dashed line shows the electron's path bending upwards as it travels between the plates. The vertical deflection at the exit is labeled y.",
+  "text": "An electron enters the space between two parallel plates, as shown in the figure. What is the magnitude of its vertical deflection y as it exits the region?\nA) y = 1.95 cm\nB) y = 3.90 cm\nC) y = 7.80 cm\nD) y = 15.6 cm\nE) y = 31.2 cm",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "19-00 Q1",
+  "type": "other graph",
+  "fig": "A graph of the square of the orbital period T² (in 10¹⁰ s²) on the y-axis against the cube of the orbital radius r³ (in 10²⁴ m³) on the x-axis. The data forms a straight line starting at the origin and passing exactly through the grid intersection at r³ = 2.0 and T² = 3.0.",
+  "text": "An astronomer analyzes the orbital periods T and orbital radii r of several circular orbits around a newly discovered dwarf planet, as shown in the figure. What is the mass of the dwarf planet?\nA) M = 1.00×10²⁴ kg\nB) M = 1.97×10²⁵ kg\nC) M = 3.94×10²⁵ kg\nD) M = 7.89×10²⁵ kg\nE) M = 1.58×10²⁶ kg",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-00 Q2",
+  "type": "trajectory",
+  "fig": "A sketch of a block on a track. The block starts at height h on a downward sloping curve which continuously merges into a circular loop of radius R. The highest point on the circular loop is labeled A.",
+  "text": "A small block is released from rest at a height h on a frictionless track that ends in a vertical circular loop of radius R, see the figure. What must the minimum initial height h be so that the block passes point A at the very top of the loop with a normal force equal to exactly half of its weight?\nA) h = 1.50 R\nB) h = 2.25 R\nC) h = 2.50 R\nD) h = 2.75 R\nE) h = 3.25 R",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "19-00 Q3",
+  "type": "charges or field lines",
+  "fig": "A particle path entering a region marked 'Velocity Selector' with crossed fields E = 2.0×10⁵ V/m and B₁ = 0.40 T. The straight path exits into a second region with only a uniform magnetic field B₂ = 0.60 T, where the path bends into a semi-circle with radius r = 0.15 m.",
+  "text": "A singly charged positive ion (charge +e) enters a velocity selector and then moves into a region with a uniform magnetic field B₂, as shown in the figure. What is the mass of the ion?\nA) m = 1.44×10⁻²⁶ kg\nB) m = 2.88×10⁻²⁶ kg\nC) m = 5.76×10⁻²⁶ kg\nD) m = 9.61×10⁻²⁶ kg\nE) m = 1.15×10⁻²⁵ kg",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "19-00 Q4",
+  "type": "fluid set-up",
+  "fig": "A horizontal pipe that narrows from a cross-sectional area A₁ = 50 cm² to A₂ = 10 cm². Two vertical standpipes show the water level in each section, and the height difference between the two water levels is Δh = 30 cm.",
+  "text": "Water (density 1000 kg/m³) flows through a horizontal Venturi tube as shown in the figure. What is the flow speed v₁ in the wide part of the pipe?\nA) v₁ = 0.248 m/s\nB) v₁ = 0.350 m/s\nC) v₁ = 0.495 m/s\nD) v₁ = 0.701 m/s\nE) v₁ = 2.48 m/s",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-00 Q5",
+  "type": "other graph",
+  "fig": "A Temperature-Entropy diagram with T (in K) on the y-axis and S (in J/K) on the x-axis. A clockwise rectangular cycle connects four states: (S=50, T=200), (50, 600), (150, 600), and (150, 200).",
+  "text": "A heat engine operates on the reversible thermodynamic cycle shown in the Temperature-Entropy (T-S) diagram in the figure. What is the thermal efficiency of this engine?\nA) e = 33.3 %\nB) e = 50.0 %\nC) e = 66.7 %\nD) e = 75.0 %\nE) e = 100 %",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-00 Q6",
+  "type": "pV diagram",
+  "fig": "A pV diagram with volume V in liters on the x-axis and pressure p in atm on the y-axis. The cycle is a triangle traversed clockwise, with corners at (2 L, 1 atm), (6 L, 4 atm), and (6 L, 1 atm).",
+  "text": "An ideal gas undergoes the cyclic process shown in the pV-diagram. What is the net work done by the gas during one full cycle?\nA) W = -608 J\nB) W = -304 J\nC) W = 0 J\nD) W = 304 J\nE) W = 608 J",
+  "key": [
+   "E"
+  ]
+ },
+ {
+  "id": "19-00 Q7",
+  "type": "free-body or force diagram",
+  "fig": "A side view of two stacked blocks. Block A (mass 3.0 kg) sits on block B (mass 6.0 kg). Block B is on a smooth horizontal surface. A rightward arrow labeled F pulls on block B. Text indicates the static friction coefficient between A and B is μs = 0.30.",
+  "text": "Block A is placed on top of block B, which rests on a frictionless horizontal floor. A horizontal force F is applied to block B as shown in the figure. What is the maximum magnitude of the force F for which block A does not slip on block B?\nA) F = 8.84 N\nB) F = 17.7 N\nC) F = 26.5 N\nD) F = 35.4 N\nE) F = 53.0 N",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-00 Q8",
+  "type": "circuit",
+  "fig": "A circuit diagram showing a 12 V battery in series with an ammeter and a 2.0 Ω resistor. The circuit then splits into two parallel branches, one containing a 6.0 Ω resistor and the other containing an unknown resistor R. The ammeter reading is shown as 3.0 A.",
+  "text": "A direct current circuit includes an ideal ammeter measuring the current directly from the battery, see the figure. What is the resistance of the unknown resistor R?\nA) R = 1.0 Ω\nB) R = 2.0 Ω\nC) R = 3.0 Ω\nD) R = 6.0 Ω\nE) R = 12 Ω",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-00 Q9",
+  "type": "other",
+  "fig": "A cross-section of a wall with two layers. The left surface is at 25 °C. Layer 1 has thickness L1 = 5.0 cm and thermal conductivity k1 = 0.10 W/(m K). Layer 2 has thickness L2 = 15.0 cm and thermal conductivity k2 = 0.60 W/(m K). The right surface is at -5 °C.",
+  "text": "A composite wall consists of two different layers in perfect thermal contact, as shown in the cross-section figure. Steady-state heat flows from the warmer side to the cooler side. What is the temperature at the interface between the two layers?\nA) T = -15 °C\nB) T = -5 °C\nC) T = 0 °C\nD) T = 5 °C\nE) T = 15 °C",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "19-00 Q10",
+  "type": "other graph",
+  "fig": "A graph of the electric potential V (in Volts) versus position x (in meters). The plot consists of straight line segments connecting the coordinates (0, -20), (2.0, 20), (5.0, 20), and (8.0, -10).",
+  "text": "The figure shows a graph of the electric potential V along the x-axis. What is the x-component of the electric field at x = 1.0 m?\nA) E_x = -40 V/m\nB) E_x = -20 V/m\nC) E_x = 0 V/m\nD) E_x = 20 V/m\nE) E_x = 40 V/m",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "19-00 Q11",
+  "type": "rotating body or lever",
+  "fig": "A disk with three applied forces. Force 1 is 10 N applied tangentially at a distance of 0.20 m from the center, pointing counterclockwise. Force 2 is 20 N applied tangentially at a distance of 0.30 m, pointing clockwise. Force 3 is 15 N applied at a distance of 0.40 m at an angle of 30° from the radial line, leaning in the counterclockwise direction.",
+  "text": "A rigid disk is free to rotate around a frictionless axle through its center. Three forces act on it in the plane of the disk, see the figure. What is the net torque on the disk about its center?\nA) τ = 1.0 N m clockwise\nB) τ = 1.0 N m counterclockwise\nC) τ = 5.0 N m clockwise\nD) τ = 5.0 N m counterclockwise\nE) τ = 11 N m clockwise",
+  "key": [
+   "A"
+  ]
+ },
+ {
+  "id": "19-00 Q12",
+  "type": "trajectory",
+  "fig": "A trajectory graph showing the height y (m) against horizontal distance x (m). The path is a symmetric parabola starting at the origin (0,0), reaching a peak at coordinates (15, 10), and returning to the ground at (30, 0).",
+  "text": "The figure shows the parabolic trajectory of a ball launched from the ground over level terrain without air resistance. What was the initial launch angle above the horizontal?\nA) θ = 36.9°\nB) θ = 45.0°\nC) θ = 53.1°\nD) θ = 60.0°\nE) θ = 75.0°",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-00 Q13",
+  "type": "other graph",
+  "fig": "A graph of magnetic flux Φ_B (in Wb) versus time t (in s). The flux starts at -0.20 Wb at t = 0 s and increases linearly to 0.60 Wb at t = 2.0 s. From t = 2.0 s to t = 5.0 s, the flux remains constant at 0.60 Wb.",
+  "text": "A stationary conducting loop is placed in a uniform magnetic field. The figure shows how the magnetic flux Φ_B through the loop changes over time. What is the magnitude of the induced electromotive force (emf) in the loop at time t = 1.0 s?\nA) emf = 0.10 V\nB) emf = 0.20 V\nC) emf = 0.40 V\nD) emf = 0.80 V\nE) emf = 1.6 V",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-00 Q14",
+  "type": "other graph",
+  "fig": "A graph of angular displacement θ (in degrees) versus time t (in seconds). The curve is a cosine wave starting at a peak of 5° at t = 0 s, crossing zero, reaching a minimum of -5° at t = 1.5 s, and returning to a peak of 5° at t = 3.0 s.",
+  "text": "The figure shows the angular displacement θ of a simple pendulum as a function of time. Assuming small angle approximations apply, what is the length of the pendulum?\nA) L = 1.12 m\nB) L = 1.50 m\nC) L = 2.24 m\nD) L = 4.48 m\nE) L = 8.95 m",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-00 Q15",
+  "type": "other graph",
+  "fig": "A graph of probability density against molecular speed v (in m/s). Curve A has a tall, narrow peak located at v = 300 m/s. Curve B has a shorter, broader peak located at v = 900 m/s.",
+  "text": "The figure shows the Maxwell-Boltzmann speed distributions for two different ideal gases, A and B, at the same absolute temperature. Which relationship between their molar masses M_A and M_B is correct?\nA) MA = 1/9 MB\nB) MA = 1/3 MB\nC) MA = MB\nD) MA = 3 MB\nE) MA = 9 MB",
+  "key": [
+   "E"
+  ]
+ },
+ {
+  "id": "19-00 Q16",
+  "type": "other",
+  "fig": "An overhead view showing puck 1 (mass 3.0 kg) moving to the right along the positive x-axis at 4.0 m/s, and puck 2 (mass 2.0 kg) moving upwards along the positive y-axis at 2.5 m/s. They are on a collision course to meet at the origin.",
+  "text": "Two pucks slide across a frictionless ice rink and undergo a perfectly inelastic collision, sticking together. Based on their initial states shown in the figure, what is the speed of the combined mass immediately after the collision?\nA) v = 1.5 m/s\nB) v = 2.6 m/s\nC) v = 3.4 m/s\nD) v = 5.0 m/s\nE) v = 6.5 m/s",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "19-00 Q17",
+  "type": "other graph",
+  "fig": "A graph of stored charge Q (in μC) on the y-axis versus voltage V (in Volts) on the x-axis. The data represents a straight line passing through the origin (0,0) and the point (12, 36).",
+  "text": "The graph shows the charge Q stored in a capacitor as a function of the voltage V across it. How much potential energy is stored in the capacitor when the voltage is 10 V?\nA) U = 30 μJ\nB) U = 75 μJ\nC) U = 150 μJ\nD) U = 300 μJ\nE) U = 600 μJ",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-00 Q19",
+  "type": "F-x graph",
+  "fig": "A graph of force F_x (in N) versus position x (in m). The force is constant at 20 N from x = 0 to x = 2.0 m. Then it decreases linearly from (2.0, 20) to (5.0, -10), crossing the x-axis at x = 4.0 m.",
+  "text": "A particle with a mass of 4.0 kg is initially at rest at x = 0 m. It is subjected to a single horizontal force F_x that depends on its position x, as shown in the graph. What is the speed of the particle when it reaches x = 5.0 m?\nA) v = 3.71 m/s\nB) v = 4.74 m/s\nC) v = 5.24 m/s\nD) v = 5.48 m/s\nE) v = 5.70 m/s",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-00 Q20",
+  "type": "a-t graph",
+  "fig": "A graph of acceleration a (m/s²) against time t (s). The acceleration is constant at 3.0 m/s² from t=0 to 4.0 s, steps down to 0 from t=4.0 to 10.0 s, and then drops to -3.0 m/s² from t=10.0 to 14.0 s.",
+  "text": "The graph shows the acceleration of an electric scooter moving along a straight road, starting from rest. What is the total distance traveled by the scooter in the 14 s shown?\nA) d = 72.0 m\nB) d = 96.0 m\nC) d = 120. m\nD) d = 144. m\nE) d = 168. m",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-00 Q21",
+  "type": "other graph",
+  "fig": "A curve showing power P (in W) on the y-axis against resistance R (in Ω) on the x-axis. The curve rises from the origin, reaching a single smooth peak at coordinates R = 2.0 Ω and P = 8.0 W, and then slowly declines.",
+  "text": "A real battery is connected to a variable external resistor R. The graph shows the electric power P delivered to the resistor as a function of its resistance R. What is the electromotive force (emf) of the battery?\nA) emf = 2.0 V\nB) emf = 4.0 V\nC) emf = 8.0 V\nD) emf = 16 V\nE) emf = 32 V",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-00 Q22",
+  "type": "fluid set-up",
+  "fig": "A block floating at the boundary of two immiscible liquids in a tank. The bottom liquid is water, and 40% of the block's volume is submerged in it. The top liquid is labeled 'Unknown Liquid', and it completely covers the remaining 60% of the block.",
+  "text": "A uniform solid block is floating in equilibrium between a layer of water (density 1000 kg/m³) and a layer of an unknown liquid, as shown in the figure. If the density of the block is 880 kg/m³, what is the density of the unknown liquid?\nA) ρ = 700 kg/m³\nB) ρ = 750 kg/m³\nC) ρ = 800 kg/m³\nD) ρ = 850 kg/m³\nE) ρ = 920 kg/m³",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-00 Q23",
+  "type": "other graph",
+  "fig": "A graph of angular velocity ω (in rad/s) versus time t (in s). The velocity decreases linearly from 30 rad/s at t = 0 to 0 rad/s at t = 15 s.",
+  "text": "A uniform solid cylinder with a mass of 4.0 kg and a radius of 0.30 m rotates on a fixed, frictionless central axle. A constant friction force acts on its outer edge, slowing it down. The figure shows its angular velocity ω as a function of time. What is the magnitude of the friction force?\nA) f = 0.60 N\nB) f = 1.2 N\nC) f = 2.4 N\nD) f = 3.6 N\nE) f = 4.8 N",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "19-00 Q24",
+  "type": "heating curve",
+  "fig": "A heating curve showing temperature (°C) versus time (min). The temperature starts at 20°C at t=0, rises linearly to 60°C at t=3.0 min, and then stays perfectly flat at 60°C until t=10 min.",
+  "text": "A 3.0 kg sample of a material is heated by a 600 W electric heater. The sample is completely solid at the start and undergoes a phase change as it heats. The figure shows its temperature as a function of time. What is the specific heat capacity of the solid phase?\nA) c = 300 J/(kg K)\nB) c = 450 J/(kg K)\nC) c = 600 J/(kg K)\nD) c = 900 J/(kg K)\nE) c = 1800 J/(kg K)",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "19-00 Q25",
+  "type": "charges or field lines",
+  "fig": "A sketch of electric field lines between two charges. 18 field lines originate from the left charge (q₁) and point outwards. Exactly 6 of these lines terminate on the right charge (q₂), pointing inwards, while the remaining 12 lines from q₁ point outwards to infinity.",
+  "text": "The figure illustrates the electric field lines for two stationary point charges, q₁ and q₂, positioned along the x-axis. Which of the following statements about their charges is correct?\nA) q₁ = 3 q₂\nB) q₁ = -3 q₂\nC) q₂ = 3 q₁\nD) q₂ = -3 q₁\nE) q₁ = -1/3 q₂",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "19-33 Q1",
+  "type": "other",
+  "fig": "A drawing of two trolleys on a horizontal track. The left trolley has mass 2.50 kg and a velocity vector pointing to the right (positive direction) labeled 4.20 m/s. The right trolley has mass 1.50 kg and a velocity vector pointing to the left labeled 1.80 m/s.",
+  "text": "Two trolleys move towards each other on a horizontal track, as detailed in the figure. They collide and stick together. What is the velocity of the combined mass after the collision?\nA) v = -3.30 m/s\nB) v = -1.95 m/s\nC) v = 0.600 m/s\nD) v = 1.95 m/s\nE) v = 3.30 m/s\nF) v = 5.10 m/s",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "19-33 Q2",
+  "type": "a-t graph",
+  "fig": "A graph showing acceleration a (m/s²) versus time t (s). The graph starts at (0, 1.5) and is horizontal until (20, 1.5). It then instantly drops to 0 and stays at a = 0 from t = 20 s to t = 80 s. At t = 80 s, it instantly drops to -1.5 and is horizontal until (100, -1.5), then returns to 0.",
+  "text": "A train travels between two stations. The figure displays its acceleration as a function of time. What is the total distance traveled by the train?\nA) d = 1200 m\nB) d = 1800 m\nC) d = 2100 m\nD) d = 2400 m\nE) d = 2700 m\nF) d = 3000 m",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "19-33 Q3",
+  "type": "charges or field lines",
+  "fig": "A coordinate system with the origin at (0,0). Four charges are at the corners of a rectangle: a charge +q at (-a, b), a charge -q at (a, b), a charge +q at (-a, -b), and a charge -q at (a, -b).",
+  "text": "Four point charges are held fixed at the corners of a rectangle, as indicated in the figure. Which of the following statements about the net electric field E and electric potential V at the origin (0,0) is correct?\nA) E is zero, V = 0\nB) E is non-zero pointing to the right, V = 0\nC) E is non-zero pointing to the left, V = 0\nD) E is zero, V > 0\nE) E is zero, V < 0\nF) E is non-zero pointing to the right, V > 0\nG) E is non-zero pointing to the left, V < 0",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "19-33 Q4",
+  "type": "fluid set-up",
+  "fig": "A vertical cylindrical vat filled with oil up to a constant depth of h = 2.40 m. At the bottom, a steady stream of oil exits horizontally through a small circular hole with a radius r = 1.50 cm.",
+  "text": "A large cylindrical vat is continuously filled with oil, which simultaneously drains through a hole at the bottom. The figure illustrates the steady-state situation where the fluid level remains constant. What is the volume flow rate of the oil entering the vat?\nA) 2.43 L/s\nB) 3.43 L/s\nC) 4.85 L/s\nD) 6.86 L/s\nE) 9.70 L/s\nF) 19.4 L/s",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-33 Q5",
+  "type": "other",
+  "fig": "A drawing of Cart A and Cart B connected by a compressed spring. Cart A has mass 1.20 kg. Cart B has mass 3.60 kg.",
+  "text": "A compressed spring is placed between two carts on a horizontal track, as shown in the figure. The system is initially at rest. A string holding them together is snapped, and the carts are pushed apart. What is the ratio of their final kinetic energies KA / KB after they separate?\nA) 1/9\nB) 1/3\nC) 1\nD) 3\nE) 9",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "19-33 Q6",
+  "type": "table of data",
+  "fig": "A data table titled 'Exoplanet Orbit Data'. It lists: Orbital radius r = 1.50 × 10¹¹ m, Orbital period T = 3.15 × 10⁷ s, and Universal gravitational constant G = 6.67 × 10⁻¹¹ N m²/kg².",
+  "text": "An exoplanet orbits a distant star in a circular path. The figure provides observational data for the planet's orbit. What is the mass of the host star?\nA) 1.34 × 10³⁰ kg\nB) 2.01 × 10³⁰ kg\nC) 3.01 × 10³⁰ kg\nD) 4.02 × 10³⁰ kg\nE) 6.03 × 10³⁰ kg",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "19-33 Q7",
+  "type": "pV diagram",
+  "fig": "A pV diagram showing a clockwise cycle 1 -> 2 -> 3 -> 1. Process 1 to 2 is isobaric expansion (horizontal line to the right). Process 2 to 3 is isochoric cooling (vertical line down). Process 3 to 1 is an isothermal compression curve back to the original state.",
+  "text": "A fixed amount of a monatomic ideal gas undergoes the thermodynamic cycle sketched in the figure. Which of the following sets of signs is correct for the work done by the gas and the net heat added to the gas during the specific process from state 3 to state 1?\nA) W₃₁ > 0, Q₃₁ > 0\nB) W₃₁ > 0, Q₃₁ < 0\nC) W₃₁ > 0, Q₃₁ = 0\nD) W₃₁ < 0, Q₃₁ > 0\nE) W₃₁ < 0, Q₃₁ < 0\nF) W₃₁ < 0, Q₃₁ = 0\nG) W₃₁ = 0, Q₃₁ < 0",
+  "key": [
+   "E"
+  ]
+ },
+ {
+  "id": "19-33 Q8",
+  "type": "rotating body or lever",
+  "fig": "A rectangular plate with mass M = 4.00 kg, width W = 0.600 m, and height H = 0.800 m. A small pivot point is marked at the top-left corner of the rectangle.",
+  "text": "A sign for a shop hangs from a pivot, swinging slightly in the wind. It is modeled as a uniform rectangular plate suspended from one of its top corners, as detailed in the figure. What is the moment of inertia of the sign about the pivot point?\nA) 0.333 kg m²\nB) 0.667 kg m²\nC) 1.00 kg m²\nD) 1.33 kg m²\nE) 1.67 kg m²\nF) 2.67 kg m²",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "19-33 Q9",
+  "type": "options are drawings",
+  "fig": "Five free-body diagrams labeled A through E. In Diagram A, the gravity vector points straight down, the Normal vector is perpendicular to the incline, the applied force vector is purely horizontal to the right (into the incline), and the friction vector points down the incline. Diagram B is identical but friction points up the incline. Diagram C shows Normal force pointing straight up vertically. Diagram D shows the applied force parallel to the incline. Diagram E shows gravity pointing perpendicularly into the incline.",
+  "text": "A heavy crate is pushed up a rough inclined ramp by a horizontal applied force. The crate moves at a constant speed. Which of the free-body diagrams in the figure correctly identifies the forces acting on the crate?\nA) A\nB) B\nC) C\nD) D\nE) E",
+  "key": [
+   "A"
+  ]
+ },
+ {
+  "id": "19-33 Q10",
+  "type": "incline or pulley set-up",
+  "fig": "A sketch of a sled sliding down a snowy hill. The vertical drop from the starting point to the bottom is labeled h = 12.0 m. The combined mass of the child and sled is m = 35.0 kg. The speed at the bottom is labeled v = 11.0 m/s.",
+  "text": "A child on a sled slides down a snowy hill, as depicted in the figure. The sled starts from rest at the top and reaches the bottom with the indicated speed. What is the work done by kinetic friction during the descent?\nA) W = -4.12 kJ\nB) W = -2.12 kJ\nC) W = -2.01 kJ\nD) W = -0.11 kJ\nE) W = +2.01 kJ\nF) W = +2.12 kJ\nG) W = +4.12 kJ",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-33 Q11",
+  "type": "rotating body or lever",
+  "fig": "A horizontal uniform beam of length L = 3.00 m and mass m = 20.0 kg is hinged to a vertical wall. A cable connects the far end of the beam to the wall, making an angle θ = 30.0° above the beam. A block of mass M = 50.0 kg hangs from the far end of the beam.",
+  "text": "A uniform beam is attached to a wall by a hinge and supported by a diagonal cable, as shown in the figure. A load is suspended from the end of the beam. What is the tension in the cable?\nA) T = 589 N\nB) T = 687 N\nC) T = 883 N\nD) T = 982 N\nE) T = 1.18 kN\nF) T = 1.47 kN\nG) T = 2.36 kN",
+  "key": [
+   "E"
+  ]
+ },
+ {
+  "id": "19-33 Q12",
+  "type": "wires or loops in a magnetic field",
+  "fig": "A rectangular wire frame of mass m = 0.250 kg is suspended from a spring balance. Only its horizontal bottom edge, which has length L = 0.200 m, is inside a magnetic field. The magnetic field is B = 0.800 T and is uniformly directed into the page.",
+  "text": "A rigid, conducting rectangular frame hangs vertically from a spring balance. Its lower edge is immersed in a uniform horizontal magnetic field, as specified in the figure. What current must flow through the frame so that the spring balance reads exactly zero?\nA) 7.67 A clockwise\nB) 7.67 A counter-clockwise\nC) 15.3 A clockwise\nD) 15.3 A counter-clockwise\nE) 30.7 A clockwise\nF) 30.7 A counter-clockwise",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "19-33 Q13",
+  "type": "table of data",
+  "fig": "A table detailing kettle properties. Mass of water: 1.20 kg. Initial water temperature: 15.0 °C. Operating voltage: 230 V. Operating current: 8.50 A. Specific heat of water: 4186 J/(kg K).",
+  "text": "A perfectly insulated electric kettle contains water. It is powered by a standard supply, drawing a constant current. The figure provides the initial conditions and the electrical specifications. How long does it take to heat the water to a temperature of 100 °C?\nA) t = 1.25 min\nB) t = 2.45 min\nC) t = 3.64 min\nD) t = 4.12 min\nE) t = 7.28 min\nF) t = 12.3 min",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-33 Q14",
+  "type": "other graph",
+  "fig": "A graph of magnetic field magnitude B on the vertical axis versus time t on the horizontal axis. The curve starts at the origin, rises linearly during time interval marked t₁, stays constant and horizontal during time interval t₂, and falls linearly back to zero during time interval t₃.",
+  "text": "A circular ring of wire lies flat on a horizontal table. A spatially uniform magnetic field points vertically upwards through the loop. The magnitude of this field varies with time as graphed in the figure. What is the direction of the induced current in the loop, viewed from above, at the times t₁, t₂, and t₃ marked on the graph?\nA) Clockwise at t₁, Zero at t₂, Counter-clockwise at t₃\nB) Counter-clockwise at t₁, Zero at t₂, Clockwise at t₃\nC) Zero at t₁, Clockwise at t₂, Counter-clockwise at t₃\nD) Clockwise at t₁, Clockwise at t₂, Clockwise at t₃\nE) Counter-clockwise at t₁, Counter-clockwise at t₂, Counter-clockwise at t₃\nF) Clockwise at t₁, Zero at t₂, Clockwise at t₃",
+  "key": [
+   "A"
+  ]
+ },
+ {
+  "id": "19-33 Q15",
+  "type": "table of data",
+  "fig": "A table comparing two gas tanks at thermal equilibrium. Tank A has a volume of V and contains 2.0 moles of Helium. Tank B has a volume of V/2 and contains 1.0 mole of Argon.",
+  "text": "Two rigid, sealed tanks contain different ideal gases at the same temperature. The figure details the contents and volumes of the tanks. Which of the following relations between their pressures is correct?\nA) pA = pB / 4\nB) pA = pB / 2\nC) pA = pB\nD) pA = 2 pB\nE) pA = 4 pB",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-33 Q16",
+  "type": "rotating body or lever",
+  "fig": "A sketch showing a lower disk rotating with angular velocity ω on a frictionless vertical axle. An identical top disk, initially at rest (ω = 0), is dropping vertically downwards onto the lower disk.",
+  "text": "A uniform solid disk rotates freely on a vertical axle. A second, identical disk is dropped onto it, as shown in the figure. The second disk is initially not rotating. They rub together and eventually reach a common angular speed. What is the ratio of the final kinetic energy to the initial kinetic energy of the system?\nA) 1/4\nB) 1/2\nC) 1/√2\nD) 1\nE) √2\nF) 2\nG) 4",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "19-33 Q17",
+  "type": "table of data",
+  "fig": "A block diagram and table for a heat pump. The hot reservoir temperature is TH = 22.0 °C. The cold reservoir temperature is TC = 4.0 °C. The rate of heat delivered to the hot reservoir is QH = 15.0 kW.",
+  "text": "An industrial facility operates a heat pump to warm a building, using a nearby lake as a cold reservoir. The temperatures and heat transfers are documented in the figure. Assuming the heat pump operates as an ideal Carnot device, what is the required mechanical power input?\nA) P = 55.6 W\nB) P = 840 W\nC) P = 915 W\nD) P = 1.05 kW\nE) P = 15.0 kW\nF) P = 246 kW",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-33 Q18",
+  "type": "v-t graph",
+  "fig": "A velocity-time graph. The vertical axis represents velocity v in km/h and the horizontal axis represents time t in seconds. The aircraft's velocity decreases linearly from 252 km/h at t = 0 to 0 km/h at t = 35.0 s.",
+  "text": "A cargo aircraft lands on a runway. Its velocity from the moment of touchdown is recorded in the figure. What is the total distance the aircraft travels from touchdown until it comes to a complete halt?\nA) d = 0.613 km\nB) d = 1.23 km\nC) d = 2.45 km\nD) d = 4.41 km\nE) d = 8.82 km",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "19-33 Q19",
+  "type": "other",
+  "fig": "A sketch of Block A resting on top of Block B. Block B rests on a horizontal floor. A horizontal force F pulls Block B to the right. The floor is frictionless. Text in the figure states: Mass of top block = 2.00 kg. Mass of bottom block = 4.00 kg. Coefficient of static friction between blocks μ_s = 0.300.",
+  "text": "A lower block is pulled across a frictionless floor by a constant force, while an upper block rides on top of it. The figure provides the masses and the coefficients of friction. What is the maximum pulling force that can be applied without the upper block slipping?\nA) F = 5.89 N\nB) F = 11.8 N\nC) F = 17.7 N\nD) F = 23.6 N\nE) F = 35.3 N",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-33 Q20",
+  "type": "charges or field lines",
+  "fig": "A diagram of a small sphere falling straight down from a starting line to a finish line separated by distance h = 2.00 m. The time of fall is noted as t = 0.850 s. The sphere has mass m = 4.50 g and charge q = -1.20 μC. Arrows indicate the uniform electric field points vertically downwards.",
+  "text": "A small, charged sphere is released from rest in a region where both a uniform gravitational field and a uniform electric field are present. The sphere falls vertically. The parameters of the system are given in the figure. What is the magnitude of the electric field?\nA) E = 1.05 × 10⁴ V/m\nB) E = 1.61 × 10⁴ V/m\nC) E = 2.07 × 10⁴ V/m\nD) E = 3.68 × 10⁴ V/m\nE) E = 5.76 × 10⁴ V/m",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "19-33 Q21",
+  "type": "table of data",
+  "fig": "A table of laboratory measurements. Mass m = 0.450 ± 0.009 kg. Diameter d = 0.050 ± 0.001 m.",
+  "text": "The density of a spherical metal ball is determined by measuring its mass and diameter. The measurements and their independent uncertainties are listed in the figure. What is the relative uncertainty of the calculated density?\nA) 2.0 %\nB) 4.0 %\nC) 5.0 %\nD) 6.3 %\nE) 8.0 %\nF) 10.0 %\nG) 11.0 %",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "19-33 Q22",
+  "type": "charges or field lines",
+  "fig": "A particle enters a magnetic field perpendicular to its velocity, tracing a semicircle and hitting a detector array at distance D from the entrance. The diagram shows the accelerating voltage V before the particles enter the uniform magnetic field B.",
+  "text": "A beam of identical charged particles enters a region with a uniform magnetic field. The particles follow semicircular paths and hit a detector array, as drawn in the figure. If the accelerating voltage before they enter the field is doubled, by what factor does the distance D between the entry and exit points change?\nA) 1/4\nB) 1/2\nC) 1/√2\nD) 1\nE) √2\nF) 2\nG) 4",
+  "key": [
+   "E"
+  ]
+ },
+ {
+  "id": "19-33 Q23",
+  "type": "trajectory",
+  "fig": "A top-down view of a river of width W. A ferry is at one bank. An arrow representing the river current's velocity is labeled vc and points parallel to the banks. An arrow representing the ferry's velocity relative to the water is labeled vf and points exactly perpendicular to the banks, straight towards the opposite side.",
+  "text": "A ferry crosses a wide river. It always points its bow straight across the current, perpendicular to the banks. The relevant parameters are defined in the figure. Which expression yields the time it takes for the ferry to reach the opposite bank?\nA) W / vf\nB) W / vc\nC) W / √(vf² + vc²)\nD) W / (vf + vc)\nE) W / √(vf² - vc²)",
+  "key": [
+   "A"
+  ]
+ },
+ {
+  "id": "19-33 Q24",
+  "type": "other",
+  "fig": "Drawings of two cylindrical wires. Wire 1 has length L and radius r. Wire 2 has length 3L and radius 2r.",
+  "text": "An electrical engineer tests two cylindrical wires made of the same conductive material. The figure shows the lengths and cross-sectional radii of the wires. What is the ratio of their resistances R₂ / R₁?\nA) 1/3\nB) 3/4\nC) 4/3\nD) 3/2\nE) 2/3\nF) 3/8\nG) 8/3\nH) 3/1",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "19-33 Q25",
+  "type": "heating curve",
+  "fig": "A heating curve plotting Temperature T on the y-axis versus time t on the x-axis. The temperature rises linearly from t = 0 to 10 min, remains constant on a plateau from t = 10 to 30 min, rises linearly again from 30 to 50 min, remains constant on a second plateau from 50 to 90 min, and then rises linearly from 90 to 100 min.",
+  "text": "A solid sample of an unknown pure alloy is heated at a constant rate in an insulated container. The figure shows how its temperature changes over time. During which time intervals does the sample contain both solid and liquid phases simultaneously?\nA) 0 to 10 min\nB) 10 to 30 min\nC) 30 to 50 min\nD) 50 to 90 min\nE) 90 to 100 min",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "19-37 Q1",
+  "type": "table of data",
+  "fig": "A table with two columns showing four measurements. Row 1: mass m = 10 g, velocity v = 2.5 cm/s. Row 2: m = 20 g, v = 5.0 cm/s. Row 3: m = 30 g, v = 7.5 cm/s. Row 4: m = 40 g, v = 10.0 cm/s.",
+  "text": "A group of students measures the terminal velocity v of falling spheres of different mass m in a highly viscous fluid. They expect a linear relationship v = C m. Based on the measurements in the table (see the figure), what is the value of the constant C?\nA) C = 0.025 m/(s·kg)\nB) C = 0.25 m/(s·kg)\nC) C = 2.5 m/(s·kg)\nD) C = 25 m/(s·kg)\nE) C = 250 m/(s·kg)",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-37 Q2",
+  "type": "a-t graph",
+  "fig": "A graph with time t in seconds on the x-axis and acceleration a in m/s² on the y-axis. The curve forms a triangle starting at (0, 0), going up to a peak at (4.0, 6.0), and falling back down to (10.0, 0).",
+  "text": "A sports car starts from rest and moves in a straight line. The figure shows the acceleration a of the car as a function of time t. What is the final speed of the car at t = 10.0 s?\nA) v = 15.0 m/s\nB) v = 24.0 m/s\nC) v = 30.0 m/s\nD) v = 45.0 m/s\nE) v = 60.0 m/s",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-37 Q3",
+  "type": "F-t graph",
+  "fig": "A graph with time t in seconds on the x-axis and thrust force F in N on the y-axis. The force is a constant horizontal line at F = 45 N from t = 0 to t = 4.0 s, after which it drops vertically to 0.",
+  "text": "A 2.50 kg model rocket is launched vertically upwards from rest on the ground. The engine provides an upward thrust force F that varies with time as shown in the figure. What is the speed of the rocket at t = 4.0 s?\nA) v = 18.0 m/s\nB) v = 32.7 m/s\nC) v = 45.0 m/s\nD) v = 72.0 m/s\nE) v = 111 m/s",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "19-37 Q4",
+  "type": "incline or pulley set-up",
+  "fig": "A block of mass m1 = 3.00 kg is on a ramp inclined at 30.0 degrees to the horizontal. A string is attached to it, runs parallel to the incline over a frictionless pulley at the top edge of the ramp, and suspends a second block of mass m2 = 5.00 kg vertically downwards.",
+  "text": "A block of mass m1 = 3.00 kg is placed on a rough ramp and connected by a light string over a frictionless pulley to a hanging mass m2 = 5.00 kg, as shown in the figure. The coefficient of kinetic friction between the block and the ramp is μk = 0.200. What is the magnitude of the acceleration of the blocks after they are released from rest?\nA) a = 2.39 m/s²\nB) a = 3.66 m/s²\nC) a = 3.93 m/s²\nD) a = 4.30 m/s²\nE) a = 4.93 m/s²\nF) a = 5.85 m/s²",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "19-37 Q5",
+  "type": "F-x graph",
+  "fig": "A graph with position x in meters on the horizontal axis and force F in Newtons on the vertical axis. The force is constant at 20 N from x = 0 to x = 2.0 m, rises linearly from 20 N to 50 N between x = 2.0 m and x = 6.0 m, and stays constant at 50 N from x = 6.0 m to x = 8.0 m.",
+  "text": "A 12.0 kg box is pulled horizontally along a frictionless floor. The applied force F varies with position x as shown in the figure. If the box has an initial speed of 2.00 m/s at x = 0, what is its speed at x = 8.0 m?\nA) v = 4.83 m/s\nB) v = 5.16 m/s\nC) v = 6.83 m/s\nD) v = 7.12 m/s\nE) v = 8.83 m/s",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "19-37 Q6",
+  "type": "rotating body or lever",
+  "fig": "A solid rectangular trapdoor of length L is hinged at the ground on its left end. It is tilted upwards at an angle of 40.0 degrees relative to the horizontal floor. A horizontal cable is attached to the rightmost upper edge of the trapdoor and pulls horizontally to the left, securing it to a nearby wall.",
+  "text": "A homogeneous trapdoor of mass m = 15.0 kg and length L = 1.20 m is held open at an angle of 40.0° to the horizontal by a horizontal cable attached to its outer edge, as shown in the figure. A hinge connects the other end to the floor. What is the magnitude of the tension in the cable?\nA) T = 43.9 N\nB) T = 73.7 N\nC) T = 87.8 N\nD) T = 105 N\nE) T = 147 N\nF) T = 176 N",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-37 Q7",
+  "type": "incline or pulley set-up",
+  "fig": "A ramp of vertical height h = 2.50 m slopes downwards. At the top of the ramp, a solid sphere and a hollow cylinder are positioned side-by-side, ready to roll down.",
+  "text": "A solid sphere and a hollow cylinder (hoop), both with the same mass M and outer radius R, are released from rest at the top of a ramp of vertical height h = 2.50 m, as shown in the figure. Assuming they both roll without slipping, what is the translational speed of the solid sphere when it reaches the bottom of the ramp?\nA) v = 4.95 m/s\nB) v = 5.32 m/s\nC) v = 5.92 m/s\nD) v = 7.01 m/s\nE) v = 8.38 m/s",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-37 Q8",
+  "type": "rotating body or lever",
+  "fig": "A vertical rod of length L is attached to a ceiling hinge at its upper end. A lump of clay approaches horizontally from the left with speed v, aimed squarely at the very bottom tip of the rod.",
+  "text": "A uniform rigid rod of mass M = 2.00 kg and length L = 1.50 m hangs vertically from a frictionless hinge at its top end. A small lump of clay of mass m = 0.500 kg flying horizontally at v = 4.00 m/s strikes the exact bottom end of the rod and sticks to it, as shown in the figure. What is the angular velocity of the system immediately after the collision?\nA) ω = 0.533 rad/s\nB) ω = 0.800 rad/s\nC) ω = 1.14 rad/s\nD) ω = 1.71 rad/s\nE) ω = 2.00 rad/s",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-37 Q9",
+  "type": "trajectory",
+  "fig": "A dashed circular path represents the orbit of a small space station around a large central planet. The radius of the orbit from the center of the planet is labeled R = 4.50 × 10^7 m. A label indicates the orbital period is T = 24.0 hours.",
+  "text": "A space station is placed in a circular orbit around an unknown planet, as depicted in the figure. The orbital radius is R = 4.50 × 10^7 m, and the station takes exactly T = 24.0 hours to complete one full orbit. What is the mass of the planet?\nA) M = 4.15 × 10²⁰ kg\nB) M = 1.60 × 10²³ kg\nC) M = 6.20 × 10²⁴ kg\nD) M = 7.22 × 10²⁴ kg\nE) M = 2.87 × 10²⁵ kg",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "19-37 Q10",
+  "type": "fluid set-up",
+  "fig": "A horizontal pipe with water flowing from left to right. The left section has diameter D1 = 10.0 cm, narrowing to D2 = 5.00 cm on the right. A U-shaped tube connects the bottom of the wide section to the bottom of the narrow section. The U-tube contains mercury, with the column on the narrow side standing h = 12.0 cm higher than the column on the wide side.",
+  "text": "A horizontal water pipe narrows from an inner diameter of D1 = 10.0 cm to D2 = 5.00 cm. The figure shows a U-tube manometer filled with mercury (density ρ_Hg = 13600 kg/m³) connected between the wide and narrow sections. If the height difference of the mercury columns is h = 12.0 cm, what is the volume flow rate of the water (density ρ_w = 1000 kg/m³) in the pipe?\nA) Q = 2.76 L/s\nB) Q = 11.1 L/s\nC) Q = 11.6 L/s\nD) Q = 22.2 L/s\nE) Q = 44.2 L/s",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "19-37 Q11",
+  "type": "F-x graph",
+  "fig": "A graph plotting restoring force F in Newtons versus displacement x in meters. A straight line passes through the origin. It crosses the point x = -0.20 m at F = 5.0 N and the point x = 0.20 m at F = -5.0 N.",
+  "text": "A block of mass m = 0.400 kg is attached to a horizontal spring and oscillates on a frictionless surface. The figure shows the restoring force F exerted by the spring as a function of the block's displacement x from equilibrium. What is the period of the oscillation?\nA) T = 0.127 s\nB) T = 0.201 s\nC) T = 0.795 s\nD) T = 1.26 s\nE) T = 5.00 s",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-37 Q12",
+  "type": "pV diagram",
+  "fig": "A pressure-volume (pV) graph showing a two-step process. Point A is at V = 0.0200 m³ and p = 1.00 × 10⁵ Pa. An arrow points straight up to point B at V = 0.0200 m³ and p = 3.00 × 10⁵ Pa. Another arrow points horizontally to the right from point B to point C at V = 0.0500 m³ and p = 3.00 × 10⁵ Pa.",
+  "text": "2.00 moles of an ideal monatomic gas are taken through the thermodynamic process A → B → C shown in the pV-diagram. Process A → B is isochoric, and process B → C is isobaric. What is the total heat supplied to the gas during the entire process A → B → C?\nA) Q = 9.00 kJ\nB) Q = 13.0 kJ\nC) Q = 19.5 kJ\nD) Q = 22.5 kJ\nE) Q = 28.5 kJ\nF) Q = 32.5 kJ",
+  "key": [
+   "E"
+  ]
+ },
+ {
+  "id": "19-37 Q13",
+  "type": "other graph",
+  "fig": "A Temperature-Entropy diagram with entropy S in J/K on the x-axis and temperature T in K on the y-axis. The cycle forms a rectangle with corners at A (150 J/K, 600 K), B (450 J/K, 600 K), C (450 J/K, 300 K), and D (150 J/K, 300 K). Arrows indicate the path goes clockwise from A to B to C to D and back to A.",
+  "text": "An ideal Carnot engine operates through the cycle depicted in the Temperature-Entropy (T-S) diagram. Process A → B is an isothermal expansion. What is the net work done by the engine in one complete cycle?\nA) W = 45.0 kJ\nB) W = 90.0 kJ\nC) W = 135 kJ\nD) W = 180 kJ\nE) W = 270 kJ",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "19-37 Q14",
+  "type": "charges or field lines",
+  "fig": "An x-y coordinate system shows three charges forming a right triangle. A positive charge q1 = +4.00 μC is on the y-axis at y = 0.30 m. A negative charge q2 = -3.00 μC is at the origin (0, 0). A positive charge q3 = +5.00 μC is on the x-axis at x = 0.40 m.",
+  "text": "Three point charges are fixed at the corners of a right triangle, as indicated in the figure. Charge q1 = +4.00 μC is at (0, 0.30 m). Charge q2 = -3.00 μC is at the origin (0, 0). Charge q3 = +5.00 μC is at (0.40 m, 0). What is the magnitude of the net electrostatic force acting on charge q2?\nA) F = 0.36 N\nB) F = 0.44 N\nC) F = 1.47 N\nD) F = 2.04 N\nE) F = 2.38 N",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-37 Q15",
+  "type": "circuit",
+  "fig": "A circuit diagram featuring a battery of V = 12.0 V. The wire from the positive terminal connects to a capacitor C1 = 2.00 μF. The circuit then splits into two parallel branches containing C2 = 3.00 μF and C3 = 6.00 μF respectively. These branches merge and connect back to the negative terminal of the battery.",
+  "text": "A DC circuit consists of a 12.0 V battery connected to a network of three capacitors, as shown in the figure. C1 = 2.00 μF, C2 = 3.00 μF, and C3 = 6.00 μF. What is the total electrostatic energy stored in the capacitor network?\nA) U = 72.0 μJ\nB) U = 118 μJ\nC) U = 202 μJ\nD) U = 236 μJ\nE) U = 288 μJ\nF) U = 792 μJ",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "19-37 Q16",
+  "type": "wires or loops in a magnetic field",
+  "fig": "An x-y coordinate system where a wire arc forms a quarter-circle. The wire starts at (0, 0) and curves upwards and rightwards, ending at x = 0.200 m, y = 0.200 m. An arrow on the wire indicates the current I = 4.50 A flows from the origin to the upper end. Crosses indicate a uniform magnetic field B = 0.350 T into the page.",
+  "text": "A straight wire carrying a current I = 4.50 A is bent into a quarter-circle of radius R = 0.200 m, starting at the origin and ending at (0.200 m, 0.200 m), as shown in the figure. It is immersed in a uniform magnetic field B = 0.350 T pointing perpendicularly into the page. What is the magnitude of the net magnetic force on the wire?\nA) F = 0.000 N\nB) F = 0.315 N\nC) F = 0.445 N\nD) F = 0.495 N\nE) F = 0.630 N",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-37 Q17",
+  "type": "wires or loops in a magnetic field",
+  "fig": "A before-and-after sketch. Before: a perfect circular wire loop of radius r = 0.150 m lies in the plane of the page. Dots indicate a uniform magnetic field pointing out of the page. After: the loop is compressed horizontally into a thin flat shape with zero area. An arrow indicates the time interval Δt = 0.400 s between the two states.",
+  "text": "A flexible circular wire loop of initial radius r = 0.150 m and resistance R = 0.250 Ω is placed in a uniform magnetic field B = 0.800 T pointing out of the page. Over a time interval of Δt = 0.400 s, the loop is squashed into a tight oval, reducing its enclosed area to effectively zero, as sketched in the figure. What is the magnitude and direction of the average induced current during this time?\nA) I = 0.141 A, clockwise\nB) I = 0.141 A, counter-clockwise\nC) I = 0.565 A, clockwise\nD) I = 0.565 A, counter-clockwise\nE) I = 1.51 A, clockwise\nF) I = 1.51 A, counter-clockwise",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "19-37 Q18",
+  "type": "circuit",
+  "fig": "A circuit with three horizontal branches connected in parallel between two main vertical wires. Top branch: a battery E1 = 12.0 V (positive terminal left) in series with R1 = 4.00 Ω. Middle branch: a battery E2 = 6.00 V (positive terminal left) in series with R2 = 2.00 Ω. Bottom branch: a resistor R3 = 6.00 Ω.",
+  "text": "A multi-loop circuit is constructed with two batteries and three resistors as depicted in the figure. The top branch has an ideal battery E1 = 12.0 V and a resistor R1 = 4.00 Ω. The middle branch has an ideal battery E2 = 6.00 V and a resistor R2 = 2.00 Ω. The bottom branch consists of a single resistor R3 = 6.00 Ω. Both batteries have their positive terminals facing the left junction. What is the current flowing through R3?\nA) I = 0.500 A\nB) I = 0.667 A\nC) I = 0.857 A\nD) I = 1.09 A\nE) I = 1.50 A\nF) I = 2.00 A",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "19-37 Q19",
+  "type": "fluid set-up",
+  "fig": "A cylinder hangs vertically from a spring scale indicating 15.0 N. The lower half of the cylinder is submerged in water, with the waterline hitting exactly halfway up its height h = 0.200 m. The radius of the cylinder is indicated as r = 0.050 m.",
+  "text": "A solid cylinder of radius r = 0.050 m and height h = 0.200 m is suspended vertically from a spring scale and partially submerged in a beaker of water (density 1000 kg/m³). The figure shows that exactly half of the cylinder's height is below the water surface. The spring scale reads a tension of 15.0 N. What is the density of the material the cylinder is made of?\nA) ρ = 9.73 × 10² kg/m³\nB) ρ = 1.12 × 10³ kg/m³\nC) ρ = 1.23 × 10³ kg/m³\nD) ρ = 1.47 × 10³ kg/m³\nE) ρ = 1.96 × 10³ kg/m³",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "19-37 Q20",
+  "type": "trajectory",
+  "fig": "A particle beam enters a region with a uniform magnetic field B pointing out of the page. The particles trace a semicircular path of diameter d = 0.160 m before hitting a detector plate located to the right of the entry slit.",
+  "text": "A beam of singly ionized positive isotopes (charge +e = 1.602 × 10⁻¹⁹ C) enters a mass spectrometer. They are accelerated through a potential difference of 2500 V before entering a uniform magnetic field B = 0.500 T. The figure shows the ions hitting a detector plate at a distance d = 0.160 m from the entry point. What is the mass of this specific isotope?\nA) m = 1.28 × 10⁻²⁶ kg\nB) m = 2.56 × 10⁻²⁶ kg\nC) m = 5.13 × 10⁻²⁶ kg\nD) m = 1.03 × 10⁻²⁵ kg\nE) m = 2.05 × 10⁻²⁵ kg",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-37 Q21",
+  "type": "options are drawings",
+  "fig": "The physical situation shows a block against a vertical wall on its right. A force P pushes on the block towards the right and upwards at an angle theta. The block slides downwards. Six free-body diagrams are shown. Diagram A: mg points down, P points up and right, N points left, f points up. Diagram B: mg points down, P points up and right, N points right, f points up. Diagram C: mg points down, P points up and right, N points left, f points down. Diagram D: mg points down, P points down and left, N points left, f points up. Diagram E: mg points down, P points up and right, f points up (no N force). Diagram F: mg points down, P points up and right, N points left, f points right.",
+  "text": "A block is sliding downwards along a rough vertical wall while being pressed against it by an applied force P acting at an angle theta above the horizontal, as shown in the physical situation in the figure. Six different free-body diagrams (A through F) are proposed for the block. Which diagram best represents the forces acting on the block?\nA) Diagram A\nB) Diagram B\nC) Diagram C\nD) Diagram D\nE) Diagram E\nF) Diagram F",
+  "key": [
+   "A"
+  ]
+ },
+ {
+  "id": "19-37 Q22",
+  "type": "charges or field lines",
+  "fig": "Two parallel vertical plates. The left plate is labeled with negative charges, the right plate with positive charges. An electron is shown at the left plate with a trajectory arrow indicating motion to the right plate across a gap labeled d = 0.050 m.",
+  "text": "The figure illustrates two parallel, uniformly charged large flat plates separated by a distance d = 0.050 m. An electron (mass m = 9.11 × 10⁻³¹ kg, charge -e = -1.60 × 10⁻¹⁹ C) is released from rest at the negative plate. It travels directly to the positive plate and hits it exactly 4.00 ns later. What is the magnitude of the uniform electric field between the plates?\nA) E = 1.25 kV/m\nB) E = 5.69 kV/m\nC) E = 17.8 kV/m\nD) E = 35.5 kV/m\nE) E = 71.1 kV/m",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "19-37 Q23",
+  "type": "other graph",
+  "fig": "A graph with length L in meters on the horizontal axis and period squared T² in s² on the vertical axis. A straight trend line starts at the origin (0,0) and passes exactly through the coordinate (2.0 m, 8.1 s²).",
+  "text": "A student measures the period T of a simple pendulum for various lengths L. To extract the acceleration due to gravity, the student plots the square of the period T² against the length L, as shown in the figure. A linear fit of the data passes through the origin and the point (2.0 m, 8.1 s²). Based on this experimental graph, what is the value of the gravitational acceleration g?\nA) g = 0.103 m/s²\nB) g = 4.05 m/s²\nC) g = 9.75 m/s²\nD) g = 9.82 m/s²\nE) g = 19.5 m/s²",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "19-37 Q24",
+  "type": "pV diagram",
+  "fig": "A pressure-volume diagram mapping a rectangular cycle. The x-axis is Volume V in L, the y-axis is Pressure p in atm. The corners are A (10 L, 1 atm), B (10 L, 3 atm), C (30 L, 3 atm), and D (30 L, 1 atm). Arrows show the process goes clockwise from A to B to C to D and back to A.",
+  "text": "A fixed amount of an ideal gas is subjected to the cyclic process shown in the pV-diagram. The process consists of a sequence of isochoric and isobaric steps forming a rectangle A → B → C → D → A. What is the net work done by the gas in one complete cycle? (Note: 1 atm = 101325 Pa, 1 L = 0.001 m³)\nA) W = -4.05 kJ\nB) W = 40.0 J\nC) W = 2.03 kJ\nD) W = 4.05 kJ\nE) W = 8.11 kJ",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "19-37 Q25",
+  "type": "heating curve",
+  "fig": "A graph tracking temperature T in °C on the y-axis over time t in seconds on the x-axis. The line starts at (0, 0), rises steadily to (100 s, 80 °C), stays perfectly flat at 80 °C until 250 s, and then rises steadily again, ending at (300 s, 120 °C).",
+  "text": "A 0.500 kg sample of a completely solid pure substance is heated uniformly at a constant power of 400 W. The figure displays its temperature over time as it melts into a liquid and continues heating. Based on the heating curve, what is the latent heat of fusion of the material?\nA) L = 60.0 kJ/kg\nB) L = 80.0 kJ/kg\nC) L = 120 kJ/kg\nD) L = 200 kJ/kg\nE) L = 240 kJ/kg",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "20-02 Q1",
+  "type": "circuit",
+  "fig": "A DC circuit containing a 12 V battery connected in series with a resistor R1 = 2.0 Ω, which then splits into two parallel branches containing R2 = 3.0 Ω and R3 = 6.0 Ω respectively, before returning to the battery.",
+  "text": "What is the electric power dissipated by the resistor R2?\nA) 3.0 W\nB) 6.0 W\nC) 12 W\nD) 27 W\nE) 36 W\nF) 48 W",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "20-02 Q2",
+  "type": "wires or loops in a magnetic field",
+  "fig": "A rectangular wire loop with width w = 0.20 m and total resistance R = 1.6 Ω is being pulled to the right at a constant velocity v = 4.0 m/s. Its left half is inside a region with a uniform magnetic field B = 0.50 T pointing out of the page, while its right half is in a region with zero magnetic field.",
+  "text": "What is the magnitude and direction of the induced current in the loop?\nA) 0.13 A clockwise\nB) 0.13 A counter-clockwise\nC) 0.25 A clockwise\nD) 0.25 A counter-clockwise\nE) 0.50 A clockwise\nF) 0.50 A counter-clockwise",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "20-02 Q3",
+  "type": "other",
+  "fig": "A block diagram of a heat engine cycle. An upper hot reservoir is at Th = 800 K, from which an amount of heat Qh = 5.00 kJ flows into the engine. The engine outputs work W to the right and exhausts heat Qc to a lower cold reservoir at Tc = 300 K.",
+  "text": "If the real heat engine operates at exactly 70 % of the maximum theoretically possible (Carnot) efficiency, how much work W does it output per cycle?\nA) 1.50 kJ\nB) 1.88 kJ\nC) 2.19 kJ\nD) 3.13 kJ\nE) 3.50 kJ\nF) 5.00 kJ",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "20-02 Q4",
+  "type": "circuit",
+  "fig": "A DC circuit containing a 12 V DC power supply. The circuit branches into two parallel capacitors, C1 = 4.0 μF and C2 = 2.0 μF. These branches then merge and connect in series with a third capacitor C3 = 3.0 μF, completing the circuit back to the source.",
+  "text": "What is the electric charge stored on capacitor C1?\nA) 4.0 μC\nB) 8.0 μC\nC) 12 μC\nD) 16 μC\nE) 24 μC\nF) 48 μC",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "20-02 Q5",
+  "type": "F-t graph",
+  "fig": "A graph showing the net force F on an object of mass m = 0.20 kg as a function of time t. The object initially moves at a velocity of -3.0 m/s. The force curve forms a triangle, starting at F = 0 N at t = 0 s, peaking at F = 8.0 N at t = 0.20 s, and returning to F = 0 N at t = 0.40 s.",
+  "text": "What is the final speed of the object at t = 0.40 s?\nA) 1.0 m/s\nB) 2.0 m/s\nC) 5.0 m/s\nD) 8.0 m/s\nE) 11 m/s\nF) 13 m/s",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "20-02 Q6",
+  "type": "incline or pulley set-up",
+  "fig": "A block of mass m1 = 4.0 kg is on a frictionless incline angled at θ = 30° to the horizontal. A massless string is attached to m1, runs parallel to the incline, goes over an ideal frictionless pulley at the top, and connects to a hanging mass m2 = 3.0 kg.",
+  "text": "What is the tension in the string while the blocks are moving?\nA) 14.0 N\nB) 19.6 N\nC) 25.3 N\nD) 29.5 N\nE) 34.4 N\nF) 42.1 N",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "20-02 Q7",
+  "type": "v-t graph",
+  "fig": "A graph showing the velocity v of a bicycle in a straight line as a function of time t. The velocity starts at 0 m/s at t = 0, increases linearly to 6.0 m/s at t = 5.0 s, remains constant at 6.0 m/s until t = 15.0 s, and decreases linearly to 0 m/s at t = 20.0 s.",
+  "text": "What is the average velocity of the bicycle over the entire 20 s interval?\nA) 3.0 m/s\nB) 4.0 m/s\nC) 4.5 m/s\nD) 5.0 m/s\nE) 6.0 m/s",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "20-02 Q8",
+  "type": "F-x graph",
+  "fig": "A graph showing the pull force F exerted by an archer on a bowstring as a function of the pullback distance x. The arrow has a mass of 0.040 kg. The force increases linearly from F = 0 N at x = 0 m to F = 200 N at x = 0.50 m.",
+  "text": "Assuming 100 % of the work done is transferred to the kinetic energy of the arrow, what is the speed of the arrow when it leaves the bow?\nA) 16 m/s\nB) 25 m/s\nC) 35 m/s\nD) 50 m/s\nE) 71 m/s\nF) 100 m/s",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "20-02 Q9",
+  "type": "rotating body or lever",
+  "fig": "A horizontal, massless rigid rod of total length 1.0 m is attached to a fixed pivot at x = 0.20 m. A point mass m1 = 5.0 kg is attached to the left end at x = 0 m, and a second point mass m2 = 2.0 kg is attached to the right end at x = 1.0 m.",
+  "text": "What is the initial angular acceleration of the rod immediately after it is released from rest in the horizontal position?\nA) 1.5 rad/s²\nB) 2.4 rad/s²\nC) 4.0 rad/s²\nD) 6.6 rad/s²\nE) 9.8 rad/s²",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "20-02 Q10",
+  "type": "pV diagram",
+  "fig": "A pressure-volume (pV) diagram showing a two-step process for a fixed amount of a monatomic ideal gas. The process starts at state A with volume V₀ and pressure p₀. It first undergoes a horizontal (isobaric) expansion to state B at volume 3V₀ and pressure p₀. From B, it undergoes a vertical (isochoric) pressure increase to state C at volume 3V₀ and pressure 3p₀.",
+  "text": "What is the total heat Q added to the gas during the entire process A → B → C, expressed in terms of p₀ and V₀?\nA) 5 p₀ V₀\nB) 9 p₀ V₀\nC) 11 p₀ V₀\nD) 14 p₀ V₀\nE) 17 p₀ V₀",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "20-02 Q11",
+  "type": "table of data",
+  "fig": "A table detailing four identical closed containers of ideal gases. Column 1: Container. Column 2: Gas and Molar Mass. Column 3: Mass of Gas. Column 4: Temperature. Row A: Helium (4 g/mol), 4 g, 0 °C. Row B: Neon (20 g/mol), 40 g, 0 °C. Row C: Argon (40 g/mol), 40 g, 273 °C. Row D: Helium (4 g/mol), 8 g, 137 °C.",
+  "text": "Assuming all containers have the same constant volume, which container has the gas with the highest root-mean-square speed (v_rms)?\nA) Container A\nB) Container B\nC) Container C\nD) Container D\nE) Containers A and D",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "20-02 Q12",
+  "type": "heating curve",
+  "fig": "A temperature-time graph of 2.0 kg of an unknown solid substance heated at a constant power of 500 W. At time t = 0 min, the temperature is -20 °C. The temperature rises linearly to 40 °C at t = 2.0 min. It remains constant at 40 °C until t = 8.0 min, after which the temperature begins to rise again.",
+  "text": "What is the specific latent heat of fusion for this substance?\nA) 30 kJ/kg\nB) 45 kJ/kg\nC) 90 kJ/kg\nD) 120 kJ/kg\nE) 180 kJ/kg\nF) 360 kJ/kg",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "20-02 Q13",
+  "type": "other graph",
+  "fig": "A position-time x(t) graph for a mass of 0.50 kg attached to a spring, undergoing simple harmonic motion. The graph is a smooth sine wave starting at x = 0 m at t = 0 s, reaching a positive peak at x = 0.20 m at t = 0.50 s, crossing zero at t = 1.0 s, reaching a negative peak at x = -0.20 m at t = 1.5 s, and returning to x = 0 m at t = 2.0 s.",
+  "text": "What is the maximum kinetic energy of the oscillating mass?\nA) 15.7 mJ\nB) 31.4 mJ\nC) 49.3 mJ\nD) 98.7 mJ\nE) 197 mJ",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "20-02 Q14",
+  "type": "charges or field lines",
+  "fig": "An electron enters a region from the left with an unknown velocity v perpendicular to a uniform magnetic field B = 2.0 mT pointing into the page. The electron follows a perfect semicircular path of diameter D = 0.10 m within the field region before exiting the region, moving back to the left.",
+  "text": "How much time does the electron spend in the magnetic field before exiting?\nA) 2.8 ns\nB) 4.5 ns\nC) 8.9 ns\nD) 18 ns\nE) 28 ns",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "20-02 Q15",
+  "type": "fluid set-up",
+  "fig": "A large, open water tank resting on horizontal ground is filled with water to a total depth of H = 5.0 m. A small hole is punctured in the vertical side of the tank at a height h = 2.0 m above the ground. A jet of water shoots horizontally out of the hole and follows a parabolic trajectory, hitting the ground at a horizontal distance D from the hole.",
+  "text": "At what horizontal distance D from the hole does the water jet hit the ground?\nA) 2.45 m\nB) 3.87 m\nC) 4.90 m\nD) 6.00 m\nE) 7.75 m",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "20-02 Q16",
+  "type": "charges or field lines",
+  "fig": "Four point charges are fixed at the corners of a square of side length a. The top-left corner has a charge of +Q, the top-right corner has +Q, the bottom-left corner has -Q, and the bottom-right corner has -Q.",
+  "text": "Let V be the electric potential and E be the magnitude of the electric field at the exact center of the square (assuming V = 0 at infinity). Which of the following statements is correct?\nA) V = 0, E = 0\nB) V = 0, E > 0\nC) V > 0, E = 0\nD) V < 0, E > 0\nE) V > 0, E > 0",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "20-02 Q17",
+  "type": "trajectory",
+  "fig": "A satellite is in an elliptical orbit around the Earth (radius R_E). The closest point to the Earth's center (perigee) is at a distance r_p = 2 R_E, where the satellite has a speed v_p. The farthest point (apogee) is at a distance r_a = 6 R_E, where it has a speed v_a.",
+  "text": "What is the satellite's speed v_a at the apogee, expressed in terms of v_p?\nA) 1/9 v_p\nB) 1/3 v_p\nC) 1/√3 v_p\nD) v_p\nE) 3 v_p",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "20-02 Q18",
+  "type": "trajectory",
+  "fig": "A top-down view of two pucks sliding on a horizontal, frictionless ice surface toward the origin of an x-y coordinate system. Puck A, with mass m_A = 0.30 kg, moves downward along the positive y-axis with a speed of 4.0 m/s. Puck B, with mass m_B = 0.40 kg, moves rightward along the negative x-axis with a speed of 2.0 m/s.",
+  "text": "If the two pucks collide at the origin and stick together, what is their combined speed immediately after the collision?\nA) 1.1 m/s\nB) 1.4 m/s\nC) 2.1 m/s\nD) 2.9 m/s\nE) 3.3 m/s",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "20-02 Q19",
+  "type": "circuit",
+  "fig": "A resistor network between two terminals A and B. From terminal A, the circuit splits into two parallel branches. The top branch contains two resistors in series, R1 = 10 Ω and R2 = 10 Ω. The bottom branch contains a single resistor R3 = 20 Ω. The two branches merge, and a resistor R4 = 5.0 Ω is connected in series between the merge point and terminal B.",
+  "text": "What is the equivalent resistance of the entire circuit between terminals A and B?\nA) 5.0 Ω\nB) 10 Ω\nC) 15 Ω\nD) 25 Ω\nE) 35 Ω\nF) 45 Ω",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "20-02 Q20",
+  "type": "rotating body or lever",
+  "fig": "A uniform horizontal rod of mass 2.0 kg and length 1.2 m is attached to a vertical wall via a hinge at its left end. A sign of mass 5.0 kg hangs from the far right end of the rod. The rod is held perfectly horizontal by a vertical wire attached to the rod at a distance of 0.80 m from the wall.",
+  "text": "What is the tension in the vertical supporting wire?\nA) 44.2 N\nB) 68.7 N\nC) 73.5 N\nD) 88.4 N\nE) 118 N",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "20-02 Q21",
+  "type": "other graph",
+  "fig": "A stationary circular wire loop with radius r = 0.10 m is perpendicular to a spatially uniform magnetic field B. A graph shows B as a function of time t. The magnetic field starts at B = 0 T at t = 0 s, increases linearly to B = 0.40 T at t = 2.0 s, remains constant at 0.40 T until t = 4.0 s, and then drops linearly back to 0 T at t = 5.0 s.",
+  "text": "What is the magnitude of the induced electromotive force (emf) in the loop at time t = 1.0 s?\nA) 0 mV\nB) 3.14 mV\nC) 6.28 mV\nD) 12.6 mV\nE) 25.1 mV",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "20-02 Q22",
+  "type": "free-body or force diagram",
+  "fig": "A crate of mass M is sliding across a rough horizontal floor to the right at a constant velocity. A pushing force F is applied to the crate, directed downwards at an angle θ below the horizontal.",
+  "text": "Which of the following expressions is correct for the coefficient of kinetic friction, μ_k, between the crate and the floor?\nA) F cos θ / Mg\nB) F sin θ / Mg\nC) F cos θ / (Mg - F sin θ)\nD) F cos θ / (Mg + F sin θ)\nE) F sin θ / (Mg + F cos θ)",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "20-02 Q23",
+  "type": "pV diagram",
+  "fig": "A pressure-volume (pV) diagram showing two separate isotherms (hyperbolas) for the same fixed amount of ideal gas. Curve 1 represents temperature T1, and Curve 2 represents temperature T2. Curve 2 lies strictly above and to the right of Curve 1. A vertical dashed line at volume V₀ intersects Curve 1 at pressure p1 and Curve 2 at pressure p2.",
+  "text": "Which of the following statements comparing the states on the two curves at volume V₀ is correct?\nA) T1 > T2 and p1 > p2\nB) T1 < T2 and p1 < p2\nC) T1 > T2 and p1 < p2\nD) T1 < T2 and p1 > p2\nE) T1 = T2 and p1 < p2",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "20-02 Q24",
+  "type": "fluid set-up",
+  "fig": "A block of wood with a volume of 0.015 m³ and density 600 kg/m³ is fully submerged in a tank of water (density 1000 kg/m³). It is held in place by a taut vertical string connecting the bottom of the block to the bottom of the water tank.",
+  "text": "What is the tension in the string holding the block?\nA) 35.3 N\nB) 58.9 N\nC) 88.4 N\nD) 147 N\nE) 235 N",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "20-02 Q25",
+  "type": "trajectory",
+  "fig": "A golf ball is launched from the ground and follows a parabolic trajectory over a perfectly flat field. It reaches a maximum vertical height H = 25.0 m and lands at a horizontal distance D = 120.0 m from the launch point.",
+  "text": "Ignoring air resistance, what was the initial launch speed of the ball?\nA) 22.2 m/s\nB) 26.6 m/s\nC) 34.6 m/s\nD) 42.1 m/s\nE) 48.8 m/s",
+  "key": [
+   "C"
+  ]
+ }
+]
