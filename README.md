@@ -293,28 +293,31 @@ exam), covering every tab: a first set of 76 and a second set of 42 written afte
 that fixes for the first set carry over. Each answer is computed in the file from the physics, and
 the options are the answer plus five typical slips (×2, ×½, ×√2, ÷√2, ×3). Today: all 118 right.
 
-`node tests/exam_style.js` runs 381 more questions in the exam's own mix, in eighteen batches: numbers,
+`node tests/exam_style.js` runs 481 more questions in the exam's own mix, in twenty-two batches: numbers,
 options with symbols, statements, several correct answers, Danish, uncertainties, and questions that
 need their figure (these count as handled when the app says so and does not guess). Each batch after
 the first was written after the earlier ones were tuned and run once blind, to see how the fixes carry
 over. Blind scores: 53 % (16 of 30), 80 % (16 of 20), 76 % (19 of 25), 40 % (8 of 20, symbol options
 only), 60 % (12 of 20, unusual wording and units) 75 % (15 of 20, mostly Danish, none wrong), 7 % (1 of 15, statement questions with several
-correct answers) 60 % (6 of 10, statements worded differently, 1 wrong), 87 % (13 of 15, mixed, none wrong) 83 % (20 of 24, mixed, 1 wrong) and 55 % (11 of 20, everyday bodies no tool names: a kayak, a drone, a diver, a phone charger; 2 wrong) and 88 % (14 of 16, magnetism, induction, gases, rotation, none wrong) and 20 % (4 of 20, a set written from a neutral prompt that says nothing about how the app works; 7 wrong) and 35 % (7 of 20, a second such set, pasted from a chat with its markdown and LaTeX: 2 of 20 before the paste was read; 3 wrong); and three more sets written the same way from a neutral prompt: 36 % (9 of 25, plain exam wording, 3 wrong), 20 % (5 of 25, several answers, Danish and both languages pasted together, 5 wrong) and, kept back as a hold-out while the other two were fixed, 47 % (7 of 15, 1 wrong); each went to 100 % after fixing the general causes
+correct answers) 60 % (6 of 10, statements worded differently, 1 wrong), 87 % (13 of 15, mixed, none wrong) 83 % (20 of 24, mixed, 1 wrong) and 55 % (11 of 20, everyday bodies no tool names: a kayak, a drone, a diver, a phone charger; 2 wrong) and 88 % (14 of 16, magnetism, induction, gases, rotation, none wrong) and 20 % (4 of 20, a set written from a neutral prompt that says nothing about how the app works; 7 wrong) and 35 % (7 of 20, a second such set, pasted from a chat with its markdown and LaTeX: 2 of 20 before the paste was read; 3 wrong); and three more sets written the same way from a neutral prompt: 36 % (9 of 25, plain exam wording, 3 wrong), 20 % (5 of 25, several answers, Danish and both languages pasted together, 5 wrong) and, kept back as a hold-out while the other two were fixed, 47 % (7 of 15, 1 wrong); and four text-only sets of 25 from the same kind of prompt: 56 % (14 of 25, plain wording, 2 wrong), 36 % (9 of 25, several-answer statements, symbols and Danish, 4 wrong), 24 % (6 of 25, everyday set-ups in awkward units such as degC, mAh, L/min and bar, 2 wrong) and, kept back until the other three were fixed, 36 % (9 of 25, 6 wrong; still 9 of 25 after those fixes); each went to 100 % after fixing the general causes
 (a function name such as `sin θ` taking the symbol after it, `ΔT` and `current I` read as symbols,
 μ₀, ε₀ and R as constants, "each with charge Q", "a cart of mass 2m", numbers stated next to the
-symbols, "from V to 2V", "resistances R and 2R", a bracket after a fraction bar). Today: all 381 handled, none wrong. Run one batch with `first`, `hold-out`,
-`third`, `fourth`, `fifth`, `sixth`, `seventh`, `eighth`, `ninth`, `tenth`, `eleventh`, `twelfth`, `thirteenth`, `fourteenth`, `fifteenth`, `sixteenth`, `seventeenth` or `eighteenth`.
+symbols, "from V to 2V", "resistances R and 2R", a bracket after a fraction bar; "degC", "mAh" and "12 000 cm³"; arctan in options; a component named after
+its value, "a 6.0 μF capacitor C1"; a question that names the energy it asks for, "the total mechanical energy",
+is no longer answered with another energy box). Today: all 481 handled, none wrong. Run one batch with `first`, `hold-out`,
+`third`, `fourth`, `fifth`, `sixth`, `seventh`, `eighth`, `ninth`, `tenth`, `eleventh`, `twelfth`, `thirteenth`, `fourteenth`, `fifteenth`, `sixteenth`, `seventeenth`, `eighteenth`, `nineteenth`, `twentieth`, `twenty-first` or `twenty-second`.
 
 `node tests/pdfstyle.js` turns every exam-style question answered right into what a copy from the exam PDF looks like
 (symbols as doubled italic glyphs like 𝑣𝑣, "m/s2" and "⋅ 10-19" for lost superscripts, flattened subscripts, lines
-wrapped mid-sentence, formula options without their fraction bars) and checks the answer stays the same: 313 of 313.
+wrapped mid-sentence, formula options without their fraction bars) and checks the answer stays the same: 408 of 411. The three
+left are symbol options whose fraction bars are lost (`E = -G M m 2r`); they go unanswered, none wrong.
 Text pasted from a chat or a markdown page (`3.20 m\` line breaks, `**bold**`, LaTeX such as `\frac{r^3}{GM}`) is
 cleaned the same way.
 
 `node tests/paraphrase.js` checks that the answer does not hang on what the body is called. Every question
 answered right is asked again five ways: twice with its people, vehicles and objects swapped (a skier becomes a
 bike rider, a ball a parcel, a car a scooter), once with every body called "widget", and twice with other verbs
-and quantity words ("tossed", "glides", "comes to a halt", "from a dead stop", "pace"): 719 of 719 stay right. Ten more questions about bodies no tool names (a drone,
+and quantity words ("tossed", "glides", "comes to a halt", "from a dead stop", "pace"): 910 of 910 stay right. Ten more questions about bodies no tool names (a drone,
 a dog, a trampoline jumper, a crane, two hockey players) went 6 of 10 blind and 10 of 10 after the fixes:
 the tools that can work out what is asked from every number given now rank higher, whatever the words,
 a tool that cannot work it out drops below one that can, and a tool whose boxes take every number given is
