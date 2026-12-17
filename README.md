@@ -87,13 +87,13 @@ double-click it.
 
   `node tests/figreader.js` answers the 15 real exam questions with a graph (v–t, a–t, heating curve, p–V, T–S, B–t)
   from what the graph reader writes after the points are clicked and named: all 15 right. `node tests/figdescribe.js`
-  runs 247 questions through the "Describe the figure" pickers: 9 real exam questions, 18 new ones of the same
-  kinds (other directions, signs and letters) and nine sets of 22–25 written from outside the project with other
-  wording and option styles (`tests/figset3.js` … `figset11.js`); all 247 right. Sets 3–7: before the rules were
+  runs 282 questions through the "Describe the figure" pickers: 9 real exam questions, 18 new ones of the same
+  kinds (other directions, signs and letters) and eleven sets of 10–25 written from outside the project with other
+  wording and option styles (`tests/figset3.js` … `figset13.js`); all 282 right. Sets 3–7: before the rules were
   widened they got 5 of 121 right and none wrong; the rules were then widened using sets 3 and 4 only, and sets 5–7
   scored 68 of 71 with none wrong before they were looked at. Sets 8–11 (harder distractors, statement lists,
   numbers, other option styles) then got 67 of 99 right with 1 wrong on their first run; after widening with sets
-  8–10 only, set 11 scored 23 of 25 with none wrong before it was looked at. `node tests/figdraw.js` redraws real exam figures in the
+  8–10 only, set 11 scored 23 of 25 with none wrong before it was looked at. Set 12 (24 questions) got 18 right and none wrong on its first run; set 13 was kept back while the rules were widened with set 12 and scored 8 of 10, none wrong, before it was looked at (a horizontal push toward a slope, a block that turns back on a ramp, "Graph P is its velocity", a spring's two ends written "on both ends"). All are right now. `node tests/figdraw.js` redraws real exam figures in the
   "Redraw the figure" box (a box on an incline with force arrows, charges with arrows, four point charges,
   particles with velocity arrows, a block on a table pulled over a pulley) plus three new set-ups (a mirrored
   incline, a level floor, other particle positions); the drawing is read as geometry and all 9 are answered right. `node tests/routing.js` checks which figure tool the "needs its figure" banner opens for the 28 real exam
@@ -143,7 +143,7 @@ double-click it.
   click the one the PDF shows and it replaces the text in the question box, or type your own (`sqrt(2h/g)`, `^2`,
   `/`), or keep it as written. Numbers with units (`10 min.`, `0.51 atm`) and words are not flagged.
   `node tests/mathfix.js` checks it: 57 spots in 16 real exam questions, every answered one keeps its key after the
-  readings are picked, and none of 220 cleanly written questions is flagged. (Pasting `I₂ =` with a fraction after
+  readings are picked, and none of 254 cleanly written questions is flagged. (Pasting `I₂ =` with a fraction after
   it no longer turns I₂ into I/2.)
 - **Practice on past exams.** The Practice tab holds the 2017, 2024, 2025 and 2026 sets with their
   answer keys; the December 2024 training exam and the 2017 exams are there in English and in Danish. Tick an answer, press Check, keep a running score, or send the question to the
@@ -293,28 +293,28 @@ exam), covering every tab: a first set of 76 and a second set of 42 written afte
 that fixes for the first set carry over. Each answer is computed in the file from the physics, and
 the options are the answer plus five typical slips (×2, ×½, ×√2, ÷√2, ×3). Today: all 118 right.
 
-`node tests/exam_style.js` runs 316 more questions in the exam's own mix, in fifteen batches: numbers,
+`node tests/exam_style.js` runs 381 more questions in the exam's own mix, in eighteen batches: numbers,
 options with symbols, statements, several correct answers, Danish, uncertainties, and questions that
 need their figure (these count as handled when the app says so and does not guess). Each batch after
 the first was written after the earlier ones were tuned and run once blind, to see how the fixes carry
 over. Blind scores: 53 % (16 of 30), 80 % (16 of 20), 76 % (19 of 25), 40 % (8 of 20, symbol options
 only), 60 % (12 of 20, unusual wording and units) 75 % (15 of 20, mostly Danish, none wrong), 7 % (1 of 15, statement questions with several
-correct answers) 60 % (6 of 10, statements worded differently, 1 wrong), 87 % (13 of 15, mixed, none wrong) 83 % (20 of 24, mixed, 1 wrong) and 55 % (11 of 20, everyday bodies no tool names: a kayak, a drone, a diver, a phone charger; 2 wrong) and 88 % (14 of 16, magnetism, induction, gases, rotation, none wrong) and 20 % (4 of 20, a set written from a neutral prompt that says nothing about how the app works; 7 wrong) and 35 % (7 of 20, a second such set, pasted from a chat with its markdown and LaTeX: 2 of 20 before the paste was read; 3 wrong); each went to 100 % after fixing the general causes
+correct answers) 60 % (6 of 10, statements worded differently, 1 wrong), 87 % (13 of 15, mixed, none wrong) 83 % (20 of 24, mixed, 1 wrong) and 55 % (11 of 20, everyday bodies no tool names: a kayak, a drone, a diver, a phone charger; 2 wrong) and 88 % (14 of 16, magnetism, induction, gases, rotation, none wrong) and 20 % (4 of 20, a set written from a neutral prompt that says nothing about how the app works; 7 wrong) and 35 % (7 of 20, a second such set, pasted from a chat with its markdown and LaTeX: 2 of 20 before the paste was read; 3 wrong); and three more sets written the same way from a neutral prompt: 36 % (9 of 25, plain exam wording, 3 wrong), 20 % (5 of 25, several answers, Danish and both languages pasted together, 5 wrong) and, kept back as a hold-out while the other two were fixed, 47 % (7 of 15, 1 wrong); each went to 100 % after fixing the general causes
 (a function name such as `sin θ` taking the symbol after it, `ΔT` and `current I` read as symbols,
 μ₀, ε₀ and R as constants, "each with charge Q", "a cart of mass 2m", numbers stated next to the
-symbols, "from V to 2V", "resistances R and 2R", a bracket after a fraction bar). Today: all 316 handled, none wrong. Run one batch with `first`, `hold-out`,
-`third`, `fourth`, `fifth`, `sixth`, `seventh`, `eighth`, `ninth`, `tenth`, `eleventh`, `twelfth`, `thirteenth`, `fourteenth` or `fifteenth`.
+symbols, "from V to 2V", "resistances R and 2R", a bracket after a fraction bar). Today: all 381 handled, none wrong. Run one batch with `first`, `hold-out`,
+`third`, `fourth`, `fifth`, `sixth`, `seventh`, `eighth`, `ninth`, `tenth`, `eleventh`, `twelfth`, `thirteenth`, `fourteenth`, `fifteenth`, `sixteenth`, `seventeenth` or `eighteenth`.
 
 `node tests/pdfstyle.js` turns every exam-style question answered right into what a copy from the exam PDF looks like
 (symbols as doubled italic glyphs like 𝑣𝑣, "m/s2" and "⋅ 10-19" for lost superscripts, flattened subscripts, lines
-wrapped mid-sentence, formula options without their fraction bars) and checks the answer stays the same: 252 of 252.
+wrapped mid-sentence, formula options without their fraction bars) and checks the answer stays the same: 313 of 313.
 Text pasted from a chat or a markdown page (`3.20 m\` line breaks, `**bold**`, LaTeX such as `\frac{r^3}{GM}`) is
 cleaned the same way.
 
 `node tests/paraphrase.js` checks that the answer does not hang on what the body is called. Every question
 answered right is asked again five ways: twice with its people, vehicles and objects swapped (a skier becomes a
 bike rider, a ball a parcel, a car a scooter), once with every body called "widget", and twice with other verbs
-and quantity words ("tossed", "glides", "comes to a halt", "from a dead stop", "pace"): 599 of 599 stay right. Ten more questions about bodies no tool names (a drone,
+and quantity words ("tossed", "glides", "comes to a halt", "from a dead stop", "pace"): 719 of 719 stay right. Ten more questions about bodies no tool names (a drone,
 a dog, a trampoline jumper, a crane, two hockey players) went 6 of 10 blind and 10 of 10 after the fixes:
 the tools that can work out what is asked from every number given now rank higher, whatever the words,
 a tool that cannot work it out drops below one that can, and a tool whose boxes take every number given is

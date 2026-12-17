@@ -1890,11 +1890,425 @@ D) The total entropy must increase.
 E) The total entropy must become zero when the process is complete.`, ["D"]],
 ];
 
-module.exports = { X, Y, Z, W, V, U, T7, S8, S9, B10, E11, F12, G13, H14, I15 };
+// Sixteenth set: plain exam wording, written from outside the project without access to the rules. Keys checked by hand.
+const J16 = [
+  ["num", "single", `A stone is thrown vertically upward with speed 14.0 m/s from a bridge that is 30.0 m above the water. Air resistance is neglected. How long after the throw does the stone hit the water?
+A) t = 1.43 s
+B) t = 2.47 s
+C) t = 3.07 s
+D) t = 4.28 s
+E) t = 5.70 s`, ["D"]],
+  ["num", "single", `A ball is kicked from level ground with speed 25.0 m/s at an angle of 35° above the horizontal. Neglect air resistance. What is the horizontal range of the ball?
+A) R = 21.8 m
+B) R = 36.5 m
+C) R = 59.8 m
+D) R = 63.6 m
+E) R = 120 m`, ["C"]],
+  ["num", "single", `A block of mass 4.0 kg slides down a rough incline that makes an angle of 30° with the horizontal. The coefficient of kinetic friction is 0.20. What is the acceleration of the block?
+A) a = 3.21 m/s²
+B) a = 3.93 m/s²
+C) a = 4.91 m/s²
+D) a = 6.61 m/s²
+E) a = 7.52 m/s²`, ["A"]],
+  ["num", "single", `A particle of mass 2.0 kg moving at 6.0 m/s collides with a stationary particle of mass 3.0 kg. The two particles stick together. How much kinetic energy is lost in the collision?
+A) ΔE = 7.2 J
+B) ΔE = 14.4 J
+C) ΔE = 21.6 J
+D) ΔE = 36.0 J
+E) ΔE = 43.2 J`, ["C"]],
+  ["num", "single", `A solid disc starts from rest at the top of an incline of vertical height 1.5 m and rolls down without slipping. What is the speed of its centre of mass at the bottom?
+A) v = 3.84 m/s
+B) v = 4.43 m/s
+C) v = 5.43 m/s
+D) v = 19.6 m/s`, ["B"]],
+  ["num", "single", `A block of mass 0.50 kg is attached to a horizontal spring with spring constant 200 N/m and oscillates on a frictionless surface with amplitude 0.080 m. What is the maximum speed of the block?
+A) v = 0.255 m/s
+B) v = 0.80 m/s
+C) v = 1.60 m/s
+D) v = 2.26 m/s
+E) v = 6.4 m/s`, ["C"]],
+  ["num", "single", `An object of mass 5.0 kg and volume 2.0·10⁻³ m³ is completely submerged in water (density 1000 kg/m³) and hangs from a spring balance. What does the balance read?
+A) F = 19.6 N
+B) F = 29.5 N
+C) F = 49.1 N
+D) F = 68.7 N`, ["B"]],
+  ["num", "single", `A satellite moves in a circular orbit 400 km above the surface of the Earth. Use GM = 3.986·10¹⁴ m³/s² for the Earth and R = 6371 km for its radius. What is the orbital period?
+A) T = 84.3 min
+B) T = 92.4 min
+C) T = 131 min
+D) T = 185 min`, ["B"]],
+  ["num", "single", `A copper block of mass 0.200 kg and temperature 150 °C is dropped into 0.500 kg of water at 20.0 °C in a perfectly insulated container. The specific heat capacities are 385 J/(kg·K) for copper and 4186 J/(kg·K) for water. What is the final temperature?
+A) T = 21.9 °C
+B) T = 24.6 °C
+C) T = 31.3 °C
+D) T = 85.0 °C`, ["B"]],
+  ["num", "single", `Two moles of an ideal gas at 300 K expand isothermally from 5.0 L to 15.0 L. How much work does the gas do on its surroundings? (R = 8.314 J/(mol·K))
+A) W = -5.48 kJ
+B) W = 2.38 kJ
+C) W = 4.99 kJ
+D) W = 5.48 kJ
+E) W = 11.0 kJ`, ["D"]],
+  ["num", "single", `A block of ice of mass 0.50 kg at 0 °C melts completely at constant temperature. The latent heat of fusion of ice is 334 kJ/kg. What is the entropy change of the ice?
+A) ΔS = 306 J/K
+B) ΔS = 611 J/K
+C) ΔS = 1223 J/K
+D) ΔS = 167 kJ/K`, ["B"]],
+  ["num", "single", `Two point charges, +3.0 μC and -3.0 μC, are placed 0.20 m apart in vacuum (k = 8.99·10⁹ N·m²/C²). What is the magnitude of the electric field at the midpoint between them?
+A) E = 0
+B) E = 1.35·10⁶ N/C
+C) E = 2.70·10⁶ N/C
+D) E = 5.39·10⁶ N/C
+E) E = 1.08·10⁷ N/C`, ["D"]],
+  ["num", "single", `A 12.0 V battery with negligible internal resistance is connected to a 4.0 Ω resistor in series with a parallel combination of a 6.0 Ω and a 3.0 Ω resistor. What is the power dissipated in the 6.0 Ω resistor?
+A) P = 1.33 W
+B) P = 2.67 W
+C) P = 5.33 W
+D) P = 16.0 W
+E) P = 24.0 W`, ["B"]],
+  ["num", "single", `A 4.0 μF capacitor and a 6.0 μF capacitor are connected in series across a 100 V source. How much energy is stored in the 4.0 μF capacitor?
+A) U = 4.8 mJ
+B) U = 7.2 mJ
+C) U = 12 mJ
+D) U = 20 mJ
+E) U = 30 mJ`, ["B"]],
+  ["num", "single", `A proton (m = 1.67·10⁻²⁷ kg, q = 1.60·10⁻¹⁹ C) moves with speed 2.0·10⁶ m/s perpendicular to a uniform magnetic field of 0.30 T. What is the radius of its circular path?
+A) r = 1.74 cm
+B) r = 3.48 cm
+C) r = 6.96 cm
+D) r = 13.9 cm
+E) r = 69.6 cm`, ["C"]],
+  ["num", "single", `A coil with 200 turns and cross-sectional area 5.0·10⁻³ m² is placed with its plane perpendicular to a uniform magnetic field. The field decreases uniformly from 0.80 T to zero in 0.20 s. What is the magnitude of the induced emf?
+A) ε = 0.020 V
+B) ε = 0.80 V
+C) ε = 4.0 V
+D) ε = 8.0 V`, ["C"]],
+  ["num", "single", `The density of a solid cylinder is found from ρ = m/(πr²h) with m = (125.0 ± 0.5) g, r = (1.50 ± 0.02) cm and h = (10.00 ± 0.05) cm. Which result for the density, with its uncertainty, is correct?
+A) ρ = (1.77 ± 0.03) g/cm³
+B) ρ = (1.77 ± 0.04) g/cm³
+C) ρ = (1.77 ± 0.05) g/cm³
+D) ρ = (1.77 ± 0.06) g/cm³`, ["C"]],
+  ["sym", "single", `A pendulum bob of mass m hangs from a string of length L. It is released from rest with the string making an angle θ₀ with the vertical. What is the tension in the string when the bob passes the lowest point?
+A) T = mg
+B) T = mg(1 + 2cosθ₀)
+C) T = mg(2 - cosθ₀)
+D) T = mg(3 - 2cosθ₀)
+E) T = mg(3 - 2sinθ₀)
+F) T = mg(3 + 2cosθ₀)`, ["D"]],
+  ["sym", "single", `Two blocks of masses m₁ and m₂ (m₁ > m₂) hang from a light string over a frictionless, massless pulley and are released from rest. What is the tension T in the string?
+A) T = (m₁ - m₂)g
+B) T = (m₁ + m₂)g/2
+C) T = 2m₁m₂g/(m₁ + m₂)
+D) T = m₁m₂g/(m₁ + m₂)
+E) T = (m₁ - m₂)g/(m₁ + m₂)`, ["C"]],
+  ["sym", "single", `A diatomic ideal gas (rotation active, vibration not) expands at constant pressure p from volume V₁ to volume V₂. How much heat Q does the gas absorb?
+A) Q = p(V₂ - V₁)
+B) Q = (3/2)p(V₂ - V₁)
+C) Q = (5/2)p(V₂ - V₁)
+D) Q = (7/2)p(V₂ - V₁)
+E) Q = (5/3)p(V₂ - V₁)`, ["D"]],
+  ["sym", "single", `A satellite of mass m moves in a circular orbit of radius r around a planet of mass M. What is its total mechanical energy? (Potential energy is zero at infinite distance.)
+A) E = -GMm/r
+B) E = -GMm/(2r)
+C) E = +GMm/(2r)
+D) E = -GMm/r²
+E) E = +GMm/r`, ["B"]],
+  ["stat", "single", `A car drives around a flat circular curve at constant speed. Which of the following statements is correct?
+A) The velocity of the car is constant.
+B) The net force on the car is zero.
+C) The friction force from the road on the tyres points towards the centre of the circle.
+D) The friction force from the road points opposite to the velocity.
+E) The acceleration of the car is zero because the speed is constant.`, ["C"]],
+  ["stat", "multi", `Which of the following statements about an ideal gas are correct?
+A) In an isothermal process the internal energy of the gas does not change.
+B) In an adiabatic expansion the temperature of the gas increases.
+C) In an isobaric expansion the gas absorbs heat.
+D) The entropy of a system can never decrease.
+E) In a cyclic process the net heat absorbed equals the net work done by the gas.`, ["A","C","E"]],
+  ["stat", "multi", `Which of the following statements are correct?
+A) Electric field lines point away from positive charges and towards negative charges.
+B) The electric field inside a conductor in electrostatic equilibrium is zero.
+C) The magnetic force on a moving charged particle can change its speed.
+D) A charged particle moving parallel to a magnetic field experiences no magnetic force.
+E) The electric potential is zero wherever the electric field is zero.`, ["A","B","D"]],
+  ["stat", "multi", `Which of the following statements are correct?
+A) A body in uniform circular motion has constant kinetic energy.
+B) The total momentum of two colliding bodies is conserved if no external force acts on them.
+C) Kinetic energy is conserved in every collision.
+D) The static friction force always equals μₛN.
+E) The work done by gravity on a body depends only on the vertical displacement of the body.`, ["A","B","E"]],
+];
+
+// Seventeenth set: hard, several-answer, Danish and two-language questions, written the same way. Keys checked by hand.
+const K17 = [
+  ["stat", "multi", `Which of the following statements about a projectile are correct? Air resistance is neglected, and the projectile is launched from level ground. You may choose several.
+A) At the highest point of the path the acceleration is zero.
+B) The horizontal component of the velocity is constant during the whole flight.
+C) For a fixed launch speed, launch angles of 30° and 60° give the same range.
+D) At a given height the speed on the way up equals the speed on the way down.
+E) At the highest point the velocity is zero.
+F) A projectile launched at 45° reaches a maximum height equal to its range.`, ["B","C","D"]],
+  ["stat", "multi", `Which of the following statements are correct? You may choose several.
+A) In an isothermal expansion of an ideal gas, the heat absorbed equals the work done by the gas.
+B) In an adiabatic expansion of an ideal gas, the temperature stays constant.
+C) In a spontaneous process in an isolated system, the entropy cannot decrease.
+D) The efficiency of a reversible engine working between two reservoirs depends only on the temperatures of the reservoirs.
+E) The internal energy of an ideal gas depends on both its pressure and its temperature independently.
+F) Heat can flow spontaneously from a cold body to a hot body if no work is done.`, ["A","C","D"]],
+  ["stat", "multi", `Consider electrostatics. Which of the following statements are correct? You may choose several.
+A) The electric field inside a conductor in electrostatic equilibrium is zero.
+B) The electric potential is zero at every point where the electric field is zero.
+C) Electric field lines cross equipotential surfaces at right angles.
+D) A positive charge released from rest will move toward a region of higher potential.
+E) If the distance from a point charge is doubled, the magnitude of the field is halved.
+F) No net work is done by the electric force when a charge is moved along an equipotential surface.
+G) The potential of a point charge decreases as 1/r².`, ["A","C","F"]],
+  ["stat", "multi", `It is stated that the following hold for magnetism and induction. Which statements are correct? You may choose several.
+A) The magnetic force on a moving charged particle does no work on the particle.
+B) A charged particle moving parallel to a uniform magnetic field experiences the largest magnetic force.
+C) The induced emf in a loop is proportional to the rate of change of the magnetic flux through the loop.
+D) According to Lenz's law, the induced current is directed so as to oppose the change in flux that causes it.
+E) A constant magnetic flux through a coil induces a constant emf in it.
+F) The field lines around a long straight current-carrying wire are straight lines parallel to the wire.
+G) Two long parallel wires carrying current in the same direction repel each other.`, ["A","C","D"]],
+  ["stat", "multi", `Which of the following statements about rotation and rolling are correct? You may choose several.
+A) The moment of inertia of a rigid body depends on the choice of rotation axis.
+B) A solid cylinder and a hollow thin-walled cylinder of equal mass and radius are released from rest at the top of the same incline and roll without slipping. The solid cylinder reaches the bottom first.
+C) The angular momentum of a system is conserved whenever the net external force on it is zero.
+D) The angular momentum of a system is conserved when the net external torque on it is zero.
+E) A figure skater who pulls in her arms while spinning increases her angular momentum.
+F) In rolling without slipping the contact point is momentarily at rest relative to the ground.
+G) In rolling without slipping on a fixed surface, static friction dissipates mechanical energy.`, ["A","B","D","F"]],
+  ["stat", "multi", `Which of the following statements concerning fluids are correct? You may choose several.
+A) The pressure at a given depth in a static fluid depends on the shape of the container.
+B) The buoyant force on a submerged object equals the weight of the fluid displaced by the object.
+C) In steady flow of an incompressible fluid through a pipe, the flow speed is larger where the pipe is narrower.
+D) For horizontal steady flow of an ideal fluid, the pressure is higher where the speed is higher.
+E) An object floats in a fluid if its density is greater than that of the fluid.
+F) In a connected static fluid, points at the same depth have the same pressure.
+G) The absolute pressure at depth h in a lake open to the atmosphere is ρgh.`, ["B","C","F"]],
+  ["stat", "multi", `Which of the following statements about a mass on an ideal spring performing simple harmonic motion are correct? You may choose several.
+A) The period is independent of the amplitude.
+B) The period of a small-angle simple pendulum depends on the mass of the bob.
+C) If the mass is doubled, the period is doubled.
+D) The total mechanical energy is proportional to the square of the amplitude.
+E) The speed is greatest when the mass passes through the equilibrium position.
+F) The magnitude of the acceleration is greatest at the equilibrium position.
+G) A mass hanging on a vertical spring has a different period than the same mass on the same spring on a horizontal frictionless table.`, ["A","D","E"]],
+  ["stat", "multi", `Which of the following statements about gravitation and orbits are correct? You may choose several.
+A) A geostationary satellite orbits above the equator with the same period as Earth's rotation.
+B) A satellite in a circular orbit is weightless because gravity is zero at that altitude.
+C) For circular orbits around the same body, the square of the period is proportional to the cube of the orbital radius.
+D) If the orbital radius is doubled, the circular orbital speed is doubled.
+E) The escape speed from a planet's surface does not depend on the mass of the escaping object.
+F) The circular orbital speed decreases when the orbital radius increases.
+G) The gravitational potential energy of a satellite is positive and increases toward zero far from the planet.`, ["A","C","E","F"]],
+  ["num", "single", `Et kobberstykke med massen 0.60 kg og temperaturen 250 ℃ lægges i 0.50 L vand ved 15 ℃ i et velisoleret kar. Karrets varmekapacitet ignoreres. Specifik varmekapacitet for kobber er 385 J/(kg·K) og for vand 4180 J/(kg·K); vands massefylde er 1.00 kg/L. Hvad er sluttemperaturen?
+
+A copper piece of mass 0.60 kg and temperature 250 ℃ is placed in 0.50 L of water at 15 ℃ in a well-insulated vessel. The heat capacity of the vessel is ignored. The specific heat capacity of copper is 385 J/(kg·K) and of water 4180 J/(kg·K); the density of water is 1.00 kg/L. What is the final temperature?
+A) T = 31.8 ℃
+B) T = 38.4 ℃
+C) T = 132 ℃
+D) T = 142 ℃
+E) T = 233 ℃`, ["B"]],
+  ["num", "single", `En bil på 1.20 tons kører mod øst med 72 km/h og kolliderer frontalt med en lastbil på 3.5 tons, som kører mod vest med 36 km/h. Køretøjerne sidder fast i hinanden efter stødet. Hvor meget mekanisk energi går tabt i kollisionen?
+
+A car of mass 1.20 tons travelling east at 72 km/h collides head-on with a truck of mass 3.5 tons travelling west at 36 km/h. The vehicles stick together after the impact. How much mechanical energy is lost in the collision?
+A) 12.9 kJ
+B) 44.7 kJ
+C) 227 kJ
+D) 402 kJ
+E) 415 kJ
+F) 804 kJ`, ["D"]],
+  ["num", "single", `En kondensator på 2.5 µF bærer ladningen 0.12 mC. Den forbindes derefter parallelt med en uopladet kondensator på 7.5 µF (plus med plus). Hvor meget elektrisk energi går tabt?
+
+A capacitor of 2.5 µF carries a charge of 0.12 mC. It is then connected in parallel (plus to plus) to an uncharged capacitor of 7.5 µF. How much electrical energy is lost?
+A) 0.72 mJ
+B) 1.44 mJ
+C) 2.16 mJ
+D) 2.88 mJ
+E) 3.60 mJ`, ["C"]],
+  ["num", "single", `En beholder på 1.2 L indeholder en ideal gas ved trykket 3.5 bar og temperaturen 20.0 ℃. Hvor mange molekyler er der i beholderen?
+
+A container of 1.2 L holds an ideal gas at a pressure of 3.5 bar and a temperature of 20.0 ℃. How many molecules are in the container?
+A) N = 5.19·10^22
+B) N = 1.04·10^21
+C) N = 1.04·10^23
+D) N = 1.52·10^24
+E) N = 1.04·10^26`, ["C"]],
+  ["num", "single", `En sten kastes fra kanten af en klippe, der ligger 45 m over havoverfladen, med hastigheden 18 m/s i en vinkel på 35° over vandret. Luftmodstand ignoreres (g = 9.82 m/s²). Hvor langt fra klippens fod, målt vandret, rammer stenen vandet?
+A) x = 31.0 m
+B) x = 44.6 m
+C) x = 50.4 m
+D) x = 62.8 m
+E) x = 76.7 m`, ["D"]],
+  ["num", "single", `En træklods med massefylden 640 kg/m³ og volumenen 0.025 m³ flyder i vand (1000 kg/m³). Hvor stor en masse skal anbringes oven på klodsen, for at klodsen netop bliver helt neddykket, når klodsens overside er i vandspejlet?
+A) m = 4.50 kg
+B) m = 9.00 kg
+C) m = 16.0 kg
+D) m = 25.0 kg`, ["B"]],
+  ["num", "single", `En proton accelereres fra hvile gennem en potentialforskel på 2.0 kV og kommer derefter ind vinkelret på et homogent magnetfelt på 0.15 T. Protonens masse er 1.673·10^-27 kg og ladningen er 1.602·10^-19 C. Hvad er radius af protonens cirkelbane?
+A) r = 3.05 cm
+B) r = 4.31 cm
+C) r = 6.09 cm
+D) r = 8.62 cm`, ["B"]],
+  ["num", "single", `A train of mass 242 tons is travelling at 280 km/h. It brakes with constant deceleration and comes to rest after 3.5 km. What is the magnitude of the braking force?
+A) F = 20.9 kN
+B) F = 52.3 kN
+C) F = 105 kN
+D) F = 209 kN
+E) F = 418 kN
+F) F = 2.71 MN`, ["D"]],
+  ["num", "single", `A solid homogeneous sphere is released from rest at the top of a ramp that is 3.00 m long and inclined at 20.0° to the horizontal. The sphere rolls without slipping. What is its speed at the bottom of the ramp? (g = 9.82 m/s²)
+A) v = 3.17 m/s
+B) v = 3.79 m/s
+C) v = 4.49 m/s
+D) v = 6.48 m/s`, ["B"]],
+  ["num", "single", `It is observed that a satellite moves in a circular orbit 400 km above the surface of the Earth. The mass of the Earth is 5.97·10^24 kg, its radius is 6.37·10^6 m, and G = 6.674·10^-11 N·m²/kg². What is the orbital period?
+A) T = 1.33 min
+B) T = 84.3 min
+C) T = 92.4 min
+D) T = 131 min
+E) T = 185 min`, ["C"]],
+  ["num", "single", `A heat engine absorbs 850 kJ per cycle from a reservoir at 600 K and rejects heat to a reservoir at 300 K. Its efficiency is 60 % of the Carnot efficiency for these temperatures. What is the total entropy increase of the two reservoirs per cycle?
+A) ΔS = 142 J/K
+B) ΔS = 283 J/K
+C) ΔS = 567 J/K
+D) ΔS = 850 J/K
+E) ΔS = 1.42 kJ/K
+F) ΔS = 1.98 kJ/K`, ["C"]],
+  ["num", "single", `Assume that 1.2 L of a diatomic ideal gas (γ = 1.40) at 3.5 bar is compressed reversibly and adiabatically to a volume of 0.40 L. How much work is done on the gas?
+A) W = -579 J
+B) W = -461 J
+C) W = +461 J
+D) W = +579 J
+E) W = +1.16 kJ`, ["D"]],
+  ["num", "single", `Consider a battery of emf 12.0 V and internal resistance 0.50 Ω connected to an external circuit consisting of a 4.0 Ω resistor in parallel with a 6.0 Ω resistor, and this combination is in series with a 2.1 Ω resistor. What power is dissipated in the 6.0 Ω resistor?
+A) P = 2.88 W
+B) P = 5.53 W
+C) P = 8.29 W
+D) P = 24.0 W
+E) P = 34.6 W`, ["B"]],
+  ["num", "single", `A circular coil with 150 turns and radius 4.0 cm is placed in a uniform magnetic field whose direction makes an angle of 60° with the normal to the plane of the coil. The magnitude of the field is increased uniformly from 0.10 T to 0.90 T in 0.20 s. What is the magnitude of the induced emf?
+A) ε = 10.1 mV
+B) ε = 0.377 V
+C) ε = 1.51 V
+D) ε = 2.61 V
+E) ε = 3.02 V`, ["C"]],
+  ["num", "single", `A cubic tank has side length (0.20 ± 0.01) m and is filled completely with a liquid of density (1.7 ± 0.1)×10^3 kg/m³. Assuming independent uncertainties combined in quadrature, what is the mass of the liquid with its uncertainty?
+A) m = (13.6 ± 0.7) kg
+B) m = (13.6 ± 0.8) kg
+C) m = (13.6 ± 2.0) kg
+D) m = (13.6 ± 2.2) kg
+E) m = (13.6 ± 2.8) kg`, ["D"]],
+  ["num", "single", `A block of mass 0.50 kg is hung from a vertical spring with spring constant 200 N/m. The block is held at the position where the spring is unstretched and is then released from rest. What is the maximum speed of the block? (g = 9.82 m/s²)
+A) v = 0.245 m/s
+B) v = 0.347 m/s
+C) v = 0.491 m/s
+D) v = 0.982 m/s
+E) v = 1.39 m/s`, ["C"]],
+  ["sym", "single", `A block of mass m rests on a horizontal table with kinetic friction coefficient μ. A light string runs from the block over a frictionless, massless pulley at the edge of the table to a hanging block of mass M. The system is released and the blocks move. What is the magnitude of the acceleration of the blocks?
+A) a = (M - μm)g/(M + m)
+B) a = (M - μM)g/(M + m)
+C) a = Mg/(M + m)
+D) a = (M - μm)g/M
+E) a = (M + μm)g/(M + m)
+F) a = (M - μm)g/m`, ["A"]],
+];
+
+// Eighteenth set: hold-out, scored blind before any fix (7 of 15 right, 1 wrong). Keys checked by hand.
+const L18 = [
+  ["num", "single", `A delivery drone flies horizontally at a constant speed of 12.0 m/s at a height of 45.0 m above flat ground. It lets go of a parcel. Air resistance is neglected. What horizontal distance does the parcel travel from the release point until it hits the ground?
+A) 25.7 m
+B) 36.3 m
+C) 54.0 m
+D) 72.6 m`, ["B"]],
+  ["num", "single", `A suitcase of mass 18 kg is carried upward by a conveyor belt that makes an angle of 20° with the horizontal. The belt moves with constant speed and the suitcase does not slide on it. What is the size of the friction force from the belt on the suitcase?
+A) 30.2 N
+B) 60.5 N
+C) 121 N
+D) 166 N
+E) 177 N`, ["B"]],
+  ["num", "single", `An e-scooter with its rider has a total mass of 95 kg and moves at 6.0 m/s on a flat road. The rider brakes, and a constant friction force of 190 N acts against the motion until the scooter stops. How far does it travel while braking?
+A) 4.50 m
+B) 9.00 m
+C) 13.5 m
+D) 18.0 m`, ["B"]],
+  ["num", "single", `A bobsled with mass 220 kg slides on level ice at 8.0 m/s. A crew member of mass 80 kg, who is standing still on the ice, jumps into the sled and stays in it. Friction is neglected. How much kinetic energy is lost in this process?
+A) 0.94 kJ
+B) 1.88 kJ
+C) 3.76 kJ
+D) 5.16 kJ
+E) 7.04 kJ`, ["B"]],
+  ["num", "single", `A uniform solid wheel (a disc) starts from rest at the top of a ramp and rolls without slipping down to a point that is 0.80 m lower. What is the speed of its centre when it reaches this point?
+A) 1.98 m/s
+B) 2.80 m/s
+C) 3.24 m/s
+D) 3.96 m/s`, ["C"]],
+  ["sym", "single", `A phone of mass m hangs at rest from a light vertical spring, and the spring is stretched a distance d from its relaxed length. The phone is pulled a little further down and let go, and then it oscillates up and down. Which expression gives the period T of the oscillation? (g is the acceleration of gravity.)
+A) T = 2π√(g/d)
+B) T = 2π√(d/g)
+C) T = (1/2π)√(d/g)
+D) T = 2π√(mg/d)
+E) T = 2π√(2d/g)`, ["B"]],
+  ["stat", "multi", `A hydraulic lift has two pistons at the same height connected by an incompressible fluid. The large piston has an area 25 times larger than the small piston. A force is pushed slowly on the small piston, and friction and the weight of the pistons are neglected. Which of the following statements are correct? (One or several.)
+A) The pressure in the fluid at the two pistons is the same.
+B) The force on the large piston is 25 times the force on the small piston.
+C) The small piston moves a distance 25 times longer than the large piston.
+D) The work done on the small piston is 25 times the work done by the large piston.
+E) The large piston moves a distance 5 times shorter than the small piston.`, ["A","B","C"]],
+  ["num", "single", `A satellite moves on a circular orbit 1500 km above the surface of the Earth. The radius of the Earth is 6371 km and GM = 3.986·10^14 m³/s² for the Earth. What is the speed of the satellite?
+A) 5.03 km/s
+B) 7.12 km/s
+C) 7.91 km/s
+D) 10.1 km/s
+E) 16.3 km/s`, ["B"]],
+  ["num", "single", `The heater of a coffee machine has a power of 1500 W. All its heat goes into 0.50 kg of water, which is heated from 20 °C to 85 °C. The specific heat of water is 4.18 kJ/(kg·K). How long time does this take?
+A) 45.3 s
+B) 90.6 s
+C) 118 s
+D) 181 s`, ["B"]],
+  ["stat", "single", `A heat engine works in cycles. In one cycle it takes the heat Qh from a hot reservoir, gives the heat Qc to a cold reservoir and does the work W. Which statement is correct?
+A) The efficiency becomes 1 if the friction in the engine is removed.
+B) In one cycle W = Qh − Qc.
+C) In one cycle the internal energy of the working gas increases by Qh.
+D) A fast engine can have an efficiency larger than the Carnot efficiency.
+E) The heat Qc is always larger than Qh.`, ["B"]],
+  ["stat", "multi", `An ideal gas in a cylinder with a movable piston is compressed slowly while the cylinder is in contact with a large water bath, so that the temperature of the gas stays constant. Which of the following statements are correct? (One or several.)
+A) The internal energy of the gas does not change.
+B) The gas gives heat to the surroundings.
+C) The pressure of the gas decreases.
+D) The mean kinetic energy of the gas molecules increases.
+E) The work done by the gas is positive.`, ["A","B"]],
+  ["num", "single", `A fixed point charge of +2.0 nC sits in vacuum. An external force slowly moves a small charge of +0.50 nC from a point 3.0 cm from the fixed charge to a point 1.0 cm from it, along a straight line toward it. How much work does the external force do? (k = 8.99·10^9 N·m²/C²)
+A) 0.300 μJ
+B) 0.599 μJ
+C) 0.899 μJ
+D) 1.20 μJ`, ["B"]],
+  ["num", "single", `A phone charger test circuit has a battery of 12 V with negligible internal resistance. A resistor of 4.0 Ω is connected in series with two parallel resistors of 12 Ω and 6.0 Ω. What is the current through the 6.0 Ω resistor?
+A) 0.50 A
+B) 1.00 A
+C) 1.50 A
+D) 2.00 A`, ["B"]],
+  ["sym", "single", `A small charged droplet with mass m and positive charge q moves with speed v in a plane perpendicular to a uniform magnetic field of strength B. Only the magnetic force acts on it. Which expression gives the radius r of its circular path?
+A) r = mvB/q
+B) r = mv/(qB)
+C) r = qB/(mv)
+D) r = mv²/(qB)
+E) r = mv/(2qB)
+F) r = qvB/m`, ["B"]],
+  ["num", "single", `A flat coil has 200 turns and each turn has an area of 25 cm². The coil is placed so that a magnetic field is perpendicular to its plane. The field grows uniformly from 0.10 T to 0.60 T in 0.050 s. What is the size of the induced emf in the coil?
+A) 0.025 V
+B) 2.5 V
+C) 5.0 V
+D) 6.0 V
+E) 10.0 V`, ["C"]],
+];
+
+module.exports = { X, Y, Z, W, V, U, T7, S8, S9, B10, E11, F12, G13, H14, I15, J16, K17, L18 };
 if(require.main === module){
-  const v = process.argv.includes("-v"), only = process.argv.find(a => a === "first" || a === "hold-out" || a === "third" || a === "fourth" || a === "fifth" || a === "sixth" || a === "seventh" || a === "eighth" || a === "ninth" || a === "tenth" || a === "eleventh" || a === "twelfth" || a === "thirteenth" || a === "fourteenth" || a === "fifteenth");
+  const v = process.argv.includes("-v"), only = process.argv.find(a => a === "first" || a === "hold-out" || a === "third" || a === "fourth" || a === "fifth" || a === "sixth" || a === "seventh" || a === "eighth" || a === "ninth" || a === "tenth" || a === "eleventh" || a === "twelfth" || a === "thirteenth" || a === "fourteenth" || a === "fifteenth" || a === "sixteenth" || a === "seventeenth" || a === "eighteenth");
   let wrong = 0, h = 0, n = 0;
-  for(const [set, name, key] of [[X, "Exam-style set", "first"], [Y, "Hold-out set", "hold-out"], [Z, "Third set", "third"], [W, "Fourth set", "fourth"], [V, "Fifth set", "fifth"], [U, "Sixth set", "sixth"], [T7, "Seventh set", "seventh"], [S8, "Eighth set", "eighth"], [S9, "Ninth set", "ninth"], [B10, "Tenth set", "tenth"], [E11, "Eleventh set", "eleventh"], [F12, "Twelfth set", "twelfth"], [G13, "Thirteenth set", "thirteenth"], [H14, "Fourteenth set", "fourteenth"], [I15, "Fifteenth set", "fifteenth"]]){
+  for(const [set, name, key] of [[X, "Exam-style set", "first"], [Y, "Hold-out set", "hold-out"], [Z, "Third set", "third"], [W, "Fourth set", "fourth"], [V, "Fifth set", "fifth"], [U, "Sixth set", "sixth"], [T7, "Seventh set", "seventh"], [S8, "Eighth set", "eighth"], [S9, "Ninth set", "ninth"], [B10, "Tenth set", "tenth"], [E11, "Eleventh set", "eleventh"], [F12, "Twelfth set", "twelfth"], [G13, "Thirteenth set", "thirteenth"], [H14, "Fourteenth set", "fourteenth"], [I15, "Fifteenth set", "fifteenth"], [J16, "Sixteenth set", "sixteenth"], [K17, "Seventeenth set", "seventeenth"], [L18, "Eighteenth set (hold-out)", "eighteenth"]]){
     if(only && only !== key) continue;
     const r = run(v, set, name); wrong += r.wrong; h += r.handled; n += r.n;
   }
