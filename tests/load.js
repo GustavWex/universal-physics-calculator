@@ -26,7 +26,7 @@ function fake(name){
 }
 
 function load(file){
-  file = file || path.join(__dirname, "..", "universal-physics-calculator.html");
+  file = file || process.env.APP_FILE || path.join(__dirname, "..", "universal-physics-calculator.html");
   const html = fs.readFileSync(file, "utf8");
   const m = /<script>([\s\S]*?)<\/script>/.exec(html);
   if(!m) throw new Error("no <script> in " + file);

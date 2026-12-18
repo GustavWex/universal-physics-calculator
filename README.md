@@ -293,31 +293,126 @@ exam), covering every tab: a first set of 76 and a second set of 42 written afte
 that fixes for the first set carry over. Each answer is computed in the file from the physics, and
 the options are the answer plus five typical slips (×2, ×½, ×√2, ÷√2, ×3). Today: all 118 right.
 
-`node tests/exam_style.js` runs 481 more questions in the exam's own mix, in twenty-two batches: numbers,
+`node tests/exam_style.js` runs 1081 more questions in the exam's own mix, in forty-six batches: numbers,
 options with symbols, statements, several correct answers, Danish, uncertainties, and questions that
 need their figure (these count as handled when the app says so and does not guess). Each batch after
 the first was written after the earlier ones were tuned and run once blind, to see how the fixes carry
 over. Blind scores: 53 % (16 of 30), 80 % (16 of 20), 76 % (19 of 25), 40 % (8 of 20, symbol options
 only), 60 % (12 of 20, unusual wording and units) 75 % (15 of 20, mostly Danish, none wrong), 7 % (1 of 15, statement questions with several
-correct answers) 60 % (6 of 10, statements worded differently, 1 wrong), 87 % (13 of 15, mixed, none wrong) 83 % (20 of 24, mixed, 1 wrong) and 55 % (11 of 20, everyday bodies no tool names: a kayak, a drone, a diver, a phone charger; 2 wrong) and 88 % (14 of 16, magnetism, induction, gases, rotation, none wrong) and 20 % (4 of 20, a set written from a neutral prompt that says nothing about how the app works; 7 wrong) and 35 % (7 of 20, a second such set, pasted from a chat with its markdown and LaTeX: 2 of 20 before the paste was read; 3 wrong); and three more sets written the same way from a neutral prompt: 36 % (9 of 25, plain exam wording, 3 wrong), 20 % (5 of 25, several answers, Danish and both languages pasted together, 5 wrong) and, kept back as a hold-out while the other two were fixed, 47 % (7 of 15, 1 wrong); and four text-only sets of 25 from the same kind of prompt: 56 % (14 of 25, plain wording, 2 wrong), 36 % (9 of 25, several-answer statements, symbols and Danish, 4 wrong), 24 % (6 of 25, everyday set-ups in awkward units such as degC, mAh, L/min and bar, 2 wrong) and, kept back until the other three were fixed, 36 % (9 of 25, 6 wrong; still 9 of 25 after those fixes); each went to 100 % after fixing the general causes
+correct answers) 60 % (6 of 10, statements worded differently, 1 wrong), 87 % (13 of 15, mixed, none wrong) 83 % (20 of 24, mixed, 1 wrong) and 55 % (11 of 20, everyday bodies no tool names: a kayak, a drone, a diver, a phone charger; 2 wrong) and 88 % (14 of 16, magnetism, induction, gases, rotation, none wrong) and 20 % (4 of 20, a set written from a neutral prompt that says nothing about how the app works; 7 wrong) and 35 % (7 of 20, a second such set, pasted from a chat with its markdown and LaTeX: 2 of 20 before the paste was read; 3 wrong); and three more sets written the same way from a neutral prompt: 36 % (9 of 25, plain exam wording, 3 wrong), 20 % (5 of 25, several answers, Danish and both languages pasted together, 5 wrong) and, kept back as a hold-out while the other two were fixed, 47 % (7 of 15, 1 wrong); and four text-only sets of 25 from the same kind of prompt: 56 % (14 of 25, plain wording, 2 wrong), 36 % (9 of 25, several-answer statements, symbols and Danish, 4 wrong), 24 % (6 of 25, everyday set-ups in awkward units such as degC, mAh, L/min and bar, 2 wrong) and, kept back until the other three were fixed, 36 % (9 of 25, 6 wrong; still 9 of 25 after those fixes); and a third round of four text-only sets of 25: 36 % (9 of 25, mechanics, 3 wrong), 32 % (8 of 25, heat, gases and fluids, some in Danish, 3 wrong), 32 % (8 of 25, electricity, magnetism and uncertainty, 3 wrong) and, kept back, 52 % (13 of 25 blind, 2 wrong; 14 of 25 after the fixes to the other three); each of these went to 100 % after fixing the general causes
 (a function name such as `sin θ` taking the symbol after it, `ΔT` and `current I` read as symbols,
 μ₀, ε₀ and R as constants, "each with charge Q", "a cart of mass 2m", numbers stated next to the
 symbols, "from V to 2V", "resistances R and 2R", a bracket after a fraction bar; "degC", "mAh" and "12 000 cm³"; arctan in options; a component named after
 its value, "a 6.0 μF capacitor C1"; a question that names the energy it asks for, "the total mechanical energy",
-is no longer answered with another energy box). Today: all 481 handled, none wrong. Run one batch with `first`, `hold-out`,
-`third`, `fourth`, `fifth`, `sixth`, `seventh`, `eighth`, `ninth`, `tenth`, `eleventh`, `twelfth`, `thirteenth`, `fourteenth`, `fifteenth`, `sixteenth`, `seventeenth`, `eighteenth`, `nineteenth`, `twentieth`, `twenty-first` or `twenty-second`.
+is no longer answered with another energy box; "10 cm by 20 cm" read as an area and "2.00 revolutions per second" as rev/s;
+"(R = 8.314 J/(mol K))" no longer taken as data; sin²θ in options; ρo and ρf kept as two densities; test numbers that keep
+pV = nRT, "T1 > T2" and "expands" true; a statement list with one statement left unread is no longer answered when several
+answers are possible).
+
+A fourth round of four text sets of 25 was written the way `lab/gemini.js` writes its sets: a neutral examiner prompt with
+30 real past questions picked at random and the exam blueprints (`lab/exam_blueprints.md`), one style per set instead of one
+topic, and a second solver that did not see the keys (it agreed on all 100). Blind: 24 % (6 of 25, style "hard", 3 wrong),
+24 % (6 of 25, style "multi", about half several-answer, 12 wrong), 20 % (5 of 25, style "combined", two topics per question,
+6 wrong) and, kept back, 44 % (11 of 25, style "mixed", 1 wrong; still 11 of 25 with 1 wrong after the fixes to the other three,
+so those fixes did not carry over). After fixing: 15, 11, 15 and 24 of 25 right and none wrong; the 35 left are kept in
+unanswered on purpose. Most wrong answers in the "multi" set came from option lists where each option names its own
+quantity ("The ball is in the air for 2.36 s", "The maximum height is 6.82 m"): a number matched whatever value the tool
+had computed. Such lists are now checked option by option against the box the sentence names, and left unanswered when an
+option cannot be read that way. Other general changes: a "select all" question is not answered when a rule leaves some
+options unread; formula test numbers obey the tool's own equations (r = mv/(qB) when q, m, v, B and r are all symbols);
+Th, Tc, Qh and Qc are read as symbols and Th is kept above Tc; "20 K warmer" is a temperature difference; an option's
+tolerance follows its own digits ("1.0 W", not "1"); a recipe can rule out the opposite direction ("2.46 m/s², upward"); a wrong
+rule (T⁴ with the temperature in °C) was corrected. New: a tool for a block on an incline tied to a hanging block, and worked
+set-ups for planets given as multiples of the Earth, gas taken through several steps, two charged capacitors joined, steam
+led into a calorimeter, a crash at right angles, a kettle boiling water away, clay dropped on a turntable, a charged ball on a
+thread in a field, a wall with a heat pump, a hot-air balloon, entropy made by conduction, brake heating, a drop between plates
+when the voltage changes, speed at a height, a spring launch measured from the natural length, a rod on rails with friction,
+arms pulled in on a stool, a launch from a planet's surface, a bounce back up a track, part of a fall, the energy lost when a
+bullet embeds, and a block on a string round a disc.
+
+A fifth round of four sets written the same way (sets 31 to 34, the first partly in Danish) is handled today at 18, 16, 11
+and 21 of 25, none wrong.
+
+A sixth round of four text sets of 25 was written the same way, with the situations of the last eight sets as an avoid-list,
+and checked by a second solver that did not see the keys (it agreed on all 100). Blind: 16 % (4 of 25, style "hard",
+2 wrong), 44 % (11 of 25, style "multi", none wrong), 16 % (4 of 25, style "combined", 3 wrong) and, kept back, 52 % (13 of 25,
+style "mixed", 3 wrong; still 13 of 25 with 3 wrong after the fixes to the other three). After fixing: 18, 14, 20 and 21 of 25
+right and none wrong. Wrong answers fixed at the cause: the energy in a discharging capacitor falls as V², so "the energy has
+fallen to 25 %" is half the voltage; a question that names a particular speed ("the escape speed") is only answered by a box of
+that name; friction named on an incline with a hanging block is used or the question left alone; a rod with a body at its
+end, a hoop hung on a nail and a disc hung by its rim are physical pendulums; a charge on an incline held by a horizontal field;
+the field-ramp emf uses the angle between field and coil; a wire hovering in a field at an angle; the share of the Carnot COP
+uses the heating COP for a heat pump; an option such as "Q = 2nRT" is a formula, never the number 2; a symbol that only the
+options name (θ defined in a figure) is part of the answer when most options use it; an incline tool that pushes along the
+slope is not used for a horizontal push. Other general changes: "30° above the horizontal ... how far (horizontally)" keeps
+the 30°; square brackets group in formula options; a sentence list is read with the first of the top three tools that can
+read every option, "lands 36 m from" is the horizontal distance, "just before impact" is at landing, and "the horizontal speed"
+is never the full speed; a magnet falling through a ring or tube does not drive the current one way all the time. New worked
+set-ups: escape speed from an orbit's period, the normal force on a platform in vertical SHM, a rod falling at terminal speed
+on vertical rails, two isotopes landing apart in a mass spectrometer, an ion accelerated and bent in a field, a bullet into a
+block on a spring (amplitude), two bodies that stick and slide to a stop, a floating block bobbing, ice partly melted in a
+calorimeter with its container, an engine's waste heat into cooling water, a wire heated by its own current, work by a gas
+under a weighted piston, a wall heated by a heat pump at a share of the Carnot COP, rms speeds of two gases, a hot block
+dropped in a lake (entropy), a pump with an efficiency; formula answers for the venturi pressure drop, a decay into two
+fragments, the adiabatic work, the pitch of a helix, a spring launch off a table, a pendulum on a planet, a current-carrying
+rod on an incline in a vertical field, the cold reservoir's entropy in a Carnot cycle, heat or work from T to kT, the largest
+emf from B₀ sin ωt, the kinetic energy shared by a spring between two blocks, and the energy of a spring between carts M and
+kM; and statement facts for a magnet in a copper tube, free expansion into vacuum, a rolling race and a puck sticking to a
+rod.
+
+A seventh round of four sets of 25 was written the same way (styles "hard", "multi", "bilingual" with Danish then English,
+and "mixed" kept back), with a second solver agreeing on all 100 keys. Blind: 24 % (6 of 25, hard, 4 wrong; run after the first
+small fixes), 28 % (7 of 25, multi, 3 wrong), 56 % (14 of 25, bilingual, 2 wrong) and, kept back, 52 % (13 of 25, mixed, 1 wrong;
+14 of 25 with none wrong after the fixes to the other three, since the gas fix carried over). After fixing: 14, 14, 21 and 21 of
+25 right and none wrong. Wrong answers fixed at the cause: a gas heated at constant pressure or volume now gives W, ΔU and Q
+each by its own symbol instead of matching any heat box; "how much heat does it deliver to the house" is no longer read as
+the electric power (the word "house" contains "use"); a heat pump at "40 % of the Carnot value"; a coil whose plane is at 30°
+to the field (the normal is at 60°); a ball that lands on a roof (the later root); an Atwood machine whose pulley is a solid
+disc; a tank with pressurised air above the water; two batteries that oppose each other; a gas heated in a rigid tank uses the
+final temperature. New: a checker for options that list how several quantities change ("the pressure doubles and the rms speed
+increases by a factor √2"), worked out from the scaling laws for a gas in a rigid container and for SHM with a changed
+amplitude; a checker for which engine (Q_h, W, Q_c) is impossible between two temperatures; worked set-ups for a pendulum taken
+to the Moon, the reservoirs' entropy in an engine cycle, a proton next to a current-carrying wire, a ball cooling by radiation,
+and two blocks that stick on a spring; formula answers for a rough incline at constant speed, elastic head-on collisions, a
+winch with an efficiency, a field falling to zero through a coil, a heat pump's Q_c from Q_h and K, a block pushed just under
+water, a child jumping onto a turntable, a flywheel under a torque, a car over a hump with a given normal force, and a pendulum
+in an accelerating carriage or lift.
+
+An eighth round of four sets of 25 was written the same way (styles "combined", "danish", "hard" and, kept back, "mixed"), with a
+second solver agreeing on all 100 keys. Blind: 24 % (6 of 25, combined, 5 wrong), 36 % (9 of 25, Danish, 1 wrong), 44 % (11 of
+25, hard, 3 wrong; these were run after the first reading fixes) and, kept back, 52 % (13 of 25, mixed, 2 wrong; 14 of 25 with
+2 wrong after the fixes to the other three). After fixing: 13, 19, 14 and 17 of 25 right and none wrong. Reading fixes found
+this round: "three charges of +2.0 μC each on a triangle of side 0.30 m" multiplied the charge and the side by three (only the
+value "each" introduces is multiplied now, never a length, temperature or charge); "midway between the plates" halved every
+length in the sentence; "12 000 revolutions per minute" lost its unit ("rpmtet") and "12 000" was read as 12; "8500 g" in a
+sentence about acceleration is 8500 times g, not grams; "N m²/kg²" with a space; "c(Cu) = 385" and "c(water) = 4186" were
+not matched to their materials, so a calorimetry question used the table value for copper; the planet table filled in
+Jupiter's mass when the question asked for it; an option such as "ω = √(2g/L)" was read as 2 grams per litre; "½mv²" in an
+uncertainty formula. New worked set-ups: a throw from a height (energy at the ground), a rod on inclined rails in a vertical
+field, ice melting on heat from a room (total entropy), a siphon, clay dropped on a turning disc (energy lost), work to take
+one charge of a triangle to infinity, a lift with a counterweight, a trip of three parts, weighing in air and in water, equal
+charges on a triangle or square, two portions of water mixed (entropy); Danish words for a parallel connection; formula
+answers for the tension at the bottom of a vertical circle, the SHM speed at A/2 and a rod falling from horizontal.
+Today: 919 of 1081 handled, none wrong. Run one batch with `first`, `hold-out`,
+`third`, `fourth`, `fifth`, `sixth`, `seventh`, `eighth`, `ninth`, `tenth`, `eleventh`, `twelfth`, `thirteenth`, `fourteenth`, `fifteenth`, `sixteenth`, `seventeenth`, `eighteenth`, `nineteenth`, `twentieth`, `twenty-first`, `twenty-second`, `twenty-third`, `twenty-fourth`, `twenty-fifth`, `twenty-sixth`, `twenty-seventh`, `twenty-eighth`, `twenty-ninth`, `thirtieth`, `thirty-first`, `thirty-second`, `thirty-third`, `thirty-fourth`, `thirty-fifth`, `thirty-sixth`, `thirty-seventh`, `thirty-eighth`, `thirty-ninth`, `fortieth`, `forty-first`, `forty-second`, `forty-third`, `forty-fourth`, `forty-fifth` or `forty-sixth`.
 
 `node tests/pdfstyle.js` turns every exam-style question answered right into what a copy from the exam PDF looks like
 (symbols as doubled italic glyphs like 𝑣𝑣, "m/s2" and "⋅ 10-19" for lost superscripts, flattened subscripts, lines
-wrapped mid-sentence, formula options without their fraction bars) and checks the answer stays the same: 408 of 411. The three
-left are symbol options whose fraction bars are lost (`E = -G M m 2r`); they go unanswered, none wrong.
+wrapped mid-sentence, formula options without their fraction bars) and checks the answer stays the same: 824 of 838. The fourteen
+left are symbol options whose fraction bars are lost (`E = -G M m 2r`, `H = v02 sinθ 2g`) or uncertainties with a lost cube; they go unanswered, none wrong.
 Text pasted from a chat or a markdown page (`3.20 m\` line breaks, `**bold**`, LaTeX such as `\frac{r^3}{GM}`) is
 cleaned the same way.
+
+`node tests/toolreport.js <set or file>` (an exam_style set such as `T26`, or a question file) says for each numeric
+question the app does not answer whether the right tool was there and how far the student is from the answer:
+the top tool shows the key with the values as read, a tool lower in the list does, a tool in the top five does after
+moving or leaving out values (the moves are listed), or no tool in the top five can give it. Formula and statement
+questions are listed as answered or not.
 
 `node tests/paraphrase.js` checks that the answer does not hang on what the body is called. Every question
 answered right is asked again five ways: twice with its people, vehicles and objects swapped (a skier becomes a
 bike rider, a ball a parcel, a car a scooter), once with every body called "widget", and twice with other verbs
-and quantity words ("tossed", "glides", "comes to a halt", "from a dead stop", "pace"): 910 of 910 stay right. Ten more questions about bodies no tool names (a drone,
+and quantity words ("tossed", "glides", "comes to a halt", "from a dead stop", "pace"): 1584 of 1589 stay right (the five others go unanswered, none wrong). Ten more questions about bodies no tool names (a drone,
 a dog, a trampoline jumper, a crane, two hockey players) went 6 of 10 blind and 10 of 10 after the fixes:
 the tools that can work out what is asked from every number given now rank higher, whatever the words,
 a tool that cannot work it out drops below one that can, and a tool whose boxes take every number given is
