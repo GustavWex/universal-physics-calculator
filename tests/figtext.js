@@ -11,7 +11,8 @@ let right = 0, wrong = 0, none = 0, bareWrong = 0; const by = {};
 for(const r of rows){
   const type = r.key.length > 1 ? "multiple" : "single", same = p => p.pick && p.pick.slice().sort().join() === r.key.slice().sort().join();
   let p; try { p = predict(app, r.fig + "\n" + r.text, type); } catch(e){ p = { why: "error " + e.message }; }
-  let b; try { b = predict(app, r.text, type); } catch(e){ b = {}; }
+  /* without the figure: what the app itself answers (it stops at "needs the figure") */
+  let b; try { b = app.answerOf(r.text, type) || {}; } catch(e){ b = {}; }
   const res = same(p) ? "right" : p.pick ? "wrong" : "none";
   if(res === "right") right++; else if(res === "wrong") wrong++; else none++;
   if(b.pick && !same(b)){ bareWrong++; console.log("WITHOUT THE FIGURE, WRONG " + r.id + ": picked " + b.pick.join("") + " key " + r.key.join("")); }

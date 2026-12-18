@@ -2,7 +2,7 @@
    options, try the worked situations, formula options and statement rules first, then
    rank the tools and score each option. Shared by run.js and generated.js. */
 "use strict";
-function pickFrom(sc, type){
+function pickFrom(sc, type, app, all){
   const mx = Math.max(...sc.map(r => r.conf));
   if(mx < 0.3) return null;
   if(type === "single"){
@@ -10,6 +10,8 @@ function pickFrom(sc, type){
     if(tops.length > 1) return { tie: tops.map(r => r.o.label) };
     return { pick: [tops[0].o.label], conf: mx };
   }
+  const gp = app && app.groupPick ? app.groupPick(sc, all) : undefined;
+  if(gp !== undefined) return gp ? { pick: gp, conf: mx } : null;
   return { pick: sc.filter(r => r.conf >= 0.3 && r.conf >= 0.75 * mx).map(r => r.o.label), conf: mx };
 }
 function predict(app, text, type){
@@ -22,14 +24,15 @@ function predict(app, text, type){
   if(app.solveExtra){
     let ex = null; try { ex = app.solveExtra(sp.stem, sp.opts, qty, hits); } catch(e){ ex = null; }
     if(ex){
-      const p = pickFrom(ex.grades.filter(g => g.conf !== null), type);
+      const p = type !== "single" && app.unreadOpts && app.unreadOpts(ex.grades) ? null : pickFrom(ex.grades.filter(g => g.conf !== null), type, app, sp.opts);
       if(p && p.pick) return { pick: p.pick, tool: "extra:" + ex.method, conf: p.conf, rid: ex.id, how: ex.how, top: hits[0] ? hits[0].t.id : null };
     }
   }
   if(!hits.length) return { why: figWhy || "no tool", figure: !!fig };
+  if(type !== "single" && app.plainStatements && app.plainStatements(sp.opts)) return { why: figWhy || "statements without numbers", tool: hits[0].t.id, figure: !!fig };
   const sc = app.scoreOptions(sp.opts, hits, qty, sp.stem).filter(r => r.conf !== null);
   if(!sc.length) return { why: figWhy || "options are not numbers", tool: hits[0].t.id, figure: !!fig };
-  const p = pickFrom(sc, type);
+  const p = pickFrom(sc, type, app, sp.opts);
   if(!p) return { why: figWhy || "no option matched (best " + Math.round(100 * Math.max(...sc.map(r => r.conf))) + " %)", tool: hits[0].t.id, figure: !!fig };
   /* the same number in two options (only "up" or "down" differs): a coin flip, not an answer */
   if(p.tie) return { why: "tie between " + p.tie.join(", ") + " (needs the figure or the text)", tool: hits[0].t.id, figure: !!fig };
