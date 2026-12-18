@@ -105,7 +105,13 @@ double-click it.
   presses Done and compares the answer with the key, then saves the question, loads it back from the list and
   checks that the answer is the same. One more case works question 1 of May 2024, moves on with **Next question**
   and pastes question 2 with its heading, which must use the saved question 1; all 13 pass. Run it in the page with
-  `eval(await (await fetch("tests/workflow.browser.js")).text()); await runWorkflow()`. `node tests/rules.js` checks 91 such questions in new words. 40 of them were written blind, before the
+  `eval(await (await fetch("tests/workflow.browser.js")).text()); await runWorkflow()`. `tests/boxes.browser.js` checks that the
+  boxes update: for every tool it fills boxes with random numbers until the rest are found, changes an input, types over a
+  found box and empties an input, and checks each time that every found box shows what the tool's own equations give (no box
+  left with an old number). Hand-built tools must change their worked answer when an input changes. Run it with
+  `eval(await (await fetch("tests/boxes.browser.js")).text()); (await runBoxes()).summary`: today all 119 tools and the 5
+  hand-built tools it can check update correctly. It found that the air-resistance tool's k box never showed its value,
+  because the figure description panel used the same element names; the panel now has its own. `node tests/rules.js` checks 91 such questions in new words. 40 of them were written blind, before the
   rules were tuned to them.
 - **Worked situations and statement questions.** Two-step questions the single tools do not reach
   (ice melting in water, a ball thrown up and one dropped, the centre of mass of pushed blocks, energy

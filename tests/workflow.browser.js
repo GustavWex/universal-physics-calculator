@@ -58,9 +58,9 @@
       reset(); await paste(Q("2017-08", 13).text + "\n" + Q("2017-08", 14).text); set("gr_k", "pV"); set("gr_lab", "abcd"); set("gr_pu", "kPa"); set("gr_vu", "L");
       set("gr_pts", "1.0, 300\n1.5, 300\n2.52, 178.6\n2.52, 64.3"); await wait(700); }},
     {group:"describe: option graphs", id:"2024-12", n:5, banner:["figdesc"], run:async function(){
-      ["1, -1", "2, 1", "1, 2", "-2, -1", "-1, -2", "-1, 1"].forEach(function(v, i){ if(i) document.querySelector("#fd_form [data-fdadd]").click(); set("fd_r_" + "ABCDEF"[i], v); });
-      await done("fd_use"); }},
-    {group:"describe: orbit", id:"2024-12", n:9, banner:["figdesc"], run:async function(){ set("fd_p", "D"); await done("fd_use"); }},
+      ["1, -1", "2, 1", "1, 2", "-2, -1", "-1, -2", "-1, 1"].forEach(function(v, i){ if(i) document.querySelector("#fdp_form [data-fdadd]").click(); set("fdp_r_" + "ABCDEF"[i], v); });
+      await done("fdp_use"); }},
+    {group:"describe: orbit", id:"2024-12", n:9, banner:["figdesc"], run:async function(){ set("fdp_p", "D"); await done("fdp_use"); }},
     {group:"draw: charges and arrows", id:"2025-06", n:21, banner:["figdraw"], run:async function(){
       var B = board(); await B.show(); B.tool("charge"); B.click(0.5, 0); B.kind("electron"); B.click(-3.5, -3.5); B.kind("proton"); B.click(-3.5, 4); B.kind("unknown");
       B.tool("arrow"); [90, 45, 0, 315, 270, 225, 180, 135].forEach(function(a){ B.arrow(0.5, 0, a, 1.5); }); await done("dr_use"); }},

@@ -3552,44 +3552,44 @@ function figDescText(kind, d){
 function fdForm(kind, d){
   var L = fdLetters(d.letters || "A"), sel = function(id, opts, v){ return "<select class='pick' id='" + id + "'>" + opts.map(function(o){ var val = Array.isArray(o) ? o[0] : o, lab = Array.isArray(o) ? o[1] : (o || "—"); return "<option value='" + esc(val) + "'" + (val === v ? " selected" : "") + ">" + esc(lab) + "</option>"; }).join("") + "</select>"; };
   /* one row per arrow, graph or pair, lettered A, B, C … in order: "+ Add another" adds a row, × removes one */
-  var R = d.rows || {}, letters = "<input type='hidden' id='fd_letters' value='" + esc(L.join("")) + "'>", h = "";
+  var R = d.rows || {}, letters = "<input type='hidden' id='fdp_letters' value='" + esc(L.join("")) + "'>", h = "";
   var row = function(k, label, inner){ return "<div class='conv-cell'><label>" + label + (L.length > 1 ? " <button type='button' class='fdx' data-fdx='" + k + "' title='Remove " + k + "' aria-label='Remove " + k + "'>×</button>" : "") + "</label>" + inner + "</div>"; };
   var more = function(noun){ return L.length < 26 ? "<div class='conv-cell' style='align-self:end'><button type='button' class='tbtn' data-fdadd='1'>+ Add another " + noun + "</button></div>" : ""; };
-  if(kind === "arrows") h = letters + L.map(function(k){ return row(k, "Arrow " + k + " points", sel("fd_r_" + k, FD_DIRS, R[k] || "")); }).join("") + more("arrow");
-  if(kind === "steps") h = letters + cell("The graphs show", sel("fd_q", [["a", "acceleration a"], ["v", "velocity v"], ["F", "force F"], ["x", "position x"]], d.q || "a")) +
-    L.map(function(k){ return row(k, "Graph " + k + ": its levels from left to right", inp("fd_r_" + k, R[k] || "", "e.g. -2, -1")); }).join("") + more("graph");
-  if(kind === "deriv") h = cell("The given graph shows", sel("fd_g", [["v", "velocity v (options show a)"], ["x", "position x (options show v)"]], d.g || "v")) +
-    cell("Its tops and bottoms in order: max or min and the time", inp("fd_tp", d.tp || "", "e.g. max 0.2, min 1.5, max 3, min 4.7")) + letters +
-    L.map(function(k){ var r = R[k] || {}; return row(k, "Option " + k + ": sign at the start, and the times it crosses zero", sel("fd_s_" + k, [["+", "starts positive"], ["-", "starts negative"]], r.s || "+") + inp("fd_z_" + k, r.z || "", "e.g. 0.3, 1.5, 3, 4.6")); }).join("") + more("option graph");
-  if(kind === "twoxt") h = "<label class='prchk'><input type='checkbox' id='fd_start'" + (d.start !== false ? " checked" : "") + "> both start at the same place at t = 0</label> " +
-    "<label class='prchk'><input type='checkbox' id='fd_cross'" + (d.cross !== false ? " checked" : "") + "> the curves cross at t₀</label>" +
-    "<div class='sol-grid'>" + cell("Does a curve turn back (go up, then down)?", sel("fd_turn", [["", "—"], ["one", "yes, one of them turns back"], ["none", "no, neither turns back"]], d.turn || "")) +
-    cell("Their slopes at t₀", sel("fd_slope", [["", "—"], ["diff", "different (one is steeper)"], ["same", "the same (parallel)"], ["opp", "opposite signs"]], d.slope || "")) + "</div>";
-  if(kind === "fbd") h = cell("The heavier and the lighter mass", inp("fd_H", d.H || "M") + inp("fd_L", d.L || "m")) + letters +
-    L.map(function(k){ var r = R[k] || {}; return row(k, "Pair " + k + ": arrow lengths (use the same scale; blank = no arrow)", inp("fd_hu_" + k, r.hu || "", "heavy up") + inp("fd_hd_" + k, r.hd || "", "heavy down") + inp("fd_lu_" + k, r.lu || "", "light up") + inp("fd_ld_" + k, r.ld || "", "light down")); }).join("") + more("pair");
+  if(kind === "arrows") h = letters + L.map(function(k){ return row(k, "Arrow " + k + " points", sel("fdp_r_" + k, FD_DIRS, R[k] || "")); }).join("") + more("arrow");
+  if(kind === "steps") h = letters + cell("The graphs show", sel("fdp_q", [["a", "acceleration a"], ["v", "velocity v"], ["F", "force F"], ["x", "position x"]], d.q || "a")) +
+    L.map(function(k){ return row(k, "Graph " + k + ": its levels from left to right", inp("fdp_r_" + k, R[k] || "", "e.g. -2, -1")); }).join("") + more("graph");
+  if(kind === "deriv") h = cell("The given graph shows", sel("fdp_g", [["v", "velocity v (options show a)"], ["x", "position x (options show v)"]], d.g || "v")) +
+    cell("Its tops and bottoms in order: max or min and the time", inp("fdp_tp", d.tp || "", "e.g. max 0.2, min 1.5, max 3, min 4.7")) + letters +
+    L.map(function(k){ var r = R[k] || {}; return row(k, "Option " + k + ": sign at the start, and the times it crosses zero", sel("fdp_s_" + k, [["+", "starts positive"], ["-", "starts negative"]], r.s || "+") + inp("fdp_z_" + k, r.z || "", "e.g. 0.3, 1.5, 3, 4.6")); }).join("") + more("option graph");
+  if(kind === "twoxt") h = "<label class='prchk'><input type='checkbox' id='fdp_start'" + (d.start !== false ? " checked" : "") + "> both start at the same place at t = 0</label> " +
+    "<label class='prchk'><input type='checkbox' id='fdp_cross'" + (d.cross !== false ? " checked" : "") + "> the curves cross at t₀</label>" +
+    "<div class='sol-grid'>" + cell("Does a curve turn back (go up, then down)?", sel("fdp_turn", [["", "—"], ["one", "yes, one of them turns back"], ["none", "no, neither turns back"]], d.turn || "")) +
+    cell("Their slopes at t₀", sel("fdp_slope", [["", "—"], ["diff", "different (one is steeper)"], ["same", "the same (parallel)"], ["opp", "opposite signs"]], d.slope || "")) + "</div>";
+  if(kind === "fbd") h = cell("The heavier and the lighter mass", inp("fdp_H", d.H || "M") + inp("fdp_L", d.L || "m")) + letters +
+    L.map(function(k){ var r = R[k] || {}; return row(k, "Pair " + k + ": arrow lengths (use the same scale; blank = no arrow)", inp("fdp_hu_" + k, r.hu || "", "heavy up") + inp("fdp_hd_" + k, r.hd || "", "heavy down") + inp("fdp_lu_" + k, r.lu || "", "light up") + inp("fdp_ld_" + k, r.ld || "", "light down")); }).join("") + more("pair");
   if(kind === "field"){ var rel = d.rel || [];
-    h = cell("A released particle", sel("fd_q", [["positive", "positive"], ["negative", "negative"]], d.q || "positive") + sel("fd_mv", [["", "moves …"], ["right", "moves right"], ["left", "moves left"], ["up", "moves up"], ["down", "moves down"]], d.mv || ""));
-    for(var i = 0; i < 4; i++){ var r = rel[i] || []; h += cell("Compare two points", inp("fd_p1_" + i, r[0] || "", "A") +
-      sel("fd_w_" + i, [["", "—"], ["denser", "lines denser than at"], ["sparser", "lines sparser than at"], ["equal", "lines as dense as at"], ["right", "is to the right of"], ["left", "is to the left of"], ["above", "is above"], ["below", "is below"], ["samex", "is straight above/below"]], r[1] || "") + inp("fd_p2_" + i, r[2] || "", "B")); } }
+    h = cell("A released particle", sel("fdp_q", [["positive", "positive"], ["negative", "negative"]], d.q || "positive") + sel("fdp_mv", [["", "moves …"], ["right", "moves right"], ["left", "moves left"], ["up", "moves up"], ["down", "moves down"]], d.mv || ""));
+    for(var i = 0; i < 4; i++){ var r = rel[i] || []; h += cell("Compare two points", inp("fdp_p1_" + i, r[0] || "", "A") +
+      sel("fdp_w_" + i, [["", "—"], ["denser", "lines denser than at"], ["sparser", "lines sparser than at"], ["equal", "lines as dense as at"], ["right", "is to the right of"], ["left", "is to the left of"], ["above", "is above"], ["below", "is below"], ["samex", "is straight above/below"]], r[1] || "") + inp("fdp_p2_" + i, r[2] || "", "B")); } }
   if(kind === "orbit"){ var OL = [["", "— (not shown)"]].concat("ABCDEFGHIJKL".split("").map(function(x){ return [x, x]; }));
     h = "<div class='hint' style='grid-column:1/-1;margin:0'>Find where the body moves <b>fastest</b>: the <b>longest velocity arrow</b>, or, if the figure shows the positions at equal time steps, where the dots are <b>farthest apart</b>. Pick the marked letter nearest that spot. The slowest spot (shortest arrow, dots closest together) is optional; it helps when the fastest spot has no letter.</div>" +
-      cell("Moves fastest near point", sel("fd_p", OL, String(d.p || "").toUpperCase())) + cell("Moves slowest near point (optional)", sel("fd_s", OL, String(d.s || "").toUpperCase())); }
-  if(kind === "spring") h = cell("A (left end) moves", sel("fd_a", [["", "—"], ["left", "left"], ["right", "right"]], d.a || "")) + cell("B (right end) moves", sel("fd_b", [["", "—"], ["left", "left"], ["right", "right"]], d.b || ""));
-  if(kind === "text") h = cell("Describe the figure in a sentence or two", "<textarea id='fd_t' rows='3' placeholder='e.g. Arrows: A up, B left. or: v-t graph: v = 4 m/s from t = 0 to t = 4 s, then …'>" + esc(d.t || "") + "</textarea>");
+      cell("Moves fastest near point", sel("fdp_p", OL, String(d.p || "").toUpperCase())) + cell("Moves slowest near point (optional)", sel("fdp_s", OL, String(d.s || "").toUpperCase())); }
+  if(kind === "spring") h = cell("A (left end) moves", sel("fdp_a", [["", "—"], ["left", "left"], ["right", "right"]], d.a || "")) + cell("B (right end) moves", sel("fdp_b", [["", "—"], ["left", "left"], ["right", "right"]], d.b || ""));
+  if(kind === "text") h = cell("Describe the figure in a sentence or two", "<textarea id='fdp_t' rows='3' placeholder='e.g. Arrows: A up, B left. or: v-t graph: v = 4 m/s from t = 0 to t = 4 s, then …'>" + esc(d.t || "") + "</textarea>");
   return "<div class='sol-grid'>" + h + "</div>";
 }
 function fdRead(kind){
   var v = function(id){ var e = document.getElementById(id); return e ? (e.type === "checkbox" ? e.checked : e.value) : undefined; };
-  var d = {letters:v("fd_letters"), rows:{}}, L = fdLetters(d.letters);
-  if(kind === "arrows") L.forEach(function(k){ d.rows[k] = v("fd_r_" + k) || ""; });
-  if(kind === "steps"){ d.q = v("fd_q"); L.forEach(function(k){ d.rows[k] = v("fd_r_" + k) || ""; }); }
-  if(kind === "deriv"){ d.g = v("fd_g"); d.tp = v("fd_tp"); L.forEach(function(k){ d.rows[k] = {s:v("fd_s_" + k), z:v("fd_z_" + k) || ""}; }); }
-  if(kind === "twoxt"){ d.start = v("fd_start"); d.cross = v("fd_cross"); d.turn = v("fd_turn"); d.slope = v("fd_slope"); }
-  if(kind === "fbd"){ d.H = v("fd_H"); d.L = v("fd_L"); L.forEach(function(k){ d.rows[k] = {hu:v("fd_hu_" + k), hd:v("fd_hd_" + k), lu:v("fd_lu_" + k), ld:v("fd_ld_" + k)}; }); }
-  if(kind === "field"){ d.q = v("fd_q"); d.mv = v("fd_mv"); d.rel = [0, 1, 2, 3].map(function(i){ return [v("fd_p1_" + i), v("fd_w_" + i), v("fd_p2_" + i)]; }); }
-  if(kind === "orbit"){ d.p = v("fd_p"); d.s = v("fd_s"); }
-  if(kind === "spring"){ d.a = v("fd_a"); d.b = v("fd_b"); }
-  if(kind === "text") d.t = v("fd_t");
+  var d = {letters:v("fdp_letters"), rows:{}}, L = fdLetters(d.letters);
+  if(kind === "arrows") L.forEach(function(k){ d.rows[k] = v("fdp_r_" + k) || ""; });
+  if(kind === "steps"){ d.q = v("fdp_q"); L.forEach(function(k){ d.rows[k] = v("fdp_r_" + k) || ""; }); }
+  if(kind === "deriv"){ d.g = v("fdp_g"); d.tp = v("fdp_tp"); L.forEach(function(k){ d.rows[k] = {s:v("fdp_s_" + k), z:v("fdp_z_" + k) || ""}; }); }
+  if(kind === "twoxt"){ d.start = v("fdp_start"); d.cross = v("fdp_cross"); d.turn = v("fdp_turn"); d.slope = v("fdp_slope"); }
+  if(kind === "fbd"){ d.H = v("fdp_H"); d.L = v("fdp_L"); L.forEach(function(k){ d.rows[k] = {hu:v("fdp_hu_" + k), hd:v("fdp_hd_" + k), lu:v("fdp_lu_" + k), ld:v("fdp_ld_" + k)}; }); }
+  if(kind === "field"){ d.q = v("fdp_q"); d.mv = v("fdp_mv"); d.rel = [0, 1, 2, 3].map(function(i){ return [v("fdp_p1_" + i), v("fdp_w_" + i), v("fdp_p2_" + i)]; }); }
+  if(kind === "orbit"){ d.p = v("fdp_p"); d.s = v("fdp_s"); }
+  if(kind === "spring"){ d.a = v("fdp_a"); d.b = v("fdp_b"); }
+  if(kind === "text") d.t = v("fdp_t");
   return d;
 }
 /* the kind of figure a question most likely has, to open the panel at the right picker */
@@ -3641,30 +3641,30 @@ CUSTOM({id:"figdesc", tab:"home", name:"Describe the figure (arrows, option grap
   kw:"figure, arrows, vectors, which arrow, which graph, graphs below, free-body diagram, force diagram, field lines, electric field lines, orbit, ellipse, satellite, spring held at both ends, x-t graph, two particles, shown in the figure, figure below",
   da:"figur, pile, vektorer, hvilken pil, hvilken graf, kraftdiagram, feltlinjer, bane, ellipse, satellit, fjeder, to partikler, vist på figuren",
   hint:"Pick what the figure shows, then click in what you see",
-  html:"<div class='picks'><label>The figure shows <select class='pick' id='fd_k'>" + FDKINDS.map(function(k){ return "<option value='" + k[0] + "'>" + esc(k[1]) + "</option>"; }).join("") + "</select></label></div>" +
-    "<div id='fd_form'></div><div class='grres' id='fd_res'></div>",
+  html:"<div class='picks'><label>The figure shows <select class='pick' id='fdp_k'>" + FDKINDS.map(function(k){ return "<option value='" + k[0] + "'>" + esc(k[1]) + "</option>"; }).join("") + "</select></label></div>" +
+    "<div id='fdp_form'></div><div class='grres' id='fdp_res'></div>",
   init:function(){
     var kind = "arrows", keep = {};
-    var show = function(){ var txt = figDescText(kind, keep[kind] = fdRead(kind)), on = $("fd_use") ? $("fd_use").checked : true;
-      $("fd_res").innerHTML = txt ? "<div class='rh'>Added to your question</div>“" + esc(txt) + "”<div><label class='prchk'><input type='checkbox' id='fd_use'" + (on ? " checked" : "") + "> use it with the question</label> <button type='button' class='tbtn pri' data-figdone='fd_use'>✓ Done: show the answer</button></div>" : "<div class='hint'>Fill in what the figure shows; the sentences appear here.</div>";
+    var show = function(){ var txt = figDescText(kind, keep[kind] = fdRead(kind)), on = $("fdp_use") ? $("fdp_use").checked : true;
+      $("fdp_res").innerHTML = txt ? "<div class='rh'>Added to your question</div>“" + esc(txt) + "”<div><label class='prchk'><input type='checkbox' id='fdp_use'" + (on ? " checked" : "") + "> use it with the question</label> <button type='button' class='tbtn pri' data-figdone='fdp_use'>✓ Done: show the answer</button></div>" : "<div class='hint'>Fill in what the figure shows; the sentences appear here.</div>";
       setDescFeed(on ? txt : null); };
-    var build = function(){ $("fd_form").innerHTML = fdForm(kind, keep[kind] || {}); show(); };
-    $("fd_k").addEventListener("change", function(){ kind = $("fd_k").value; build(); });
-    FD_SET = function(k){ if(!k || k === kind) return; kind = k; $("fd_k").value = k; build(); };
-    $("fd_form").addEventListener("input", show);
+    var build = function(){ $("fdp_form").innerHTML = fdForm(kind, keep[kind] || {}); show(); };
+    $("fdp_k").addEventListener("change", function(){ kind = $("fdp_k").value; build(); });
+    FD_SET = function(k){ if(!k || k === kind) return; kind = k; $("fdp_k").value = k; build(); };
+    $("fdp_form").addEventListener("input", show);
     /* add a row at the end, or remove one: the rows after it move up a letter */
-    $("fd_form").addEventListener("click", function(ev){ var a = ev.target.closest("[data-fdadd]"), x = ev.target.closest("[data-fdx]"); if(!a && !x) return;
+    $("fdp_form").addEventListener("click", function(ev){ var a = ev.target.closest("[data-fdadd]"), x = ev.target.closest("[data-fdx]"); if(!a && !x) return;
       var d = fdRead(kind), L = fdLetters(d.letters || "A");
       if(a){ d.letters = L.join("") + String.fromCharCode(65 + L.length); }
       else { var i = L.indexOf(x.getAttribute("data-fdx")), rows = {}; L.slice(0, -1).forEach(function(k, j){ rows[k] = d.rows[j < i ? k : L[j + 1]]; }); d.rows = rows; d.letters = L.slice(0, -1).join(""); }
-      keep[kind] = d; build(); if(a){ var last = $("fd_form").querySelectorAll("select, input[type=text]"); var el = Array.prototype.filter.call(last, function(e){ return /^fd_(r|s|hu)_/.test(e.id); }).pop(); if(el) el.focus(); } });
-    $("fd_form").addEventListener("change", show);
-    $("fd_res").addEventListener("change", function(ev){ if(ev.target.id === "fd_use") show(); });
+      keep[kind] = d; build(); if(a){ var last = $("fdp_form").querySelectorAll("select, input[type=text]"); var el = Array.prototype.filter.call(last, function(e){ return /^fdp_(r|s|hu)_/.test(e.id); }).pop(); if(el) el.focus(); } });
+    $("fdp_form").addEventListener("change", show);
+    $("fdp_res").addEventListener("change", function(ev){ if(ev.target.id === "fdp_use") show(); });
     build();
     FIG_STATE.figdesc = {
-      get:function(){ return {kind:kind, keep:JSON.parse(JSON.stringify(keep)), use:$("fd_use") ? $("fd_use").checked : true}; },
-      set:function(st){ st = st || {}; kind = st.kind || "arrows"; keep = st.keep ? JSON.parse(JSON.stringify(st.keep)) : {}; $("fd_k").value = kind;
-        var u = $("fd_use"); if(u) u.checked = st.use !== false; build(); u = $("fd_use"); if(u && st.use === false && u.checked){ u.checked = false; show(); } }
+      get:function(){ return {kind:kind, keep:JSON.parse(JSON.stringify(keep)), use:$("fdp_use") ? $("fdp_use").checked : true}; },
+      set:function(st){ st = st || {}; kind = st.kind || "arrows"; keep = st.keep ? JSON.parse(JSON.stringify(st.keep)) : {}; $("fdp_k").value = kind;
+        var u = $("fdp_use"); if(u) u.checked = st.use !== false; build(); u = $("fdp_use"); if(u && st.use === false && u.checked){ u.checked = false; show(); } }
     };
   }});
 
@@ -13705,7 +13705,7 @@ document.addEventListener("click", function(ev){
   var t = ev.target; if(!t.closest) return;
   var go = t.closest("[data-graphoff]"); if(go){ ev.preventDefault(); GRAPH_FEED = null; runQuestion(); return; }
   var gw = t.closest("[data-drawoff]"); if(gw){ ev.preventDefault(); DRAW_FEED = null; var w = document.getElementById("dr_use"); if(w) w.checked = false; runQuestion(); return; }
-  var gd = t.closest("[data-descoff]"); if(gd){ ev.preventDefault(); DESC_FEED = null; var u = document.getElementById("fd_use"); if(u) u.checked = false; runQuestion(); return; }
+  var gd = t.closest("[data-descoff]"); if(gd){ ev.preventDefault(); DESC_FEED = null; var u = document.getElementById("fdp_use"); if(u) u.checked = false; runQuestion(); return; }
   var f = t.closest("[data-rdforget]"); if(f){ ev.preventDefault(); forgetTaught(f.getAttribute("data-rdforget")); saveTaught(); runQuestion(); return; }
   var b = t.closest("#rdPop [data-rd]"); if(b){ var k = b.getAttribute("data-rd"); if(k === "del"){ var pw = document.getElementById("rdPop").getAttribute("data-w"); forgetTaught(numKey(pw)); forgetTaught(pw); forgetTaught(rdPhrase()); saveTaught(); runQuestion(); } else rdSave(k); return; }
   var bm = t.closest("#rdPop [data-rdmean]"); if(bm){ rdSave("syn", bm.getAttribute("data-rdmean")); return; }
@@ -14739,7 +14739,7 @@ function refreshAll(){
     el.selectionStart = el.selectionEnd = a0 + c.length;
     clearQuestionFixes(); MATH_KEEP = {};
     /* a new question replaces an old one: drop the old figure. Into an empty box, a figure read or drawn first is kept */
-    if(!wasEmpty){ GRAPH_FEED = null; DESC_FEED = null; DRAW_FEED = null; var fdu = document.getElementById("fd_use"); if(fdu) fdu.checked = false; var dru = document.getElementById("dr_use"); if(dru) dru.checked = false; }
+    if(!wasEmpty){ GRAPH_FEED = null; DESC_FEED = null; DRAW_FEED = null; var fdu = document.getElementById("fdp_use"); if(fdu) fdu.checked = false; var dru = document.getElementById("dr_use"); if(dru) dru.checked = false; }
     clearTimeout(qT); runQuestion();
   });
   $("symIn").addEventListener("input", function(){ clearTimeout(sT); sT = setTimeout(function(){ runSymbols(); if($("qText").value.trim()) runQuestion(); else { homeShape(); qSaveSoon(); } }, 200); });
