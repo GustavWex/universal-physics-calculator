@@ -426,7 +426,9 @@ from a P–t graph; a branch of two capacitors in series in parallel with a thir
 friction up the slope. New worked set-ups: g from a table of pendulum lengths and periods, power up a road that "rises 6 m per
 100 m", gauge pressure in a warmed tyre, and heat through layers (double glazing, a copper-steel rod). The figure questions
 are kept in `tests/figure_text.json` and run by `node tests/figtext.js`, now 125 right of 202, none wrong, and none wrong
-without the figure; the text questions are batches fifty-one and fifty-two.
+without the figure; the text questions are batches fifty-one and fifty-two. Every real exam question, with and without its figure,
+gets the same answer as before this round (compared question by question with the previous version); one figure question
+whose option A had the PDF's figure labels glued onto it is again read by its letter.
 Today: 1015 of 1220 handled, none wrong. Run one batch with `first`, `hold-out`,
 `third`, `fourth`, `fifth`, `sixth`, `seventh`, `eighth`, `ninth`, `tenth`, `eleventh`, `twelfth`, `thirteenth`, `fourteenth`, `fifteenth`, `sixteenth`, `seventeenth`, `eighteenth`, `nineteenth`, `twentieth`, `twenty-first`, `twenty-second`, `twenty-third`, `twenty-fourth`, `twenty-fifth`, `twenty-sixth`, `twenty-seventh`, `twenty-eighth`, `twenty-ninth`, `thirtieth`, `thirty-first`, `thirty-second`, `thirty-third`, `thirty-fourth`, `thirty-fifth`, `thirty-sixth`, `thirty-seventh`, `thirty-eighth`, `thirty-ninth`, `fortieth`, `forty-first`, `forty-second`, `forty-third`, `forty-fourth`, `forty-fifth`, `forty-sixth`, `forty-seventh`, `forty-eighth`, `forty-ninth`, `fiftieth`, `fifty-first` or `fifty-second`.
 

@@ -6402,13 +6402,21 @@ function dirWord(t){
 function angDiff(a, b){ var d = Math.abs(((a - b) % 360 + 360) % 360); return Math.min(d, 360 - d); }
 function vecAng(x, y){ return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360; }
 /* the arrows of a figure: letter -> angle */
+/* the letter an option names ("A"); figure labels glued onto one option by the PDF copy ("vaB: vaD: va")
+   do not hide it when every other letter option is just its own letter */
+function optLetter(o, opts){
+  var t = (o.text || "").trim(), m = /^([A-L])$/.exec(t); if(m) return m[1];
+  if(/know|ved ikke/i.test(t) || !/^[A-L]$/.test(o.label || "")) return null;
+  var lt = (opts || []).filter(function(x){ return /^[A-L]$/.test((x.text || "").trim()); });
+  return lt.length >= 3 && lt.every(function(x){ return x.text.trim() === x.label; }) ? o.label : null;
+}
 function figArrows(s){ var L = figLetters(s), out = {}; for(var k in L){ var a = dirWord(L[k]); if(isFinite(a)) out[k] = a; } return out; }
 /* the option letters that name the arrows nearest to the wanted directions */
 function pickArrows(c, arrows, wants, how){
   var hit = {};
   wants.forEach(function(w){ var best = null, bd = 23; for(var k in arrows){ var d = angDiff(arrows[k], w); if(d < bd){ bd = d; best = k; } } if(best) hit[best] = 1; });
   if(!Object.keys(hit).length) return null;
-  return {grades:c.opts.map(function(o){ var t = o.text.trim(), m = /^([A-L])$/.exec(t) || /^(?:in point |point |vector |arrow )?([A-L])\.?$/i.exec(t); return {o:o, conf:!m ? (/know/i.test(t) ? null : null) : hit[m[1]] ? 0.9 : 0}; }), how:how};
+  return {grades:c.opts.map(function(o){ var t = o.text.trim(), m = /^([A-L])$/.exec(t) || /^(?:in point |point |vector |arrow )?([A-L])\.?$/i.exec(t), L = m ? m[1] : optLetter(o, c.opts); return {o:o, conf:!L ? null : hit[L] ? 0.9 : 0}; }), how:how};
 }
 /* ---- measured data written in the question ----
    Named lists in the forms people paste: "k = np.array([1.2, 1.5])", "T = [2.56, 2.29]", "l = 0.20, 0.40, 0.60 m",
@@ -8010,7 +8018,7 @@ var RECIPES = [
     if(!/turn/i.test(c.ask)) return null;
     var mv = /\bv\s+points?\s+([a-z\s-]+?)(?=\s+in all|[.;,]|$)/i.exec(c.stem), mA = /\ba\s+points?:?\s*([^.]+)/i.exec(c.stem);
     if(!mv || !mA) return null; var v = dirWord(mv[1]), arrows = figArrows(mA[1]); if(!isFinite(v) || Object.keys(arrows).length < 3) return null;
-    return {grades:c.opts.map(function(o){ var m = /^([A-L])$/.exec(o.text.trim()); return {o:o, conf:!m || !(m[1] in arrows) ? null : Math.abs(Math.sin((arrows[m[1]] - v) * Math.PI / 180)) > 0.2 ? 0.9 : 0}; }), how:"the direction of v changes only when a has a part across v"};
+    return {grades:c.opts.map(function(o){ var m = optLetter(o, c.opts); return {o:o, conf:!m || !(m in arrows) ? null : Math.abs(Math.sin((arrows[m] - v) * Math.PI / 180)) > 0.2 ? 0.9 : 0}; }), how:"the direction of v changes only when a has a part across v"};
   }},
   /* a force diagram on an incline: gravity straight down, the normal force across the surface, the pull, and friction only on a rough surface */
   {id:"fbdIncline", test:/incline|slope/i, run:function(c){
@@ -8031,7 +8039,7 @@ var RECIPES = [
       if(/rough/i.test(c.stem) && (dnS || lbF && /down/.test(t)) && movUp) hit[k] = 1;
       if(/rough/i.test(c.stem) && (upS || lbF && /\bup\b/.test(t)) && movDn) hit[k] = 1; }
     if(n < 4 || !Object.keys(hit).length) return null;
-    return {grades:c.opts.map(function(o){ var m = /^([A-L])$/.exec(o.text.trim()); return {o:o, conf:!m ? null : hit[m[1]] ? 0.9 : 0}; }), how:"gravity (straight down), the normal force (across the surface), the pull; " + (/smooth|frictionless/i.test(c.stem) ? "no friction on a smooth slope" : "friction against the motion")};
+    return {grades:c.opts.map(function(o){ var m = optLetter(o, c.opts); return {o:o, conf:!m ? null : hit[m] ? 0.9 : 0}; }), how:"gravity (straight down), the normal force (across the surface), the pull; " + (/smooth|frictionless/i.test(c.stem) ? "no friction on a smooth slope" : "friction against the motion")};
   }},
   /* a 2D collision of equal masses: vB' = vA + vB − vA' */
   {id:"collide2D", test:/collide|collision|impact/i, run:function(c){
