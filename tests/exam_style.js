@@ -8500,11 +8500,377 @@ E) m = 2.8 kg
 F) m = 4.0 kg
 G) Don't know`, ["C"]],
 ];
-module.exports = { X, Y, Z, W, V, U, T7, S8, S9, B10, E11, F12, G13, H14, I15, J16, K17, L18, M19, N20, O21, P22, Q23, R24, S25, T26, U27, V28, W29, X30, Y31, Z32, A33, B34, C35, D36, E37, F38, G39, H40, I41, J42, K43, L44, M45, N46, O47, P48, Q49, R50, S51, T52 };
+/* round 11, real exam wording again (several answers shown only by the wording or by two option groups), 6-12 options with "Don't know"; blind 12 of 25 right, 1 wrong */
+const U53 = [
+  ["num", "multiple", `A battery with emf 12.0 V and internal resistance 0.50 Ω is connected to two resistors, 4.0 Ω and 6.0 Ω, which are connected in parallel with each other. In the following, I is the current through the battery and P is the power dissipated in the 6.0 Ω resistor.
+What are the current and the power?
+A) I = 2.00 A
+B) I = 3.00 A
+C) I = 4.14 A
+D) I = 5.00 A
+E) P = 8.21 W
+F) P = 16.4 W
+G) P = 24.0 W
+H) P = 36.0 W
+I) Don't know`, ["C","F"]],
+  ["num", "single", `What is the root-mean-square speed of nitrogen molecules (molar mass 28.0 g/mol) in air at 27 °C? Use R = 8.314 J/(mol·K).
+A) 155 m/s
+B) 298 m/s
+C) 422 m/s
+D) 517 m/s
+E) 731 m/s
+F) 2.67 × 10⁵ m/s
+G) Don't know`, ["D"]],
+  ["num", "multiple", `A block of mass 3.0 kg lies on a horizontal table. The coefficient of kinetic friction between block and table is 0.20. A light string runs from the block over a frictionless pulley at the edge of the table to a hanging block of mass 2.0 kg. The system is released from rest. In the following, a is the acceleration of the blocks and T is the tension in the string.
+What are a and T?
+A) a = 1.96 m/s²
+B) a = 2.75 m/s²
+C) a = 3.93 m/s²
+D) a = 4.91 m/s²
+E) T = 5.89 N
+F) T = 11.8 N
+G) T = 14.1 N
+H) T = 19.6 N`, ["B","G"]],
+  ["num", "single", `1.5 mol of a monatomic ideal gas is heated at constant pressure from 300 K to 400 K. Use R = 8.314 J/(mol·K).
+How much heat is added to the gas?
+A) 1.25 kJ
+B) 1.87 kJ
+C) 3.12 kJ
+D) 4.36 kJ
+E) 6.24 kJ
+F) Don't know`, ["C"]],
+  ["num", "single", `A cart of mass 0.80 kg moves at 3.0 m/s towards a second cart of mass 1.2 kg which is at rest on a horizontal track. The collision is perfectly elastic and takes place along a straight line. The positive direction is the initial direction of motion of the first cart.
+What is the velocity of the first cart after the collision?
+A) -2.40 m/s
+B) -1.20 m/s
+C) -0.60 m/s
+D) 0.60 m/s
+E) 1.20 m/s
+F) 2.40 m/s
+G) Don't know`, ["C"]],
+  ["stat", "multiple", `A heat engine takes 800 J of heat from a reservoir at 500 K and rejects 500 J of heat to a reservoir at 300 K in each cycle.
+Which of the following statements are correct?
+A) The engine violates the first law of thermodynamics.
+B) The engine violates the second law of thermodynamics.
+C) The efficiency of the engine is 37.5 %.
+D) The efficiency of the engine is 62.5 %.
+E) The total entropy of the two reservoirs increases in each cycle.
+F) The entropy of the hot reservoir increases in each cycle.
+G) The engine does 300 J of work in each cycle.
+H) The efficiency of the engine is greater than the Carnot efficiency for these temperatures.
+I) Don't know`, ["C","E","G"]],
+  ["num", "single", `A straight metal rod of length 0.40 m slides with constant speed 3.0 m/s along two horizontal conducting rails that are connected at one end by a resistor of 0.50 Ω. The rails are in a uniform vertical magnetic field of 0.25 T. The resistance of the rod and rails can be neglected, and friction is absent.
+What force must be applied to the rod to keep it moving at constant speed?
+A) 0.015 N
+B) 0.030 N
+C) 0.060 N
+D) 0.15 N
+E) 0.24 N
+F) 0.60 N`, ["C"]],
+  ["num", "multiple", `A ball is thrown from level ground with speed 20.0 m/s at an angle of 30.0° above the horizontal. Air resistance is neglected. In the following, R is the horizontal range and H is the maximum height above the ground.
+What are R and H?
+A) R = 17.6 m
+B) R = 35.3 m
+C) R = 40.7 m
+D) R = 70.5 m
+E) H = 2.55 m
+F) H = 5.09 m
+G) H = 15.3 m
+H) H = 20.4 m`, ["B","F"]],
+  ["num", "single", `A piece of ice of mass 0.150 kg and temperature −10 °C is dropped into 0.50 kg of water at 40 °C in a well-insulated container. The specific heat capacity of ice is 2100 J/(kg·K), of water 4190 J/(kg·K), and the latent heat of fusion of ice is 334 kJ/kg.
+What is the final temperature?
+A) 0.0 °C
+B) 5.6 °C
+C) 11.2 °C
+D) 12.4 °C
+E) 15.0 °C
+F) 26.5 °C
+G) Don't know`, ["C"]],
+  ["num", "single", `A uniform solid sphere rolls without slipping down a plane inclined at 25° to the horizontal.
+What is the acceleration of the centre of the sphere?
+A) 2.08 m/s²
+B) 2.49 m/s²
+C) 2.77 m/s²
+D) 2.96 m/s²
+E) 4.15 m/s²
+F) 9.82 m/s²`, ["D"]],
+  ["num", "single", `A planet has a mass of 2.0 times the mass of the Earth and a radius of 1.25 times the radius of the Earth. For the Earth, G = 6.674×10⁻¹¹ N·m²/kg², M = 5.97×10²⁴ kg and R = 6.37×10⁶ m.
+What is the escape speed from the surface of the planet?
+A) 6.99 km/s
+B) 8.84 km/s
+C) 11.2 km/s
+D) 14.1 km/s
+E) 17.9 km/s
+F) 22.4 km/s
+G) Don't know`, ["D"]],
+  ["num", "single", `A point charge of +4.0 nC is at x = 0 and a point charge of −2.0 nC is at x = 0.30 m. Use 1/(4πε₀) = 8.99×10⁹ N·m²/C² and take V = 0 at infinity.
+What is the electric potential at x = 0.10 m?
+A) 90 V
+B) 135 V
+C) 270 V
+D) 360 V
+E) 450 V
+F) 540 V`, ["C"]],
+  ["num", "single", `A 6.0 μF capacitor is charged to 12 V and then disconnected from the battery. It is then connected in parallel with an uncharged 3.0 μF capacitor.
+How much electrical energy is lost in the process?
+A) 36 μJ
+B) 72 μJ
+C) 144 μJ
+D) 288 μJ
+E) 432 μJ
+F) 576 μJ`, ["C"]],
+  ["sym", "multiple", `A block of mass m on a horizontal frictionless surface is attached to a spring with spring constant k and oscillates with amplitude A. In the following, v_max is the maximum speed of the block and T is the period of the oscillation.
+Which of the following expressions are correct?
+A) v_max = A√(m/k)
+B) v_max = A√(k/m)
+C) v_max = √(kA/m)
+D) v_max = 2πA/T
+E) v_max = AT/(2π)
+F) T = 2π√(k/m)
+G) T = 2π√(m/k)
+H) T = 2π√(mk)
+I) Don't know`, ["B","D","G"]],
+  ["num", "single", `Water (density 1000 kg/m³) flows steadily in a horizontal pipe. In the wide part the radius is 3.0 cm and the speed is 1.2 m/s. The pipe narrows to a radius of 1.5 cm.
+What is the pressure difference between the wide and the narrow part?
+A) 1.15 kPa
+B) 5.40 kPa
+C) 10.8 kPa
+D) 11.5 kPa
+E) 21.6 kPa
+F) 23.0 kPa`, ["C"]],
+  ["num", "single", `A straight wire of length 0.40 m carries a current of 5.0 A. It is placed in a uniform magnetic field of 0.30 T that makes an angle of 30° with the wire.
+What is the magnitude of the magnetic force on the wire?
+A) 0.075 N
+B) 0.15 N
+C) 0.30 N
+D) 0.52 N
+E) 0.60 N
+F) 1.2 N
+G) Don't know`, ["C"]],
+  ["stat", "multiple", `The north pole of a bar magnet is pushed towards a closed circular conducting ring, along the axis of the ring.
+Which of the following statements are correct?
+A) The induced current makes the side of the ring facing the magnet behave as a north pole.
+B) The induced current makes the side of the ring facing the magnet behave as a south pole.
+C) The magnetic flux through the ring decreases.
+D) No emf is induced as long as the magnet moves at constant speed.
+E) The induced emf is larger if the magnet is moved faster.
+F) Thermal energy is dissipated in the ring.
+G) The induced current does not depend on the resistance of the ring.
+H) The magnet experiences a force that opposes its motion.`, ["A","E","F","H"]],
+  ["stat", "single", `Two identical rigid containers have the same volume and the same temperature. One contains 2.0 mol of helium and the other 2.0 mol of argon, both behaving as ideal gases.
+Which of the following statements is correct?
+A) The pressure of the helium is greater than the pressure of the argon.
+B) The pressure of the helium is equal to the pressure of the argon.
+C) The average kinetic energy per atom is greater for helium.
+D) The rms speed is the same for the two gases.
+E) The rms speed is greater for argon.
+F) The two gases have the same mass density.
+G) The argon has the greater internal energy.
+H) The helium has the greater internal energy.`, ["B"]],
+  ["num", "single", `A car of mass 1200 kg accelerates from rest to 25 m/s in 8.0 s along a level road with constant acceleration. Resistive forces can be neglected.
+What is the power delivered to the car by the engine at the moment when the speed is 25 m/s?
+A) 3.75 kW
+B) 23.4 kW
+C) 46.9 kW
+D) 93.8 kW
+E) 188 kW
+F) 375 kW
+G) Don't know`, ["D"]],
+  ["num", "single", `A block of mass 2.0 kg is given an initial speed of 6.0 m/s up a rough plane inclined at 30° to the horizontal. The coefficient of kinetic friction is 0.20.
+How far up the plane does the block slide before it stops?
+A) 1.90 m
+B) 2.72 m
+C) 3.05 m
+D) 3.67 m
+E) 5.44 m
+F) 7.33 m
+G) Don't know`, ["B"]],
+  ["num", "single", `The side lengths of a rectangular plate are measured as a = (12.0 ± 0.2) cm and b = (8.0 ± 0.3) cm, with independent uncertainties.
+What is the area of the plate?
+A) 20 ± 4 cm²
+B) 48 ± 2 cm²
+C) 96 ± 0.5 cm²
+D) 96 ± 4 cm²
+E) 96 ± 4 cm
+F) 96 ± 5 cm²
+G) 96 ± 10 cm²`, ["D"]],
+  ["sym", "multiple", `A model contains the mass m, the spring constant k, the speed v, the length L and the gravitational acceleration g.
+Which of the following expressions have the dimension of time?
+A) √(m/k)
+B) √(k/m)
+C) L/v
+D) v²/g
+E) √(L/g)
+F) g/L
+G) v/g
+H) L/g
+I) Don't know`, ["A","C","E","G"]],
+  ["sym", "single", `A car starts from rest and accelerates with constant acceleration a for a time T. It then brakes with constant deceleration until it stops, which takes a time 2T.
+What is the total distance travelled?
+A) s = aT²/2
+B) s = aT²
+C) s = 3aT²/2
+D) s = 2aT²
+E) s = 5aT²/2
+F) s = 3aT²
+G) s = 9aT²/2`, ["C"]],
+  ["sym", "single", `A uniform disc of mass M and radius R rotates freely about its axis with angular velocity ω₀. A small lump of clay of mass m falls onto the disc and sticks to its rim.
+What is the angular velocity of the disc afterwards?
+A) ω = ω₀ M/(M + m)
+B) ω = ω₀ M/(M + 2m)
+C) ω = ω₀ (M + 2m)/M
+D) ω = ω₀ 2M/(2M + m)
+E) ω = ω₀ (M + m)/M
+F) ω = ω₀
+G) Don't know`, ["B"]],
+  ["sym", "single", `A block of mass m slides from rest down a frictionless slope from a height h and continues onto a horizontal surface with coefficient of kinetic friction μ.
+How far along the horizontal surface does the block slide before it stops?
+A) d = μh
+B) d = h/(2μ)
+C) d = h/μ
+D) d = 2h/μ
+E) d = h/μ²
+F) d = √(2h/μ)`, ["C"]],
+];
+/* round 11 hold-out, a whole-exam mix (the 15 text questions here; its 10 figure questions are in figure_text.json); blind 14 of 25 right, 1 wrong */
+const V54 = [
+  ["num", "single", `A student calculates the kinetic energy of a cart from K = ½mv². The mass is m = (2.0 ± 0.2) kg and the speed is v = (3.0 ± 0.15) m/s. The uncertainties are independent.
+What is the relative uncertainty of K?
+A) 5.0 %
+B) 10 %
+C) 11 %
+D) 14 %
+E) 15 %
+F) 20 %
+G) Don't know`, ["D"]],
+  ["num", "single", `A freight train travels at 72 km/h on a straight horizontal track. The driver applies the brakes and the train decelerates uniformly at 0.80 m/s² until it stops.
+What is the braking distance?
+A) 62 m
+B) 125 m
+C) 250 m
+D) 500 m
+E) 1.0 km
+F) 3.2 km
+G) Don't know`, ["C"]],
+  ["num", "single", `A crate of mass 12.0 kg is pushed up a ramp that makes an angle of 25° with the horizontal. The push is directed parallel to the ramp and the crate moves at constant speed. The coefficient of kinetic friction between crate and ramp is 0.30.
+What is the magnitude of the push?
+A) 17.8 N
+B) 35.4 N
+C) 49.8 N
+D) 81.8 N
+E) 118 N
+F) 122 N`, ["D"]],
+  ["num", "single", `A moon orbits a distant planet in a circular orbit of radius 4.2 × 10⁸ m with a period of 4.0 days. Use G = 6.674 × 10⁻¹¹ N m²/kg².
+What is the mass of the planet?
+A) 9.3 × 10²⁴ kg
+B) 5.8 × 10²⁵ kg
+C) 1.8 × 10²⁶ kg
+D) 3.7 × 10²⁶ kg
+E) 7.3 × 10²⁶ kg
+F) 1.5 × 10²⁷ kg`, ["D"]],
+  ["num", "single", `A car of mass 1200 kg accelerates uniformly from 36 km/h to 72 km/h in 8.0 s on a horizontal road.
+What is the average power delivered to the car by the net force?
+A) 7.5 kW
+B) 11.3 kW
+C) 22.5 kW
+D) 30 kW
+E) 45 kW
+F) 292 kW
+G) Don't know`, ["C"]],
+  ["num", "multiple", `On a horizontal air track a cart of mass 0.50 kg moving at 2.0 m/s collides with a stationary cart of mass 1.5 kg. The two carts stick together. In the following, v is the speed of the carts after the collision, and f is the fraction of the initial kinetic energy that is lost in the collision.
+What are v and f?
+A) v = 0.25 m/s
+B) v = 0.50 m/s
+C) v = 0.67 m/s
+D) v = 1.0 m/s
+E) f = 25 %
+F) f = 33 %
+G) f = 50 %
+H) f = 75 %`, ["B","H"]],
+  ["stat", "multiple", `A diver leaves the platform with her body stretched out, with moment of inertia 18 kg m² about a horizontal axis through her centre of mass, and rotates with angular speed 2.0 rad/s. She then pulls into a tuck, which reduces the moment of inertia to 6.0 kg m². Air resistance is neglected.
+Which of the following statements are correct?
+A) The angular speed in the tuck is 6.0 rad/s.
+B) The angular speed in the tuck is 0.67 rad/s.
+C) The angular momentum is conserved during the tuck.
+D) The angular momentum increases by a factor 3 during the tuck.
+E) The kinetic energy increases by 72 J.
+F) The kinetic energy is conserved during the tuck.
+G) The kinetic energy increases by 36 J.
+H) Don't know`, ["A","C","E"]],
+  ["num", "single", `A block of mass 0.25 kg hangs at rest from a vertical spring and stretches it by 4.0 cm. The block is then pulled down a little and released.
+What is the period of the oscillation?
+A) 0.064 s
+B) 0.20 s
+C) 0.40 s
+D) 0.80 s
+E) 4.0 s
+F) Don't know`, ["C"]],
+  ["num", "multiple", `Water (density 1000 kg/m³) flows through a horizontal pipe of diameter 6.0 cm with speed 1.5 m/s into a section where the diameter narrows to 3.0 cm. In the following, v₂ is the water speed in the narrow section and Δp is the pressure in the wide section minus the pressure in the narrow section.
+What are v₂ and Δp?
+A) v₂ = 3.0 m/s
+B) v₂ = 6.0 m/s
+C) v₂ = 12 m/s
+D) Δp = 3.4 kPa
+E) Δp = 16.9 kPa
+F) Δp = 18.0 kPa
+G) Δp = 71 kPa
+H) Don't know`, ["B","E"]],
+  ["num", "single", `A bicycle tyre is filled to a gauge pressure of 2.00 bar at 10.0 °C. The atmospheric pressure is 1.00 bar. After a ride in the sun the air in the tyre has a temperature of 50.0 °C. Assume that the volume of the tyre is constant.
+What is the gauge pressure now?
+A) 2.00 bar
+B) 2.28 bar
+C) 2.42 bar
+D) 3.42 bar
+E) 10.0 bar
+F) 15.0 bar`, ["C"]],
+  ["num", "single", `In a thermos, 0.300 kg of water at 40.0 °C is mixed with 0.0500 kg of ice at −10.0 °C. The specific heat of water is 4186 J/(kg K), of ice 2100 J/(kg K), and the latent heat of fusion of ice is 3.34 × 10⁵ J/kg. The thermos does not exchange heat with its surroundings.
+What is the final temperature?
+A) 0.0 °C
+B) 22.2 °C
+C) 25.9 °C
+D) 33.6 °C
+E) 40.0 °C
+F) Don't know`, ["B"]],
+  ["num", "single", `A heat pump keeps a house at 21 °C when the outside temperature is −3.0 °C. The heat pump delivers 9.0 kW of heat to the house. Its coefficient of performance is 60 % of the Carnot value.
+What is the electrical power the heat pump uses?
+A) 0.73 kW
+B) 1.22 kW
+C) 1.33 kW
+D) 5.4 kW
+E) 17.1 kW
+F) Don't know`, ["B"]],
+  ["num", "single", `A battery with emf 12.0 V and internal resistance 0.50 Ω is connected to an external resistor of 5.5 Ω.
+What power is dissipated in the external resistor?
+A) 2.0 W
+B) 11.0 W
+C) 22.0 W
+D) 24.0 W
+E) 26.2 W
+F) Don't know`, ["C"]],
+  ["num", "single", `An alpha particle (mass 6.64 × 10⁻²⁷ kg, charge +2e, where e = 1.602 × 10⁻¹⁹ C) moves with a speed of 1.5 × 10⁵ m/s perpendicular to a uniform magnetic field of 0.40 T.
+What is the radius of its circular path?
+A) 3.9 mm
+B) 7.8 mm
+C) 15.5 mm
+D) 31 mm
+E) 7.8 cm
+F) Don't know`, ["B"]],
+  ["num", "multiple", `A straight metal rod of length 0.40 m slides with constant speed 3.0 m/s along two horizontal conducting rails that are connected at one end by a resistor. The rod stays perpendicular to the rails. The whole set-up is in a uniform vertical magnetic field of 0.25 T, and the total resistance of the circuit is 0.50 Ω. In the following, I is the current in the circuit and F is the external force needed to keep the rod moving at constant speed.
+What are I and F?
+A) I = 0.15 A
+B) I = 0.30 A
+C) I = 0.60 A
+D) I = 1.2 A
+E) F = 0.030 N
+F) F = 0.060 N
+G) F = 0.12 N
+H) F = 0.24 N`, ["C","F"]],
+];
+module.exports = { X, Y, Z, W, V, U, T7, S8, S9, B10, E11, F12, G13, H14, I15, J16, K17, L18, M19, N20, O21, P22, Q23, R24, S25, T26, U27, V28, W29, X30, Y31, Z32, A33, B34, C35, D36, E37, F38, G39, H40, I41, J42, K43, L44, M45, N46, O47, P48, Q49, R50, S51, T52, U53, V54 };
 if(require.main === module){
-  const v = process.argv.includes("-v"), only = process.argv.find(a => a === "first" || a === "hold-out" || a === "third" || a === "fourth" || a === "fifth" || a === "sixth" || a === "seventh" || a === "eighth" || a === "ninth" || a === "tenth" || a === "eleventh" || a === "twelfth" || a === "thirteenth" || a === "fourteenth" || a === "fifteenth" || a === "sixteenth" || a === "seventeenth" || a === "eighteenth" || a === "nineteenth" || a === "twentieth" || a === "twenty-first" || a === "twenty-second" || a === "twenty-third" || a === "twenty-fourth" || a === "twenty-fifth" || a === "twenty-sixth" || a === "twenty-seventh" || a === "twenty-eighth" || a === "twenty-ninth" || a === "thirtieth" || a === "thirty-first" || a === "thirty-second" || a === "thirty-third" || a === "thirty-fourth" || a === "thirty-fifth" || a === "thirty-sixth" || a === "thirty-seventh" || a === "thirty-eighth" || a === "thirty-ninth" || a === "fortieth" || a === "forty-first" || a === "forty-second" || a === "forty-third" || a === "forty-fourth" || a === "forty-fifth" || a === "forty-sixth" || a === "forty-seventh" || a === "forty-eighth" || a === "forty-ninth" || a === "fiftieth" || a === "fifty-first" || a === "fifty-second");
+  const v = process.argv.includes("-v"), only = process.argv.find(a => a === "first" || a === "hold-out" || a === "third" || a === "fourth" || a === "fifth" || a === "sixth" || a === "seventh" || a === "eighth" || a === "ninth" || a === "tenth" || a === "eleventh" || a === "twelfth" || a === "thirteenth" || a === "fourteenth" || a === "fifteenth" || a === "sixteenth" || a === "seventeenth" || a === "eighteenth" || a === "nineteenth" || a === "twentieth" || a === "twenty-first" || a === "twenty-second" || a === "twenty-third" || a === "twenty-fourth" || a === "twenty-fifth" || a === "twenty-sixth" || a === "twenty-seventh" || a === "twenty-eighth" || a === "twenty-ninth" || a === "thirtieth" || a === "thirty-first" || a === "thirty-second" || a === "thirty-third" || a === "thirty-fourth" || a === "thirty-fifth" || a === "thirty-sixth" || a === "thirty-seventh" || a === "thirty-eighth" || a === "thirty-ninth" || a === "fortieth" || a === "forty-first" || a === "forty-second" || a === "forty-third" || a === "forty-fourth" || a === "forty-fifth" || a === "forty-sixth" || a === "forty-seventh" || a === "forty-eighth" || a === "forty-ninth" || a === "fiftieth" || a === "fifty-first" || a === "fifty-second" || a === "fifty-third" || a === "fifty-fourth");
   let wrong = 0, h = 0, n = 0;
-  for(const [set, name, key] of [[X, "Exam-style set", "first"], [Y, "Hold-out set", "hold-out"], [Z, "Third set", "third"], [W, "Fourth set", "fourth"], [V, "Fifth set", "fifth"], [U, "Sixth set", "sixth"], [T7, "Seventh set", "seventh"], [S8, "Eighth set", "eighth"], [S9, "Ninth set", "ninth"], [B10, "Tenth set", "tenth"], [E11, "Eleventh set", "eleventh"], [F12, "Twelfth set", "twelfth"], [G13, "Thirteenth set", "thirteenth"], [H14, "Fourteenth set", "fourteenth"], [I15, "Fifteenth set", "fifteenth"], [J16, "Sixteenth set", "sixteenth"], [K17, "Seventeenth set", "seventeenth"], [L18, "Eighteenth set (hold-out)", "eighteenth"], [M19, "Nineteenth set", "nineteenth"], [N20, "Twentieth set", "twentieth"], [O21, "Twenty-first set", "twenty-first"], [P22, "Twenty-second set (hold-out)", "twenty-second"], [Q23, "Twenty-third set", "twenty-third"], [R24, "Twenty-fourth set", "twenty-fourth"], [S25, "Twenty-fifth set", "twenty-fifth"], [T26, "Twenty-sixth set (hold-out)", "twenty-sixth"], [U27, "Twenty-seventh set", "twenty-seventh"], [V28, "Twenty-eighth set", "twenty-eighth"], [W29, "Twenty-ninth set", "twenty-ninth"], [X30, "Thirtieth set (hold-out)", "thirtieth"], [Y31, "Thirty-first set", "thirty-first"], [Z32, "Thirty-second set", "thirty-second"], [A33, "Thirty-third set", "thirty-third"], [B34, "Thirty-fourth set (hold-out)", "thirty-fourth"], [C35, "Thirty-fifth set", "thirty-fifth"], [D36, "Thirty-sixth set", "thirty-sixth"], [E37, "Thirty-seventh set", "thirty-seventh"], [F38, "Thirty-eighth set (hold-out)", "thirty-eighth"], [G39, "Thirty-ninth set", "thirty-ninth"], [H40, "Fortieth set", "fortieth"], [I41, "Forty-first set", "forty-first"], [J42, "Forty-second set (hold-out)", "forty-second"], [K43, "Forty-third set", "forty-third"], [L44, "Forty-fourth set", "forty-fourth"], [M45, "Forty-fifth set", "forty-fifth"], [N46, "Forty-sixth set (hold-out)", "forty-sixth"], [O47, "Forty-seventh set", "forty-seventh"], [P48, "Forty-eighth set", "forty-eighth"], [Q49, "Forty-ninth set", "forty-ninth"], [R50, "Fiftieth set (hold-out)", "fiftieth"], [S51, "Fifty-first set", "fifty-first"], [T52, "Fifty-second set (hold-out)", "fifty-second"]]){
+  for(const [set, name, key] of [[X, "Exam-style set", "first"], [Y, "Hold-out set", "hold-out"], [Z, "Third set", "third"], [W, "Fourth set", "fourth"], [V, "Fifth set", "fifth"], [U, "Sixth set", "sixth"], [T7, "Seventh set", "seventh"], [S8, "Eighth set", "eighth"], [S9, "Ninth set", "ninth"], [B10, "Tenth set", "tenth"], [E11, "Eleventh set", "eleventh"], [F12, "Twelfth set", "twelfth"], [G13, "Thirteenth set", "thirteenth"], [H14, "Fourteenth set", "fourteenth"], [I15, "Fifteenth set", "fifteenth"], [J16, "Sixteenth set", "sixteenth"], [K17, "Seventeenth set", "seventeenth"], [L18, "Eighteenth set (hold-out)", "eighteenth"], [M19, "Nineteenth set", "nineteenth"], [N20, "Twentieth set", "twentieth"], [O21, "Twenty-first set", "twenty-first"], [P22, "Twenty-second set (hold-out)", "twenty-second"], [Q23, "Twenty-third set", "twenty-third"], [R24, "Twenty-fourth set", "twenty-fourth"], [S25, "Twenty-fifth set", "twenty-fifth"], [T26, "Twenty-sixth set (hold-out)", "twenty-sixth"], [U27, "Twenty-seventh set", "twenty-seventh"], [V28, "Twenty-eighth set", "twenty-eighth"], [W29, "Twenty-ninth set", "twenty-ninth"], [X30, "Thirtieth set (hold-out)", "thirtieth"], [Y31, "Thirty-first set", "thirty-first"], [Z32, "Thirty-second set", "thirty-second"], [A33, "Thirty-third set", "thirty-third"], [B34, "Thirty-fourth set (hold-out)", "thirty-fourth"], [C35, "Thirty-fifth set", "thirty-fifth"], [D36, "Thirty-sixth set", "thirty-sixth"], [E37, "Thirty-seventh set", "thirty-seventh"], [F38, "Thirty-eighth set (hold-out)", "thirty-eighth"], [G39, "Thirty-ninth set", "thirty-ninth"], [H40, "Fortieth set", "fortieth"], [I41, "Forty-first set", "forty-first"], [J42, "Forty-second set (hold-out)", "forty-second"], [K43, "Forty-third set", "forty-third"], [L44, "Forty-fourth set", "forty-fourth"], [M45, "Forty-fifth set", "forty-fifth"], [N46, "Forty-sixth set (hold-out)", "forty-sixth"], [O47, "Forty-seventh set", "forty-seventh"], [P48, "Forty-eighth set", "forty-eighth"], [Q49, "Forty-ninth set", "forty-ninth"], [R50, "Fiftieth set (hold-out)", "fiftieth"], [S51, "Fifty-first set", "fifty-first"], [T52, "Fifty-second set (hold-out)", "fifty-second"], [U53, "Fifty-third set", "fifty-third"], [V54, "Fifty-fourth set (hold-out)", "fifty-fourth"]]){
     if(only && only !== key) continue;
     const r = run(v, set, name); wrong += r.wrong; h += r.handled; n += r.n;
   }

@@ -6037,6 +6037,16 @@ function graphFromText(c){
       else return null;
     }
     var e = N * area * Math.abs(sl), Rq = qWith(c.qty, /^(Ω|kΩ|mΩ)$/);
+    /* "the magnitude and the direction of the induced current": Lenz's law with the field into or out of the figure */
+    var dirO = c.opts.filter(function(o){ return /clockwise|counter-?clockwise|anti-?clockwise|med uret|mod uret/i.test(o.text) && !/\d/.test(o.text); });
+    if(Y.k === "B" && dirO.length >= 2 && /current/i.test(ask) && Rq.length === 1){
+      var into = /\binto\b|ind i/i.test(s), outOf = /out of|ud af/i.test(s); if(into === outOf || sl === 0) return null;
+      var cw = into ? sl < 0 : sl > 0, I0 = e / qSI(Rq[0], "res");
+      return {grades:c.opts.map(function(o){ var t = o.text;
+        if(dirO.indexOf(o) > -1){ var ccw = /counter|anti|mod uret/i.test(t); return {o:o, conf:ccw === !cw ? 0.9 : 0}; }
+        var q = extractQty(t)[0]; if(!q) return {o:o, conf:null}; var v = qSI(q, "current"); return {o:o, conf:isFinite(v) ? (Math.abs(v - I0) <= 0.03 * I0 ? 0.95 : 0) : null}; }),
+        how:how + ": I = N·A·|dB/dt|/R = " + sciHTML(I0, 3) + " A; the field " + (into ? "into" : "out of") + " the figure " + (sl < 0 ? "decreases" : "increases") + ", so the induced current makes field " + (cw === into ? "into" : "out of") + " the figure: " + (cw ? "clockwise" : "counter-clockwise")};
+    }
     if(/current/i.test(ask) && !/emf/i.test(ask)) return Rq.length === 1 ? res(e / qSI(Rq[0], "res"), "current", "I = |ε|/R") : null;
     return res(e, "volt", "|ε| = N·A·|dB/dt| with the slope at that time");
   }
@@ -6145,12 +6155,12 @@ function ctParse(s){
     }
     if(/branch/i.test(sen) && fresh.length){
       /* "R1, which then splits into two branches with R2 and R3": what comes before the split is not in a branch */
-      var cutAt = sen.search(/\bsplits?\b|\bbranch/i);
+      var cutAt = sen.search(/\bsplits?\b|\bparallel (?:pair|combination|branches|section|group)\b|\bbranch/i);
       if(cutAt > 0){ var preIds = idsIn(sen.slice(0, cutAt), o).filter(function(i){ return !used[i]; }); if(preIds.length && preIds.length < fresh.length){ sen = sen.slice(cutAt); o += cutAt; fresh = fresh.filter(function(i){ return preIds.indexOf(i) < 0; }); } }
       var parts = sen.split(/\b(?=one (?:branch|containing|with|has)|the other|another|the (?:upper|lower|top|bottom|left|right|first|second|third|middle)\b)/i), po = o;
       /* "After R1, the circuit splits into two branches": R1 is before the branches, not in one */
       parts.forEach(function(pt, pi){ var bi = idsIn(pt, t.indexOf(pt, po)).filter(function(i){ return !used[i]; }); po = t.indexOf(pt, po) + pt.length;
-        if(bi.length && (pi > 0 || /contain|consist|\bhas\b|\bholds?\b|\bwith\b|through|\binto\b|\beach\b|branch\s*\d+\s*(?:is|:)/i.test(pt)) && !/\b(after|before)\s+[RC]\s?_?\d/i.test(pt)){
+        if(bi.length && (pi > 0 || /contain|consist|\bhas\b|\bholds?\b|\bwith\b|through|\binto\b|\beach\b|branch\s*\d+\s*(?:is|:)|\bparallel (?:pair|combination|branches|section|group)\b[^.]{0,6}:?\s*[RC]\s?_?\d/i.test(pt)) && !/\b(after|before)\s+[RC]\s?_?\d/i.test(pt)){
           /* "two parallel branches containing C2 and C3 (respectively)": one element per branch */
           if(parts.length === 1 && bi.length >= 2 && !/series/i.test(pt)) bi.forEach(function(x){ branches.push(x); }); else branches.push(S(bi));
           mark(bi); } });
@@ -7696,6 +7706,82 @@ var RECIPES = [
     if(used < 2 || !/(separated|between|with a|layer of|mellem|adskilt|joined|end to end|in series|composite)/i.test(s)) return null;
     var P = qSI(A[0], "area") * Math.abs(qSI(T[0], "T") - qSI(T[1], "T")) / R;
     return {values:[P], kind:"power", how:"the layers' thermal resistances add: ΣL/k = " + sciHTML(R, 3) + " m²K/W; P = AΔT/ΣL/k"};
+  }},
+  /* a throw from level ground: its highest point is H above the ground and d along from the launch point.
+     vy = √(2gH), t = vy/g, vx = d/t; the launch speed, angle, range and flight time follow */
+  {id:"apexThrow", test:/(highest point|apex|maximum height|top of (its|the) (path|trajectory)|toppunkt|højeste punkt)/i, run:function(c){
+    var s = c.stem.slice(0, c.stem.lastIndexOf(c.ask)), a = c.ask; if(!/(ground|level|floor|jorden|gulv)/i.test(s) || c.sx) return null;
+    var L = qWith(c.qty, /^(m|cm|km)$/).filter(function(q){ return q.pos < s.length; }); if(L.length < 2) return null;
+    var H = null, d = null;
+    L.forEach(function(q){ var ctx = s.slice(q.pos, q.pos + 70).replace(/^[\d.,\s]+/, ""), pre = s.slice(Math.max(0, q.pos - 40), q.pos);
+      if(/^[^.;,]{0,20}(above|high|over|up\b|op\b)/i.test(ctx) || /(height|højde)[^.;,]{0,15}$/i.test(pre)) { var h0 = qSI(q, "len"); H = H === null || Math.abs(H - h0) < 1e-9 ? h0 : NaN; }
+      else if(/^[^.;,]{0,25}(horizontal|along|to the right|to the left|from the (launch|start|throw)|vandret)/i.test(ctx)) { var d0 = qSI(q, "len"); d = d === null || Math.abs(d - d0) < 1e-9 ? d0 : NaN; } });
+    if(!isFinite(H) || !isFinite(d) || H === null || d === null) return null;
+    var g = c.g, vy = Math.sqrt(2 * g * H), t = vy / g, vx = d / t, v0 = Math.hypot(vx, vy), th = Math.atan2(vy, vx) * 180 / Math.PI, val = null, kind = null;
+    if(/launch speed|initial speed|starting speed|speed .*(thrown|launched)|v0|v₀|udgangsfart|starthastighed/i.test(a) || /\bspeed\b/i.test(a) && /(launch|thrown|kick|start)/i.test(a)) { val = v0; kind = "speed"; }
+    else if(/speed at the (highest|top)|at the highest point/i.test(a) && /speed/i.test(a)) { val = vx; kind = "speed"; }
+    else if(/(range|lands?|landing|distance)/i.test(a)) { val = 2 * d; kind = "len"; }
+    else if(/(time|how long|flight)/i.test(a)) { val = 2 * t; kind = "time"; }
+    else if(/angle/i.test(a)) { val = th; kind = "angle"; }
+    if(val === null) return null;
+    return {values:[val], kind:kind, how:"from the highest point: v_y = √(2gH) = " + +vy.toFixed(3) + " m/s, t = v_y/g = " + +t.toFixed(3) + " s, v_x = d/t = " + +vx.toFixed(3) + " m/s; v₀ = √(v_x² + v_y²) = " + +v0.toFixed(3) + " m/s at " + +th.toFixed(1) + "°"};
+  }},
+  /* n mol of an ideal gas heated or cooled at constant pressure or constant volume between two temperatures:
+     Q = n·Cp·ΔT or n·Cv·ΔT, ΔU = n·Cv·ΔT, W = n·R·ΔT (constant pressure) */
+  {id:"gasHeatStep", test:/(constant|fixed|unchanged) (pressure|volume)|isobaric|isochoric|konstant (tryk|volumen)|isobar|isokor/i, run:function(c){
+    var s = c.stem.slice(0, c.stem.lastIndexOf(c.ask)), a = c.ask;
+    var isoP = /(constant|fixed|unchanged) pressure|isobaric|konstant tryk|isobar/i.test(s), isoV = /(constant|fixed|unchanged) volume|isochoric|konstant volumen|isokor/i.test(s);
+    if(isoP === isoV) return null;
+    var f = /monatomic|monoatomic|en-?atomig|\bHe\b|helium|argon|neon/i.test(s) ? 3 : /diatomic|to-?atomig|\bN2\b|\bO2\b|nitrogen|oxygen/i.test(s) ? 5 : 0; if(!f) return null;
+    var n = qWith(c.qty, /^(mol|kmol|mmol)$/), T = qUniq(qWith(c.qty, /^(K|°C|℃)$/), "T"); if(n.length !== 1 || T.length !== 2) return null;
+    if(/\b(J|kJ)\b/.test(s.replace(/J\/\(?mol|J\s*\/\s*\(?\s*mol/g, ""))) return null;
+    var nm = qSI(n[0], "amount"), dT = qSI(T[1], "T") - qSI(T[0], "T"), R = 8.314, Cv = f / 2 * R, Cp = Cv + R, v, what;
+    if(/heat|varme|\bQ\b/i.test(a) && !/internal|indre/i.test(a)){ v = nm * (isoP ? Cp : Cv) * dT; what = "Q = n·" + (isoP ? "Cp" : "Cv") + "·ΔT"; }
+    else if(/internal energy|indre energi|ΔU/i.test(a)){ v = nm * Cv * dT; what = "ΔU = n·Cv·ΔT"; }
+    else if(/work|arbejde/i.test(a)){ v = isoP ? nm * R * dT : 0; what = isoP ? "W = p·ΔV = n·R·ΔT" : "W = 0 at constant volume"; }
+    else return null;
+    var signed = c.opts.some(function(o){ return /[-−]\s*\d/.test(o.text); });
+    return {values:[signed ? v : Math.abs(v)], kind:"energy", how:(f === 3 ? "monatomic: Cv = 3R/2" : "diatomic: Cv = 5R/2") + ", Cp = Cv + R; " + what};
+  }},
+  /* a head-on elastic collision with a body at rest: v1' = (m1 − m2)/(m1 + m2)·v, v2' = 2m1/(m1 + m2)·v (signed) */
+  {id:"elasticRest", test:/(?<!in)(?<!in-)elastic|elastisk(?<!uelastisk)/i, run:function(c){
+    var s = c.stem.slice(0, c.stem.lastIndexOf(c.ask)), a = c.ask; if(c.sx || /inelastic|uelastisk|stick|hænger/i.test(s)) return null;
+    if(!/at rest|stationary|stands still|i hvile|holder stille/i.test(s) || !/(velocity|speed|fart|hastighed)/i.test(a)) return null;
+    var m = qWith(c.qty, /^(kg|g)$/), v = qWith(c.qty, /^(m\/s|km\/h)$/); if(m.length !== 2 || v.length !== 1 || m[0].pos > v[0].pos) return null;
+    var m1 = qSI(m[0], "mass"), m2 = qSI(m[1], "mass"), u = qSI(v[0], "speed"), v1 = (m1 - m2) / (m1 + m2) * u, v2 = 2 * m1 / (m1 + m2) * u, w;
+    if(/first|1\b|first cart|incoming|moving/i.test(a) && !/second|2\b|at rest/i.test(a)) w = v1; else if(/second|2\b|(that|which) was at rest|struck|target/i.test(a)) w = v2; else return null;
+    var signed = c.opts.some(function(o){ return /(^|\s|=)\s*[-−]\s*\d/.test(o.text); });
+    return {values:[signed ? w : Math.abs(w)], kind:"speed", how:"elastic, head-on, the second body at rest: v₁' = (m₁ − m₂)/(m₁ + m₂)·v = " + +v1.toFixed(3) + " m/s, v₂' = 2m₁/(m₁ + m₂)·v = " + +v2.toFixed(3) + " m/s"};
+  }},
+  /* constant acceleration from rest to v in time t, no resistance: the engine's power at speed v is P = m·a·v */
+  {id:"powerAtSpeed", test:/(power|effekt)/i, run:function(c){
+    var s = c.stem.slice(0, c.stem.lastIndexOf(c.ask)), a = c.ask; if(c.sx) return null;
+    if(!/(power|effekt)/i.test(a) || !/(at the (moment|instant|time)|when the (speed|velocity)|just as|instantaneous|i det øjeblik|når farten)/i.test(a)) return null;
+    if(!/from rest|from standstill|fra hvile|fra stilstand/i.test(s) || !/(neglect|ignore|no (air|friction|resist)|without (friction|resist)|ses bort)/i.test(s)) return null;
+    var inS = function(q){ return q.pos < s.length; }, m = qWith(c.qty, /^(kg|t)$/), v = qWith(c.qty, /^(m\/s|km\/h)$/).filter(inS), t = qWith(c.qty, /^(s|min)$/); if(m.length !== 1 || v.length !== 1 || t.length !== 1) return null;
+    var vv = qSI(v[0], "speed"), acc = vv / qSI(t[0], "time"), P = qSI(m[0], "mass") * acc * vv;
+    return {values:[P], kind:"power", how:"a = v/t = " + +acc.toFixed(4) + " m/s²; F = ma; the power at speed v is P = F·v = m·a·v"};
+  }},
+  /* point charges at given x on the x-axis ("Q1 = +2.0 μC at x = −0.30 m"): the field (with direction) or the potential at a point x */
+  {id:"chargesOnX", test:/\bx\s*=\s*[-−+]?\d/i, run:function(c){
+    var s = c.stem.replace(/[−–]/g, "-"), a = c.ask; if(!/electric field|field strength|potential|elektrisk felt|potentialet/i.test(a)) return null;
+    var rx = /\b([qQ][\w₀-₉]{0,2})\s*=\s*([+-]?\s*\d+(?:\.\d+)?)\s*(nC|μC|µC|uC|mC|pC|C)\b[^.;]{0,25}?\bx\s*=\s*([+-]?\s*\d+(?:\.\d+)?)\s*(cm|mm|m)\b/g, m, Q = [], seen = {};
+    var uq = {nC:1e-9, "μC":1e-6, "µC":1e-6, uC:1e-6, mC:1e-3, pC:1e-12, C:1}, ul = {m:1, cm:0.01, mm:0.001};
+    while((m = rx.exec(s))){ var q = +m[2].replace(/\s/g, "") * uq[m[3]], x = +m[4].replace(/\s/g, "") * ul[m[5]], key = m[1] + "|" + q + "|" + x; if(seen[key]) continue; seen[key] = 1; Q.push({q:q, x:x}); }
+    if(Q.length < 2) return null;
+    var pm = /\b(?:point\s+)?P\b[^.;]{0,25}?\bx\s*=\s*([+-]?\s*\d+(?:\.\d+)?)\s*(cm|mm|m)?/.exec(s); if(!pm) return null;
+    var xp = +pm[1].replace(/\s/g, "") * ul[pm[2] || "m"], k = 8.99e9, E = 0, V = 0;
+    for(var i = 0; i < Q.length; i++){ var d = xp - Q[i].x; if(Math.abs(d) < 1e-12) return null; E += k * Q[i].q * Math.sign(d) / (d * d); V += k * Q[i].q / Math.abs(d); }
+    if(/potential/i.test(a) && !/field/i.test(a)) return {values:[V], kind:"volt", how:"V = Σ kq/r at x = " + xp + " m"};
+    var mag = Math.abs(E), dir = E > 0 ? "right" : "left";
+    return {grades:c.opts.map(function(o){ var t = o.text.replace(/[−–]/g, "-");
+      if(/know|ved ikke/i.test(t)) return {o:o, conf:null};
+      if(/^\s*E\s*=\s*0\s*$|\bzero\b/i.test(t)) return {o:o, conf:mag < 1e-9 ? 0.9 : 0};
+      var q0 = extractQty(t.replace(/(\d)\s*[×x·⋅]\s*10\s*\^?\s*([-+]?\d+)/g, "$1e$2").replace(/10([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)/g, function(z, e){ return "10^" + e.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, function(ch){ return "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(ch) > -1 ? "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(ch) : "-"; }); }))[0];
+      if(!q0) return {o:o, conf:null}; var v = qSI(q0, "efield"); if(!isFinite(v)) return {o:o, conf:null};
+      var okM = Math.abs(Math.abs(v) - mag) <= 0.04 * mag, wd = /\b(left|negative x|-x)\b/i.test(t) ? "left" : /\b(right|positive x|\+x)\b/i.test(t) ? "right" : null;
+      return {o:o, conf:okM && (wd === null ? !c.opts.some(function(x){ return /left|right/i.test(x.text); }) : wd === dir) ? 0.95 : 0}; }),
+      how:"E = Σ kq/r² with each charge's direction at x = " + xp + " m: " + sciHTML(mag, 3) + " N/C toward the " + dir};
   }},
   /* formula options for standard results (the options' symbols must be these) */
   {id:"symStd", test:/./, run:function(c){
@@ -11409,6 +11495,8 @@ var RECIPES = [
   /* launched horizontally: a horizontal distance X, a drop Y, a speed v (symbols in the text) */
   {id:"horiz", test:/(horizontally|vandret)|\boff (a|the|an) (horizontal |flat |level )?(ledge|edge|cliff|table|roof|ramp|platform|bench|shelf|balcony|wall)|ud over (en |et |kanten)/i, run:function(c){
     if(!/(launch|shot|shoots|thrown|fired|kick|skydes|skyder|kastes|sendes|sparkes|(rolls?|rides?|drives?|runs?|jumps?|skates?|slides?|skis?|cycles?|goes|leaves?|flies) off|leaves (a|the)|triller ud over|kører ud over|løber ud over|hopper ud over)/i.test(c.stem)) return null;
+    /* "12 m horizontally from the launch point" on a path from the ground to its highest point is not a horizontal throw */
+    if(/highest point|top of (its|the) (path|trajectory|flight)|apex|maximum height|max(imum)? height|toppunkt|højeste punkt/i.test(c.stem) && !/(thrown|launched|fired|kicked|shot|kastes|skydes|sendes)\s+(\w+\s+)?(horizontally|vandret)/i.test(c.stem)) return null;
     if(!c.sx) return horizNum(c);
     var s = sxNorm(c.stem), rx = /(distance|afstand(?:en)?|height|højde(?:n)?|drops?|falls?|falder)\s+(?:of\s+)?([A-Za-z][0-9a-z]?)(?![A-Za-z0-9])([^.]{0,40})/gi, m, X = null, Y = null;
     while((m = rx.exec(s))){
@@ -12934,7 +13022,10 @@ function sxMatchNumeric(opts, r, stem){
       if(r.noUnit && q.u) ov = toSI(q.v, q.u.replace(/^s$/, "m/s"), r.kind);
       if(!isFinite(ov)) return;
       if(ov === 0 && Math.abs(val) > 1e-12) return;   /* "B = 0 T" is not 80 μT, however few digits it has */
-      var rel = Math.abs(ov - val) / Math.max(Math.abs(val), 1e-300), tol = Math.max(tolBase, optTol(q.raw || q.v, q.raw && num(q.raw) ? Math.abs(num(q.raw)) : Math.max(Math.abs(q.v), Math.abs(val))));   /* "2.88×10⁻²⁶": the digits' precision is relative to 2.88 */
+      var rel = Math.abs(ov - val) / Math.max(Math.abs(val), 1e-300);
+      /* a temperature written in °C is compared in °C: −2.8 °C is not 0 °C, though 270.4 K is within 1 % of 273.2 K */
+      if(r.kind === "temp" && /°C|℃|degC/i.test(q.u || "")) rel = Math.abs(ov - val) / Math.max(Math.abs(val - 273.15), 1);
+      var tol = Math.max(tolBase, optTol(q.raw || q.v, q.raw && num(q.raw) ? Math.abs(num(q.raw)) : Math.max(Math.abs(q.v), Math.abs(val))));   /* "2.88×10⁻²⁶": the digits' precision is relative to 2.88 */
       var m = Math.exp(-0.5 * Math.pow(rel / tol, 2));
       if(r.sig !== undefined && q.unc !== undefined){ var su = q.unc * ov / q.v, du = Math.abs(su - r.sig) / r.sig; m *= Math.exp(-0.5 * Math.pow(du / 0.15, 2)) * Math.exp(-0.5 * Math.pow(rel / 0.02, 2)); }
       best = Math.max(best, m);
@@ -13079,10 +13170,27 @@ function solveExtra(stem, opts, qty, hits){
     var lead = (/^\s*(what|how large|how big|find|determine|hvad|hvor)\b[^,]*?\b(is|are|er)\b\s*/i.exec(sp[1]) || [""])[0] || "What is ";
     var parts = [sp[1].replace(/\s+$/, "") + "?", lead.replace(/\bare\b/i, "is") + sp[2].replace(/^\s*(what|how)\s+(is|are)\s+/i, "") + "?"];
     var pre = stem.slice(0, stem.lastIndexOf(ask)), best = {};
-    parts.forEach(function(pq){ var st2 = pre + pq, q2 = extractQty(st2), h2 = rankText(st2, q2).slice(0, 7), r = null; try { r = solveExtra1(st2, opts, q2, h2); } catch(e){}
-      if(!r) return; var top = null; r.grades.forEach(function(g){ if(g.conf !== null && (!top || g.conf > top.conf)) top = g; }); if(!top || top.conf < 0.45) return; var grp = symOf(top.o);
+    /* "In the following, R is the horizontal range and H is the maximum height": "What are R and H?" asks for those */
+    var defs = {}, dm, drx = /\b([A-Za-zΑ-ω][\w₀-₉]?)\s+(?:is|denotes|er)\s+(the\s+(?:(?!\s+and\s+[A-Za-zΑ-ω][\w₀-₉]?\s+(?:is|denotes|er)\b)[^.;])+)/g;
+    while((dm = drx.exec(pre))) defs[dm[1]] = dm[2].replace(/[,\s]+$/, "");
+    var partSym = [];
+    parts = parts.map(function(pq, pi){ var m0 = /^(.*?\b(?:is|are|er)\s+)(.+?)\?$/i.exec(pq); if(!m0) return pq; var np = m0[2].trim();
+      if(defs[np] && ks.indexOf(np) > -1){ partSym[pi] = np; return m0[1].replace(/\bare\b/i, "is") + defs[np] + "?"; }
+      var hit = Object.keys(defs).filter(function(k){ return defs[k].toLowerCase().indexOf(np.toLowerCase()) === 0; });
+      if(hit.length === 1 && ks.indexOf(hit[0]) > -1){ partSym[pi] = hit[0]; return m0[1].replace(/\bare\b/i, "is") + defs[hit[0]] + "?"; }
+      if(ks.indexOf(np) > -1) partSym[pi] = np; return pq; });
+    parts.forEach(function(pq, pi){ var st2 = pre + pq, q2 = extractQty(st2), h2 = rankText(st2, q2).slice(0, 7), r = null; try { r = solveExtra1(st2, opts, q2, h2); } catch(e){}
+      /* no worked set-up for this half: the tools' numbers, if one option of a group clearly wins */
+      /* only when the half names its quantity's symbol ("R" in "What are R and H?", or the defined "the current"): its group alone is compared */
+      if(!r && h2.length && partSym[pi]){ try { var sc2 = scoreOptions(gs[partSym[pi]], h2, q2, st2).filter(function(x){ return x.conf !== null; }); sc2.sort(function(x, y){ return y.conf - x.conf; });
+        if(sc2.length && sc2[0].conf >= 0.5 && (!sc2[1] || sc2[1].conf < 0.75 * sc2[0].conf)) r = {grades:gs[partSym[pi]].map(function(o){ return {o:o, conf:o === sc2[0].o ? Math.min(0.9, sc2[0].conf) : 0}; }), how:"tool " + (sc2[0].tool || h2[0].t.id) + " for " + partSym[pi]}; } catch(e){} }
+      if(!r) return; var top = null; r.grades.forEach(function(g){ if(g.conf !== null && (!partSym[pi] || symOf(g.o) === partSym[pi]) && (!top || g.conf > top.conf)) top = g; }); if(!top || top.conf < 0.45) return; var grp = symOf(top.o);
       r.grades.forEach(function(g){ if(g.conf === null || symOf(g.o) !== grp) return; var b = best[g.o.label]; if(!b || g.conf > b.conf) best[g.o.label] = {o:g.o, conf:g.conf}; });
       best.__how = (best.__how ? best.__how + "; " : "") + r.how; });
+    /* one answer per group: the best in each, and none when two in a group are nearly as good */
+    var amb = false; ks.forEach(function(k){ var gg = gs[k].map(function(o){ return best[o.label]; }).filter(function(g){ return g && g.conf !== null; }).sort(function(x, y){ return y.conf - x.conf; });
+      if(gg.length > 1 && gg[1].conf >= 0.9 * gg[0].conf && gg[1].conf >= 0.45) amb = true; gg.slice(1).forEach(function(g){ best[g.o.label] = {o:g.o, conf:0}; }); });
+    if(amb) return r0;
     var res = {grades:opts.map(function(o){ return best[o.label] || {o:o, conf:null}; }), how:"two questions in one: " + (best.__how || ""), method:"worked", id:"twoPart"};
     if(ks.every(function(k){ return hitIn(res, k); })) return res;
   } catch(e){}
@@ -13911,7 +14019,10 @@ function examType(q){
   /* "What is the acceleration and the final speed?" with an "a = …" group and a "v = …" group: one answer per group */
   try { var sp = splitOptions(t), gs = {}; sp.opts.forEach(function(o){ var m = /^\s*([A-Za-zΑ-ωΔ][\w₀-₉ΔΑ-ω]*)\s*=/.exec(o.text || ""); var k = m ? m[1] : "?"; gs[k] = (gs[k] || 0) + 1; });
     var ks = Object.keys(gs).filter(function(k){ return k !== "?"; }), other = gs["?"] || 0;
-    if(ks.length >= 2 && ks.every(function(k){ return gs[k] >= 2; }) && other <= 1 && /\band\b|\bog\b/i.test(ask || t)) return "multiple"; } catch(e){}
+    if(ks.length >= 2 && ks.every(function(k){ return gs[k] >= 2; }) && other <= 1 && /\band\b|\bog\b/i.test(ask || t)) return "multiple";
+    /* "What are the magnitude and the direction of …?" with "I = …" options and direction words */
+    var dirN = sp.opts.filter(function(o){ return /^\s*(clockwise|counter-?clockwise|anti-?clockwise|up(wards?)?|down(wards?)?|to the (left|right)|left|right|north|south|east|west|into|out of)\b[^\d]*$/i.test(o.text || ""); }).length;
+    if(ks.length === 1 && gs[ks[0]] >= 2 && dirN >= 2 && /magnitude[^?]{0,20}\band\b[^?]{0,15}direction|direction[^?]{0,20}\band\b[^?]{0,20}(magnitude|size|strength)/i.test(ask || t)) return "multiple"; } catch(e){}
   return "auto";   /* options judged one by one (rules, formulas): every true one counts; numbers: the best one */
 }
 /* a follow-on question is answered with the set-ups (not the options) of up to three questions before it */

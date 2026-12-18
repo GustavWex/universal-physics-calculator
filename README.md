@@ -293,7 +293,7 @@ exam), covering every tab: a first set of 76 and a second set of 42 written afte
 that fixes for the first set carry over. Each answer is computed in the file from the physics, and
 the options are the answer plus five typical slips (×2, ×½, ×√2, ÷√2, ×3). Today: all 118 right.
 
-`node tests/exam_style.js` runs 1220 more questions in the exam's own mix, in fifty-two batches: numbers,
+`node tests/exam_style.js` runs 1260 more questions in the exam's own mix, in fifty-four batches: numbers,
 options with symbols, statements, several correct answers, Danish, uncertainties, and questions that
 need their figure (these count as handled when the app says so and does not guess). Each batch after
 the first was written after the earlier ones were tuned and run once blind, to see how the fixes carry
@@ -425,16 +425,29 @@ cycle; the position at a given time from a v–t graph; a ball bouncing off a wa
 from a P–t graph; a branch of two capacitors in series in parallel with a third; free-body diagrams with a horizontal pull and
 friction up the slope. New worked set-ups: g from a table of pendulum lengths and periods, power up a road that "rises 6 m per
 100 m", gauge pressure in a warmed tyre, and heat through layers (double glazing, a copper-steel rod). The figure questions
-are kept in `tests/figure_text.json` and run by `node tests/figtext.js`, now 125 right of 202, none wrong, and none wrong
+are kept in `tests/figure_text.json` and run by `node tests/figtext.js`, now 145 right of 262 after round eleven, none wrong, and none wrong
 without the figure; the text questions are batches fifty-one and fifty-two. Every real exam question, with and without its figure,
 gets the same answer as before this round (compared question by question with the previous version); one figure question
 whose option A had the PDF's figure labels glued onto it is again read by its letter.
-Today: 1015 of 1220 handled, none wrong. Run one batch with `first`, `hold-out`,
-`third`, `fourth`, `fifth`, `sixth`, `seventh`, `eighth`, `ninth`, `tenth`, `eleventh`, `twelfth`, `thirteenth`, `fourteenth`, `fifteenth`, `sixteenth`, `seventeenth`, `eighteenth`, `nineteenth`, `twentieth`, `twenty-first`, `twenty-second`, `twenty-third`, `twenty-fourth`, `twenty-fifth`, `twenty-sixth`, `twenty-seventh`, `twenty-eighth`, `twenty-ninth`, `thirtieth`, `thirty-first`, `thirty-second`, `thirty-third`, `thirty-fourth`, `thirty-fifth`, `thirty-sixth`, `thirty-seventh`, `thirty-eighth`, `thirty-ninth`, `fortieth`, `forty-first`, `forty-second`, `forty-third`, `forty-fourth`, `forty-fifth`, `forty-sixth`, `forty-seventh`, `forty-eighth`, `forty-ninth`, `fiftieth`, `fifty-first` or `fifty-second`.
+An eleventh round was written the same way (two all-figure sets, one text set and, kept back, a whole-exam mix; all 100 keys
+agreed by a second solver). Blind: 7, 5 and 12 of 25 right with 0, 2 and 1 wrong, and, kept back, 14 of 25 with 1 wrong
+(16 of 25 with 1 wrong after the fixes to the other three). After fixing: 8, 7, 16 and 16 right and none wrong; every real
+exam question still gets the same answer as before, with and without its figure. Fixes: a throw from level ground whose
+highest point is given ("5.0 m above the ground and 12.0 m horizontally from the launch point") was solved as a horizontal
+throw; "C1 in series with a parallel pair: C2 in one branch and C3 in the other"; the direction of an induced current from a
+B–t graph (Lenz's law) next to its size, and "the magnitude and the direction" questions taken as two answers; heat at
+constant pressure used Cv; two-part questions with symbols defined first ("In the following, R is the horizontal range and H
+is the maximum height. What are R and H?") answer each symbol from its own option group; the field (with direction) of
+charges placed at given x on a line; a temperature option in °C is compared in °C (−2.8 °C is not 0 °C, though
+270.4 K is within 1 % of 273.2 K); a two-part question gets exactly one answer per option group. New worked set-ups: an elastic collision with a body at rest, and the engine power at a
+given speed while accelerating from rest. The text questions are batches fifty-three and fifty-four, the figure questions are
+in `tests/figure_text.json`.
+Today: 1046 of 1260 handled, none wrong. Run one batch with `first`, `hold-out`,
+`third`, `fourth`, `fifth`, `sixth`, `seventh`, `eighth`, `ninth`, `tenth`, `eleventh`, `twelfth`, `thirteenth`, `fourteenth`, `fifteenth`, `sixteenth`, `seventeenth`, `eighteenth`, `nineteenth`, `twentieth`, `twenty-first`, `twenty-second`, `twenty-third`, `twenty-fourth`, `twenty-fifth`, `twenty-sixth`, `twenty-seventh`, `twenty-eighth`, `twenty-ninth`, `thirtieth`, `thirty-first`, `thirty-second`, `thirty-third`, `thirty-fourth`, `thirty-fifth`, `thirty-sixth`, `thirty-seventh`, `thirty-eighth`, `thirty-ninth`, `fortieth`, `forty-first`, `forty-second`, `forty-third`, `forty-fourth`, `forty-fifth`, `forty-sixth`, `forty-seventh`, `forty-eighth`, `forty-ninth`, `fiftieth`, `fifty-first`, `fifty-second`, `fifty-third` or `fifty-fourth`.
 
 `node tests/pdfstyle.js` turns every exam-style question answered right into what a copy from the exam PDF looks like
 (symbols as doubled italic glyphs like 𝑣𝑣, "m/s2" and "⋅ 10-19" for lost superscripts, flattened subscripts, lines
-wrapped mid-sentence, formula options without their fraction bars) and checks the answer stays the same: 916 of 934. The eighteen
+wrapped mid-sentence, formula options without their fraction bars) and checks the answer stays the same: 947 of 965. The eighteen
 left are mostly symbol options whose fraction bars are lost (`E = -G M m 2r`, `H = v02 sinθ 2g`) or uncertainties with a lost cube; they go unanswered, none wrong.
 Text pasted from a chat or a markdown page (`3.20 m\` line breaks, `**bold**`, LaTeX such as `\frac{r^3}{GM}`) is
 cleaned the same way.
@@ -448,7 +461,7 @@ questions are listed as answered or not.
 `node tests/paraphrase.js` checks that the answer does not hang on what the body is called. Every question
 answered right is asked again five ways: twice with its people, vehicles and objects swapped (a skier becomes a
 bike rider, a ball a parcel, a car a scooter), once with every body called "widget", and twice with other verbs
-and quantity words ("tossed", "glides", "comes to a halt", "from a dead stop", "pace"): 1772 of 1778 stay right (the six others go unanswered, none wrong). Ten more questions about bodies no tool names (a drone,
+and quantity words ("tossed", "glides", "comes to a halt", "from a dead stop", "pace"): 1838 of 1844 stay right (the six others go unanswered, none wrong). Ten more questions about bodies no tool names (a drone,
 a dog, a trampoline jumper, a crane, two hockey players) went 6 of 10 blind and 10 of 10 after the fixes:
 the tools that can work out what is asked from every number given now rank higher, whatever the words,
 a tool that cannot work it out drops below one that can, and a tool whose boxes take every number given is

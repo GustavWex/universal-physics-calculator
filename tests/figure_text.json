@@ -1875,5 +1875,589 @@
    "D",
    "F"
   ]
+ },
+ {
+  "id": "r11-A Q1",
+  "type": "v-t graph",
+  "fig": "v-t graph: A (0 s, 0 m/s), B (4 s, 6 m/s), C (10 s, 6 m/s), D (14 s, 0 m/s). Straight lines between the points.",
+  "text": "A drone takes off from the ground and climbs vertically. The figure shows its vertical velocity as a function of time, with upward as positive. What height above the ground is the drone at when t = 14 s?\nA) h = 36 m\nB) h = 48 m\nC) h = 54 m\nD) h = 60 m\nE) h = 66 m\nF) h = 72 m\nG) h = 84 m\nH) Don't know",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "r11-A Q2",
+  "type": "a-t graph",
+  "fig": "a-t graph: a = 2.0 m/s² from t = 0 to 4 s, a = 0 from 4 s to 6 s, a = -1.5 m/s² from 6 s to 8 s (step changes at 4 s and 6 s). Corners: (0, 2), (4, 2), (4, 0), (6, 0), (6, -1.5), (8, -1.5).",
+  "text": "A cart moves along a straight track. At t = 0 its velocity is 2.0 m/s in the positive direction. The figure shows the acceleration of the cart as a function of time. What is the velocity of the cart at t = 8.0 s?\nA) v = 2.0 m/s\nB) v = 5.0 m/s\nC) v = 7.0 m/s\nD) v = 10.0 m/s\nE) v = 11.0 m/s\nF) v = 13.0 m/s",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "r11-A Q3",
+  "type": "x-t graph",
+  "fig": "x-t graph with straight lines through A (0 s, 0 m), B (2 s, 6 m), C (4 s, 6 m), D (8 s, -2 m).",
+  "text": "The figure shows the position x of a body moving along the x-axis as a function of time. Which of the following statements are correct?\nA) The body is at rest between t = 2 s and t = 4 s.\nB) The speed of the body between t = 0 and t = 2 s is 3.0 m/s.\nC) The speed of the body between t = 4 s and t = 8 s is 3.0 m/s.\nD) The total distance travelled between t = 0 and t = 8 s is 8 m.\nE) The displacement between t = 0 and t = 8 s is -2 m.\nF) The body passes the origin at t = 6 s.\nG) The average velocity between t = 0 and t = 8 s is +0.25 m/s.\nH) Don't know",
+  "key": [
+   "A",
+   "B",
+   "E"
+  ]
+ },
+ {
+  "id": "r11-A Q4",
+  "type": "F-t graph",
+  "fig": "F-t graph: A (0 ms, 0 N), B (2.0 ms, 600 N), C (5.0 ms, 0 N). Straight lines between the points; the force is zero outside this interval.",
+  "text": "A 0.15 kg ball is at rest when it is hit by a bat. The figure shows the force from the bat on the ball as a function of time during the contact. What is the speed of the ball just after it leaves the bat?\nA) v = 1.5 m/s\nB) v = 4.0 m/s\nC) v = 7.5 m/s\nD) v = 10.0 m/s\nE) v = 20.0 m/s\nF) v = 40.0 m/s\nG) Don't know",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "r11-A Q5",
+  "type": "F-x graph",
+  "fig": "F-x graph: A (0 m, 0 N), B (2.0 m, 40 N), C (5.0 m, 40 N), D (7.0 m, 0 N). Straight lines between the points.",
+  "text": "A 10 kg crate rests on a smooth horizontal floor. A horizontal force pushes the crate along the x-axis from x = 0 to x = 7.0 m. The figure shows the force as a function of position. What is the speed of the crate at x = 7.0 m?\nA) v = 3.16 m/s\nB) v = 4.47 m/s\nC) v = 4.90 m/s\nD) v = 6.32 m/s\nE) v = 8.94 m/s\nF) v = 14.1 m/s\nG) v = 20.0 m/s\nH) Don't know",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "r11-A Q6",
+  "type": "heating curve",
+  "fig": "T-t graph: A (0 s, 20 °C), B (60 s, 80 °C), C (210 s, 80 °C), D (300 s, 140 °C). Straight lines between the points; the sample is solid at A and melts between B and C.",
+  "text": "A solid sample of mass 0.40 kg is heated by a heater that delivers a constant power of 800 W, all of which goes into the sample. The figure shows the temperature of the sample as a function of time. What are the specific heat capacity c of the solid and the latent heat of fusion L of the substance?\nA) c = 0.80 kJ/(kg·K)\nB) c = 1.00 kJ/(kg·K)\nC) c = 2.00 kJ/(kg·K)\nD) c = 4.00 kJ/(kg·K)\nE) L = 120 kJ/kg\nF) L = 150 kJ/kg\nG) L = 300 kJ/kg\nH) L = 600 kJ/kg\nI) Don't know",
+  "key": [
+   "C",
+   "G"
+  ]
+ },
+ {
+  "id": "r11-A Q7",
+  "type": "pV diagram",
+  "fig": "pV diagram (V in L, p in kPa): A (1.0, 300), B (3.0, 300), C (3.0, 100), D (1.0, 100). A→B goes right at constant pressure, B→C goes straight down, C→D goes left at constant pressure, D→A goes straight up.",
+  "text": "An ideal gas goes through the cyclic process A→B→C→D→A shown in the pV diagram. Which of the following statements are correct? (W > 0 is work done by the gas, Q > 0 is heat supplied to the gas.)\nA) The net work done by the gas in one cycle is 400 J\nB) The net work done by the gas in one cycle is 800 J\nC) The cycle can be used in a heat engine\nD) TA = TC\nE) TB is the highest temperature in the cycle\nF) QBC > 0\nG) WCD > 0\nH) ΔE = 400 J for the whole cycle\nI) Don't know",
+  "key": [
+   "A",
+   "C",
+   "D",
+   "E"
+  ]
+ },
+ {
+  "id": "r11-A Q8",
+  "type": "pV diagram",
+  "fig": "pV diagram (V in L, p in kPa): A (2.0, 200), B (2.0, 400), C (4.0, 400). A→B goes straight up (constant volume); B→C goes to the right at constant pressure.",
+  "text": "A fixed amount of an ideal gas is taken from A to B to C in the pV diagram. The temperature at A is 300 K. What is the temperature at C?\nA) TC = 300 K\nB) TC = 600 K\nC) TC = 900 K\nD) TC = 1200 K\nE) TC = 1800 K\nF) TC = 2400 K",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "r11-A Q9",
+  "type": "other graph",
+  "fig": "T-S diagram (S in J/K, T in K): a (1.0, 600), b (3.0, 600), c (3.0, 300), d (1.0, 300). a→b goes right at constant T, b→c goes straight down, c→d goes left at constant T, d→a goes straight up.",
+  "text": "A device works in the cycle a→b→c→d→a shown in the T-S diagram. What are the efficiency e of the device and the net work W it delivers in one cycle?\nA) e = 0.25\nB) e = 0.50\nC) e = 0.67\nD) W = 300 J\nE) W = 600 J\nF) W = 1200 J\nG) W = 1800 J\nH) Don't know",
+  "key": [
+   "B",
+   "E"
+  ]
+ },
+ {
+  "id": "r11-A Q10",
+  "type": "circuit",
+  "fig": "Circuit: a 12.0 V battery in series with R1 = 4.0 Ω; after R1 the current splits into two parallel branches, R2 = 6.0 Ω in one and R3 = 12.0 Ω in the other, which rejoin and return to the battery.",
+  "text": "In the circuit in the figure the battery has negligible internal resistance. What are the current through R1 and the power dissipated in R3?\nA) I = 0.75 A\nB) I = 1.50 A\nC) I = 3.00 A\nD) P = 1.5 W\nE) P = 3.0 W\nF) P = 6.0 W\nG) P = 12 W\nH) Don't know",
+  "key": [
+   "B",
+   "E"
+  ]
+ },
+ {
+  "id": "r11-A Q11",
+  "type": "circuit",
+  "fig": "Circuit with three parallel branches between a top wire and a bottom wire. Left branch: battery ε1 = 10 V in series with R1 = 2.0 Ω. Middle branch: R3 = 2.0 Ω. Right branch: battery ε2 = 8.0 V in series with R2 = 2.0 Ω. Both batteries have their positive terminal towards the top wire. Batteries have no internal resistance.",
+  "text": "The figure shows a circuit with two batteries and three resistors. What is the magnitude of the current through the middle resistor R3?\nA) I = 1.0 A\nB) I = 2.0 A\nC) I = 3.0 A\nD) I = 4.0 A\nE) I = 5.0 A\nF) I = 6.0 A\nG) Don't know",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "r11-A Q12",
+  "type": "table of data",
+  "fig": "Table: measurement 1 to 5 of the period T = 1.62 s, 1.58 s, 1.60 s, 1.64 s, 1.61 s. Length L = 0.640 m with uncertainty 0.005 m.",
+  "text": "The period T of a pendulum is measured five times, and the length L is measured once, see the table in the figure. The uncertainty of the mean period is taken as the standard deviation of the mean. The acceleration of gravity is found from g = 4π²L/T². What is the result for g with its uncertainty?\nA) g = 9.75 ± 0.07 m/s²\nB) g = 9.75 ± 0.10 m/s²\nC) g = 9.75 ± 0.14 m/s²\nD) g = 9.75 ± 0.20 m/s²\nE) g = 9.75 ± 0.28 m/s²\nF) g = 9.75 ± 1.4 m/s²\nG) Don't know",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "r11-A Q13",
+  "type": "table of data",
+  "fig": "Table (r in 10⁵ km, T in days): moon 1: r = 1.0, T = 1.0; moon 2: r = 4.0, T = 8.0; moon 3: r = 9.0, T = 27.0.",
+  "text": "Three moons orbit the same planet in circular orbits. The table in the figure gives the orbital radius r and the orbital period T of each moon. Which exponent α fits the relation T ∝ r^α?\nA) α = 0.50\nB) α = 0.67\nC) α = 1.0\nD) α = 1.5\nE) α = 2.0\nF) α = 2.5\nG) α = 3.0\nH) Don't know",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "r11-A Q14",
+  "type": "free-body or force diagram",
+  "fig": "Figure: a slope rising to the right at 30° with a block on it. A hand pushes the block with a horizontal force to the right, and the block moves up the slope. The eight arrows point: A straight down, B perpendicular to the slope away from the surface, C along the slope up the slope, D along the slope down the slope, E horizontal to the right, F horizontal to the left, G straight up, H perpendicular to the slope into the surface.",
+  "text": "A block is pushed up a rough slope by a horizontal force from a hand. The block moves up the slope. Several arrows are drawn in the figure. Which of the shown arrows represent forces that should be included in a free-body diagram for the block?\nA) Arrow A\nB) Arrow B\nC) Arrow C\nD) Arrow D\nE) Arrow E\nF) Arrow F\nG) Arrow G\nH) Arrow H",
+  "key": [
+   "A",
+   "B",
+   "D",
+   "E"
+  ]
+ },
+ {
+  "id": "r11-A Q15",
+  "type": "free-body or force diagram",
+  "fig": "Figure: point O at the top; the ball is to the right of and below O, with the string at 30° below the horizontal; the ball moves down and to the left along its circular path. The eight arrows point: A up, B up-right, C right, D down-right, E down, F down-left, G left, H up-left.",
+  "text": "A ball hangs from a string of length L attached at the point O. The ball is released from rest with the string horizontal and swings down. The figure shows the ball at the moment when the string makes an angle of 30° below the horizontal. Which arrow best shows the direction of the acceleration of the ball at this moment?\nA) Arrow A\nB) Arrow B\nC) Arrow C\nD) Arrow D\nE) Arrow E\nF) Arrow F\nG) Arrow G\nH) Arrow H",
+  "key": [
+   "G"
+  ]
+ },
+ {
+  "id": "r11-A Q16",
+  "type": "wires or loops in a magnetic field",
+  "fig": "Figure: the two wires are 10.0 cm apart on a horizontal line, P is on this line midway between them. The left wire carries the current out of the plane of the figure, the right wire carries the current into the plane.",
+  "text": "Two long straight parallel wires are perpendicular to the plane of the figure and carry equal currents of 5.0 A. The point P lies midway between the wires. What are the magnitude and the direction of the magnetic field at P?\nA) B = 0\nB) B = 20 μT\nC) B = 40 μT\nD) B = 80 μT\nE) B points upward in the figure\nF) B points downward in the figure\nG) B points to the left in the figure\nH) B points to the right in the figure\nI) Don't know",
+  "key": [
+   "C",
+   "E"
+  ]
+ },
+ {
+  "id": "r11-A Q17",
+  "type": "charges or field lines",
+  "fig": "Figure: x-axis with a charge +4.0 μC at x = 0 and a charge -1.0 μC at x = 0.30 m.",
+  "text": "Two point charges are fixed on the x-axis as shown in the figure. At which position on the x-axis is the total electric field zero?\nA) x = -0.60 m\nB) x = 0.15 m\nC) x = 0.20 m\nD) x = 0.45 m\nE) x = 0.60 m\nF) x = 0.90 m\nG) x = 1.20 m\nH) There is no such point on the x-axis\nI) Don't know",
+  "key": [
+   "E"
+  ]
+ },
+ {
+  "id": "r11-A Q18",
+  "type": "other graph",
+  "fig": "V-x graph: A (0 m, 0 V), B (0.10 m, 50 V), C (0.30 m, 50 V), D (0.40 m, 0 V). Straight lines between the points.",
+  "text": "The figure shows the electric potential V along the x-axis. Which of the following statements are correct?\nA) The electric field at x = 0.20 m is zero.\nB) The electric field at x = 0.05 m points in the positive x-direction.\nC) The magnitude of the electric field at x = 0.35 m is 500 V/m.\nD) The magnitude of the electric field at x = 0.05 m is 5.0×10³ V/m.\nE) An electron released at rest at x = 0.35 m starts to move in the positive x-direction.\nF) When a proton moves from x = 0 to x = 0.20 m, the electric force does the work W = -8.0×10⁻¹⁸ J on it.\nG) A proton at x = 0.20 m has a lower potential energy than at x = 0.\nH) Don't know",
+  "key": [
+   "A",
+   "C",
+   "F"
+  ]
+ },
+ {
+  "id": "r11-A Q19",
+  "type": "other graph",
+  "fig": "B-t graph (B into the plane of the figure): A (0 s, 0.20 T), B (2 s, 0.60 T), C (4 s, 0.60 T), D (6 s, 0 T). Straight lines between the points.",
+  "text": "A square conducting loop with area 0.050 m² and resistance 0.25 Ω lies in the plane of the figure in a uniform magnetic field directed into the plane. The figure shows the field strength as a function of time. What are the magnitude and the direction (as seen in the figure) of the induced current between t = 4 s and t = 6 s?\nA) I = 0.015 A\nB) I = 0.040 A\nC) I = 0.060 A\nD) I = 0.30 A\nE) clockwise\nF) counter-clockwise\nG) Don't know",
+  "key": [
+   "C",
+   "E"
+  ]
+ },
+ {
+  "id": "r11-A Q20",
+  "type": "x-t graph",
+  "fig": "x-t graph with two carts. Cart A: (0 s, 0 m), (2 s, 1.2 m), (4 s, 1.6 m), straight lines. Cart B: (0 s, 1.2 m), (2 s, 1.2 m), (4 s, 2.8 m), straight lines (at rest until the collision).",
+  "text": "Two carts move on a straight air track and collide at t = 2.0 s. The figure shows the positions of both carts as functions of time. Cart A has mass 0.40 kg, and external forces can be neglected. What is the mass of cart B?\nA) mB = 0.050 kg\nB) mB = 0.10 kg\nC) mB = 0.16 kg\nD) mB = 0.20 kg\nE) mB = 0.30 kg\nF) mB = 0.40 kg\nG) mB = 0.80 kg",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "r11-A Q21",
+  "type": "rotating body or lever",
+  "fig": "Figure: a horizontal beam, length 4.0 m, supported at its left end and its right end. The person stands 1.0 m from the left end.",
+  "text": "A uniform beam of mass 20 kg and length 4.0 m rests on two supports, one at each end. A person of mass 60 kg stands on the beam at the position shown in the figure. g = 9.82 m/s². What is the magnitude of the force from the left support on the beam?\nA) F = 245 N\nB) F = 393 N\nC) F = 491 N\nD) F = 540 N\nE) F = 589 N\nF) F = 786 N\nG) Don't know",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "r11-A Q22",
+  "type": "fluid set-up",
+  "fig": "Figure: a tall open tank. The water surface is h = 0.80 m above the hole. The hole is H = 1.80 m above the ground. The jet leaves the hole horizontally and lands on the ground.",
+  "text": "A tank is filled with water to a height h above a small hole in its side. The hole is at the height H above the ground and the jet leaves horizontally, see the figure. Friction is negligible. At what horizontal distance from the tank does the jet hit the ground?\nA) x = 0.80 m\nB) x = 1.2 m\nC) x = 1.7 m\nD) x = 2.4 m\nE) x = 3.4 m\nF) x = 4.8 m\nG) Don't know",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "r11-A Q23",
+  "type": "x-t graph",
+  "fig": "x-t graph (sinusoidal): (0 s, 0.10 m), (0.5 s, 0 m), (1.0 s, -0.10 m), (1.5 s, 0 m), (2.0 s, 0.10 m).",
+  "text": "A block of mass 0.50 kg oscillates on a spring on a smooth horizontal surface. The figure shows the position of the block as a function of time. What are the spring constant k and the maximum speed of the block?\nA) k = 1.23 N/m\nB) k = 2.00 N/m\nC) k = 4.93 N/m\nD) k = 9.87 N/m\nE) v = 0.157 m/s\nF) v = 0.200 m/s\nG) v = 0.314 m/s\nH) v = 0.628 m/s\nI) Don't know",
+  "key": [
+   "C",
+   "G"
+  ]
+ },
+ {
+  "id": "r11-A Q24",
+  "type": "trajectory",
+  "fig": "Trajectory figure: the ball starts at (0 m, 0 m), reaches its highest point at (20 m, 5.0 m) and lands at (40 m, 0 m).",
+  "text": "A ball is kicked from level ground and lands on the ground again, see the figure. Air resistance is negligible and g = 9.82 m/s². What was the launch speed of the ball?\nA) v0 = 9.91 m/s\nB) v0 = 14.0 m/s\nC) v0 = 19.8 m/s\nD) v0 = 22.2 m/s\nE) v0 = 29.7 m/s\nF) v0 = 44.4 m/s\nG) Don't know",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "r11-A Q25",
+  "type": "circuit",
+  "fig": "Circuit: a 12.0 V battery connected in series with C1 = 4.0 μF, which is in series with a parallel pair of capacitors C2 = 2.0 μF and C3 = 4.0 μF.",
+  "text": "A 12 V battery is connected to three capacitors as shown in the figure. What is the charge on capacitor C3?\nA) Q3 = 9.6 μC\nB) Q3 = 19.2 μC\nC) Q3 = 24 μC\nD) Q3 = 28.8 μC\nE) Q3 = 38.4 μC\nF) Q3 = 48 μC\nG) Don't know",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "r11-B Q1",
+  "type": "circuit",
+  "fig": "Figure: the battery (12.0 V) is in series with R1 = 4.0 Ω. After R1 the current splits into two parallel branches: R2 = 6.0 Ω in one branch and R3 = 12.0 Ω in the other. The branches join again and return to the battery.",
+  "text": "A 12.0 V battery with negligible internal resistance is connected to three resistors as shown in the figure. R1 = 4.0 Ω, R2 = 6.0 Ω and R3 = 12.0 Ω.\nWhat is the current through R2?\nA) I2 = 0.50 A\nB) I2 = 0.75 A\nC) I2 = 1.0 A\nD) I2 = 1.5 A\nE) I2 = 2.0 A\nF) I2 = 3.0 A\nG) Don't know",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "r11-B Q2",
+  "type": "incline or pulley set-up",
+  "fig": "Figure: a smooth incline rising to the right at 30° above the horizontal, with the 3.0 kg block m1 on it. A string runs from m1 up along the incline, over a pulley at the top edge, and down to the hanging 2.0 kg block m2.",
+  "text": "A block of mass m1 = 3.0 kg lies on a smooth incline that makes an angle of 30° with the horizontal. It is connected by a light string over a frictionless, massless pulley at the top of the incline to a block of mass m2 = 2.0 kg hanging vertically (see the figure). The system is released from rest.\nWhat are the acceleration of the blocks and the tension in the string?\nA) a = 0.491 m/s²\nB) a = 0.982 m/s²\nC) a = 1.64 m/s²\nD) a = 3.93 m/s²\nE) T = 14.7 N\nF) T = 17.7 N\nG) T = 19.6 N\nH) T = 21.6 N",
+  "key": [
+   "B",
+   "F"
+  ]
+ },
+ {
+  "id": "r11-B Q3",
+  "type": "v-t graph",
+  "fig": "v-t graph: v starts at 4.0 m/s at t = 0 s, stays constant at 4.0 m/s until t = 5.0 s, then falls in a straight line to −4.0 m/s at t = 9.0 s (crossing zero at t = 7.0 s).",
+  "text": "The figure shows the velocity of a cart on a straight track as a function of time. At t = 0 the cart is at the position x = −3.0 m.\nWhat are the position of the cart at t = 9.0 s and the total distance it has travelled from t = 0 to t = 9.0 s?\nA) x = 17.0 m\nB) x = 20.0 m\nC) x = 23.0 m\nD) d = 20.0 m\nE) d = 24.0 m\nF) d = 28.0 m\nG) Don't know",
+  "key": [
+   "A",
+   "F"
+  ]
+ },
+ {
+  "id": "r11-B Q4",
+  "type": "circuit",
+  "fig": "Figure: the battery (12.0 V) is connected to C1 = 6.0 μF in series with a parallel pair: C2 = 2.0 μF in one branch and C3 = 4.0 μF in the other branch.",
+  "text": "Three capacitors are connected to a 12.0 V battery as shown in the figure. C1 = 6.0 μF, C2 = 2.0 μF and C3 = 4.0 μF.\nWhat is the charge on C3?\nA) Q3 = 8.0 μC\nB) Q3 = 12 μC\nC) Q3 = 24 μC\nD) Q3 = 36 μC\nE) Q3 = 48 μC\nF) Q3 = 72 μC\nG) Don't know",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "r11-B Q5",
+  "type": "free-body or force diagram",
+  "fig": "Figure: free-body diagram of the crate on an incline rising to the right at 25°. Forces: weight mg straight down, normal force N perpendicular to the incline, friction f along the incline pointing down the slope, tension T along the incline pointing up the slope. The crate moves up the slope at constant speed.",
+  "text": "A 15.0 kg crate is pulled at constant speed up a rough incline by a rope parallel to the incline, as shown in the figure. The incline makes an angle of 25° with the horizontal and the coefficient of kinetic friction is μk = 0.20.\nWhat is the tension in the rope?\nA) T = 35.6 N\nB) T = 62.3 N\nC) T = 89.0 N\nD) T = 133 N\nE) T = 146 N\nF) Don't know",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "r11-B Q6",
+  "type": "wires or loops in a magnetic field",
+  "fig": "Figure: x to the right and y up. Wire 1 at (−a, 0) and wire 2 at (a, 0), both with current out of the paper. P at (0, a). Arrows: A straight up, B up-right, C right, D down-right, E straight down, F down-left, G left, H up-left.",
+  "text": "Two long straight wires are perpendicular to the plane of the paper and carry equal currents I. Both currents point out of the paper. The wires are at the points (−a, 0) and (a, 0). The point P is at (0, a), see the figure. The figure also shows eight arrows A–H in the plane of the paper.\nWhich arrow shows the direction of the net magnetic field at P?\nA) Arrow A\nB) Arrow B\nC) Arrow C\nD) Arrow D\nE) Arrow E\nF) Arrow F\nG) Arrow G\nH) Arrow H\nI) The field is zero at P",
+  "key": [
+   "G"
+  ]
+ },
+ {
+  "id": "r11-B Q7",
+  "type": "charges or field lines",
+  "fig": "Figure: a horizontal x-axis. A charge +4.0 nC at x = 0 and a charge −1.0 nC at x = 0.30 m. No other charges.",
+  "text": "Two point charges lie on the x-axis, as shown in the figure: q1 = +4.0 nC at x = 0 and q2 = −1.0 nC at x = 0.30 m.\nAt which point on the x-axis is the electric field zero?\nA) x = −0.30 m\nB) x = 0.10 m\nC) x = 0.20 m\nD) x = 0.45 m\nE) x = 0.60 m\nF) x = 0.90 m\nG) Don't know",
+  "key": [
+   "E"
+  ]
+ },
+ {
+  "id": "r11-B Q8",
+  "type": "rotating body or lever",
+  "fig": "Figure: a horizontal plank 4.0 m long resting on a pivot 1.0 m from its left end. The 30 kg child sits at the left end (1.0 m left of the pivot). The plank's centre of mass is at 2.0 m from the left end. The 20 kg box sits to the right of the pivot at an unknown distance x.",
+  "text": "A uniform plank of length 4.0 m and mass 10 kg rests on a support placed 1.0 m from its left end, see the figure. A child of mass 30 kg sits at the left end. A box of mass 20 kg is placed on the right part of the plank so that the plank is exactly balanced.\nHow far from the support is the box?\nA) 0.50 m\nB) 1.00 m\nC) 1.50 m\nD) 2.00 m\nE) 3.00 m\nF) Don't know",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "r11-B Q9",
+  "type": "fluid set-up",
+  "fig": "Figure: horizontal pipe, wide section 1 with diameter 8.0 cm on the left, narrowing to section 2 with diameter 4.0 cm on the right. Flow goes from left to right. A vertical pressure gauge is attached to each section. Speed in section 1 is 1.5 m/s.",
+  "text": "Water flows steadily through a horizontal pipe that narrows, as shown in the figure. The diameter of the wide part is 8.0 cm and the diameter of the narrow part is 4.0 cm. The water speed in the wide part is 1.5 m/s. The density of water is 1000 kg/m³.\nWhat is the pressure difference p1 − p2 between the wide part (1) and the narrow part (2)?\nA) 3.38 kPa\nB) 8.44 kPa\nC) 16.9 kPa\nD) 18.0 kPa\nE) 33.8 kPa\nF) 36.0 kPa",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "r11-B Q10",
+  "type": "wires or loops in a magnetic field",
+  "fig": "Figure: a horizontal path between a top plate and a bottom plate. The charge +q moves from left to right. Crosses (×) fill the region: B into the paper, magnitude 0.40 T. The particle travels along the straight centre line.",
+  "text": "A positively charged particle moves to the right between two horizontal plates, in a region with a magnetic field B = 0.40 T pointing into the paper (see the figure). The plates produce an electric field of magnitude E = 1.2 × 10⁴ V/m between them. The particle passes through without being deflected.\nWhat are the direction of the electric field and the speed of the particle?\nA) The electric field points up\nB) The electric field points down\nC) The electric field points into the paper\nD) The electric field points out of the paper\nE) v = 3.3 × 10⁻⁵ m/s\nF) v = 4.8 × 10³ m/s\nG) v = 1.5 × 10⁴ m/s\nH) v = 3.0 × 10⁴ m/s\nI) Don't know",
+  "key": [
+   "B",
+   "H"
+  ]
+ },
+ {
+  "id": "r11-B Q11",
+  "type": "other graph",
+  "fig": "Graph of B (T, into the paper) against t (s): B rises in a straight line from 0.20 T at t = 0 to 0.80 T at t = 3.0 s, then stays constant at 0.80 T until t = 6.0 s. The loop is drawn in the paper plane with crosses inside it.",
+  "text": "A square loop of side 14.1 cm (area 0.020 m²) and resistance 0.50 Ω lies in the plane of the paper. A uniform magnetic field perpendicular to the paper changes with time as shown in the graph in the figure. The field points into the paper.\nWhat are the magnitude and direction of the induced current between t = 0 and t = 3.0 s?\nA) I = 4.0 mA\nB) I = 8.0 mA\nC) I = 10.7 mA\nD) The current is clockwise\nE) The current is counter-clockwise\nF) No current is induced\nG) Don't know",
+  "key": [
+   "B",
+   "E"
+  ]
+ },
+ {
+  "id": "r11-B Q12",
+  "type": "rotating body or lever",
+  "fig": "Figure: a disc of radius 0.20 m and mass 4.0 kg on a fixed horizontal axle through its centre. A string runs down from the right side of the rim to a hanging block of mass 1.0 kg.",
+  "text": "A uniform disc of mass M = 4.0 kg and radius R = 0.20 m can rotate without friction about a horizontal axle through its centre. A light string is wound around the rim and carries a block of mass m = 1.0 kg, as shown in the figure. The block is released from rest and the string does not slip.\nWhat is the angular acceleration of the disc?\nA) 9.82 rad/s²\nB) 16.4 rad/s²\nC) 21.0 rad/s²\nD) 32.7 rad/s²\nE) 49.1 rad/s²\nF) Don't know",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "r11-B Q13",
+  "type": "pV diagram",
+  "fig": "pV diagram (V in L, p in kPa): A (2.0, 300), B (6.0, 300), C (6.0, 100). A→B is horizontal, B→C is vertical, C→A is a straight line. The arrows run A→B→C→A.",
+  "text": "An ideal gas goes through the process A → B → C → A shown in the pV diagram in the figure.\nWhat is the net work done by the gas during one complete cycle?\nA) W = −1200 J\nB) W = −800 J\nC) W = −400 J\nD) W = 400 J\nE) W = 800 J\nF) W = 1200 J",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "r11-B Q14",
+  "type": "heating curve",
+  "fig": "Heating curve: T rises from −20 °C at t = 0 s to 0 °C at t = 14 s, stays at 0 °C until t = 125 s, then rises to 40 °C at t = 181 s.",
+  "text": "A heater of constant power 600 W warms 0.200 kg of a pure substance, initially solid. The figure shows the temperature of the substance as a function of time. All the heat goes into the substance.\nWhat is the specific latent heat of fusion of the substance?\nA) L = 13.3 kJ/kg\nB) L = 167 kJ/kg\nC) L = 333 kJ/kg\nD) L = 375 kJ/kg\nE) L = 1.67 × 10³ kJ/kg\nF) Don't know",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "r11-B Q15",
+  "type": "circuit",
+  "fig": "Figure: a single loop. Left side: battery ε1 = 12 V with the + terminal at the top. Right side: battery ε2 = 6.0 V with the + terminal also at the top. Top wire: R1 = 2.0 Ω. Bottom wire: R2 = 4.0 Ω.",
+  "text": "A circuit has two batteries and two resistors, as shown in the figure. ε1 = 12 V, ε2 = 6.0 V, R1 = 2.0 Ω and R2 = 4.0 Ω. The batteries have negligible internal resistance.\nWhat are the current in the circuit and the power dissipated in the 4.0 Ω resistor?\nA) I = 1.0 A\nB) I = 2.0 A\nC) I = 3.0 A\nD) P = 4.0 W\nE) P = 12 W\nF) P = 16 W\nG) P = 36 W",
+  "key": [
+   "A",
+   "D"
+  ]
+ },
+ {
+  "id": "r11-B Q16",
+  "type": "fluid set-up",
+  "fig": "Figure: U-tube, both arms open. Left arm: oil on top of water, oil column height 12.0 cm above the oil-water interface. Right arm: water only; its surface is 10.2 cm above the level of the interface (the dashed horizontal line).",
+  "text": "The figure shows a U-shaped tube open at both ends. It contains water, and oil has been poured into the left arm. The water in the right arm stands 10.2 cm above the oil-water interface in the left arm, and the oil column is 12.0 cm high. The density of water is 1000 kg/m³.\nWhat is the density of the oil?\nA) ρ = 150 kg/m³\nB) ρ = 459 kg/m³\nC) ρ = 541 kg/m³\nD) ρ = 850 kg/m³\nE) ρ = 1000 kg/m³\nF) ρ = 1180 kg/m³\nG) Don't know",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "r11-B Q17",
+  "type": "incline or pulley set-up",
+  "fig": "Figure: an incline of height h. At the top, side by side, are a solid sphere, a solid cylinder (disc) and a thin hoop, all with the same radius R and mass m. They roll down without slipping.",
+  "text": "A solid sphere, a solid cylinder and a thin hoop all have the same mass and the same radius. They are released from rest at the top of an incline of height h and roll without slipping, as shown in the figure.\nWhich statements are correct?\nA) The hoop reaches the bottom first.\nB) The solid sphere reaches the bottom first.\nC) The solid cylinder reaches the bottom before the hoop.\nD) All three reach the bottom at the same time.\nE) The sphere and the hoop have the same speed at the bottom.\nF) The solid sphere has the largest speed at the bottom.\nG) The hoop has the largest share of its kinetic energy in rotation.\nH) The speed at the bottom depends on the mass of the object.",
+  "key": [
+   "B",
+   "C",
+   "F",
+   "G"
+  ]
+ },
+ {
+  "id": "r11-B Q18",
+  "type": "other graph",
+  "fig": "Graph of U (J) against x (m): a parabola with its minimum U = 0 at x = 0, reaching U = 1.60 J at x = −0.20 m and at x = +0.20 m. A horizontal line at 1.60 J marks the total energy and touches the parabola at x = ±0.20 m.",
+  "text": "A block of mass 0.40 kg moves back and forth on a smooth horizontal surface, attached to a spring. The figure shows the potential energy U of the spring as a function of the position x of the block.\nWhat are the spring constant and the maximum speed of the block?\nA) k = 40 N/m\nB) k = 80 N/m\nC) k = 160 N/m\nD) vmax = 2.00 m/s\nE) vmax = 2.83 m/s\nF) vmax = 4.00 m/s\nG) vmax = 8.00 m/s",
+  "key": [
+   "B",
+   "E"
+  ]
+ },
+ {
+  "id": "r11-B Q19",
+  "type": "trajectory",
+  "fig": "Figure: a parabolic path starting at the origin on the ground. The apex is marked at 12.0 m to the right of the launch point and 5.0 m above the ground.",
+  "text": "A ball is thrown from level ground and follows the path shown in the figure. The highest point of the path is 5.0 m above the ground and 12.0 m horizontally from the launch point. Air resistance is negligible.\nWhat is the launch speed of the ball?\nA) v0 = 9.91 m/s\nB) v0 = 11.9 m/s\nC) v0 = 15.5 m/s\nD) v0 = 19.8 m/s\nE) v0 = 23.8 m/s\nF) Don't know",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "r11-B Q20",
+  "type": "charges or field lines",
+  "fig": "Figure: +Q at the origin. A is at (0, −r), below the charge at distance r. B is at (2r, 0) to the right. C is at (0, 2r) above. Distances from +Q: A = r, B = 2r, C = 2r.",
+  "text": "A positive point charge +Q is fixed at the origin. The figure shows three points: A at distance r from the charge, B at distance 2r on the x-axis, and C at distance 2r on the y-axis. EA, EB, EC are the magnitudes of the electric field and VA, VB, VC the potentials at these points (V = 0 at infinity).\nWhich statements are correct?\nA) EA = 2EB\nB) EA = 4EB\nC) VA = 2VB\nD) VB = VC\nE) The field at B and the field at C point in the same direction.\nF) VC > VA\nG) The potential energy of an electron is higher at A than at B.\nH) Don't know",
+  "key": [
+   "B",
+   "C",
+   "D"
+  ]
+ },
+ {
+  "id": "r11-B Q21",
+  "type": "wires or loops in a magnetic field",
+  "fig": "Figure: two horizontal rails (top and bottom) with a resistor R = 2.0 Ω joining them at the left end. A vertical rod of length 0.40 m touches both rails and moves to the right at 3.0 m/s. Dots (•) fill the region: B out of the paper, 0.50 T.",
+  "text": "A metal rod of length 0.40 m slides to the right at constant speed 3.0 m/s along two horizontal rails connected on the left by a resistor R = 2.0 Ω (see the figure). A uniform magnetic field B = 0.50 T points out of the paper. The rails and rod have negligible resistance.\nWhat are the magnitude and direction of the induced current?\nA) I = 0.15 A\nB) I = 0.30 A\nC) I = 0.60 A\nD) The current is clockwise\nE) The current is counter-clockwise\nF) No current flows",
+  "key": [
+   "B",
+   "D"
+  ]
+ },
+ {
+  "id": "r11-B Q22",
+  "type": "incline or pulley set-up",
+  "fig": "Figure: block m1 = 4.0 kg on a horizontal table, string to the right over a pulley at the table edge, and down to the hanging block m2 = 3.0 kg. The table surface between m1 and the pulley is rough with μk = 0.25.",
+  "text": "A block of mass m1 = 4.0 kg lies on a rough horizontal table (μk = 0.25). It is connected by a light string over a frictionless pulley at the table edge to a hanging block of mass m2 = 3.0 kg, as shown in the figure. The system is released and the blocks accelerate.\nWhat is the tension in the string?\nA) T = 9.82 N\nB) T = 11.2 N\nC) T = 21.0 N\nD) T = 29.5 N\nE) T = 39.3 N\nF) Don't know",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "r11-B Q23",
+  "type": "trajectory",
+  "fig": "Figure: an ellipse with the star at one focus. P is the point on the orbit closest to the star, at distance rP. A is the opposite point, farthest from the star, at distance rA = 3rP.",
+  "text": "A planet moves around a star on the elliptical orbit shown in the figure. At the closest point P the distance to the star is rP, and at the farthest point A the distance is rA = 3rP.\nWhich statements are correct?\nA) The speed at P is three times the speed at A.\nB) The kinetic energy at P is three times the kinetic energy at A.\nC) The angular momentum about the star is the same at P and at A.\nD) The gravitational force on the planet at A is one ninth of the force at P.\nE) The total mechanical energy is larger at A than at P.\nF) The acceleration of the planet at P is three times its acceleration at A.\nG) The speed at A is greater than the speed at P.\nH) The total mechanical energy is the same at P and at A.",
+  "key": [
+   "A",
+   "C",
+   "D",
+   "H"
+  ]
+ },
+ {
+  "id": "r11-B Q24",
+  "type": "other graph",
+  "fig": "T–S diagram (S in J/K, T in K): a (2.0, 600), b (5.0, 600), c (5.0, 300), d (2.0, 300). a→b horizontal at 600 K, b→c vertical, c→d horizontal at 300 K, d→a vertical.",
+  "text": "The figure shows a reversible cycle for a heat engine in a T–S diagram. The cycle runs a → b → c → d → a.\nWhat are the efficiency of the engine and the net work done per cycle?\nA) e = 0.25\nB) e = 0.50\nC) e = 0.75\nD) W = 450 J\nE) W = 900 J\nF) W = 1350 J\nG) W = 1800 J",
+  "key": [
+   "B",
+   "E"
+  ]
+ },
+ {
+  "id": "r11-B Q25",
+  "type": "circuit",
+  "fig": "Figure: battery connected to bulb A, and then to two parallel branches: bulb B in one and bulb C in the other, rejoining and returning to the battery.",
+  "text": "Three identical light bulbs A, B and C are connected to a battery as shown in the figure. Bulb A is in series with the parallel pair B and C. The battery has negligible internal resistance.\nWhich statements are correct?\nA) Bulb A is brighter than bulb B.\nB) Bulb B is brighter than bulb C.\nC) Bulbs B and C are equally bright.\nD) The current through A is twice the current through B.\nE) If bulb C is removed, bulb A becomes brighter.\nF) If bulb C is removed, bulb B becomes brighter.\nG) If bulb A is removed, bulbs B and C become brighter.\nH) The voltage across A equals the voltage across B.",
+  "key": [
+   "A",
+   "C",
+   "D",
+   "F"
+  ]
+ },
+ {
+  "id": "r11-M Q3",
+  "type": "v-t graph",
+  "fig": "v–t graph: time t (s) on the horizontal axis, velocity v (m/s) on the vertical axis. The curve is made of straight lines through (0, 0), (4, 8), (10, 8) and (12, 0).",
+  "text": "A delivery drone flies along a straight line. The figure shows its velocity as a function of time.\nHow far does the drone fly in the 12 s?\nA) 48 m\nB) 64 m\nC) 72 m\nD) 80 m\nE) 96 m\nF) Don't know",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "r11-M Q4",
+  "type": "trajectory",
+  "fig": "Figure: x is horizontal distance (m), y is height (m). The ball leaves the ground at (0, 0), reaches its highest point at (12, 5.0) and lands on the ground at (24, 0).",
+  "text": "A football is kicked from the ground. The figure shows its flight path. Air resistance is neglected, and g = 9.82 m/s².\nWhat was the launch speed of the ball?\nA) 9.9 m/s\nB) 11.9 m/s\nC) 15.5 m/s\nD) 21.8 m/s\nE) 31 m/s\nF) Don't know",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "r11-M Q6",
+  "type": "incline or pulley set-up",
+  "fig": "Figure: m1 = 5.0 kg sits on a smooth incline at 30° on the left; the string runs parallel to the incline up to a pulley at the top edge and then straight down to m2 = 2.0 kg hanging freely on the right.",
+  "text": "A block of mass m1 on a frictionless incline is connected by a light string over a frictionless pulley to a hanging block of mass m2, as shown in the figure. The system is released from rest. In the following, a is the magnitude of the acceleration of the blocks and T is the tension in the string.\nWhat are a and T?\nA) a = 0.70 m/s²\nB) a = 0.98 m/s²\nC) a = 3.27 m/s²\nD) a = 4.21 m/s²\nE) T = 19.6 N\nF) T = 21.0 N\nG) T = 24.6 N\nH) Don't know",
+  "key": [
+   "A",
+   "F"
+  ]
+ },
+ {
+  "id": "r11-M Q11",
+  "type": "rotating body or lever",
+  "fig": "Figure: the plank is horizontal, 4.0 m long. The left support is at the left end (x = 0). The right support is at x = 3.0 m, so the plank overhangs 1.0 m beyond it. The person stands at x = 1.0 m from the left end.",
+  "text": "A uniform plank of length 4.0 m and mass 20 kg rests on two supports as shown in the figure. A person of mass 60 kg stands on the plank. Use g = 9.82 m/s².\nWhat is the force from the right support on the plank?\nA) 246 N\nB) 295 N\nC) 327 N\nD) 393 N\nE) 458 N\nF) 786 N",
+  "key": [
+   "C"
+  ]
+ },
+ {
+  "id": "r11-M Q16",
+  "type": "pV diagram",
+  "fig": "pV diagram (V in L, p in kPa): A (2.0, 100), B (2.0, 300), C (6.0, 100). A→B is a vertical straight line, B→C is a straight line, C→A is a horizontal straight line. The cycle runs A→B→C→A.",
+  "text": "A monatomic ideal gas follows the cycle A → B → C → A shown in the pV diagram.\nWhich of the following statements are correct?\nA) The work done by the gas in A → B is zero.\nB) The net work done by the gas in one cycle is 400 J.\nC) The net work done by the gas in one cycle is 800 J.\nD) The heat added to the gas in C → A is positive.\nE) The change in internal energy of the gas over one cycle is positive.\nF) The gas receives heat in A → B.\nG) The cycle could be used in a refrigerator.\nH) Don't know",
+  "key": [
+   "A",
+   "B",
+   "F"
+  ]
+ },
+ {
+  "id": "r11-M Q18",
+  "type": "charges or field lines",
+  "fig": "Figure: x-axis, positive to the right. Q1 = +2.0 μC at x = −0.30 m. Q2 = −4.0 μC at x = +0.60 m. The point P is at x = 0 (the origin), between the two charges.",
+  "text": "Two point charges Q1 and Q2 are placed on the x-axis as shown in the figure. Use k = 8.99 × 10⁹ N m²/C².\nWhat is the electric field at the point P?\nA) E = 0\nB) E = 1.0 × 10⁵ N/C, pointing to the left\nC) E = 1.0 × 10⁵ N/C, pointing to the right\nD) E = 2.0 × 10⁵ N/C, pointing to the right\nE) E = 3.0 × 10⁵ N/C, pointing to the left\nF) E = 3.0 × 10⁵ N/C, pointing to the right\nG) Don't know",
+  "key": [
+   "F"
+  ]
+ },
+ {
+  "id": "r11-M Q19",
+  "type": "circuit",
+  "fig": "Figure: a 12 V battery. C1 = 4.0 μF is in series with the battery. After C1 the circuit splits into two parallel branches: C2 = 2.0 μF in one branch and C3 = 4.0 μF in the other. The branches join again and return to the battery.",
+  "text": "Three capacitors are connected to a 12 V battery as shown in the figure.\nWhat is the charge on capacitor C2?\nA) 4.8 μC\nB) 9.6 μC\nC) 14.4 μC\nD) 24 μC\nE) 28.8 μC\nF) Don't know",
+  "key": [
+   "B"
+  ]
+ },
+ {
+  "id": "r11-M Q21",
+  "type": "circuit",
+  "fig": "Figure: a single rectangular loop. Battery A (12 V) is on the left side with its positive terminal at the top. Battery B (6.0 V) is on the right side with its positive terminal at the top. Resistor R1 = 2.0 Ω is in the top wire and R2 = 4.0 Ω is in the bottom wire. Both batteries are ideal.",
+  "text": "The figure shows a single-loop circuit with two ideal batteries and two resistors.\nWhich of the following statements are correct?\nA) The current is 1.0 A, clockwise.\nB) The current is 3.0 A, clockwise.\nC) The current is 1.0 A, counter-clockwise.\nD) Battery B is being charged.\nE) The power dissipated in the two resistors is 6.0 W.\nF) The power dissipated in the two resistors is 12 W.\nG) Battery A delivers 12 W.\nH) Battery B delivers 6.0 W.\nI) Don't know",
+  "key": [
+   "A",
+   "D",
+   "E",
+   "G"
+  ]
+ },
+ {
+  "id": "r11-M Q23",
+  "type": "wires or loops in a magnetic field",
+  "fig": "Figure: x to the right, y up. Wire A at x = −0.10 m carries current out of the page. Wire B at x = +0.10 m carries current into the page. The point P is at the origin, midway between the wires.",
+  "text": "Two long straight wires are perpendicular to the plane of the figure. Each carries a current of 5.0 A. Use μ₀ = 4π × 10⁻⁷ T m/A.\nWhat is the magnetic field at the point P?\nA) B = 0\nB) B = 1.0 × 10⁻⁵ T, pointing up\nC) B = 1.0 × 10⁻⁵ T, pointing down\nD) B = 2.0 × 10⁻⁵ T, pointing up\nE) B = 2.0 × 10⁻⁵ T, pointing down\nF) B = 2.0 × 10⁻⁵ T, pointing to the right\nG) B = 4.0 × 10⁻⁵ T, pointing up\nH) Don't know",
+  "key": [
+   "D"
+  ]
+ },
+ {
+  "id": "r11-M Q25",
+  "type": "other graph",
+  "fig": "B(t) graph: time t (s) on the horizontal axis, B (T) on the vertical axis, positive into the page. The curve is made of straight lines through (0, 0), (2.0, 0.40), (4.0, 0.40) and (7.0, −0.20).",
+  "text": "A circular loop of area 8.0 × 10⁻³ m² lies in the plane of the page. A magnetic field perpendicular to the loop varies with time as shown in the figure; B is positive when it points into the page.\nWhich of the following statements are correct?\nA) At t = 1.0 s the induced current in the loop is counter-clockwise.\nB) At t = 1.0 s the induced current in the loop is clockwise.\nC) At t = 3.0 s the induced current in the loop is zero.\nD) At t = 3.0 s the induced emf is 1.6 mV.\nE) At t = 5.0 s the induced current in the loop is clockwise.\nF) At t = 5.0 s the induced current in the loop is counter-clockwise.\nG) The magnitude of the induced emf at t = 1.0 s is 1.6 mV.\nH) The magnitude of the induced emf at t = 5.0 s is 0.80 mV.\nI) Don't know",
+  "key": [
+   "A",
+   "C",
+   "E",
+   "G"
+  ]
  }
 ]
