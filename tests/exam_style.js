@@ -8866,11 +8866,938 @@ F) F = 0.060 N
 G) F = 0.12 N
 H) F = 0.24 N`, ["C","F"]],
 ];
-module.exports = { X, Y, Z, W, V, U, T7, S8, S9, B10, E11, F12, G13, H14, I15, J16, K17, L18, M19, N20, O21, P22, Q23, R24, S25, T26, U27, V28, W29, X30, Y31, Z32, A33, B34, C35, D36, E37, F38, G39, H40, I41, J42, K43, L44, M45, N46, O47, P48, Q49, R50, S51, T52, U53, V54 };
+/* round 12, text only in real exam wording, style hard (several answers shown only by the wording or two option groups); blind 6 of 25 right, 4 wrong */
+const W55 = [
+  ["num", "single", `A heat engine takes 800 J of heat from a reservoir at 500 K in each cycle, does 220 J of work and rejects the rest of the heat to a reservoir at 300 K. What is the total change of entropy of the two reservoirs in one cycle?
+A) ΔS = -0.33 J/K
+B) ΔS = 0.33 J/K
+C) ΔS = 0.73 J/K
+D) ΔS = 1.16 J/K
+E) ΔS = 1.60 J/K
+F) ΔS = 1.93 J/K
+G) ΔS = 3.53 J/K`, ["B"]],
+  ["stat", "multiple", `A refrigerator keeps its interior at 4 °C in a kitchen at 24 °C. It removes heat from the interior at the rate of 300 W while its compressor uses 180 W of electrical power.
+Which statements are correct?
+A) The coefficient of performance is 1.7.
+B) The coefficient of performance is 0.60.
+C) Heat is released into the kitchen at the rate of 480 W.
+D) Heat is released into the kitchen at the rate of 300 W.
+E) A Carnot refrigerator working between the same temperatures would need less than 25 W to remove heat at the same rate.
+F) The coefficient of performance is larger than that of a Carnot refrigerator between the same temperatures.
+G) The refrigerator reaches about 24 % of the Carnot coefficient of performance.
+H) Don't know`, ["A","C","E"]],
+  ["num", "single", `A heat pump for floor heating takes heat from the ground at 5 °C and delivers heat to water at 35 °C. It uses 2.4 kW of electrical power and reaches 55 % of the Carnot coefficient of performance for heating. How much heat does it deliver to the water in one hour?
+A) Qh = 8.64 MJ
+B) Qh = 13.6 MJ
+C) Qh = 24.4 MJ
+D) Qh = 44.1 MJ
+E) Qh = 48.8 MJ
+F) Qh = 88.7 MJ
+G) Don't know`, ["E"]],
+  ["num", "single", `0.500 kg of water at 80 °C is poured into 1.50 kg of water at 20 °C in a well-insulated container. The specific heat of water is 4186 J/(kg·K) and no heat is exchanged with the surroundings. What is the total change of entropy of the water?
+A) ΔS = -28.0 J/K
+B) ΔS = 0 J/K
+C) ΔS = 28.0 J/K
+D) ΔS = 54.6 J/K
+E) ΔS = 313 J/K
+F) ΔS = 599 J/K`, ["C"]],
+  ["num", "single", `A ball is kicked from level ground with speed 20 m/s at an angle of 40° above the horizontal towards a vertical wall 25 m away. Air resistance is neglected and g = 9.82 m/s². At what height above the ground does the ball hit the wall?
+A) h = 3.17 m
+B) h = 5.16 m
+C) h = 7.90 m
+D) h = 11.2 m
+E) h = 13.1 m
+F) h = 21.0 m
+G) Don't know`, ["C"]],
+  ["num", "multiple", `A boat can travel at 3.0 m/s relative to the water. It crosses a river that is 120 m wide with a current of 1.2 m/s, and the helmsman steers so that the boat moves along a straight line perpendicular to the banks.
+What is the heading angle of the boat relative to the line perpendicular to the banks, and how long does the crossing take?
+A) θ = 21.8°
+B) θ = 23.6°
+C) θ = 66.4°
+D) t = 37.1 s
+E) t = 40.0 s
+F) t = 43.6 s
+G) t = 66.7 s
+H) Don't know`, ["B","F"]],
+  ["num", "single", `A car of mass 1200 kg drives up a straight road at the constant speed 20 m/s. The road rises 6.0 m for every 100 m travelled along the road (sin θ = 0.060). Air drag and rolling resistance together amount to a constant force of 600 N. The drivetrain delivers 85 % of the engine power to the wheels and g = 9.82 m/s². What power must the engine produce?
+A) P = 12.0 kW
+B) P = 14.1 kW
+C) P = 22.2 kW
+D) P = 26.1 kW
+E) P = 30.8 kW
+F) P = 52.3 kW`, ["E"]],
+  ["num", "multiple", `A straight conducting rod of length 0.40 m slides at the constant speed 3.0 m/s along two horizontal parallel rails, perpendicular to them. The rails are connected through a 2.0 Ω resistor; the rod and rails have negligible resistance and there is no friction. A uniform vertical magnetic field of 0.50 T acts on the set-up.
+What is the current in the circuit, and what is the force needed to keep the rod moving at constant speed?
+A) I = 0.15 A
+B) I = 0.30 A
+C) I = 0.60 A
+D) I = 1.2 A
+E) F = 0.030 N
+F) F = 0.060 N
+G) F = 0.12 N
+H) F = 0.18 N
+I) Don't know`, ["B","F"]],
+  ["num", "single", `A rigid container holds 2.0 mol of nitrogen (N₂) and 3.0 mol of helium (He), both ideal gases. The rotational but not the vibrational motion of the N₂ molecules is excited. The mixture is heated at constant volume from 400 K to 450 K. R = 8.314 J/(mol·K). How much heat is needed?
+A) Q = 3.12 kJ
+B) Q = 3.95 kJ
+C) Q = 4.78 kJ
+D) Q = 5.20 kJ
+E) Q = 6.03 kJ
+F) Q = 31.6 kJ
+G) Don't know`, ["B"]],
+  ["num", "single", `A solid uniform sphere rolls without slipping along a horizontal floor at 4.0 m/s and then rolls up a 30° incline without slipping. Take g = 9.82 m/s². How far along the incline does the centre of the sphere move before the sphere stops momentarily?
+A) s = 1.14 m
+B) s = 1.63 m
+C) s = 2.28 m
+D) s = 2.44 m
+E) s = 2.72 m
+F) s = 3.26 m
+G) Don't know`, ["C"]],
+  ["num", "multiple", `A small ball of mass 0.50 kg hangs from a string of length 0.80 m and moves in a horizontal circle, with the string making the constant angle 30° with the vertical. Take g = 9.82 m/s².
+What is the tension in the string and the speed of the ball?
+A) T = 4.25 N
+B) T = 4.91 N
+C) T = 5.67 N
+D) T = 9.82 N
+E) v = 1.51 m/s
+F) v = 1.98 m/s
+G) v = 2.13 m/s
+H) v = 2.61 m/s
+I) Don't know`, ["C","E"]],
+  ["num", "multiple", `A steel sphere of radius 5.0 cm (density 7800 kg/m³) hangs from a spring scale and is completely submerged in oil of density 850 kg/m³. Take g = 9.82 m/s².
+What does the scale read when the sphere is at rest, and what is the initial acceleration of the sphere if the string is cut? Drag is neglected.
+A) 4.37 N
+B) 35.7 N
+C) 40.1 N
+D) 44.5 N
+E) 1.07 m/s²
+F) 8.75 m/s²
+G) 9.82 m/s²
+H) 10.9 m/s²
+I) Don't know`, ["B","F"]],
+  ["num", "single", `0.200 kg of ice at -10 °C is dropped into 0.500 kg of water at 30 °C in an insulated cup. Specific heat of ice 2100 J/(kg·K), of water 4186 J/(kg·K), latent heat of fusion 334 kJ/kg. How much ice is left when the system has reached equilibrium?
+A) m = 0 g
+B) m = 12.0 g
+C) m = 24.6 g
+D) m = 175 g
+E) m = 188 g
+F) m = 200 g
+G) Don't know`, ["C"]],
+  ["num", "single", `A solid sphere of radius 0.10 m, made of steel (mass 5.0 kg, specific heat 480 J/(kg·K)), has emissivity 0.80 and the surface temperature 600 K. It is placed in a large room with the wall temperature 300 K. Stefan-Boltzmann constant σ = 5.67×10⁻⁸ W/(m²·K⁴). Heat conduction and convection are neglected. What is the initial rate of temperature decrease of the sphere, assuming uniform temperature?
+A) 0.0272 K/s
+B) 0.145 K/s
+C) 0.289 K/s
+D) 0.361 K/s
+E) 0.578 K/s
+F) 1.16 K/s
+G) Don't know`, ["C"]],
+  ["num", "single", `A 12.0 V battery with internal resistance 0.50 Ω and a 5.0 V battery with internal resistance 0.50 Ω are connected in a single loop with their positive terminals facing each other (so the batteries oppose each other), together with a 3.0 Ω resistor and a 1.0 Ω resistor in series. What is the voltage across the terminals of the 5.0 V battery?
+A) V = 4.3 V
+B) V = 5.0 V
+C) V = 5.7 V
+D) V = 7.0 V
+E) V = 11.3 V
+F) V = 12.7 V
+G) Don't know`, ["C"]],
+  ["num", "single", `A 4.7 μF capacitor, initially uncharged, is connected through a 15 kΩ resistor to a 9.0 V battery. How long does it take before the voltage across the capacitor reaches 6.0 V?
+A) t = 28.6 ms
+B) t = 70.5 ms
+C) t = 77.5 ms
+D) t = 116 ms
+E) t = 155 ms
+F) t = 353 ms
+G) Don't know`, ["C"]],
+  ["num", "multiple", `An electron (m = 9.11×10⁻³¹ kg, e = 1.60×10⁻¹⁹ C) is released from rest at the negative plate of a parallel-plate capacitor with plate separation 2.0 cm and potential difference 400 V. The field between the plates is uniform.
+What is the speed of the electron when it hits the positive plate, and how long does the trip take?
+A) v = 8.39×10⁶ m/s
+B) v = 1.19×10⁷ m/s
+C) v = 1.68×10⁷ m/s
+D) t = 1.69 ns
+E) t = 2.38 ns
+F) t = 3.37 ns
+G) Don't know`, ["B","F"]],
+  ["num", "multiple", `A horizontal straight wire of length 0.60 m and mass 15 g lies in an east–west direction (in the horizontal plane) and carries a current. A uniform horizontal magnetic field of 0.25 T points towards the north. The tension in the leads holding the wire is zero when the magnetic force just balances gravity (g = 9.82 m/s²).
+What are the size and direction of the current?
+A) I = 0.491 A
+B) I = 0.982 A
+C) I = 1.96 A
+D) towards the east
+E) towards the west
+F) towards the north
+G) towards the south
+H) Don't know`, ["B","D"]],
+  ["num", "single", `A uniform metre stick of length 1.00 m is hung from a horizontal pivot through a small hole 0.20 m from one end and swings as a physical pendulum with small amplitude. Take g = 9.82 m/s². What is the period of oscillation?
+A) T = 1.06 s
+B) T = 1.10 s
+C) T = 1.52 s
+D) T = 1.64 s
+E) T = 1.68 s
+F) T = 2.01 s
+G) Don't know`, ["C"]],
+  ["num", "multiple", `A probe is at rest at a height h = R above the surface of the Moon, where R = 1.74×10⁶ m is the lunar radius. The mass of the Moon is 7.35×10²² kg and G = 6.674×10⁻¹¹ N·m²/kg². Which speeds apply at this height: the speed of a circular orbit and the minimum speed needed to escape the Moon's gravity?
+A) v = 0.59 km/s
+B) v = 0.84 km/s
+C) v = 1.19 km/s
+D) v = 1.68 km/s
+E) v = 2.37 km/s
+F) v = 3.36 km/s
+G) Don't know`, ["C","D"]],
+  ["sym", "single", `Two blocks with masses m and 3m are connected by a light string that passes over a pulley, which is a uniform solid disc of mass M and radius R, rotating without friction. The string does not slip on the pulley. The system is released from rest. What is the magnitude of the acceleration of the blocks?
+A) a = g/2
+B) a = 2mg/(4m + M)
+C) a = 4mg/(8m + M)
+D) a = 8mg/(16m + M)
+E) a = 4mg/(4m + M)
+F) a = 2mg/(8m + M)
+G) Don't know`, ["C"]],
+  ["sym", "single", `A block of mass m is released from rest at height h on a smooth ramp. At the bottom it enters a horizontal rough strip of length d with kinetic friction coefficient μ (μd < h), and then slides on a smooth horizontal surface into a spring of spring constant k. What is the maximum compression x of the spring?
+A) x = √(2mgh/k)
+B) x = √(2mg(h − μd)/k)
+C) x = √(mg(h − μd)/k)
+D) x = √(2mg(h + μd)/k)
+E) x = √(2μmgd/k)
+F) x = √(2mg(h − d)/k)
+G) Don't know`, ["B"]],
+  ["num", "single", `A monatomic ideal gas is taken through a cycle. Starting in state A with pressure p₀, volume V₀ and temperature T₀, it expands isobarically to volume 3V₀ (state B), is then cooled at constant volume to temperature T₀ (state C), and finally compressed isothermally back to state A. What is the efficiency of this cycle?
+A) e = 9.01 %
+B) e = 18.0 %
+C) e = 20.0 %
+D) e = 30.0 %
+E) e = 40.0 %
+F) e = 66.7 %
+G) Don't know`, ["B"]],
+  ["stat", "multiple", `A strong bar magnet is dropped so that it falls along the axis of a long vertical copper tube without touching it.
+Which statements are correct?
+A) The magnet falls with the acceleration g.
+B) The magnet approaches a constant terminal speed.
+C) The currents induced in the tube are directed so that they oppose the motion of the magnet.
+D) The tube is heated.
+E) The mechanical energy of the magnet is conserved.
+F) At terminal speed the rate of heating of the tube equals mgv, where m is the mass and v the speed of the magnet.
+G) No emf is induced in the tube since the net flux through the tube cross-section is zero.
+H) The same effect would be seen if the tube were made of plastic.
+I) Don't know`, ["B","C","D","F"]],
+  ["stat", "multiple", `A fixed amount of a monatomic ideal gas is compressed quickly and adiabatically to half its volume.
+Which statements are correct?
+A) The temperature of the gas increases.
+B) The heat transferred to the gas is positive.
+C) The internal energy of the gas is unchanged.
+D) The pressure at the final volume is higher than it would have been after a slow isothermal compression from the same initial state to the same volume.
+E) The entropy of the gas decreases if the process is reversible.
+F) The rms speed of the molecules increases.
+G) The work done by the gas is positive.
+H) Don't know`, ["A","D","F"]],
+];
+/* round 12, text only, style multi in real exam wording; blind 12 of 25 right, 2 wrong */
+const X56 = [
+  ["num", "single", `An electron is released from rest in a uniform electric field of magnitude 1.20 × 10³ N/C. Gravity can be neglected. Use e = 1.602 × 10⁻¹⁹ C and mₑ = 9.109 × 10⁻³¹ kg.
+How long does it take the electron to reach a speed of 1.0 × 10⁶ m/s?
+A) t = 2.37 ns
+B) t = 4.74 ns
+C) t = 9.48 ns
+D) t = 4.74 μs
+E) t = 8.70 μs
+F) t = 17.4 μs
+G) Don't know`, ["B"]],
+  ["num", "multiple", `A battery with emf 9.0 V and internal resistance 0.50 Ω is connected to a load resistor of 4.0 Ω. In the following, V is the voltage across the terminals of the battery and P is the power dissipated in the internal resistance of the battery.
+What are V and P?
+A) V = 4.5 V
+B) V = 7.0 V
+C) V = 8.0 V
+D) V = 9.0 V
+E) P = 1.0 W
+F) P = 2.0 W
+G) P = 4.5 W
+H) P = 16 W
+I) Don't know`, ["C","F"]],
+  ["num", "single", `A metal rod of length 0.40 m slides at a constant speed of 5.0 m/s along two horizontal conducting rails that are connected at one end. The total resistance of the circuit is 2.0 Ω. A uniform magnetic field of 0.30 T points vertically, perpendicular to the plane of the rails. Friction can be neglected.
+What force is needed to keep the rod moving at constant speed?
+A) F = 18 mN
+B) F = 36 mN
+C) F = 72 mN
+D) F = 90 mN
+E) F = 0.30 N
+F) F = 0.60 N
+G) F = 1.2 N
+H) Don't know`, ["B"]],
+  ["stat", "multiple", `A proton moves in a circle in a uniform magnetic field, with its velocity perpendicular to the field.
+Which statements are correct?
+A) The speed of the proton stays constant.
+B) The kinetic energy of the proton increases steadily.
+C) The period of the circular motion does not depend on the speed of the proton.
+D) Doubling the speed of the proton doubles the radius of the path.
+E) The magnetic force does positive work on the proton.
+F) Doubling the magnetic field doubles the radius of the path.
+G) The magnetic force on the proton is parallel to its velocity.
+H) An electron with the same speed would move on a path of larger radius than the proton.`, ["A","C","D"]],
+  ["num", "multiple", `A football is kicked from level ground with a speed of 20 m/s at an angle of 30° above the horizontal. Air resistance can be neglected, and g = 9.82 m/s². In the following, R is the horizontal distance from the kick to the point where the ball lands, and H is the maximum height of the ball above the ground.
+What are R and H?
+A) R = 17.6 m
+B) R = 35.3 m
+C) R = 40.7 m
+D) R = 70.6 m
+E) H = 5.09 m
+F) H = 10.2 m
+G) H = 15.3 m
+H) H = 20.4 m
+I) Don't know`, ["B","E"]],
+  ["num", "single", `A swimmer can swim at 1.5 m/s relative to the water. She swims straight across a river, always pointing her body perpendicular to the banks. The water flows at 0.80 m/s relative to the banks.
+What is the magnitude of her velocity relative to the banks?
+A) v = 0.70 m/s
+B) v = 0.80 m/s
+C) v = 1.27 m/s
+D) v = 1.50 m/s
+E) v = 1.70 m/s
+F) v = 2.30 m/s
+G) Don't know`, ["E"]],
+  ["stat", "multiple", `Two rigid containers of equal volume hold 2.0 mol of helium and 2.0 mol of nitrogen (N₂, treated as a rigid diatomic ideal gas), respectively. Both gases are at the same temperature of 300 K.
+Which statements are correct?
+A) The pressures in the two containers are equal.
+B) The average translational kinetic energy per molecule is the same in both containers.
+C) The rms speed of the molecules is the same in both containers.
+D) The rms speed of the helium atoms is larger than that of the nitrogen molecules.
+E) The internal energies of the two gases are equal.
+F) The internal energy of the nitrogen is larger than that of the helium.
+G) The nitrogen gas has the smaller mass.`, ["A","B","D","F"]],
+  ["num", "multiple", `A block of mass 2.0 kg moving at 6.0 m/s along a frictionless track collides head-on with a block of mass 3.0 kg moving in the opposite direction at 2.0 m/s. The blocks stick together. In the following, v is the common velocity after the collision (positive in the direction of the first block's initial motion) and ΔK is the kinetic energy lost in the collision.
+What are v and ΔK?
+A) v = -1.2 m/s
+B) v = 1.2 m/s
+C) v = 2.4 m/s
+D) v = 3.6 m/s
+E) ΔK = 3.6 J
+F) ΔK = 19.2 J
+G) ΔK = 38.4 J
+H) ΔK = 42 J
+I) Don't know`, ["B","G"]],
+  ["num", "single", `A block of mass 5.0 kg slides down a rough incline that makes an angle of 30° with the horizontal. The coefficient of kinetic friction between block and incline is 0.20. Use g = 9.82 m/s².
+What is the acceleration of the block down the incline?
+A) a = 1.60 m/s²
+B) a = 2.95 m/s²
+C) a = 3.21 m/s²
+D) a = 4.91 m/s²
+E) a = 6.61 m/s²
+F) a = 7.52 m/s²
+G) Don't know`, ["C"]],
+  ["num", "single", `A pump lifts 30 kg of water per second through a height of 12 m and discharges it from a nozzle at a speed of 4.0 m/s. The water starts at rest. Use g = 9.82 m/s².
+What is the minimum power the pump must deliver?
+A) P = 0.24 kW
+B) P = 1.89 kW
+C) P = 3.54 kW
+D) P = 3.78 kW
+E) P = 4.02 kW
+F) P = 7.55 kW
+G) Don't know`, ["D"]],
+  ["num", "single", `A planet has a radius of 3.4 × 10⁶ m. The free-fall acceleration at its surface is 3.7 m/s². The planet has no atmosphere.
+What is the minimum speed needed to escape from the surface of the planet?
+A) v = 1.3 km/s
+B) v = 2.5 km/s
+C) v = 3.5 km/s
+D) v = 5.0 km/s
+E) v = 7.1 km/s
+F) v = 14 km/s
+G) Don't know`, ["D"]],
+  ["num", "single", `A block of ice of mass 0.20 kg at −20 °C is heated until it has turned into water at 20 °C. The specific heat of ice is 2.10 kJ/(kg·K), the specific heat of water is 4.186 kJ/(kg·K) and the latent heat of fusion is 334 kJ/kg. No heat is lost to the surroundings.
+How much heat must be supplied?
+A) Q = 25.1 kJ
+B) Q = 66.8 kJ
+C) Q = 75.2 kJ
+D) Q = 83.5 kJ
+E) Q = 91.9 kJ
+F) Q = 184 kJ
+G) Don't know`, ["E"]],
+  ["num", "single", `A window pane has an area of 1.5 m² and a thickness of 5.0 mm. The thermal conductivity of the glass is 0.80 W/(m·K). The temperature is 20 °C on the inside surface and −5 °C on the outside surface.
+How large is the rate of heat flow through the pane?
+A) P = 60 W
+B) P = 0.60 kW
+C) P = 3.0 kW
+D) P = 4.8 kW
+E) P = 6.0 kW
+F) P = 12 kW
+G) Don't know`, ["E"]],
+  ["num", "single", `A black-ish metal sphere of radius 0.10 m has a uniform surface temperature of 600 K and an emissivity of 0.80. It radiates into surroundings that are so cold that their radiation can be ignored. The Stefan–Boltzmann constant is σ = 5.67 × 10⁻⁸ W/(m²·K⁴).
+How much power does the sphere radiate?
+A) P = 185 W
+B) P = 231 W
+C) P = 739 W
+D) P = 923 W
+E) P = 1.48 kW
+F) P = 2.95 kW
+G) Don't know`, ["C"]],
+  ["stat", "multiple", `A parallel-plate capacitor of capacitance 2.0 μF is charged to 50 V and then disconnected from the battery. A dielectric with relative permittivity 4.0 is then slid in so that it completely fills the gap between the plates.
+Which statements are correct?
+A) The charge on the plates stays at 100 μC.
+B) The voltage across the capacitor drops to 12.5 V.
+C) The stored energy increases to 10 mJ.
+D) The stored energy decreases to 0.625 mJ.
+E) The capacitance becomes 0.50 μF.
+F) The voltage across the capacitor rises to 200 V.
+G) The capacitance becomes 8.0 μF.`, ["A","B","D","G"]],
+  ["num", "single", `A solid cylinder (moment of inertia I = ½MR²) rolls without slipping from rest down an incline that makes an angle of 30° with the horizontal. It rolls a distance of 2.0 m along the incline. Use g = 9.82 m/s².
+What is the speed of the centre of the cylinder after rolling this distance?
+A) v = 1.81 m/s
+B) v = 3.13 m/s
+C) v = 3.62 m/s
+D) v = 4.43 m/s
+E) v = 6.26 m/s
+F) v = 13.1 m/s
+G) Don't know`, ["C"]],
+  ["num", "single", `A mass hanging on a vertical spring stretches the spring by 5.0 cm at equilibrium. The mass is then pulled a further 2.0 cm downwards and released. Use g = 9.82 m/s².
+What is the period of the oscillation?
+A) T = 0.0714 s
+B) T = 0.224 s
+C) T = 0.448 s
+D) T = 0.896 s
+E) T = 2.23 s
+F) T = 14.0 s
+G) Don't know`, ["C"]],
+  ["num", "single", `The density of sea water is 1030 kg/m³. The atmospheric pressure at the surface is 1.013 × 10⁵ Pa and g = 9.82 m/s².
+What is the absolute pressure at a depth of 25 m below the surface?
+A) p = 101 kPa
+B) p = 253 kPa
+C) p = 354 kPa
+D) p = 506 kPa
+E) p = 2.53 MPa
+F) p = 3.54 MPa
+G) Don't know`, ["C"]],
+  ["stat", "multiple", `A heat engine takes in 800 J of heat from a reservoir at 500 K in each cycle and rejects 560 J of heat to a reservoir at 300 K.
+Which of the following are true?
+A) The engine does 240 J of work per cycle.
+B) The thermal efficiency of the engine is 30 %.
+C) The thermal efficiency of the engine is 70 %.
+D) The engine violates the second law because it rejects heat to the cold reservoir.
+E) A Carnot engine working between the same two reservoirs would have an efficiency of 40 %.
+F) The entropy of the universe decreases in each cycle.
+G) The entropy of the universe increases by about 0.27 J/K in each cycle.
+H) The work done per cycle is 1360 J.`, ["A","B","E","G"]],
+  ["sym", "single", `A car starts from rest and accelerates with constant acceleration a for a time T. It then brakes with constant deceleration 2a until it stops.
+What is the total distance travelled?
+A) s = 1/4 aT²
+B) s = 1/2 aT²
+C) s = 2/3 aT²
+D) s = 3/4 aT²
+E) s = aT²
+F) s = 3/2 aT²
+G) s = 2aT²
+H) Don't know`, ["D"]],
+  ["sym", "single", `A small ball of mass m hangs from a string of length L and moves in a horizontal circle with constant speed v, with the string making a constant angle θ with the vertical. The acceleration due to gravity is g.
+What is the speed v?
+A) v = √(gL sinθ)
+B) v = √(gL cosθ)
+C) v = √(gL tanθ)
+D) v = √(gL sinθ cosθ)
+E) v = √(gL sinθ tanθ)
+F) v = √(2gL sinθ tanθ)
+G) v = √(gL/sinθ)
+H) Don't know`, ["E"]],
+  ["sym", "single", `Two point charges, +q and +4q, are fixed a distance d apart. The point P lies on the straight line between them, at a distance x from the charge +q.
+For which value of x is the electric field zero at P?
+A) x = d/5
+B) x = d/4
+C) x = d/3
+D) x = d/2
+E) x = 2d/3
+F) x = 3d/4
+G) x = 4d/5
+H) Don't know`, ["C"]],
+  ["sym", "single", `A ball of mass m is thrown vertically upwards with initial speed v₀. During the whole motion the air exerts a constant drag force of magnitude F on the ball. The acceleration due to gravity is g.
+What is the maximum height h reached by the ball?
+A) h = v₀²/(2g)
+B) h = mv₀²/(2(mg − F))
+C) h = mv₀²/(2(mg + F))
+D) h = mv₀²/(mg + F)
+E) h = v₀²/(2(g + F))
+F) h = mv₀²/(4(mg + F))
+G) Don't know`, ["C"]],
+  ["sym", "single", `Two blocks with masses M and 2M rest on a frictionless horizontal surface with a compressed massless spring between them. When the spring is released, the blocks fly apart and the spring's stored energy E is converted completely into kinetic energy of the blocks.
+What is the speed v of the block with mass M?
+A) v = √(E/(3M))
+B) v = √(2E/(3M))
+C) v = √(E/M)
+D) v = √(4E/(3M))
+E) v = √(3E/(4M))
+F) v = √(2E/M)
+G) v = √(4E/M)
+H) Don't know`, ["D"]],
+  ["num", "multiple", `Two moles of a monatomic ideal gas are heated at constant pressure from 300 K to 450 K. Use R = 8.314 J/(mol·K). In the following, W is the work done by the gas and ΔU is the change in internal energy of the gas.
+What are W and ΔU?
+A) W = -2.49 kJ
+B) W = 2.49 kJ
+C) W = 3.74 kJ
+D) W = 6.24 kJ
+E) ΔU = 2.49 kJ
+F) ΔU = 3.74 kJ
+G) ΔU = 6.24 kJ
+H) ΔU = 9.35 kJ`, ["B","F"]],
+];
+/* round 12, text only, two topics per question; blind 5 of 25 right, 8 wrong (mostly a tool answering one step of a two-step question) */
+const Y57 = [
+  ["num", "single", `A water balloon is released from rest at a window 120 m above the ground. A person standing on the ground next to the building hears the balloon burst. The speed of sound in air is 343 m/s, and g = 9.82 m/s². Air resistance on the balloon is ignored and the sound is heard the moment it reaches the person.
+How long after the release does the person hear the burst?
+A) t = 0.35 s
+B) t = 3.50 s
+C) t = 4.94 s
+D) t = 5.29 s
+E) t = 5.64 s
+F) t = 12.2 s
+G) Don't know`, ["D"]],
+  ["num", "single", `A car of mass 450 kg is released from rest on a frictionless track and rolls down and then over the top of a circular hill of radius 25.0 m. The starting point is 9.00 m higher than the top of the hill. Use g = 9.82 m/s².
+What is the magnitude of the normal force from the track on the car when it passes the top of the hill?
+A) N = 0.62 kN
+B) N = 1.24 kN
+C) N = 2.83 kN
+D) N = 3.18 kN
+E) N = 4.42 kN
+F) N = 7.60 kN
+G) Don't know`, ["B"]],
+  ["num", "single", `A heat engine operates between a hot reservoir at 520 K and a cold reservoir at 290 K. Its efficiency is 60 % of the Carnot efficiency. The engine delivers a useful power of 80.0 kW.
+What is the rate at which heat is rejected to the cold reservoir?
+A) Qc = 58.8 kW
+B) Qc = 101 kW
+C) Qc = 181 kW
+D) Qc = 221 kW
+E) Qc = 301 kW
+F) Qc = 381 kW
+G) Don't know`, ["D"]],
+  ["num", "single", `A resistor of 15.0 Ω is connected to an ideal 6.00 V battery. The resistor is immersed in 0.200 kg of oil with specific heat capacity 2000 J/(kg·K). All the heat produced goes into the oil.
+How long does it take to raise the temperature of the oil by 10.0 K?
+A) t = 0.12 min
+B) t = 13.9 min
+C) t = 27.8 min
+D) t = 55.6 min
+E) t = 167 min
+F) Don't know`, ["C"]],
+  ["sym", "single", `A block of mass m slides from rest down a frictionless curved ramp from a height h and then collides with a block of mass 2m that rests on a horizontal floor. The two blocks stick together. After the collision they slide on a rough part of the floor with kinetic friction coefficient μ. In the following g is the acceleration of gravity.
+How far do the blocks slide on the rough floor before they stop?
+A) d = h/μ
+B) d = h/(3μ)
+C) d = h/(4μ)
+D) d = h/(9μ)
+E) d = 2h/(9μ)
+F) d = 3h/μ
+G) d = h/(2μ)
+H) Don't know`, ["D"]],
+  ["stat", "multiple", `A crate rests on the flat bed of a truck. The truck speeds up gently in a straight line, and the crate does not slide relative to the bed. The static and kinetic friction coefficients between the crate and the bed are μs and μk.
+Which of the following statements are correct?
+A) The friction force on the crate points in the direction of the truck's acceleration
+B) The friction force on the crate points opposite to the truck's acceleration
+C) The friction force on the crate is kinetic friction
+D) The friction force on the crate is static friction
+E) The magnitude of the friction force on the crate is μk·m·g
+F) The magnitude of the friction force on the crate is at most μs·m·g
+G) The crate exerts a friction force on the bed that points opposite to the truck's acceleration
+H) The net force on the crate is zero`, ["A","D","F","G"]],
+  ["num", "multiple", `A proton starts from rest in a uniform electric field of magnitude 1.20×10³ N/C and moves 5.00 cm along the field. The charge of the proton is 1.602×10⁻¹⁹ C and its mass is 1.673×10⁻²⁷ kg. Gravity is ignored.
+In the following t is the time it takes to move the 5.00 cm and v is its speed after that distance.
+What are the time and the final speed?
+A) t = 0.47 μs
+B) t = 0.66 μs
+C) t = 0.93 μs
+D) t = 1.32 μs
+E) v = 0.76×10⁵ m/s
+F) v = 1.07×10⁵ m/s
+G) v = 1.52×10⁵ m/s
+H) v = 2.14×10⁵ m/s
+I) Don't know`, ["C","F"]],
+  ["num", "single", `A helium balloon with a volume of 2.50 m³ is filled with helium at 1.00 atm (101 325 Pa) and 20.0 °C. The molar mass of helium is 4.00 g/mol, the density of the surrounding air is 1.20 kg/m³ and R = 8.314 J/(mol·K). The mass of the balloon envelope is ignored.
+What is the largest payload mass the balloon can lift?
+A) m = 0.42 kg
+B) m = 2.17 kg
+C) m = 2.58 kg
+D) m = 3.00 kg
+E) m = 3.42 kg
+F) Don't know`, ["C"]],
+  ["sym", "single", `A solid disc and a hoop have the same mass and the same radius. They are released from rest at the top of the same incline of height h and roll without slipping down to the bottom. In the following vdisc and vhoop are their speeds at the bottom.
+What is the ratio vdisc/vhoop?
+A) vdisc/vhoop = 1
+B) vdisc/vhoop = √(3/2)
+C) vdisc/vhoop = 2/√3
+D) vdisc/vhoop = √3/2
+E) vdisc/vhoop = 4/3
+F) vdisc/vhoop = 3/2
+G) vdisc/vhoop = 2/3
+H) vdisc/vhoop = √2
+I) Don't know`, ["C"]],
+  ["num", "single", `An alpha particle (charge +2e, mass 6.64×10⁻²⁷ kg) is accelerated from rest through a potential difference of 2.00 kV. It then enters a region with a uniform magnetic field of 0.150 T, perpendicular to its velocity. Use e = 1.602×10⁻¹⁹ C.
+What is the radius of its circular path?
+A) r = 3.05 cm
+B) r = 4.29 cm
+C) r = 6.07 cm
+D) r = 8.58 cm
+E) r = 12.1 cm
+F) r = 17.2 cm
+G) Don't know`, ["C"]],
+  ["num", "single", `A lead bullet of mass 8.0 g and temperature 25 °C hits a steel plate at 320 m/s and stops. Assume that all its kinetic energy goes into the bullet. For lead, c = 128 J/(kg·K), the melting point is 327 °C and the latent heat of fusion is 23 kJ/kg.
+How much lead melts?
+A) m = 0 g
+B) m = 2.2 g
+C) m = 3.3 g
+D) m = 4.4 g
+E) m = 8.0 g
+F) Don't know`, ["D"]],
+  ["stat", "multiple", `An insulated, rigid container is divided by a partition into two equal halves. One half contains an ideal gas and the other half is a vacuum. The partition is suddenly removed and the gas fills the whole container.
+Which of the following statements are correct?
+A) The heat exchanged with the surroundings is zero
+B) The work done by the gas is zero
+C) The internal energy of the gas does not change
+D) The temperature of the gas decreases
+E) The temperature of the gas does not change
+F) The entropy of the gas increases
+G) The entropy of the gas does not change
+H) The process is reversible
+I) The entropy of the universe does not change
+J) Don't know`, ["A","B","C","E","F"]],
+  ["sym", "single", `A metal rod of length L and negligible resistance slides with constant speed v along two parallel, horizontal rails a distance L apart. The rails are connected at one end by a resistor R. A uniform magnetic field B is perpendicular to the plane of the rails. Friction is ignored.
+What is the magnitude of the external force needed to keep the rod moving at constant speed?
+A) F = BLv/R
+B) F = B²L²v/R
+C) F = B²Lv/R
+D) F = BL²v/R
+E) F = B²L²vR
+F) F = BLvR
+G) F = B²L²/(vR)
+H) F = 2B²L²v/R`, ["B"]],
+  ["num", "single", `Two parallel square plates of area 0.020 m² are separated by 1.0 mm of vacuum and connected to a 300 V battery. Use ε₀ = 8.854×10⁻¹² F/m.
+What is the magnitude of the attractive force between the plates?
+A) F = 0.80 mN
+B) F = 3.98 mN
+C) F = 7.97 mN
+D) F = 15.9 mN
+E) F = 31.9 mN
+F) F = 63.7 mN`, ["C"]],
+  ["stat", "multiple", `A metal block hangs from a spring scale and is lowered completely into a tank of water, where it hangs at rest without touching the bottom. It is then lowered a little deeper, still hanging at rest.
+Which of the following statements are correct when the block is lowered deeper?
+A) The reading on the spring scale decreases
+B) The reading on the spring scale does not change
+C) The buoyant force on the block does not change
+D) The buoyant force equals the weight of the water displaced by the block
+E) The pressure on the bottom face of the block increases
+F) The difference between the water force on the bottom face and on the top face does not change
+G) The buoyant force on the block increases
+H) The buoyant force equals the weight of the block
+I) Don't know`, ["B","C","D","E","F"]],
+  ["num", "single", `A block hangs at rest from a vertical spring and stretches it 8.00 cm. The block is then pulled a further 3.00 cm down and released from rest. Use g = 9.82 m/s². Friction and the mass of the spring are ignored.
+What is the maximum speed of the block?
+A) v = 0.017 m/s
+B) v = 0.17 m/s
+C) v = 0.33 m/s
+D) v = 0.54 m/s
+E) v = 0.77 m/s
+F) v = 0.89 m/s
+G) Don't know`, ["C"]],
+  ["sym", "single", `A small block starts from rest at the top of a fixed, smooth, spherical dome of radius R and slides down along the surface. At some point it leaves the surface. In the following g is the acceleration of gravity.
+What is the speed of the block just as it leaves the surface?
+A) v = √(gR)
+B) v = √(2gR/3)
+C) v = √(gR/2)
+D) v = √(2gR)
+E) v = √(gR/3)
+F) v = √(4gR/3)
+G) v = √(3gR/2)
+H) Don't know`, ["B"]],
+  ["sym", "single", `n moles of a monatomic ideal gas start at temperature T0. The gas is first heated at constant volume until its temperature has doubled. It is then heated at constant pressure until its volume has doubled. R is the gas constant.
+What is the total heat added to the gas?
+A) Q = 3/2 nRT0
+B) Q = 5/2 nRT0
+C) Q = 4 nRT0
+D) Q = 9/2 nRT0
+E) Q = 11/2 nRT0
+F) Q = 13/2 nRT0
+G) Q = 15/2 nRT0`, ["F"]],
+  ["num", "multiple", `A small plane has an airspeed of 200 km/h and its nose points due north. The wind blows steadily toward the east at 50 km/h.
+In the following v is the speed of the plane relative to the ground and θ is the angle between its direction of motion over the ground and north, measured toward east.
+What are v and θ?
+A) v = 150 km/h
+B) v = 194 km/h
+C) v = 206 km/h
+D) v = 250 km/h
+E) θ = 11.3°
+F) θ = 14.0°
+G) θ = 26.6°
+H) θ = 76.0°
+I) Don't know`, ["C","F"]],
+  ["num", "single", `A cooler box has walls of total area 0.80 m² and thickness 3.0 cm, made of foam with thermal conductivity 0.033 W/(m·K). The box contains ice at 0 °C and the outside temperature is 25.0 °C. The latent heat of fusion of ice is 334 kJ/kg. Assume that all heat enters through the walls and that the ice stays at 0 °C.
+How much ice melts in 6.0 hours?
+A) m = 0.0142 kg
+B) m = 0.71 kg
+C) m = 1.42 kg
+D) m = 2.85 kg
+E) m = 5.70 kg
+F) Don't know`, ["C"]],
+  ["num", "single", `A satellite moves in a circular orbit 600 km above the surface of the Earth. Use GM = 3.986×10¹⁴ m³/s² for the Earth and 6371 km for the radius of the Earth.
+What is the orbital period of the satellite?
+A) T = 2.4 min
+B) T = 48.3 min
+C) T = 84.4 min
+D) T = 96.5 min
+E) T = 193 min
+F) T = 1440 min`, ["D"]],
+  ["stat", "multiple", `A cart moves along a frictionless track and collides with an identical cart at rest. The carts stick together after the collision.
+Which of the following statements are correct?
+A) The total momentum of the two carts is conserved
+B) The total kinetic energy of the two carts is conserved
+C) The kinetic energy after the collision is half of the kinetic energy before
+D) The speed after the collision is half of the speed of the first cart before
+E) The speed after the collision is v0/√2
+F) The impulses on the two carts have equal magnitude and opposite directions
+G) The momentum of the first cart is the same before and after
+H) Part of the mechanical energy is converted to other forms such as thermal energy
+I) Don't know`, ["A","C","D","F","H"]],
+  ["num", "single", `0.50 mol of a monatomic ideal gas is heated at constant pressure from 300 K to 450 K. Use R = 8.314 J/(mol·K).
+What is the change in entropy of the gas?
+A) ΔS = 2.53 J/K
+B) ΔS = 3.46 J/K
+C) ΔS = 4.21 J/K
+D) ΔS = 5.20 J/K
+E) ΔS = 8.43 J/K
+F) ΔS = 10.4 J/K`, ["C"]],
+  ["num", "multiple", `A box is pushed up a rough incline at 30.0° to the horizontal with an initial speed of 6.00 m/s, and the kinetic friction coefficient is 0.20. The box stops after some distance and then slides back down. Use g = 9.82 m/s².
+In the following d is the distance the box travels up the incline and v is its speed when it is back at its starting point.
+What are d and v?
+A) d = 1.83 m
+B) d = 2.72 m
+C) d = 3.67 m
+D) d = 7.34 m
+E) v = 3.00 m/s
+F) v = 4.18 m/s
+G) v = 5.17 m/s
+H) v = 6.00 m/s
+I) Don't know`, ["B","F"]],
+  ["num", "single", `A heater is rated 1000 W at 230 V. It is connected to a 115 V supply and used to heat 1.00 kg of water, with specific heat capacity 4186 J/(kg·K), by 20.0 K. The resistance of the heater is assumed constant and all the heat goes into the water.
+How long does the heating take?
+A) t = 0.70 min
+B) t = 1.40 min
+C) t = 2.79 min
+D) t = 5.58 min
+E) t = 11.2 min
+F) t = 22.3 min`, ["D"]],
+];
+/* round 12 hold-out, text only, a whole-exam mix; blind 13 of 25 right, 4 wrong (unchanged by the fixes to the other three) */
+const Z58 = [
+  ["num", "single", `A proton starts from rest and is accelerated through a potential difference of 500 V. It then enters a region with a uniform magnetic field of 0.20 T perpendicular to its velocity. Use m = 1.673×10⁻²⁷ kg and e = 1.602×10⁻¹⁹ C for the proton.
+What is the radius of the proton's circular path?
+A) r = 0.81 cm
+B) r = 1.14 cm
+C) r = 1.62 cm
+D) r = 2.29 cm
+E) r = 3.23 cm
+F) r = 16.2 cm
+G) Don't know`, ["C"]],
+  ["num", "multiple", `Two long straight parallel wires are 8.0 cm apart and carry currents of 15 A and 25 A in the same direction. Use μ₀ = 4π×10⁻⁷ T·m/A.
+In the following, F/L is the magnitude of the force per unit length on one of the wires. What is F/L, and how do the wires interact?
+A) F/L = 9.4×10⁻⁶ N/m
+B) F/L = 4.7×10⁻⁴ N/m
+C) F/L = 9.4×10⁻⁴ N/m
+D) F/L = 1.9×10⁻³ N/m
+E) The wires attract each other
+F) The wires repel each other
+G) Don't know`, ["C","E"]],
+  ["num", "single", `A block of mass 0.50 kg hangs at rest from a light vertical spring and stretches it by 4.9 cm. The block is pulled a little further down and released. Use g = 9.82 m/s².
+What is the period of the oscillation?
+A) T = 0.071 s
+B) T = 0.22 s
+C) T = 0.31 s
+D) T = 0.44 s
+E) T = 0.63 s
+F) T = 0.89 s
+G) T = 1.4 s`, ["D"]],
+  ["sym", "single", `A block of mass m is attached to a horizontal spring with spring constant k and oscillates without friction with amplitude A.
+What is the speed of the block when its displacement from equilibrium is A/2?
+A) v = ½A√(k/m)
+B) v = A√(k/(2m))
+C) v = A√(3k/(4m))
+D) v = A√(3k/(2m))
+E) v = A√(k/m)
+F) v = 2A√(k/m)
+G) Don't know`, ["C"]],
+  ["num", "single", `A solid uniform sphere of mass 0.80 kg is released from rest and rolls without slipping down an incline, descending a vertical height of 1.2 m. Use g = 9.82 m/s².
+What is the speed of the centre of the sphere at the bottom?
+A) v = 3.43 m/s
+B) v = 3.76 m/s
+C) v = 4.10 m/s
+D) v = 4.85 m/s
+E) v = 6.86 m/s
+F) Don't know`, ["C"]],
+  ["stat", "multiple", `A uniform disc of mass 2.0 kg and radius 0.30 m rotates freely about its vertical symmetry axis with angular velocity 12 rad/s. A small lump of clay of mass 0.50 kg, which can be treated as a point mass, is dropped onto the disc and sticks at its rim.
+Which statements are correct?
+A) The angular momentum of the disc and clay about the axis is conserved.
+B) The kinetic energy of the disc and clay is conserved.
+C) The kinetic energy of the disc and clay decreases.
+D) The final angular velocity is 8.0 rad/s.
+E) The final angular velocity is 9.6 rad/s.
+F) The final angular velocity is 12 rad/s.
+G) The final rotational kinetic energy is 2/3 of the initial.
+H) Don't know`, ["A","C","D","G"]],
+  ["num", "single", `Nitrogen gas (N₂, molar mass 28 g/mol) in a rigid container is at 27 °C. Treat it as an ideal gas and use R = 8.314 J/(mol·K).
+What is the root-mean-square speed of the molecules?
+A) vrms = 155 m/s
+B) vrms = 299 m/s
+C) vrms = 422 m/s
+D) vrms = 517 m/s
+E) vrms = 731 m/s
+F) Don't know`, ["D"]],
+  ["num", "multiple", `A conducting rod of length 0.40 m slides with constant speed 3.0 m/s along two parallel horizontal rails connected at one end by a resistor of 2.0 Ω. A uniform magnetic field of 0.50 T is perpendicular to the plane of the rails. The rod and rails have negligible resistance and there is no friction.
+In the following, I is the current in the circuit and F is the external force needed to keep the rod moving at constant speed. What are I and F?
+A) I = 0.15 A
+B) I = 0.30 A
+C) I = 0.60 A
+D) I = 1.2 A
+E) F = 0.030 N
+F) F = 0.060 N
+G) F = 0.12 N
+H) F = 0.36 N
+I) Don't know`, ["B","F"]],
+  ["stat", "multiple", `A bar magnet is held with its north pole pointing down above a horizontal copper ring and is then dropped so that it falls towards the ring along the ring's axis.
+Which statements are correct while the magnet approaches the ring?
+A) Seen from above, the induced current in the ring is counter-clockwise.
+B) Seen from above, the induced current in the ring is clockwise.
+C) The ring exerts an upward force on the magnet.
+D) The acceleration of the magnet is greater than g.
+E) The acceleration of the magnet is less than g.
+F) The mechanical energy of the magnet is conserved.
+G) Energy is dissipated as heat in the ring.`, ["A","C","E","G"]],
+  ["num", "single", `A point charge of +4.0 nC is at x = 0 and a point charge of +1.0 nC is at x = 0.30 m on the x-axis.
+At what position between the charges is the electric field zero?
+A) x = 10 cm
+B) x = 12 cm
+C) x = 15 cm
+D) x = 20 cm
+E) x = 24 cm
+F) Don't know`, ["D"]],
+  ["stat", "multiple", `A parallel-plate capacitor is connected to a 9.0 V battery and stays connected. The distance between the plates is then doubled.
+Which statements are correct?
+A) The capacitance is halved.
+B) The charge on the plates is halved.
+C) The voltage across the plates is halved.
+D) The stored energy is doubled.
+E) The stored energy is halved.
+F) The electric field between the plates is unchanged.
+G) Don't know`, ["A","B","E"]],
+  ["num", "multiple", `A battery with emf 9.0 V and internal resistance 0.60 Ω is connected to an external resistor of 8.4 Ω.
+In the following, I is the current and Vt is the voltage across the battery terminals. What are I and Vt?
+A) I = 1.0 A
+B) I = 1.07 A
+C) I = 1.5 A
+D) Vt = 0.60 V
+E) Vt = 8.4 V
+F) Vt = 9.0 V
+G) Don't know`, ["A","E"]],
+  ["sym", "single", `A straight horizontal wire of length L and mass m carries a current I perpendicular to a horizontal uniform magnetic field of magnitude B. The magnetic force exactly balances gravity, so the wire hangs in the air without support.
+What is the current I?
+A) I = mg/(BL)
+B) I = mgL/B
+C) I = BL/(mg)
+D) I = mg/(2BL)
+E) I = 2mg/(BL)
+F) I = mgB/L`, ["A"]],
+  ["num", "single", `A cube of wood with density 600 kg/m³ and volume 0.020 m³ floats in fresh water (density 1000 kg/m³).
+What mass must be placed on top of the cube for its top face to be just level with the water surface?
+A) m = 4.0 kg
+B) m = 8.0 kg
+C) m = 12 kg
+D) m = 20 kg
+E) m = 40 kg
+F) Don't know`, ["B"]],
+  ["num", "single", `Water (density 1000 kg/m³) flows steadily through a horizontal pipe whose diameter decreases from 8.0 cm to 4.0 cm. The speed in the wide part is 1.5 m/s.
+What is the pressure difference p₁ − p₂ between the wide part and the narrow part?
+A) p₁ − p₂ = 1.7 kPa
+B) p₁ − p₂ = 3.4 kPa
+C) p₁ − p₂ = 16.9 kPa
+D) p₁ − p₂ = 18.0 kPa
+E) p₁ − p₂ = 33.8 kPa
+F) Don't know`, ["C"]],
+  ["num", "single", `A solid cylinder has radius r = (2.50 ± 0.05) cm and height h = (10.0 ± 0.2) cm. The uncertainties are independent. Its volume is V = πr²h.
+What is the volume of the cylinder with uncertainty?
+A) V = 62.5 ± 2.8 cm³
+B) V = 196 ± 4 cm³
+C) V = 196 ± 6 cm³
+D) V = 196 ± 9 cm³
+E) V = 196 ± 12 cm³`, ["D"]],
+  ["stat", "multiple", `A 2.0 kg cart moving at 3.0 m/s on a frictionless track collides with a stationary 1.0 kg cart. The carts stick together.
+Which statements are correct?
+A) The final speed is 2.0 m/s.
+B) The final speed is 1.0 m/s.
+C) The kinetic energy lost in the collision is 3.0 J.
+D) The kinetic energy lost in the collision is 6.0 J.
+E) The momentum of the 2.0 kg cart is unchanged by the collision.
+F) The magnitudes of the impulses on the two carts are equal.
+G) The 2.0 kg cart loses more kinetic energy than the 1.0 kg cart gains.
+H) Don't know`, ["A","C","F","G"]],
+  ["num", "single", `A pump lifts water 12 m up to a tank at a rate of 25 litres per minute (1.0 litre of water has a mass of 1.0 kg). The pump motor has an overall efficiency of 40 %. Use g = 9.82 m/s².
+What electric power does the motor draw?
+A) P = 19.6 W
+B) P = 49.1 W
+C) P = 123 W
+D) P = 307 W
+E) P = 2950 W`, ["C"]],
+  ["num", "single", `In an amusement ride, a person stands against the inner wall of a vertical cylindrical drum of radius 2.5 m. The drum rotates about its vertical axis and the floor drops away. The coefficient of static friction between the person and the wall is 0.40. Use g = 9.82 m/s².
+What is the smallest angular speed for which the person does not slide down?
+A) ω = 1.25 rad/s
+B) ω = 1.98 rad/s
+C) ω = 3.13 rad/s
+D) ω = 4.95 rad/s
+E) ω = 9.82 rad/s
+F) Don't know`, ["C"]],
+  ["sym", "single", `Two blocks of masses m and 3m are connected by a light string over a light, frictionless pulley and are released from rest.
+What is the tension in the string while the blocks move?
+A) T = mg/2
+B) T = 3mg/4
+C) T = mg
+D) T = 3mg/2
+E) T = 2mg
+F) T = 3mg`, ["D"]],
+  ["num", "multiple", `A ball is kicked from level ground with speed 20 m/s at 40° above the horizontal. Neglect air resistance and use g = 9.82 m/s².
+In the following, R is the horizontal range and H is the maximum height above the ground. What are R and H?
+A) R = 20.1 m
+B) R = 26.2 m
+C) R = 40.1 m
+D) H = 4.21 m
+E) H = 8.42 m
+F) H = 11.9 m
+G) H = 20.4 m
+H) Don't know`, ["C","E"]],
+  ["sym", "single", `A swimmer can swim at speed u relative to still water. She wants to cross a river of width w with current speed v < u and land at the point directly opposite her starting point.
+How long does the crossing take?
+A) t = w/u
+B) t = w/(u + v)
+C) t = w/(u − v)
+D) t = w/√(u² − v²)
+E) t = w/√(u² + v²)
+F) t = wu/(u² − v²)
+G) Don't know`, ["D"]],
+  ["stat", "multiple", `2.0 mol of a monatomic ideal gas is heated at constant pressure from 300 K to 450 K. Use R = 8.314 J/(mol·K).
+Which statements are correct?
+A) The change in internal energy is ΔU = 3.74 kJ.
+B) The change in internal energy is ΔU = 6.24 kJ.
+C) The work done by the gas is W = 2.49 kJ.
+D) The work done by the gas is W = 3.74 kJ.
+E) The heat added is Q = 6.24 kJ.
+F) The heat added is Q = 3.74 kJ.
+G) The heat added is Q = 8.73 kJ.
+H) Don't know`, ["A","C","E"]],
+  ["num", "multiple", `A heat engine takes 800 J of heat from a hot reservoir at 500 K and rejects heat to a cold reservoir at 300 K. Its efficiency is 70 % of the Carnot efficiency for these temperatures.
+In the following, W is the net work per cycle and ΔS is the total entropy change of the two reservoirs per cycle. What are W and ΔS?
+A) W = 224 J
+B) W = 320 J
+C) W = 560 J
+D) ΔS = 0
+E) ΔS = 0.32 J/K
+F) ΔS = 1.60 J/K
+G) ΔS = 1.92 J/K
+H) Don't know`, ["A","E"]],
+  ["num", "single", `A satellite moves in a circular orbit 400 km above the surface of the Earth. Use G = 6.674×10⁻¹¹ N·m²/kg², Earth's mass 5.97×10²⁴ kg and Earth's radius 6.37×10⁶ m.
+What is the orbital period of the satellite?
+A) T = 14.7 min
+B) T = 84.4 min
+C) T = 92.4 min
+D) T = 131 min
+E) T = 185 min`, ["C"]],
+];
+module.exports = { X, Y, Z, W, V, U, T7, S8, S9, B10, E11, F12, G13, H14, I15, J16, K17, L18, M19, N20, O21, P22, Q23, R24, S25, T26, U27, V28, W29, X30, Y31, Z32, A33, B34, C35, D36, E37, F38, G39, H40, I41, J42, K43, L44, M45, N46, O47, P48, Q49, R50, S51, T52, U53, V54, W55, X56, Y57, Z58 };
 if(require.main === module){
-  const v = process.argv.includes("-v"), only = process.argv.find(a => a === "first" || a === "hold-out" || a === "third" || a === "fourth" || a === "fifth" || a === "sixth" || a === "seventh" || a === "eighth" || a === "ninth" || a === "tenth" || a === "eleventh" || a === "twelfth" || a === "thirteenth" || a === "fourteenth" || a === "fifteenth" || a === "sixteenth" || a === "seventeenth" || a === "eighteenth" || a === "nineteenth" || a === "twentieth" || a === "twenty-first" || a === "twenty-second" || a === "twenty-third" || a === "twenty-fourth" || a === "twenty-fifth" || a === "twenty-sixth" || a === "twenty-seventh" || a === "twenty-eighth" || a === "twenty-ninth" || a === "thirtieth" || a === "thirty-first" || a === "thirty-second" || a === "thirty-third" || a === "thirty-fourth" || a === "thirty-fifth" || a === "thirty-sixth" || a === "thirty-seventh" || a === "thirty-eighth" || a === "thirty-ninth" || a === "fortieth" || a === "forty-first" || a === "forty-second" || a === "forty-third" || a === "forty-fourth" || a === "forty-fifth" || a === "forty-sixth" || a === "forty-seventh" || a === "forty-eighth" || a === "forty-ninth" || a === "fiftieth" || a === "fifty-first" || a === "fifty-second" || a === "fifty-third" || a === "fifty-fourth");
+  const v = process.argv.includes("-v"), only = process.argv.find(a => a === "first" || a === "hold-out" || a === "third" || a === "fourth" || a === "fifth" || a === "sixth" || a === "seventh" || a === "eighth" || a === "ninth" || a === "tenth" || a === "eleventh" || a === "twelfth" || a === "thirteenth" || a === "fourteenth" || a === "fifteenth" || a === "sixteenth" || a === "seventeenth" || a === "eighteenth" || a === "nineteenth" || a === "twentieth" || a === "twenty-first" || a === "twenty-second" || a === "twenty-third" || a === "twenty-fourth" || a === "twenty-fifth" || a === "twenty-sixth" || a === "twenty-seventh" || a === "twenty-eighth" || a === "twenty-ninth" || a === "thirtieth" || a === "thirty-first" || a === "thirty-second" || a === "thirty-third" || a === "thirty-fourth" || a === "thirty-fifth" || a === "thirty-sixth" || a === "thirty-seventh" || a === "thirty-eighth" || a === "thirty-ninth" || a === "fortieth" || a === "forty-first" || a === "forty-second" || a === "forty-third" || a === "forty-fourth" || a === "forty-fifth" || a === "forty-sixth" || a === "forty-seventh" || a === "forty-eighth" || a === "forty-ninth" || a === "fiftieth" || a === "fifty-first" || a === "fifty-second" || a === "fifty-third" || a === "fifty-fourth" || a === "fifty-fifth" || a === "fifty-sixth" || a === "fifty-seventh" || a === "fifty-eighth");
   let wrong = 0, h = 0, n = 0;
-  for(const [set, name, key] of [[X, "Exam-style set", "first"], [Y, "Hold-out set", "hold-out"], [Z, "Third set", "third"], [W, "Fourth set", "fourth"], [V, "Fifth set", "fifth"], [U, "Sixth set", "sixth"], [T7, "Seventh set", "seventh"], [S8, "Eighth set", "eighth"], [S9, "Ninth set", "ninth"], [B10, "Tenth set", "tenth"], [E11, "Eleventh set", "eleventh"], [F12, "Twelfth set", "twelfth"], [G13, "Thirteenth set", "thirteenth"], [H14, "Fourteenth set", "fourteenth"], [I15, "Fifteenth set", "fifteenth"], [J16, "Sixteenth set", "sixteenth"], [K17, "Seventeenth set", "seventeenth"], [L18, "Eighteenth set (hold-out)", "eighteenth"], [M19, "Nineteenth set", "nineteenth"], [N20, "Twentieth set", "twentieth"], [O21, "Twenty-first set", "twenty-first"], [P22, "Twenty-second set (hold-out)", "twenty-second"], [Q23, "Twenty-third set", "twenty-third"], [R24, "Twenty-fourth set", "twenty-fourth"], [S25, "Twenty-fifth set", "twenty-fifth"], [T26, "Twenty-sixth set (hold-out)", "twenty-sixth"], [U27, "Twenty-seventh set", "twenty-seventh"], [V28, "Twenty-eighth set", "twenty-eighth"], [W29, "Twenty-ninth set", "twenty-ninth"], [X30, "Thirtieth set (hold-out)", "thirtieth"], [Y31, "Thirty-first set", "thirty-first"], [Z32, "Thirty-second set", "thirty-second"], [A33, "Thirty-third set", "thirty-third"], [B34, "Thirty-fourth set (hold-out)", "thirty-fourth"], [C35, "Thirty-fifth set", "thirty-fifth"], [D36, "Thirty-sixth set", "thirty-sixth"], [E37, "Thirty-seventh set", "thirty-seventh"], [F38, "Thirty-eighth set (hold-out)", "thirty-eighth"], [G39, "Thirty-ninth set", "thirty-ninth"], [H40, "Fortieth set", "fortieth"], [I41, "Forty-first set", "forty-first"], [J42, "Forty-second set (hold-out)", "forty-second"], [K43, "Forty-third set", "forty-third"], [L44, "Forty-fourth set", "forty-fourth"], [M45, "Forty-fifth set", "forty-fifth"], [N46, "Forty-sixth set (hold-out)", "forty-sixth"], [O47, "Forty-seventh set", "forty-seventh"], [P48, "Forty-eighth set", "forty-eighth"], [Q49, "Forty-ninth set", "forty-ninth"], [R50, "Fiftieth set (hold-out)", "fiftieth"], [S51, "Fifty-first set", "fifty-first"], [T52, "Fifty-second set (hold-out)", "fifty-second"], [U53, "Fifty-third set", "fifty-third"], [V54, "Fifty-fourth set (hold-out)", "fifty-fourth"]]){
+  for(const [set, name, key] of [[X, "Exam-style set", "first"], [Y, "Hold-out set", "hold-out"], [Z, "Third set", "third"], [W, "Fourth set", "fourth"], [V, "Fifth set", "fifth"], [U, "Sixth set", "sixth"], [T7, "Seventh set", "seventh"], [S8, "Eighth set", "eighth"], [S9, "Ninth set", "ninth"], [B10, "Tenth set", "tenth"], [E11, "Eleventh set", "eleventh"], [F12, "Twelfth set", "twelfth"], [G13, "Thirteenth set", "thirteenth"], [H14, "Fourteenth set", "fourteenth"], [I15, "Fifteenth set", "fifteenth"], [J16, "Sixteenth set", "sixteenth"], [K17, "Seventeenth set", "seventeenth"], [L18, "Eighteenth set (hold-out)", "eighteenth"], [M19, "Nineteenth set", "nineteenth"], [N20, "Twentieth set", "twentieth"], [O21, "Twenty-first set", "twenty-first"], [P22, "Twenty-second set (hold-out)", "twenty-second"], [Q23, "Twenty-third set", "twenty-third"], [R24, "Twenty-fourth set", "twenty-fourth"], [S25, "Twenty-fifth set", "twenty-fifth"], [T26, "Twenty-sixth set (hold-out)", "twenty-sixth"], [U27, "Twenty-seventh set", "twenty-seventh"], [V28, "Twenty-eighth set", "twenty-eighth"], [W29, "Twenty-ninth set", "twenty-ninth"], [X30, "Thirtieth set (hold-out)", "thirtieth"], [Y31, "Thirty-first set", "thirty-first"], [Z32, "Thirty-second set", "thirty-second"], [A33, "Thirty-third set", "thirty-third"], [B34, "Thirty-fourth set (hold-out)", "thirty-fourth"], [C35, "Thirty-fifth set", "thirty-fifth"], [D36, "Thirty-sixth set", "thirty-sixth"], [E37, "Thirty-seventh set", "thirty-seventh"], [F38, "Thirty-eighth set (hold-out)", "thirty-eighth"], [G39, "Thirty-ninth set", "thirty-ninth"], [H40, "Fortieth set", "fortieth"], [I41, "Forty-first set", "forty-first"], [J42, "Forty-second set (hold-out)", "forty-second"], [K43, "Forty-third set", "forty-third"], [L44, "Forty-fourth set", "forty-fourth"], [M45, "Forty-fifth set", "forty-fifth"], [N46, "Forty-sixth set (hold-out)", "forty-sixth"], [O47, "Forty-seventh set", "forty-seventh"], [P48, "Forty-eighth set", "forty-eighth"], [Q49, "Forty-ninth set", "forty-ninth"], [R50, "Fiftieth set (hold-out)", "fiftieth"], [S51, "Fifty-first set", "fifty-first"], [T52, "Fifty-second set (hold-out)", "fifty-second"], [U53, "Fifty-third set", "fifty-third"], [V54, "Fifty-fourth set (hold-out)", "fifty-fourth"], [W55, "Fifty-fifth set", "fifty-fifth"], [X56, "Fifty-sixth set", "fifty-sixth"], [Y57, "Fifty-seventh set", "fifty-seventh"], [Z58, "Fifty-eighth set (hold-out)", "fifty-eighth"]]){
     if(only && only !== key) continue;
     const r = run(v, set, name); wrong += r.wrong; h += r.handled; n += r.n;
   }

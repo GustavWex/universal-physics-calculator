@@ -299,7 +299,7 @@ exam), covering every tab: a first set of 76 and a second set of 42 written afte
 that fixes for the first set carry over. Each answer is computed in the file from the physics, and
 the options are the answer plus five typical slips (×2, ×½, ×√2, ÷√2, ×3). Today: all 118 right.
 
-`node tests/exam_style.js` runs 1260 more questions in the exam's own mix, in fifty-four batches: numbers,
+`node tests/exam_style.js` runs 1360 more questions in the exam's own mix, in fifty-eight batches: numbers,
 options with symbols, statements, several correct answers, Danish, uncertainties, and questions that
 need their figure (these count as handled when the app says so and does not guess). Each batch after
 the first was written after the earlier ones were tuned and run once blind, to see how the fixes carry
@@ -431,7 +431,7 @@ cycle; the position at a given time from a v–t graph; a ball bouncing off a wa
 from a P–t graph; a branch of two capacitors in series in parallel with a third; free-body diagrams with a horizontal pull and
 friction up the slope. New worked set-ups: g from a table of pendulum lengths and periods, power up a road that "rises 6 m per
 100 m", gauge pressure in a warmed tyre, and heat through layers (double glazing, a copper-steel rod). The figure questions
-are kept in `tests/figure_text.json` and run by `node tests/figtext.js`, now 145 right of 262 after round eleven, none wrong, and none wrong
+are kept in `tests/figure_text.json` and run by `node tests/figtext.js`, now 146 right of 262 after round twelve, none wrong, and none wrong
 without the figure; the text questions are batches fifty-one and fifty-two. Every real exam question, with and without its figure,
 gets the same answer as before this round (compared question by question with the previous version); one figure question
 whose option A had the PDF's figure labels glued onto it is again read by its letter.
@@ -448,12 +448,31 @@ charges placed at given x on a line; a temperature option in °C is compared in 
 270.4 K is within 1 % of 273.2 K); a two-part question gets exactly one answer per option group. New worked set-ups: an elastic collision with a body at rest, and the engine power at a
 given speed while accelerating from rest. The text questions are batches fifty-three and fifty-four, the figure questions are
 in `tests/figure_text.json`.
-Today: 1046 of 1260 handled, none wrong. Run one batch with `first`, `hold-out`,
-`third`, `fourth`, `fifth`, `sixth`, `seventh`, `eighth`, `ninth`, `tenth`, `eleventh`, `twelfth`, `thirteenth`, `fourteenth`, `fifteenth`, `sixteenth`, `seventeenth`, `eighteenth`, `nineteenth`, `twentieth`, `twenty-first`, `twenty-second`, `twenty-third`, `twenty-fourth`, `twenty-fifth`, `twenty-sixth`, `twenty-seventh`, `twenty-eighth`, `twenty-ninth`, `thirtieth`, `thirty-first`, `thirty-second`, `thirty-third`, `thirty-fourth`, `thirty-fifth`, `thirty-sixth`, `thirty-seventh`, `thirty-eighth`, `thirty-ninth`, `fortieth`, `forty-first`, `forty-second`, `forty-third`, `forty-fourth`, `forty-fifth`, `forty-sixth`, `forty-seventh`, `forty-eighth`, `forty-ninth`, `fiftieth`, `fifty-first`, `fifty-second`, `fifty-third` or `fifty-fourth`.
+Round twelve went back to text only (no figures), still in real exam wording: four batches of 25 (hard, several answers,
+two topics per question, and a whole-exam mix kept back as a hold-out), keys checked by an independent solver (100 of 100
+agreed). Blind: 6, 12 and 5 of 25 right with 4, 2 and 8 wrong; hold-out 13 of 25 with 4 wrong, unchanged by the fixes to
+the other three. Most wrong answers came from a tool solving one step of a two-step question, whose value was a planted
+wrong option (only the sound's travel time, only mg, only the helium's mass), and from worked set-ups that fired on the wrong
+situation (the crest of a road for a block leaving a dome, a throw with uncertainties when none were given, a pulley without
+its mass). After fixing: 18, 20, 19 and 18 right and none wrong; every real exam question still gets the same answer as
+before, with and without its figure. New worked set-ups: a fall followed by its sound, the normal force over a hill top after
+a drop, a helium balloon's payload, a heater used at another voltage, a box sent up a rough incline and back, a kick from
+level ground (range, top height, flight time, height at a wall), two velocities at right angles (a swimmer, a boat steered to
+go straight across, a plane in a side wind), orbit and escape speeds at a height, a solid weighed under a liquid and cut
+loose, a pump giving water height and speed, period and top speed from a spring's stretch at rest, entropy of an engine's two
+reservoirs, a heat pump or engine at a share of the Carnot value, heating a gas mixture, a conical pendulum, a charge
+crossing plates or a field from rest, a wire held up by a magnetic force (with the current's direction), a rod swung from a
+point off its end, heating by a resistor, a bullet melting on impact, the pull between capacitor plates, an orbit with GM
+given, the entropy of a gas step, and formula answers for a block leaving a dome, two bodies rolling down the same slope, the
+zero-field point of two charges, a throw with constant drag, a spring pushing two blocks apart, SHM speed at x = A/2 and an
+Atwood machine with or without a heavy pulley. Grading by kind now checks the unit (an entropy option is no longer read as an
+energy). The batches are fifty-five to fifty-eight.
+Today: 1122 of 1360 handled, none wrong. Run one batch with `first`, `hold-out`,
+`third`, `fourth`, `fifth`, `sixth`, `seventh`, `eighth`, `ninth`, `tenth`, `eleventh`, `twelfth`, `thirteenth`, `fourteenth`, `fifteenth`, `sixteenth`, `seventeenth`, `eighteenth`, `nineteenth`, `twentieth`, `twenty-first`, `twenty-second`, `twenty-third`, `twenty-fourth`, `twenty-fifth`, `twenty-sixth`, `twenty-seventh`, `twenty-eighth`, `twenty-ninth`, `thirtieth`, `thirty-first`, `thirty-second`, `thirty-third`, `thirty-fourth`, `thirty-fifth`, `thirty-sixth`, `thirty-seventh`, `thirty-eighth`, `thirty-ninth`, `fortieth`, `forty-first`, `forty-second`, `forty-third`, `forty-fourth`, `forty-fifth`, `forty-sixth`, `forty-seventh`, `forty-eighth`, `forty-ninth`, `fiftieth`, `fifty-first`, `fifty-second`, `fifty-third`, `fifty-fourth`, `fifty-fifth`, `fifty-sixth`, `fifty-seventh` or `fifty-eighth`.
 
 `node tests/pdfstyle.js` turns every exam-style question answered right into what a copy from the exam PDF looks like
 (symbols as doubled italic glyphs like 𝑣𝑣, "m/s2" and "⋅ 10-19" for lost superscripts, flattened subscripts, lines
-wrapped mid-sentence, formula options without their fraction bars) and checks the answer stays the same: 947 of 965. The eighteen
+wrapped mid-sentence, formula options without their fraction bars) and checks the answer stays the same: 948 of 966. The eighteen
 left are mostly symbol options whose fraction bars are lost (`E = -G M m 2r`, `H = v02 sinθ 2g`) or uncertainties with a lost cube; they go unanswered, none wrong.
 Text pasted from a chat or a markdown page (`3.20 m\` line breaks, `**bold**`, LaTeX such as `\frac{r^3}{GM}`) is
 cleaned the same way.
@@ -467,7 +486,7 @@ questions are listed as answered or not.
 `node tests/paraphrase.js` checks that the answer does not hang on what the body is called. Every question
 answered right is asked again five ways: twice with its people, vehicles and objects swapped (a skier becomes a
 bike rider, a ball a parcel, a car a scooter), once with every body called "widget", and twice with other verbs
-and quantity words ("tossed", "glides", "comes to a halt", "from a dead stop", "pace"): 1838 of 1844 stay right (the six others go unanswered, none wrong). Ten more questions about bodies no tool names (a drone,
+and quantity words ("tossed", "glides", "comes to a halt", "from a dead stop", "pace"): 1842 of 1850 stay right (the eight others go unanswered, none wrong). Ten more questions about bodies no tool names (a drone,
 a dog, a trampoline jumper, a crane, two hockey players) went 6 of 10 blind and 10 of 10 after the fixes:
 the tools that can work out what is asked from every number given now rank higher, whatever the words,
 a tool that cannot work it out drops below one that can, and a tool whose boxes take every number given is
