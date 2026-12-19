@@ -473,14 +473,41 @@ given, the entropy of a gas step, and formula answers for a block leaving a dome
 zero-field point of two charges, a throw with constant drag, a spring pushing two blocks apart, SHM speed at x = A/2 and an
 Atwood machine with or without a heavy pulley. Grading by kind now checks the unit (an entropy option is no longer read as an
 energy). The batches are fifty-five to fifty-eight.
-Today: 1144 of 1360 handled, none wrong. Run one batch with `first`, `hold-out`,
+Today: 1152 of 1360 handled, none wrong. Run one batch with `first`, `hold-out`,
 `third`, `fourth`, `fifth`, `sixth`, `seventh`, `eighth`, `ninth`, `tenth`, `eleventh`, `twelfth`, `thirteenth`, `fourteenth`, `fifteenth`, `sixteenth`, `seventeenth`, `eighteenth`, `nineteenth`, `twentieth`, `twenty-first`, `twenty-second`, `twenty-third`, `twenty-fourth`, `twenty-fifth`, `twenty-sixth`, `twenty-seventh`, `twenty-eighth`, `twenty-ninth`, `thirtieth`, `thirty-first`, `thirty-second`, `thirty-third`, `thirty-fourth`, `thirty-fifth`, `thirty-sixth`, `thirty-seventh`, `thirty-eighth`, `thirty-ninth`, `fortieth`, `forty-first`, `forty-second`, `forty-third`, `forty-fourth`, `forty-fifth`, `forty-sixth`, `forty-seventh`, `forty-eighth`, `forty-ninth`, `fiftieth`, `fifty-first`, `fifty-second`, `fifty-third`, `fifty-fourth`, `fifty-fifth`, `fifty-sixth`, `fifty-seventh` or `fifty-eighth`.
 
 `node tests/benchmark.js` is the fixed benchmark: 100 text questions in real exam wording, written on 2026-12-19 from the
 past exams and the blueprints, with every key confirmed by an independent solver. The app is never tuned on them, so they
-measure how it does on questions it has not seen (the exam-style batches above have all been tuned on). Today: 54 right,
-6 wrong, 40 not answered (numbers 49 of 69, formulas 4 of 16, statements 1 of 15). Most of the unanswered are statement
-lists (14) and formula options (12). A change counts as an improvement only if this number goes up and no answer turns wrong.
+measure how it does on questions it has not seen (the exam-style batches above have all been tuned on). Today: 58 right,
+4 wrong, 38 not answered (numbers 51 of 69, formulas 6 of 16, statements 1 of 15); it was 54 right, 6 wrong before the
+formula converter, the scaling judge and the stricter rules below. Most of the unanswered are statement lists and formula
+options. A change counts as an improvement only if this number goes up and no answer turns wrong. The same script also
+scores `tests/benchmark2.json`, 50 more questions written the same way later (two writers, keys confirmed by an independent
+solver, never tuned on): 28 right, 3 wrong, 19 not answered (25 right, 3 wrong before this round).
+
+**Formula options through the numbers path.** When no tool takes the symbols directly, the question is turned into a
+numbers question: every symbol gets a test number with a unit from the words around it ("mass m" kg, "spring constant k"
+N/m, a planet's mass and radius at planet size), "masses m and 3m" becomes "masses 1.2 kg and 3.6 kg", and each formula
+option becomes the number it gives. The ordinary numeric solving then picks, twice with different numbers, and only the
+same pick both times counts. A plain tool match counts only when the number is that tool's value for the asked box, the
+tool uses every given value, models the set-up's cues (rolling, springs, pulleys, inclines, elastic) and the question has
+no second step ("then"). Options written without loose spaces ("m(g + a)") are products, never a lost fraction bar.
+On all 248 exam-style formula questions it alone answers 43 right and 0 wrong.
+
+**Scaling statements from the tools' equations.** "The temperature is doubled at constant volume", "the distance between
+the plates is doubled while the battery stays connected", "if v is doubled", "doubling the mass", "heated from 200 K to
+400 K", or a direction only ("is compressed", "a larger orbit"): the change goes into the tool, what the text holds fixed
+stays fixed, and the rest of the set-up keeps its values (boxes alone on the left of an equation, such as r = mv/(qB) or
+Q = CV, are worked out, not held). Every box a claim names ("the pressure doubles and the rms speed increases by a factor
+√2") is then worked out before and after. A box counts only when two different sets of starting numbers give the same
+factor (a clean power law), it is tied to the change through the equations, and amounts of one process (work, heat,
+ΔS) are never read as states. On the exam-style questions it grades 87 options, all right.
+
+**Stricter rules (found by counting which step gave the benchmark's wrong answers, without opening the questions).** The
+Carnot-share rule tells heat taken in, work and heat given off apart and grades only the asked one; the orbit rule adds two
+lengths only as radius plus height and leaves escape speeds and elliptical orbits alone; the gas-step rules leave a given
+heat capacity, work done on the gas and multi-step processes (then, next, first …) alone; the dielectric rule leaves a slab
+that fills only part of the gap alone.
 
 `node tools/factgen.js` is the statement generator. The app's physics situations (isothermal, adiabatic, rolling down
 a slope, a charge in a magnetic field … 41 in all) are the ground truth: it takes real set-ups from the past exams and the

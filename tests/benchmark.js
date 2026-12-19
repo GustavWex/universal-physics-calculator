@@ -4,7 +4,10 @@
    nothing turns wrong. Usage: node tests/benchmark.js [-v]   (APP_FILE=other.html to score another copy) */
 "use strict";
 const { load } = require("./load");
-const app = load(), rows = require("./benchmark.json"), V = process.argv.includes("-v");
+const app = load(), V = process.argv.includes("-v");
+/* benchmark2.json: 50 more questions written the same way later (2026-12-19), also never tuned on */
+for(const [file, label] of [["./benchmark.json", "Benchmark"], ["./benchmark2.json", "Benchmark 2"]]){
+const rows = require(file);
 let right = 0, wrong = 0, none = 0; const byKind = {};
 rows.forEach(r => {
   const type = app.examType({ text: r.text }), a = app.answerOf(r.text, type);
@@ -15,4 +18,5 @@ rows.forEach(r => {
   if(V) console.log((st + "    ").slice(0, 6), r.id, (got ? "picked " + got + " " : "") + "key " + key, a.how ? "(" + String(a.how).slice(0, 70) + ")" : a.why ? "[" + a.why.slice(0, 60) + "]" : "");
 });
 console.log(Object.keys(byKind).map(k => k + " " + byKind[k].ok + "/" + byKind[k].n + (byKind[k].wrong ? " (" + byKind[k].wrong + " wrong)" : "")).join("  "));
-console.log(`Benchmark: ${right} right, ${wrong} wrong, ${none} not answered (of ${rows.length}).`);
+console.log(`${label}: ${right} right, ${wrong} wrong, ${none} not answered (of ${rows.length}).`);
+}
