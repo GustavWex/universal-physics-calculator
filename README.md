@@ -473,7 +473,7 @@ given, the entropy of a gas step, and formula answers for a block leaving a dome
 zero-field point of two charges, a throw with constant drag, a spring pushing two blocks apart, SHM speed at x = A/2 and an
 Atwood machine with or without a heavy pulley. Grading by kind now checks the unit (an entropy option is no longer read as an
 energy). The batches are fifty-five to fifty-eight.
-Today: 1127 of 1360 handled, none wrong. Run one batch with `first`, `hold-out`,
+Today: 1144 of 1360 handled, none wrong. Run one batch with `first`, `hold-out`,
 `third`, `fourth`, `fifth`, `sixth`, `seventh`, `eighth`, `ninth`, `tenth`, `eleventh`, `twelfth`, `thirteenth`, `fourteenth`, `fifteenth`, `sixteenth`, `seventeenth`, `eighteenth`, `nineteenth`, `twentieth`, `twenty-first`, `twenty-second`, `twenty-third`, `twenty-fourth`, `twenty-fifth`, `twenty-sixth`, `twenty-seventh`, `twenty-eighth`, `twenty-ninth`, `thirtieth`, `thirty-first`, `thirty-second`, `thirty-third`, `thirty-fourth`, `thirty-fifth`, `thirty-sixth`, `thirty-seventh`, `thirty-eighth`, `thirty-ninth`, `fortieth`, `forty-first`, `forty-second`, `forty-third`, `forty-fourth`, `forty-fifth`, `forty-sixth`, `forty-seventh`, `forty-eighth`, `forty-ninth`, `fiftieth`, `fifty-first`, `fifty-second`, `fifty-third`, `fifty-fourth`, `fifty-fifth`, `fifty-sixth`, `fifty-seventh` or `fifty-eighth`.
 
 `node tests/benchmark.js` is the fixed benchmark: 100 text questions in real exam wording, written on 2026-12-19 from the
@@ -497,6 +497,18 @@ the set-up check the value. A tool counts only when it uses every value the ques
 question names (no constant-volume tool for "constant pressure"), reads at least two sentences and finds exactly one true
 among sentences about the same box. On the exam-style statement lists this reads 37 number sentences, all right. A
 list mixing number sentences and plain ones is answered when every statement gets a verdict.
+
+Statements made of several claims ("the induced current is counter-clockwise and the ring repels the magnet") are split
+into their claims; one false claim makes the statement false, and it is true only when every claim is. Three situation
+models judge the claims: **Lenz's law** (from the set-up: the field's direction relative to the viewer, whether the flux
+grows or shrinks, the phase the statement names such as entering, leaving or fully inside; then the current's
+direction, its own field, constant or changing size, the force on the magnet or loop, a cut ring, energy), **two parallel
+wires** (attract or repel, equal and opposite forces, "if one current is reversed") and **a charge circling in a
+magnetic field** (how radius, period and kinetic energy change when the speed or the field changes; the force does no
+work). On the exam-style questions these set-ups appear in, 98 of 106 are answered right and none wrong. A pipe that
+narrows now reads "the narrow part" as section 2, and "30 kPa lower than" as the pressure difference.
+`tools/factgen.js` also builds set-ups for these three models and works out the right answers itself, independently of
+the app: 128 of 128 statements judged right.
 
 `lab/formatcheck.js` checks that generated test questions look like real exam questions: each one is compared with all
 198 real questions on its option format (value groups such as `v = 3.2 m/s`, bare formulas, sentences, relations, words),

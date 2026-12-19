@@ -179,6 +179,43 @@ if(V){ console.log("\nNot read, by quantity:claim:"); Object.keys(unread).sort()
   console.log("\nWrong:"); wrong.slice(0, process.env.ALLW ? 1e9 : 60).forEach(w => console.log("  " + w)); }
 
 /* ---- assembled questions: a seed set-up and 4–6 of its sentences (each quantity once), key = the true ones ---- */
+/* ---- Lenz's law, parallel wires and a charge circling in a field: their own set-ups, with the right answer worked
+   out here independently of the app (flux change → induced field → current as the viewer sees it), and the
+   statements judged by the app's clause checker ---- */
+const LENZ = [];
+[["into", -1], ["out of", 1]].forEach(([dir, sB]) => [["increases", "in"], ["decreases", "out"]].forEach(([chg, ch]) =>
+  LENZ.push({ stem: `A circular conducting loop lies in the plane of the page in a uniform magnetic field pointing ${dir} the page. The magnitude of the field ${chg} at a constant rate. Seen from the front, which statement is correct?`, cur: (ch === "in" ? -sB : sB) > 0 ? "ccw" : "cw", ind: (ch === "in" ? -sB : sB) > 0 ? "out of" : "into", page: true })));
+[["upward", 1], ["downward", -1]].forEach(([dir, sB]) => [["increasing", "in"], ["decreasing", "out"]].forEach(([chg, ch]) =>
+  LENZ.push({ stem: `A circular loop of wire lies flat on a table. A uniform magnetic field pointing vertically ${dir} passes through the loop, and the field strength is steadily ${chg}. Seen from above, which statement is correct?`, cur: (ch === "in" ? -sB : sB) > 0 ? "ccw" : "cw" })));
+[["north", -1], ["south", 1]].forEach(([pole, sB]) => LENZ.push({ stem: `A bar magnet is held with its ${pole} pole pointing down above a horizontal copper ring and is dropped so that it falls towards the ring along its axis. Seen from above, which statements are correct while the magnet approaches the ring?`, cur: -sB > 0 ? "ccw" : "cw", magnet: true }));
+const CUR = { cw: ["The induced current is clockwise", "A clockwise current is induced in the ring", "The induced current flows clockwise"], ccw: ["The induced current is counter-clockwise", "The induced current is counterclockwise", "The induced current is anticlockwise", "A counter-clockwise current is induced"] };
+let lz = { n: 0, ok: 0, wrong: 0, none: 0 }; const lzBad = [];
+const judgeOne = (stem, text) => { const opts = [{ label: "A", text }, { label: "B", text: "No current is induced." }];
+  try { const r = app.clauseFacts(stem, opts, app.extractQty(stem), [], true); if(r) return r.grades[0].conf === null ? null : r.grades[0].conf > 0.5; } catch(e){}
+  return null; };
+LENZ.forEach(L => {
+  const sents = [];
+  ["cw", "ccw"].forEach(d => CUR[d].forEach(t => sents.push([t + ".", d === L.cur])));
+  if(L.page) ["into", "out of"].forEach(d => sents.push([CUR[L.cur][0] + ", and its magnetic field points " + d + " the page.", d === L.ind]));
+  if(L.magnet){ sents.push(["The ring exerts an upward force on the magnet.", true], ["The acceleration of the magnet is less than g.", true], ["The acceleration of the magnet is greater than g.", false],
+    ["The magnet falls with acceleration g.", false], ["The mechanical energy of the magnet is conserved.", false], ["Energy is dissipated as heat in the ring.", true],
+    [CUR[L.cur][0] + " and the ring repels the magnet.", true], [CUR[L.cur][0] + " and the ring attracts the magnet.", false], [CUR[L.cur === "cw" ? "ccw" : "cw"][0] + " and the ring repels the magnet.", false]); }
+  sents.push(["No current is induced because the field is uniform.", false]);
+  sents.forEach(([t, truth]) => { lz.n++; const v = judgeOne(L.stem, t); if(v === null){ lz.none++; lzBad.push("not read: " + t); } else if(v === truth) lz.ok++; else { lz.wrong++; lzBad.push("WRONG: " + t + " (should be " + truth + ") | " + L.stem.slice(0, 90)); } });
+});
+const WIRES = [["same direction", true], ["opposite directions", false]];
+WIRES.forEach(([d, att]) => { const stem = `Two long straight parallel wires carry currents I and 3I in ${d}. Which statement is correct?`;
+  [["The wires attract each other.", att], ["The wires repel each other.", !att], ["The forces on the two wires have equal magnitudes.", true], ["The force on the wire with 3I is three times larger.", false],
+   ["There is no force, because the magnetic fields cancel.", false], ["If one current is reversed, the wires attract each other.", !att], ["The wires " + (att ? "attract" : "repel") + " each other, and the forces on the two wires are equal in magnitude.", true]]
+  .forEach(([t, truth]) => { lz.n++; const v = judgeOne(stem, t); if(v === null){ lz.none++; lzBad.push("not read: " + t); } else if(v === truth) lz.ok++; else { lz.wrong++; lzBad.push("WRONG: " + t + " | " + stem); } }); });
+[["with twice the speed", 2, 1], ["with the same speed, and the magnetic field is then doubled", 1, 2]].forEach(([how, fv, fB]) => {
+  const stem = `A proton moves on a circle in a uniform magnetic field, with its velocity perpendicular to the field. A second proton enters the same field perpendicular to it ${how}. Which statement is correct?`;
+  const r = fv / fB, T = 1 / fB, word = x => x === 1 ? "the same" : x === 2 ? "twice the" : "half the";
+  [[`The second proton's circle has ${word(r)} radius.`, true], [`The second proton's circle has ${word(r * 2 === 4 ? 0.5 : r * 2)} radius.`, false], [`The second proton has ${word(T)} period.`, true], [`The second proton has ${word(T === 1 ? 2 : 1)} period.`, false]]
+  .forEach(([t, truth]) => { lz.n++; const v = judgeOne(stem, t); if(v === null){ lz.none++; lzBad.push("not read: " + t + " | " + stem.slice(60, 140)); } else if(v === truth) lz.ok++; else { lz.wrong++; lzBad.push("WRONG: " + t + " | " + stem.slice(60, 140)); } }); });
+console.log(`Lenz, parallel wires, charge in a field: ${lz.ok} right, ${lz.wrong} wrong, ${lz.none} not read (of ${lz.n}).`);
+if(V) lzBad.forEach(b => console.log("  " + b));
+
 if(SAVE){
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const L = "ABCDEFGH", qs = [];
