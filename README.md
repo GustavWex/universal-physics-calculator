@@ -470,6 +470,23 @@ energy). The batches are fifty-five to fifty-eight.
 Today: 1122 of 1360 handled, none wrong. Run one batch with `first`, `hold-out`,
 `third`, `fourth`, `fifth`, `sixth`, `seventh`, `eighth`, `ninth`, `tenth`, `eleventh`, `twelfth`, `thirteenth`, `fourteenth`, `fifteenth`, `sixteenth`, `seventeenth`, `eighteenth`, `nineteenth`, `twentieth`, `twenty-first`, `twenty-second`, `twenty-third`, `twenty-fourth`, `twenty-fifth`, `twenty-sixth`, `twenty-seventh`, `twenty-eighth`, `twenty-ninth`, `thirtieth`, `thirty-first`, `thirty-second`, `thirty-third`, `thirty-fourth`, `thirty-fifth`, `thirty-sixth`, `thirty-seventh`, `thirty-eighth`, `thirty-ninth`, `fortieth`, `forty-first`, `forty-second`, `forty-third`, `forty-fourth`, `forty-fifth`, `forty-sixth`, `forty-seventh`, `forty-eighth`, `forty-ninth`, `fiftieth`, `fifty-first`, `fifty-second`, `fifty-third`, `fifty-fourth`, `fifty-fifth`, `fifty-sixth`, `fifty-seventh` or `fifty-eighth`.
 
+`node tests/benchmark.js` is the fixed benchmark: 100 text questions in real exam wording, written on 2026-12-19 from the
+past exams and the blueprints, with every key confirmed by an independent solver. The app is never tuned on them, so they
+measure how it does on questions it has not seen (the exam-style batches above have all been tuned on). Today: 54 right,
+6 wrong, 40 not answered (numbers 49 of 69, formulas 4 of 16, statements 1 of 15). Most of the unanswered are statement
+lists (14) and formula options (12). A change counts as an improvement only if this number goes up and no answer turns wrong.
+
+`lab/formatcheck.js` checks that generated test questions look like real exam questions: each one is compared with all
+198 real questions on its option format (value groups such as `v = 3.2 m/s`, bare formulas, sentences, relations, words),
+its number of options, and how close its set-up is to the nearest real question. With `--rewrite` it writes a prompt that
+recasts the questions that fit no real format, keeping their physics and key; the key is then checked again.
+
+When no single tool matches an option, the app tries two tools in a row: a value one tool finds goes into an empty box of
+the same kind in the next tool (a capacitor's energy, then the power of its discharge). Such an answer counts only when
+the two tools together use every value the question gives, the second tool's result is the quantity asked for, exactly one
+option matches, and the physics the question names (rolling, friction, a spring, drag, efficiency, a dielectric, internal
+resistance) is modelled by one of the two tools.
+
 `node tests/pdfstyle.js` turns every exam-style question answered right into what a copy from the exam PDF looks like
 (symbols as doubled italic glyphs like 𝑣𝑣, "m/s2" and "⋅ 10-19" for lost superscripts, flattened subscripts, lines
 wrapped mid-sentence, formula options without their fraction bars) and checks the answer stays the same: 948 of 966. The eighteen

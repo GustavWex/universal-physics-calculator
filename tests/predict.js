@@ -33,7 +33,13 @@ function predict(app, text, type){
   const sc = app.scoreOptions(sp.opts, hits, qty, sp.stem).filter(r => r.conf !== null);
   if(!sc.length) return { why: figWhy || "options are not numbers", tool: hits[0].t.id, figure: !!fig };
   const p = pickFrom(sc, type, app, sp.opts);
-  if(!p) return { why: figWhy || "no option matched (best " + Math.round(100 * Math.max(...sc.map(r => r.conf))) + " %)", tool: hits[0].t.id, figure: !!fig };
+  if(!p){
+    /* two tools chained (the app's fallback when no single tool matches an option) */
+    if(app.chainSolve && !fig){ let ch = null; try { ch = app.chainSolve(sp.stem, sp.opts, qty, hits); } catch(e){ ch = null; }
+      const pc = ch ? pickFrom(ch.grades.filter(g => g.conf !== null), type, app, sp.opts) : null;
+      if(pc && pc.pick) return { pick: pc.pick, tool: "chain", conf: pc.conf, how: ch.how, top: hits[0].t.id }; }
+    return { why: figWhy || "no option matched (best " + Math.round(100 * Math.max(...sc.map(r => r.conf))) + " %)", tool: hits[0].t.id, figure: !!fig };
+  }
   /* the same number in two options (only "up" or "down" differs): a coin flip, not an answer */
   if(p.tie) return { why: "tie between " + p.tie.join(", ") + " (needs the figure or the text)", tool: hits[0].t.id, figure: !!fig };
   const won = sc.filter(r => p.pick.indexOf(r.o.label) > -1)[0];

@@ -1,0 +1,860 @@
+[
+ {
+  "id": "b1 Q1",
+  "kind": "num",
+  "key": [
+   "B"
+  ],
+  "text": "A cart of mass m1 = 3.0 kg moves along a track with velocity +4.0 m/s and collides head-on with a cart of mass m2 = 5.0 kg moving with velocity −2.0 m/s. The carts couple and move on together. What is their common velocity? Positive direction is the direction of the first cart's initial motion.\nA) v = -0.25 m/s\nB) v = 0.25 m/s\nC) v = 0.50 m/s\nD) v = 0.75 m/s\nE) v = 1.00 m/s\nF) v = 1.50 m/s\nG) v = 2.00 m/s\nH) Don't know"
+ },
+ {
+  "id": "b1 Q2",
+  "kind": "num",
+  "key": [
+   "B",
+   "G"
+  ],
+  "text": "A bullet of mass 10 g moving at 400 m/s embeds itself in a block of mass 1.99 kg lying on a frictionless table. What is the speed of the block with the bullet immediately after the impact, and what fraction of the initial kinetic energy is converted to other forms?\nA) v = 1.0 m/s\nB) v = 2.0 m/s\nC) v = 4.0 m/s\nD) v = 8.0 m/s\nE) ΔK/Ki = 0.50 %\nF) ΔK/Ki = 50 %\nG) ΔK/Ki = 99.5 %\nH) Don't know"
+ },
+ {
+  "id": "b1 Q3",
+  "kind": "num",
+  "key": [
+   "C"
+  ],
+  "text": "A stone is thrown horizontally with speed 18 m/s from the edge of a cliff 45 m above level ground. Use g = 9.82 m/s². How far from the foot of the cliff does the stone land?\nA) x = 27.3 m\nB) x = 38.5 m\nC) x = 54.5 m\nD) x = 77.1 m\nE) x = 109 m\nF) x = 165 m"
+ },
+ {
+  "id": "b1 Q4",
+  "kind": "sym",
+  "key": [
+   "A"
+  ],
+  "text": "A boat can travel at speed v relative to the water. It heads straight across a river of width w, perpendicular to the banks, while the river flows with speed u (u < v). How far downstream from the starting point does the boat reach the opposite bank?\nA) w u / v\nB) w v / u\nC) w\nD) u v / w\nE) w (v − u) / v\nF) w (v + u) / v\nG) w u / √(v² − u²)\nH) w √(1 + u²/v²)\nI) Don't know"
+ },
+ {
+  "id": "b1 Q5",
+  "kind": "num",
+  "key": [
+   "B",
+   "F"
+  ],
+  "text": "A proton (m = 1.673 × 10⁻²⁷ kg, q = 1.602 × 10⁻¹⁹ C) moves with speed 3.0 × 10⁶ m/s perpendicular to a uniform magnetic field B = 0.20 T. What are the radius of its circular path and the time for one revolution?\nA) r = 7.8 cm\nB) r = 15.7 cm\nC) r = 31.3 cm\nD) T = 5.2 × 10⁻⁸ s\nE) T = 1.64 × 10⁻⁷ s\nF) T = 3.28 × 10⁻⁷ s\nG) T = 6.56 × 10⁻⁷ s"
+ },
+ {
+  "id": "b1 Q6",
+  "kind": "num",
+  "key": [
+   "D"
+  ],
+  "text": "A block of mass 0.50 kg on a frictionless horizontal surface is attached to a spring with spring constant 200 N/m. It is pulled 0.10 m from equilibrium and released. What is the maximum speed of the block?\nA) v = 0.10 m/s\nB) v = 0.63 m/s\nC) v = 1.0 m/s\nD) v = 2.0 m/s\nE) v = 4.0 m/s\nF) v = 12.6 m/s\nG) v = 20 m/s"
+ },
+ {
+  "id": "b1 Q7",
+  "kind": "num",
+  "key": [
+   "B"
+  ],
+  "text": "A block of mass 5.0 kg slides down a rough incline that makes an angle of 30° with the horizontal. The coefficient of kinetic friction is 0.20. Use g = 9.82 m/s². What is the acceleration of the block down the incline?\nA) a = 2.95 m/s²\nB) a = 3.21 m/s²\nC) a = 4.91 m/s²\nD) a = 6.61 m/s²\nE) a = 7.52 m/s²\nF) a = 8.50 m/s²\nG) a = 9.82 m/s²\nH) Don't know"
+ },
+ {
+  "id": "b1 Q8",
+  "kind": "num",
+  "key": [
+   "E"
+  ],
+  "text": "A small ball of mass 0.30 kg is swung on a light string of length 0.80 m in a vertical circle. At the top of the circle the string is just taut, so the speed there is the smallest possible. Use g = 9.82 m/s². What is the tension in the string when the ball passes the bottom of the circle?\nA) T = 2.95 N\nB) T = 5.89 N\nC) T = 8.84 N\nD) T = 14.7 N\nE) T = 17.7 N\nF) T = 20.6 N\nG) T = 26.5 N"
+ },
+ {
+  "id": "b1 Q9",
+  "kind": "stat",
+  "key": [
+   "A",
+   "C",
+   "E",
+   "H"
+  ],
+  "text": "A rectangular conducting loop lies in the plane of the page and moves with constant velocity to the right, out of a region with a uniform magnetic field that points into the page. The loop is leaving the region through its right-hand edge, and the field is zero outside the region. Which of the following statements are correct?\nA) The induced current is clockwise while the loop is leaving the field\nB) The induced current is counter-clockwise while the loop is leaving the field\nC) The induced emf is proportional to the speed of the loop\nD) The induced emf does not depend on the speed of the loop\nE) If the speed is doubled, the power dissipated in the loop is four times as large\nF) If the speed is doubled, the power dissipated in the loop is twice as large\nG) The magnetic force on the loop points in the direction of its velocity\nH) There is no current in the loop once it is completely outside the field region\nI) Don't know"
+ },
+ {
+  "id": "b1 Q10",
+  "kind": "num",
+  "key": [
+   "C"
+  ],
+  "text": "An electron (m = 9.109 × 10⁻³¹ kg, q = −1.602 × 10⁻¹⁹ C) starts from rest and is accelerated through a potential difference of 500 V. What is its speed afterwards?\nA) v = 3.1 × 10⁵ m/s\nB) v = 9.4 × 10⁶ m/s\nC) v = 1.33 × 10⁷ m/s\nD) v = 1.88 × 10⁷ m/s\nE) v = 2.65 × 10⁷ m/s\nF) v = 1.8 × 10¹⁴ m/s\nG) Don't know"
+ },
+ {
+  "id": "b1 Q11",
+  "kind": "num",
+  "key": [
+   "B",
+   "E"
+  ],
+  "text": "A gas of 1.00 mol of a monatomic ideal gas is heated at constant volume from 300 K to 450 K. Use R = 8.314 J/(mol·K). What are the heat Q added to the gas and the work W done by the gas?\nA) Q = 1.25 kJ\nB) Q = 1.87 kJ\nC) Q = 3.12 kJ\nD) Q = 3.74 kJ\nE) W = 0 J\nF) W = 1.25 kJ\nG) W = 1.87 kJ\nH) W = -1.87 kJ\nI) Don't know"
+ },
+ {
+  "id": "b1 Q12",
+  "kind": "stat",
+  "key": [
+   "A",
+   "B",
+   "E",
+   "G"
+  ],
+  "text": "Two rigid containers of equal volume hold the same number of atoms at the same temperature. One contains helium (atomic mass 4 u), the other argon (atomic mass 40 u). Both gases behave as ideal monatomic gases. Which of the following statements are correct?\nA) The pressure is the same in both containers\nB) The rms speed of the helium atoms is √10 times that of the argon atoms\nC) The rms speed is the same for both gases\nD) The average translational kinetic energy per atom is larger for helium\nE) The average translational kinetic energy per atom is the same for both gases\nF) The internal energy is larger in the argon container\nG) The internal energy is the same in both containers\nH) The pressure is larger in the argon container because its atoms are heavier\nI) Don't know"
+ },
+ {
+  "id": "b1 Q13",
+  "kind": "num",
+  "key": [
+   "C"
+  ],
+  "text": "An aluminium sphere with density 2700 kg/m³ weighs 18.0 N in air. It is hung from a spring scale and lowered completely into water (density 1000 kg/m³). What does the scale read?\nA) F = 6.67 N\nB) F = 9.00 N\nC) F = 11.3 N\nD) F = 18.0 N\nE) F = 24.7 N\nF) F = 48.6 N"
+ },
+ {
+  "id": "b1 Q14",
+  "kind": "stat",
+  "key": [
+   "A",
+   "C",
+   "E",
+   "G"
+  ],
+  "text": "A skater spins on ice with her arms stretched out. Her moment of inertia is 3.6 kg·m² and she rotates at 1.5 rev/s. She pulls her arms in so that her moment of inertia becomes 2.4 kg·m². Friction with the ice can be ignored. Which of the following statements are correct?\nA) Her final angular speed is 2.25 rev/s\nB) Her angular momentum increases\nC) Her angular momentum is conserved\nD) Her kinetic energy is unchanged\nE) Her kinetic energy increases by a factor 1.5\nF) Her kinetic energy decreases\nG) The extra kinetic energy comes from work done by her muscles\nH) Her final angular speed is 1.00 rev/s\nI) Don't know"
+ },
+ {
+  "id": "b1 Q15",
+  "kind": "num",
+  "key": [
+   "D"
+  ],
+  "text": "A crane lifts a load of 500 kg vertically by 12 m in 4.0 s, starting from rest with constant acceleration. Use g = 9.82 m/s². What is the average power delivered by the cable to the load?\nA) P = 2.25 kW\nB) P = 8.49 kW\nC) P = 14.7 kW\nD) P = 17.0 kW\nE) P = 34.0 kW\nF) P = 58.9 kW\nG) P = 67.9 kW"
+ },
+ {
+  "id": "b1 Q16",
+  "kind": "num",
+  "key": [
+   "B"
+  ],
+  "text": "A satellite moves in a circular orbit at a height above the surface of the Earth equal to the Earth's radius. Use GM = 3.986 × 10¹⁴ m³/s² and Earth radius R = 6.371 × 10⁶ m. What is the speed of the satellite?\nA) v = 3.95 km/s\nB) v = 5.59 km/s\nC) v = 7.91 km/s\nD) v = 11.2 km/s\nE) v = 15.8 km/s\nF) Don't know"
+ },
+ {
+  "id": "b1 Q17",
+  "kind": "sym",
+  "key": [
+   "B"
+  ],
+  "text": "Two blocks of masses m1 and m2 (m2 > m1) hang from the ends of a light string that passes over a light, frictionless pulley. The blocks are released from rest. What is the magnitude of the tension in the string while the blocks move?\nA) (m1 + m2) g / 2\nB) 2 m1 m2 g / (m1 + m2)\nC) m1 m2 g / (m1 + m2)\nD) (m1 − m2) g\nE) (m1 − m2) g / (m1 + m2)\nF) m1 g\nG) m2 g\nH) (m1 + m2) g\nI) Don't know"
+ },
+ {
+  "id": "b1 Q18",
+  "kind": "num",
+  "key": [
+   "B"
+  ],
+  "text": "A piece of aluminium of mass 0.250 kg at 200 °C is dropped into 0.800 kg of water at 20 °C in an insulated container. Heat capacity of the container can be ignored. The specific heat of aluminium is 900 J/(kg·K) and of water 4186 J/(kg·K). What is the final temperature in °C?\nA) T = 12.6 °C\nB) T = 31.3 °C\nC) T = 62.9 °C\nD) T = 93.4 °C\nE) T = 110 °C\nF) T = 304 °C"
+ },
+ {
+  "id": "b1 Q19",
+  "kind": "num",
+  "key": [
+   "B"
+  ],
+  "text": "An ideal (Carnot) heat pump keeps a house at 22 °C while the outside temperature is −3 °C. It delivers heat to the house at a rate of 12.0 kW. What is the minimum electrical power needed?\nA) P = 0.0847 kW\nB) P = 1.02 kW\nC) P = 1.11 kW\nD) P = 12.0 kW\nE) P = 13.6 kW\nF) P = 142 kW\nG) Don't know"
+ },
+ {
+  "id": "b1 Q20",
+  "kind": "num",
+  "key": [
+   "B"
+  ],
+  "text": "The density of a solid cylinder is found from ρ = 4m/(π d² L). The measurements are m = 125.0 ± 0.5 g, d = 2.00 ± 0.02 cm and L = 10.00 ± 0.05 cm, with independent uncertainties. What is the density with its uncertainty?\nA) ρ = 3.98 ± 0.05 g/cm³\nB) ρ = 3.98 ± 0.08 g/cm³\nC) ρ = 3.98 ± 0.12 g/cm³\nD) ρ = 3.98 ± 0.8 g/cm³\nE) ρ = 3.98 ± 0.08 kg/m³\nF) Don't know"
+ },
+ {
+  "id": "b1 Q21",
+  "kind": "stat",
+  "key": [
+   "C",
+   "D",
+   "E",
+   "G"
+  ],
+  "text": "A ball is thrown from level ground at an angle of 40° above the horizontal. Air resistance can be ignored. Which of the following statements are correct at the highest point of the path?\nA) The speed of the ball is zero\nB) The acceleration of the ball is zero\nC) The acceleration of the ball is g, directed downward\nD) The horizontal velocity component is equal to its value at launch\nE) The speed of the ball is at its minimum\nF) The kinetic energy of the ball is zero\nG) The velocity of the ball is horizontal\nH) The mechanical energy of the ball is lower than at launch\nI) Don't know"
+ },
+ {
+  "id": "b1 Q22",
+  "kind": "num",
+  "key": [
+   "C",
+   "F"
+  ],
+  "text": "A capacitor of 4.7 μF is charged to 12 V and disconnected from the battery. It is then connected across an uncharged capacitor of 2.2 μF. What is the common voltage and how much energy is lost?\nA) V = 3.8 V\nB) V = 6.0 V\nC) V = 8.2 V\nD) V = 12 V\nE) ΔE = 0 J\nF) ΔE = 108 μJ\nG) ΔE = 230 μJ\nH) ΔE = 338 μJ\nI) Don't know"
+ },
+ {
+  "id": "b1 Q23",
+  "kind": "num",
+  "key": [
+   "B"
+  ],
+  "text": "A battery with emf 9.0 V and internal resistance 0.40 Ω is connected to a 2.0 Ω resistor and a 3.0 Ω resistor in parallel. What power is dissipated in the 3.0 Ω resistor?\nA) P = 8.3 W\nB) P = 15.2 W\nC) P = 22.8 W\nD) P = 27.0 W\nE) P = 38.0 W\nF) P = 94.9 W"
+ },
+ {
+  "id": "b1 Q24",
+  "kind": "sym",
+  "key": [
+   "A"
+  ],
+  "text": "A block of mass m is released from rest at height h on a frictionless curved ramp. At the bottom it slides onto a horizontal rough surface with coefficient of kinetic friction μ. How far along the rough surface does the block slide before stopping?\nA) h / μ\nB) μ h\nC) h / (2μ)\nD) 2h / μ\nE) μ h / 2\nF) m g h / μ\nG) h / (μ g)\nH) h √μ\nI) Don't know"
+ },
+ {
+  "id": "b1 Q25",
+  "kind": "num",
+  "key": [
+   "D"
+  ],
+  "text": "A simple pendulum has a period of 2.00 s on Earth, where g = 9.82 m/s². It is taken to the Moon, where g = 1.62 m/s². What is its period on the Moon?\nA) T = 0.33 s\nB) T = 0.81 s\nC) T = 2.00 s\nD) T = 4.92 s\nE) T = 12.1 s\nF) T = 73.5 s"
+ },
+ {
+  "id": "b2 Q1",
+  "kind": "num",
+  "key": [
+   "D"
+  ],
+  "text": "A hiker of mass 65 kg climbs 420 m vertically in 2.0 hours. The body converts chemical energy into mechanical work (the gain in gravitational potential energy) with an efficiency of 25 %. Use g = 9.82 m/s². What is the average rate at which chemical energy is used?\nA) P = 9.31 W\nB) P = 37.2 W\nC) P = 74.5 W\nD) P = 149 W\nE) P = 298 W\nF) P = 596 W\nG) Don't know"
+ },
+ {
+  "id": "b2 Q2",
+  "kind": "num",
+  "key": [
+   "C"
+  ],
+  "text": "A block of wood with density 650 kg/m³ and volume 0.020 m³ floats in fresh water (density 1000 kg/m³). Extra mass is placed on top of the block until the block is just fully submerged. What is the mass that was added?\nA) m = 0.700 kg\nB) m = 3.50 kg\nC) m = 7.00 kg\nD) m = 13.0 kg\nE) m = 20.0 kg\nF) m = 33.0 kg\nG) Don't know"
+ },
+ {
+  "id": "b2 Q3",
+  "kind": "num",
+  "key": [
+   "C",
+   "G"
+  ],
+  "text": "A proton moves at a speed of 3.0×10⁶ m/s perpendicular to a uniform magnetic field of 0.40 T. Use e = 1.602×10⁻¹⁹ C and a proton mass of 1.673×10⁻²⁷ kg. What are the magnitude of the magnetic force on the proton and the radius of its circular path?\nA) F = 1.92×10⁻¹⁴ N\nB) F = 9.61×10⁻¹⁴ N\nC) F = 1.92×10⁻¹³ N\nD) F = 3.84×10⁻¹³ N\nE) r = 4.26×10⁻⁵ m\nF) r = 0.0392 m\nG) r = 0.0783 m\nH) r = 0.157 m\nI) r = 0.313 m"
+ },
+ {
+  "id": "b2 Q4",
+  "kind": "num",
+  "key": [
+   "D"
+  ],
+  "text": "An electron starts from rest and is accelerated through a potential difference of 250 V in vacuum. Use e = 1.602×10⁻¹⁹ C and an electron mass of 9.109×10⁻³¹ kg. What is its final speed?\nA) v = 2.19×10⁵ m/s\nB) v = 4.69×10⁶ m/s\nC) v = 6.63×10⁶ m/s\nD) v = 9.38×10⁶ m/s\nE) v = 1.33×10⁷ m/s\nF) v = 1.88×10⁷ m/s\nG) Don't know"
+ },
+ {
+  "id": "b2 Q5",
+  "kind": "num",
+  "key": [
+   "C"
+  ],
+  "text": "A coil has 200 turns and each turn is a circle of radius 2.0 cm. The axis of the coil is parallel to a uniform magnetic field. The field decreases uniformly from 0.80 T to zero in 0.50 s. What is the magnitude of the average induced emf in the coil?\nA) ε = 2.01 mV\nB) ε = 0.201 V\nC) ε = 0.402 V\nD) ε = 0.804 V\nE) ε = 1.61 V\nF) Don't know"
+ },
+ {
+  "id": "b2 Q6",
+  "kind": "num",
+  "key": [
+   "C"
+  ],
+  "text": "Nitrogen (molar mass 28 g/mol) at 27 °C has a certain root-mean-square speed. At what temperature does oxygen (molar mass 32 g/mol) have the same root-mean-square speed?\nA) T = −10.5 °C\nB) T = 27.0 °C\nC) T = 69.9 °C\nD) T = 119 °C\nE) T = 343 °C\nF) Don't know"
+ },
+ {
+  "id": "b2 Q7",
+  "kind": "num",
+  "key": [
+   "A",
+   "B",
+   "C"
+  ],
+  "text": "A sealed tank of fixed volume contains 1.5 mol of a diatomic ideal gas. Rotation of the molecules is active, vibration is not. The gas is heated slowly from 20 °C to 120 °C. Use R = 8.314 J/(mol·K). Which of the following statements are correct?\nA) The heat added to the gas is Q = 3.12 kJ\nB) The work done by the gas is W = 0\nC) The increase in internal energy is ΔU = 3.12 kJ\nD) The heat added to the gas is Q = 4.37 kJ\nE) The work done by the gas is W = 1.25 kJ\nF) The increase in internal energy is ΔU = 1.87 kJ\nG) The increase in internal energy is ΔU = 4.37 kJ\nH) The gas gives off heat to the surroundings\nI) Don't know"
+ },
+ {
+  "id": "b2 Q8",
+  "kind": "num",
+  "key": [
+   "D"
+  ],
+  "text": "A coal-fired power station delivers 300 MW of electrical power and operates at 60 % of the Carnot efficiency for a boiler temperature of 540 °C and a river temperature of 35 °C. At what rate is heat rejected to the river?\nA) Qc = 183 MW\nB) Qc = 235 MW\nC) Qc = 300 MW\nD) Qc = 505 MW\nE) Qc = 805 MW\nF) Don't know"
+ },
+ {
+  "id": "b2 Q9",
+  "kind": "stat",
+  "key": [
+   "A",
+   "C",
+   "H"
+  ],
+  "text": "An ideal gas is enclosed in the left half of a thermally insulated rigid container. The right half is evacuated, and a membrane separates the two halves. The membrane is removed and the gas expands freely until it fills the whole container. Which of the following statements are correct?\nA) The temperature of the gas is unchanged\nB) The gas does work on its surroundings\nC) The entropy of the gas increases\nD) The entropy of the universe is constant\nE) Heat flows into the gas from the surroundings\nF) The internal energy of the gas decreases\nG) The process is reversible\nH) The entropy of the universe increases\nI) Don't know"
+ },
+ {
+  "id": "b2 Q10",
+  "kind": "num",
+  "key": [
+   "B"
+  ],
+  "text": "A block of mass 5.0 kg rests on a frictionless incline of angle 20°. It is connected by a light string over a frictionless, massless pulley at the top of the incline to a hanging block of mass 3.0 kg. The system is released from rest and the hanging block moves downward. Use g = 9.82 m/s². What is the tension in the string?\nA) T = 16.8 N\nB) T = 24.7 N\nC) T = 29.5 N\nD) T = 34.2 N\nE) T = 46.1 N\nF) T = 49.1 N\nG) Don't know"
+ },
+ {
+  "id": "b2 Q11",
+  "kind": "num",
+  "key": [
+   "B"
+  ],
+  "text": "A solid cylinder rolls without slipping from rest down a 15 m long incline that makes an angle of 12° with the horizontal. Use g = 9.82 m/s². What is the speed of the centre of the cylinder at the bottom?\nA) v = 5.53 m/s\nB) v = 6.39 m/s\nC) v = 7.83 m/s\nD) v = 14.0 m/s\nE) v = 17.2 m/s\nF) Don't know"
+ },
+ {
+  "id": "b2 Q12",
+  "kind": "num",
+  "key": [
+   "D"
+  ],
+  "text": "A tennis ball of mass 58 g hits a wall horizontally at 25 m/s and rebounds along the same line at 18 m/s. The contact lasts 4.0 ms. What is the magnitude of the average force of the wall on the ball?\nA) F = 102 N\nB) F = 261 N\nC) F = 363 N\nD) F = 624 N\nE) F = 1.25 kN\nF) Don't know"
+ },
+ {
+  "id": "b2 Q13",
+  "kind": "num",
+  "key": [
+   "C"
+  ],
+  "text": "A block of mass 0.50 kg hangs at rest from a vertical spring and stretches it by 8.0 cm. The block is then pulled down a little and released. Use g = 9.82 m/s². What is the period of the oscillation?\nA) T = 0.0903 s\nB) T = 0.284 s\nC) T = 0.567 s\nD) T = 0.802 s\nE) T = 1.13 s\nF) T = 1.76 s\nG) Don't know"
+ },
+ {
+  "id": "b2 Q14",
+  "kind": "num",
+  "key": [
+   "B",
+   "G"
+  ],
+  "text": "A 6.0 Ω resistor is connected in series with a parallel pair of a 12 Ω resistor and a 4.0 Ω resistor. The combination is connected to an ideal 18 V source. In the following, I is the current through the 12 Ω resistor and P is the power dissipated in the 6.0 Ω resistor. What are I and P?\nA) I = 0.25 A\nB) I = 0.50 A\nC) I = 1.0 A\nD) I = 1.5 A\nE) I = 2.0 A\nF) P = 12 W\nG) P = 24 W\nH) P = 36 W\nI) P = 54 W\nJ) P = 72 W\nK) Don't know"
+ },
+ {
+  "id": "b2 Q15",
+  "kind": "num",
+  "key": [
+   "C"
+  ],
+  "text": "A 4.0 μF capacitor is charged to 90 V and disconnected from the battery. It is then connected in parallel with an uncharged 8.0 μF capacitor. How much electrical energy is dissipated in the process?\nA) ΔE = 0 J\nB) ΔE = 5.40 mJ\nC) ΔE = 10.8 mJ\nD) ΔE = 16.2 mJ\nE) ΔE = 21.6 mJ\nF) ΔE = 32.4 mJ"
+ },
+ {
+  "id": "b2 Q16",
+  "kind": "num",
+  "key": [
+   "D"
+  ],
+  "text": "A satellite orbits the Earth in a circular orbit 800 km above the surface. Use G = 6.674×10⁻¹¹ N·m²/kg², an Earth mass of 5.972×10²⁴ kg and an Earth radius of 6371 km. What is the orbital period?\nA) T = 3.75 min\nB) T = 50.4 min\nC) T = 84.4 min\nD) T = 101 min\nE) T = 142 min\nF) Don't know"
+ },
+ {
+  "id": "b2 Q17",
+  "kind": "num",
+  "key": [
+   "D"
+  ],
+  "text": "A stone is thrown horizontally at 12 m/s from the edge of a 45 m high cliff. Air resistance is negligible and g = 9.82 m/s². What is the speed of the stone when it hits the ground?\nA) v = 12.0 m/s\nB) v = 24.2 m/s\nC) v = 29.7 m/s\nD) v = 32.1 m/s\nE) v = 41.7 m/s\nF) Don't know"
+ },
+ {
+  "id": "b2 Q18",
+  "kind": "num",
+  "key": [
+   "B"
+  ],
+  "text": "A piece of aluminium of mass 0.250 kg at 200 °C is dropped into 0.800 kg of water at 20 °C in an insulated container. The specific heat capacity of aluminium is 900 J/(kg·K) and that of water is 4186 J/(kg·K). The container itself absorbs no heat. What is the final temperature?\nA) T = 20.0 °C\nB) T = 31.3 °C\nC) T = 62.9 °C\nD) T = 93.4 °C\nE) T = 110 °C\nF) Don't know"
+ },
+ {
+  "id": "b2 Q19",
+  "kind": "sym",
+  "key": [
+   "B"
+  ],
+  "text": "A block of mass m lies on a horizontal surface with coefficient of kinetic friction μ. It is pulled by a constant force of magnitude F directed at an angle θ above the horizontal, and it slides. Let g be the gravitational acceleration. What is the acceleration of the block?\nA) a = (F cosθ − μmg)/m\nB) a = (F cosθ − μ(mg − F sinθ))/m\nC) a = (F cosθ − μ(mg + F sinθ))/m\nD) a = (F sinθ − μ(mg − F cosθ))/m\nE) a = (F − μmg)/m\nF) a = (F cosθ + μ(mg − F sinθ))/m\nG) a = F cosθ/m\nH) Don't know"
+ },
+ {
+  "id": "b2 Q20",
+  "kind": "sym",
+  "key": [
+   "B"
+  ],
+  "text": "A small ball of mass m moves in a horizontal circle at the end of a light string of length L, which makes a constant angle θ with the vertical (conical pendulum). Let g be the gravitational acceleration. What is the period of the motion?\nA) T = 2π√(L/g)\nB) T = 2π√(L cosθ/g)\nC) T = 2π√(L sinθ/g)\nD) T = 2π√(L/(g cosθ))\nE) T = 2π√(L tanθ/g)\nF) T = 2π√(L cosθ/(2g))"
+ },
+ {
+  "id": "b2 Q21",
+  "kind": "sym",
+  "key": [
+   "A",
+   "B"
+  ],
+  "text": "A cube of side a and density ρ₁ floats at rest in a liquid of density ρ₂, where ρ₁ < ρ₂. Which of the following expressions give the fraction of the cube's volume that is above the liquid surface?\nA) 1 − ρ₁/ρ₂\nB) (ρ₂ − ρ₁)/ρ₂\nC) ρ₁/ρ₂\nD) 1 − ρ₂/ρ₁\nE) (ρ₂ − ρ₁)/ρ₁\nF) ρ₂/ρ₁\nG) ρ₁/(ρ₁ + ρ₂)\nH) (ρ₂ − ρ₁)/(ρ₂ + ρ₁)"
+ },
+ {
+  "id": "b2 Q22",
+  "kind": "sym",
+  "key": [
+   "B"
+  ],
+  "text": "n moles of an ideal gas at constant temperature T are compressed slowly from volume V to V/3. How much heat Q is added to the gas? (Q is negative if the gas gives off heat.)\nA) Q = nRT ln 3\nB) Q = −nRT ln 3\nC) Q = 0\nD) Q = −(3/2)nRT\nE) Q = −2nRT\nF) Q = −3nRT\nG) Q = −nRT/ln 3\nH) Q = nRT/3\nI) Don't know"
+ },
+ {
+  "id": "b2 Q23",
+  "kind": "stat",
+  "key": [
+   "B",
+   "C",
+   "F",
+   "H"
+  ],
+  "text": "A ball is thrown vertically upward from the ground, rises to its highest point and falls back to the ground. Air resistance can be neglected. Which of the following statements are correct?\nA) At the highest point both the velocity and the acceleration of the ball are zero\nB) At the highest point the velocity is zero and the acceleration is g directed downward\nC) The speed of the ball when it returns to the launch height equals its launch speed\nD) The ball takes longer to go up than to come down\nE) On the way up the acceleration of the ball is directed upward\nF) The mechanical energy of the ball is constant during the flight\nG) At half of the maximum height the speed is half of the launch speed\nH) The time to rise equals the time to fall back to the launch height\nI) Don't know"
+ },
+ {
+  "id": "b2 Q24",
+  "kind": "stat",
+  "key": [
+   "A",
+   "C",
+   "D",
+   "F"
+  ],
+  "text": "A strong bar magnet is dropped, north pole first, down the axis of a long vertical copper tube. Copper is not magnetic. Which of the following statements are correct?\nA) Eddy currents are induced in the tube\nB) The magnet falls with acceleration g\nC) The magnet approaches a terminal speed that is smaller than that of free fall\nD) The tube exerts an upward force on the magnet\nE) The mechanical energy of the magnet is conserved\nF) The energy lost by the magnet is converted into thermal energy in the tube\nG) The tube becomes permanently magnetized\nH) No emf is induced because copper is not magnetic\nI) Don't know"
+ },
+ {
+  "id": "b2 Q25",
+  "kind": "stat",
+  "key": [
+   "A",
+   "C",
+   "F",
+   "H"
+  ],
+  "text": "Two cubes of equal volume, one of aluminium (density 2700 kg/m³) and one of lead (density 11300 kg/m³), hang from strings and are fully submerged in water (density 1000 kg/m³). Which of the following statements are correct?\nA) The buoyant force on the two cubes is the same\nB) The buoyant force is larger on the lead cube\nC) The tension in the string holding the lead cube is larger than in the other string\nD) The tension is the same in both strings\nE) The buoyant force on the aluminium cube is larger because it is lighter\nF) If the strings are cut, both cubes sink\nG) The buoyant force on each cube increases when it is lowered deeper while fully submerged\nH) The buoyant force on each cube equals the weight of the water it displaces\nI) Don't know"
+ },
+ {
+  "id": "b3 Q1",
+  "kind": "num",
+  "key": [
+   "D"
+  ],
+  "text": "A proton (m = 1.673×10⁻²⁷ kg, q = 1.602×10⁻¹⁹ C) starts from rest and is accelerated through a potential difference of 450 V. It then enters a region with a uniform magnetic field of 0.20 T perpendicular to its velocity.\nWhat is the radius of its circular path?\nA) r = 0.153 cm\nB) r = 0.766 cm\nC) r = 1.08 cm\nD) r = 1.53 cm\nE) r = 2.17 cm\nF) r = 3.07 cm\nG) r = 15.3 cm\nH) Don't know"
+ },
+ {
+  "id": "b3 Q2",
+  "kind": "num",
+  "key": [
+   "C",
+   "G"
+  ],
+  "text": "Two long straight parallel wires are 5.0 cm apart in vacuum. They carry currents of 14 A and 25 A in opposite directions. (μ₀ = 4π×10⁻⁷ T·m/A)\nWhat is the magnitude of the force per unit length on each wire, and how do the wires interact?\nA) F/L = 0.0560 mN/m\nB) F/L = 0.700 mN/m\nC) F/L = 1.40 mN/m\nD) F/L = 2.80 mN/m\nE) F/L = 14.0 mN/m\nF) The wires attract each other.\nG) The wires repel each other."
+ },
+ {
+  "id": "b3 Q3",
+  "kind": "num",
+  "key": [
+   "A"
+  ],
+  "text": "An ideal 18 V source is connected to a 6.0 Ω resistor in series with a parallel combination of a 12 Ω resistor and a 4.0 Ω resistor.\nWhat is the current through the 12 Ω resistor?\nA) I = 0.500 A\nB) I = 0.818 A\nC) I = 1.00 A\nD) I = 1.50 A\nE) I = 2.00 A\nF) I = 3.00 A\nG) Don't know"
+ },
+ {
+  "id": "b3 Q4",
+  "kind": "stat",
+  "key": [
+   "A",
+   "B",
+   "D",
+   "E"
+  ],
+  "text": "A 60 W bulb and a 100 W bulb, both rated for 230 V, are connected in series to a 230 V supply.\nWhich of the following statements are correct?\nA) The same current flows through both bulbs.\nB) The 60 W bulb has the larger resistance.\nC) The 100 W bulb dissipates more power than the 60 W bulb.\nD) The 60 W bulb dissipates more power than the 100 W bulb.\nE) The voltage across the 60 W bulb is larger than across the 100 W bulb.\nF) The total power dissipated by the two bulbs is 160 W.\nG) Each bulb has 115 V across it.\nH) The current through the circuit is 0.43 A."
+ },
+ {
+  "id": "b3 Q5",
+  "kind": "num",
+  "key": [
+   "A"
+  ],
+  "text": "The root-mean-square speed of nitrogen molecules (M = 28.0 g/mol) at 27 °C is equal to the rms speed of helium atoms (M = 4.00 g/mol) at a lower temperature.\nWhat is that temperature?\nA) T = −230 °C\nB) T = −160 °C\nC) T = 27 °C\nD) T = 43 °C\nE) T = 521 °C\nF) T = 1830 °C\nG) Don't know"
+ },
+ {
+  "id": "b3 Q6",
+  "kind": "num",
+  "key": [
+   "D"
+  ],
+  "text": "A closed container with a movable piston holds 2.0 mol of a diatomic ideal gas (R = 8.314 J/(mol·K)). The gas is heated at constant pressure from 20 °C to 120 °C.\nHow much heat is added to the gas?\nA) Q = 1.66 kJ\nB) Q = 2.91 kJ\nC) Q = 4.16 kJ\nD) Q = 5.82 kJ\nE) Q = 7.48 kJ\nF) Q = 11.6 kJ"
+ },
+ {
+  "id": "b3 Q7",
+  "kind": "num",
+  "key": [
+   "E"
+  ],
+  "text": "A 5.0 kg block lies on a rough incline that makes an angle of 30° with the horizontal; the coefficient of kinetic friction is 0.20. A light rope runs from the block, parallel to the incline and over a massless, frictionless pulley at the top, to a hanging 4.0 kg block. The system is released from rest. g = 9.82 m/s².\nWhat is the tension in the rope while the blocks move?\nA) T = 2.77 N\nB) T = 24.5 N\nC) T = 32.7 N\nD) T = 33.1 N\nE) T = 36.5 N\nF) T = 39.3 N\nG) T = 42.0 N\nH) Don't know"
+ },
+ {
+  "id": "b3 Q8",
+  "kind": "num",
+  "key": [
+   "C"
+  ],
+  "text": "A car drives at a constant 15.0 m/s around a circular curve of radius 60 m. The road is banked so that the car can take the curve without any friction from the road. g = 9.82 m/s².\nWhat is the banking angle of the road?\nA) θ = 1.46 °\nB) θ = 10.8 °\nC) θ = 20.9 °\nD) θ = 22.4 °\nE) θ = 37.4 °\nF) θ = 69.1 °"
+ },
+ {
+  "id": "b3 Q9",
+  "kind": "sym",
+  "key": [
+   "C"
+  ],
+  "text": "A solid cube with side a and density ρ floats in water of density ρw (ρ < ρw) with its top face horizontal. A small lump of lead of negligible volume is placed on top of the cube until the cube is just completely submerged.\nWhat is the mass of the lead?\nA) m = ρa³\nB) m = ρw a³\nC) m = (ρw − ρ)a³\nD) m = (ρ − ρw)a³\nE) m = (ρw + ρ)a³\nF) m = (ρw − ρ)a²\nG) m = ρ²a³/ρw\nH) m = (ρw − ρ)a³/2\nI) Don't know"
+ },
+ {
+  "id": "b3 Q10",
+  "kind": "num",
+  "key": [
+   "B",
+   "H"
+  ],
+  "text": "A satellite moves in a circular orbit 900 km above the surface of the Earth. Use G = 6.674×10⁻¹¹ N·m²/kg², M = 5.97×10²⁴ kg and R = 6.37×10⁶ m for the Earth.\nWhat are the orbital speed and the orbital period of the satellite?\nA) v = 3.70 km/s\nB) v = 7.40 km/s\nC) v = 7.91 km/s\nD) v = 10.5 km/s\nE) v = 21.0 km/s\nF) T = 84.3 min\nG) T = 96.3 min\nH) T = 103 min\nI) T = 123 min\nJ) T = 206 min"
+ },
+ {
+  "id": "b3 Q11",
+  "kind": "num",
+  "key": [
+   "B",
+   "I"
+  ],
+  "text": "A point charge of +3.0 μC and a point charge of −5.0 μC are fixed 0.40 m apart in vacuum. Use k = 8.99×10⁹ N·m²/C². Take V = 0 at infinity.\nWhat are the electric potential and the magnitude of the electric field at the point midway between the charges?\nA) V = −180 kV\nB) V = −89.9 kV\nC) V = −45.0 kV\nD) V = 0 kV\nE) V = 89.9 kV\nF) V = 360 kV\nG) E = 0 MV/m\nH) E = 0.450 MV/m\nI) E = 1.80 MV/m\nJ) E = 7.19 MV/m"
+ },
+ {
+  "id": "b3 Q12",
+  "kind": "sym",
+  "key": [
+   "A"
+  ],
+  "text": "A body of mass m hangs at rest on a vertical spring, which is then stretched by x₀ compared with its natural length. The body is pulled a further distance A downwards and released, and it oscillates vertically.\nWhat is the period of the oscillation?\nA) T = 2π√(x₀/g)\nB) T = 2π√(g/x₀)\nC) T = 2π√(A/g)\nD) T = 2π√((x₀ + A)/g)\nE) T = (1/2π)√(g/x₀)\nF) T = 2π√(2x₀/g)\nG) T = π√(x₀/g)\nH) T = 2π√(m/x₀)\nI) Don't know"
+ },
+ {
+  "id": "b3 Q13",
+  "kind": "num",
+  "key": [
+   "B",
+   "F"
+  ],
+  "text": "A wheel with moment of inertia 0.40 kg·m² rotates at 120 rpm. A constant braking torque brings it to rest in 8.0 s.\nWhat are the magnitude of the braking torque and the number of revolutions the wheel makes while stopping?\nA) τ = 0.314 N·m\nB) τ = 0.628 N·m\nC) τ = 1.26 N·m\nD) τ = 6.00 N·m\nE) N = 4.00 revolutions\nF) N = 8.00 revolutions\nG) N = 16.0 revolutions\nH) N = 50.3 revolutions\nI) Don't know"
+ },
+ {
+  "id": "b3 Q14",
+  "kind": "num",
+  "key": [
+   "B"
+  ],
+  "text": "A 4.0 μF capacitor is charged to 60 V and disconnected from the battery. It is then connected, with plates of equal sign joined, across an uncharged 2.0 μF capacitor.\nHow much electrical energy is lost in the process?\nA) ΔE = 1.20 mJ\nB) ΔE = 2.40 mJ\nC) ΔE = 3.60 mJ\nD) ΔE = 4.80 mJ\nE) ΔE = 7.20 mJ\nF) ΔE = 10.8 mJ"
+ },
+ {
+  "id": "b3 Q15",
+  "kind": "num",
+  "key": [
+   "D"
+  ],
+  "text": "A heat engine operates between reservoirs at 600 K and 300 K. Its efficiency is 60 % of the Carnot efficiency for these temperatures, and it delivers a useful power of 40 kW.\nAt what rate does the engine reject heat to the cold reservoir?\nA) Qc = 26.7 kW\nB) Qc = 40.0 kW\nC) Qc = 66.7 kW\nD) Qc = 93.3 kW\nE) Qc = 133 kW\nF) Qc = 173 kW\nG) Don't know"
+ },
+ {
+  "id": "b3 Q16",
+  "kind": "stat",
+  "key": [
+   "A",
+   "B",
+   "D",
+   "G"
+  ],
+  "text": "A 0.50 kg block of ice at 0 °C melts completely in a large room at a constant 20 °C. The latent heat of fusion of ice is 3.34×10⁵ J/kg. Consider the ice (and the water it becomes) and the room as the system.\nWhich of the following statements are correct?\nA) The entropy of the ice/water increases.\nB) The entropy of the room decreases.\nC) The entropy change of the room has a larger magnitude than that of the water.\nD) The total entropy change of the system is positive.\nE) The total entropy change is zero because the heat leaving the room equals the heat entering the ice.\nF) The process is reversible.\nG) The entropy change of the ice/water is ΔS = +6.1×10² J/K.\nH) The entropy change of the room is ΔS = −6.1×10² J/K.\nI) Don't know"
+ },
+ {
+  "id": "b3 Q17",
+  "kind": "num",
+  "key": [
+   "D",
+   "H"
+  ],
+  "text": "A ball is thrown horizontally at 18.0 m/s from the edge of a cliff 45 m above level ground. Air resistance is negligible. g = 9.82 m/s².\nWhat are the speed of the ball just before it hits the ground and the angle of its velocity below the horizontal at that moment?\nA) v = 18.0 m/s\nB) v = 27.7 m/s\nC) v = 29.7 m/s\nD) v = 34.8 m/s\nE) v = 47.7 m/s\nF) θ = 31.2 °\nG) θ = 49.4 °\nH) θ = 58.8 °\nI) Don't know"
+ },
+ {
+  "id": "b3 Q18",
+  "kind": "num",
+  "key": [
+   "D"
+  ],
+  "text": "A boat can travel at 3.0 m/s relative to the water. It crosses a river of width 120 m in which the water flows at 1.5 m/s parallel to the banks. The boat is steered at the angle upstream that makes it land at the point directly opposite its starting point.\nHow long does the crossing take?\nA) t = 26.7 s\nB) t = 35.8 s\nC) t = 40.0 s\nD) t = 46.2 s\nE) t = 80.0 s\nF) t = 92.4 s"
+ },
+ {
+  "id": "b3 Q19",
+  "kind": "num",
+  "key": [
+   "E"
+  ],
+  "text": "A pump lifts 25 kg of water per second from a well to a point 12 m higher, where the water leaves a hose at a speed of 6.0 m/s. The pump has an overall efficiency of 70 %. g = 9.82 m/s².\nWhat electrical power must be supplied to the pump?\nA) P = 2.06 kW\nB) P = 2.95 kW\nC) P = 3.40 kW\nD) P = 4.21 kW\nE) P = 4.85 kW\nF) P = 9.70 kW\nG) Don't know"
+ },
+ {
+  "id": "b3 Q20",
+  "kind": "num",
+  "key": [
+   "B",
+   "F"
+  ],
+  "text": "A 3.0 kg cart moving at 5.0 m/s collides head-on and elastically with a 2.0 kg cart at rest on a horizontal track. Friction is negligible. In the following, u₁ and u₂ are the velocities of the 3.0 kg and the 2.0 kg cart after the collision, both defined as positive in the original direction of motion.\nWhat are u₁ and u₂?\nA) u₁ = −1.00 m/s\nB) u₁ = 1.00 m/s\nC) u₁ = 3.00 m/s\nD) u₁ = 5.00 m/s\nE) u₂ = 3.00 m/s\nF) u₂ = 6.00 m/s\nG) u₂ = 7.50 m/s\nH) u₂ = 10.00 m/s"
+ },
+ {
+  "id": "b3 Q21",
+  "kind": "num",
+  "key": [
+   "D"
+  ],
+  "text": "A flat coil of 150 turns and area 0.020 m² rotates at 60 Hz about an axis perpendicular to a uniform magnetic field of 0.30 T. The coil is the armature of a simple generator.\nWhat is the maximum emf induced in the coil?\nA) ℰmax = 54.0 V\nB) ℰmax = 170 V\nC) ℰmax = 240 V\nD) ℰmax = 339 V\nE) ℰmax = 480 V\nF) ℰmax = 679 V\nG) Don't know"
+ },
+ {
+  "id": "b3 Q22",
+  "kind": "num",
+  "key": [
+   "A"
+  ],
+  "text": "A 0.20 kg piece of aluminium at 150 °C is dropped into 0.50 kg of water at 20 °C in a well-insulated container. The specific heat capacities are 900 J/(kg·K) for aluminium and 4190 J/(kg·K) for water. Heat absorbed by the container is negligible.\nWhat is the final temperature of the aluminium and the water?\nA) T = 30.3 °C\nB) T = 57.1 °C\nC) T = 65.4 °C\nD) T = 85.0 °C\nE) T = 105 °C\nF) T = 140 °C"
+ },
+ {
+  "id": "b3 Q23",
+  "kind": "sym",
+  "key": [
+   "D"
+  ],
+  "text": "A small block slides from rest down a frictionless track and enters a vertical circular loop of radius R at the bottom of the track. The block starts at a height h above the lowest point of the loop. The block is just able to stay in contact with the track at the top of the loop.\nWhat is h?\nA) h = R\nB) h = 3R/2\nC) h = 2R\nD) h = 5R/2\nE) h = 3R\nF) h = 7R/2\nG) h = 4R\nH) h = 5R\nI) Don't know"
+ },
+ {
+  "id": "b3 Q24",
+  "kind": "sym",
+  "key": [
+   "B"
+  ],
+  "text": "Two long straight parallel wires are a distance d apart. They carry currents I and 2I in the same direction. The magnetic field is zero at one point on the line between the wires.\nHow far from the wire carrying I is this point?\nA) d/4\nB) d/3\nC) d/2\nD) 2d/3\nE) 3d/4\nF) d/5\nG) d/√2\nH) d/6"
+ },
+ {
+  "id": "b3 Q25",
+  "kind": "stat",
+  "key": [
+   "A",
+   "B",
+   "F",
+   "H"
+  ],
+  "text": "An ideal gas is compressed reversibly in a cylinder with thermally insulating walls.\nWhich of the following statements are correct?\nA) No heat is exchanged between the gas and its surroundings.\nB) The internal energy of the gas increases.\nC) The temperature of the gas stays constant.\nD) The work done by the gas is positive.\nE) The entropy of the gas increases.\nF) At the final volume the pressure is higher than after an isothermal compression to the same volume.\nG) The gas absorbs heat equal to the work done on it.\nH) The temperature of the gas rises.\nI) Don't know"
+ },
+ {
+  "id": "b4 Q1",
+  "kind": "num",
+  "key": [
+   "C"
+  ],
+  "text": "A train starts from rest and accelerates uniformly at 0.80 m/s² for 25 s. It then travels at constant speed for 60 s and finally brakes uniformly to a stop in 10 s.\nHow far does the train travel in total?\nA) x = 1.25 km\nB) x = 1.45 km\nC) x = 1.55 km\nD) x = 1.65 km\nE) x = 1.80 km\nF) x = 2.00 km\nG) Don't know"
+ },
+ {
+  "id": "b4 Q2",
+  "kind": "num",
+  "key": [
+   "B",
+   "F"
+  ],
+  "text": "A ball is kicked horizontally with a speed of 12 m/s from the edge of a cliff that is 45 m high. Ignore air resistance and use g = 9.82 m/s².\nWhat are the time of flight and the horizontal distance from the foot of the cliff to the landing point?\nA) t = 2.14 s\nB) t = 3.03 s\nC) t = 4.58 s\nD) t = 9.17 s\nE) x = 25.7 m\nF) x = 36.3 m\nG) x = 55.0 m\nH) x = 110 m"
+ },
+ {
+  "id": "b4 Q3",
+  "kind": "num",
+  "key": [
+   "B"
+  ],
+  "text": "A crate is released from rest at the top of a rough plane inclined at 35° to the horizontal. The coefficient of kinetic friction is 0.30. Use g = 9.82 m/s².\nWhat is the speed of the crate after it has slid 4.0 m along the plane?\nA) v = 3.59 m/s\nB) v = 5.08 m/s\nC) v = 5.62 m/s\nD) v = 6.71 m/s\nE) v = 7.13 m/s\nF) v = 12.9 m/s\nG) Don't know"
+ },
+ {
+  "id": "b4 Q4",
+  "kind": "num",
+  "key": [
+   "E"
+  ],
+  "text": "A ball of mass 0.25 kg is swung in a vertical circle on a light string of length 0.80 m. At the lowest point of the circle the ball has a speed of 6.0 m/s. Use g = 9.82 m/s².\nWhat is the tension in the string at the lowest point?\nA) T = 2.46 N\nB) T = 8.08 N\nC) T = 8.80 N\nD) T = 11.3 N\nE) T = 13.7 N\nF) T = 54.8 N\nG) Don't know"
+ },
+ {
+  "id": "b4 Q5",
+  "kind": "num",
+  "key": [
+   "B"
+  ],
+  "text": "A battery with emf 24 V and internal resistance 1.0 Ω is connected to a 5.0 Ω resistor in series with a parallel pair consisting of a 12 Ω and a 6.0 Ω resistor.\nHow much power is dissipated in the 12 Ω resistor?\nA) P = 3.84 W\nB) P = 7.68 W\nC) P = 9.48 W\nD) P = 15.4 W\nE) P = 48.0 W\nF) P = 69.1 W"
+ },
+ {
+  "id": "b4 Q6",
+  "kind": "num",
+  "key": [
+   "C",
+   "E"
+  ],
+  "text": "A 4.7 μF capacitor is charged to 12 V and then disconnected from the battery. It is connected across an uncharged 2.2 μF capacitor, and the system reaches equilibrium.\nWhat are the final voltage across the capacitors and the electrical energy converted to other forms (heat and radiation) in the process?\nA) V = 3.83 V\nB) V = 5.62 V\nC) V = 8.17 V\nD) V = 12.0 V\nE) ΔE = 108 μJ\nF) ΔE = 230 μJ\nG) ΔE = 338 μJ\nH) ΔE = 0\nI) Don't know"
+ },
+ {
+  "id": "b4 Q7",
+  "kind": "num",
+  "key": [
+   "B"
+  ],
+  "text": "An alpha particle (mass 6.64 × 10⁻²⁷ kg, charge +2e, with e = 1.602 × 10⁻¹⁹ C) moves at 3.0 × 10⁵ m/s perpendicular to a uniform magnetic field of 0.25 T.\nWhat is the radius of its circular path?\nA) r = 1.24 cm\nB) r = 2.49 cm\nC) r = 4.97 cm\nD) r = 9.95 cm\nE) r = 24.9 cm\nF) r = 49.7 cm\nG) Don't know"
+ },
+ {
+  "id": "b4 Q8",
+  "kind": "num",
+  "key": [
+   "B",
+   "F"
+  ],
+  "text": "A straight metal rod of length 0.40 m slides with a constant speed of 3.0 m/s along two parallel frictionless rails that are joined at one end by a resistor of 2.0 Ω. The rod is perpendicular to the rails, and a uniform magnetic field of 0.50 T is perpendicular to the plane of the rails. The rails and the rod have negligible resistance.\nWhat are the induced current and the external force needed to keep the rod moving at constant speed?\nA) I = 0.15 A\nB) I = 0.30 A\nC) I = 0.60 A\nD) I = 1.2 A\nE) F = 0.030 N\nF) F = 0.060 N\nG) F = 0.12 N\nH) F = 0.24 N"
+ },
+ {
+  "id": "b4 Q9",
+  "kind": "num",
+  "key": [
+   "A"
+  ],
+  "text": "Nitrogen gas (molar mass 28.0 g/mol) may be treated as an ideal gas. Use R = 8.314 J/(mol·K).\nAt what temperature, in °C, is the root-mean-square speed of the nitrogen molecules 750 m/s?\nA) T = 358 °C\nB) T = 631 °C\nC) T = 674 °C\nD) T = 947 °C\nE) T = 1621 °C\nF) T = 1894 °C\nG) Don't know"
+ },
+ {
+  "id": "b4 Q10",
+  "kind": "num",
+  "key": [
+   "D"
+  ],
+  "text": "A block of 0.50 kg of ice at 0 °C melts completely while it is in a room at 20 °C. The latent heat of fusion of ice is 334 kJ/kg. The room is so large that its temperature stays constant, and the ice and the melt water remain at 0 °C.\nWhat is the total change in entropy of the ice and the room together?\nA) ΔS = −570 J/K\nB) ΔS = −41.7 J/K\nC) ΔS = 0\nD) ΔS = 41.7 J/K\nE) ΔS = 570 J/K\nF) ΔS = 611 J/K\nG) ΔS = 1181 J/K\nH) Don't know"
+ },
+ {
+  "id": "b4 Q11",
+  "kind": "num",
+  "key": [
+   "A"
+  ],
+  "text": "A 0.200 kg aluminium block at 150 °C is dropped into 0.500 kg of water at 20.0 °C in an insulated container. The specific heat capacities are 900 J/(kg·K) for aluminium and 4186 J/(kg·K) for water. Ignore the container.\nWhat is the final temperature?\nA) T = 30.3 °C\nB) T = 57.1 °C\nC) T = 65.4 °C\nD) T = 85.0 °C\nE) T = 140 °C\nF) T = 150 °C\nG) Don't know"
+ },
+ {
+  "id": "b4 Q12",
+  "kind": "num",
+  "key": [
+   "D"
+  ],
+  "text": "A tennis ball of mass 58 g hits a wall horizontally at 25 m/s and bounces straight back at 30 m/s. The contact with the wall lasts 5.0 ms.\nWhat is the magnitude of the average force of the wall on the ball?\nA) F = 58.0 N\nB) F = 290 N\nC) F = 348 N\nD) F = 638 N\nE) F = 1.28 kN\nF) F = 6.38 kN"
+ },
+ {
+  "id": "b4 Q13",
+  "kind": "num",
+  "key": [
+   "C"
+  ],
+  "text": "A uniform solid sphere starts from rest and rolls without slipping down a ramp, descending a vertical height of 0.80 m. Use g = 9.82 m/s².\nWhat is the speed of the centre of the sphere at the bottom?\nA) v = 1.98 m/s\nB) v = 2.80 m/s\nC) v = 3.35 m/s\nD) v = 3.96 m/s\nE) v = 4.85 m/s\nF) v = 11.2 m/s\nG) Don't know"
+ },
+ {
+  "id": "b4 Q14",
+  "kind": "num",
+  "key": [
+   "B",
+   "F"
+  ],
+  "text": "A block of mass 0.40 kg is attached to a horizontal spring with spring constant 60 N/m and slides on a frictionless surface. It oscillates with an amplitude of 0.12 m.\nWhat are the maximum speed of the block and the period of the oscillation?\nA) vmax = 0.73 m/s\nB) vmax = 1.47 m/s\nC) vmax = 2.94 m/s\nD) vmax = 12.2 m/s\nE) T = 0.0816 s\nF) T = 0.513 s\nG) T = 1.95 s\nH) T = 77.0 s\nI) Don't know"
+ },
+ {
+  "id": "b4 Q15",
+  "kind": "num",
+  "key": [
+   "C"
+  ],
+  "text": "A satellite moves in a circular orbit 400 km above the surface of the Earth. Use G = 6.674 × 10⁻¹¹ N·m²/kg², the mass of the Earth 5.97 × 10²⁴ kg and the radius of the Earth 6371 km.\nWhat is the orbital period of the satellite?\nA) T = 46.2 min\nB) T = 84.4 min\nC) T = 92.4 min\nD) T = 131 min\nE) T = 185 min\nF) T = 24.0 h\nG) Don't know"
+ },
+ {
+  "id": "b4 Q16",
+  "kind": "num",
+  "key": [
+   "C"
+  ],
+  "text": "A submarine hovers at a depth of 150 m in sea water of density 1025 kg/m³. Inside, the pressure is the atmospheric pressure of 101.3 kPa, and outside it is the water pressure including the atmosphere above the sea. A rectangular hatch has an area of 0.60 m². Use g = 9.82 m/s².\nWhat is the magnitude of the net force from the pressure difference on the hatch?\nA) F = 61.0 kN\nB) F = 453 kN\nC) F = 906 kN\nD) F = 967 kN\nE) F = 1.81 MN\nF) F = 9.06 MN\nG) Don't know"
+ },
+ {
+  "id": "b4 Q17",
+  "kind": "sym",
+  "key": [
+   "D"
+  ],
+  "text": "A car accelerates uniformly from rest with acceleration a for a time T. It then brakes uniformly with a deceleration 2a until it stops.\nWhat is the total distance travelled by the car?\nA) x = ¼ aT²\nB) x = ½ aT²\nC) x = ⅔ aT²\nD) x = ¾ aT²\nE) x = aT²\nF) x = 3/2 aT²\nG) x = 2aT²\nH) Don't know"
+ },
+ {
+  "id": "b4 Q18",
+  "kind": "sym",
+  "key": [
+   "B"
+  ],
+  "text": "Two blocks lie on a smooth horizontal table. A block of mass 2m is pulled by a horizontal force F. Behind it, connected by a light string, a block of mass m is dragged along. Both blocks accelerate together.\nWhat is the tension in the string?\nA) T = F/6\nB) T = F/3\nC) T = F/2\nD) T = 2F/3\nE) T = F\nF) T = 3F/2"
+ },
+ {
+  "id": "b4 Q19",
+  "kind": "sym",
+  "key": [
+   "D"
+  ],
+  "text": "A small block slides without friction down a ramp and into a vertical circular loop of radius R. The block starts from rest at a height h above the lowest point of the loop.\nWhat is the minimum h for which the block stays in contact with the track all the way around the loop?\nA) h = R\nB) h = 3R/2\nC) h = 2R\nD) h = 5R/2\nE) h = 3R\nF) h = 7R/2\nG) h = 5R\nH) Don't know"
+ },
+ {
+  "id": "b4 Q20",
+  "kind": "sym",
+  "key": [
+   "B"
+  ],
+  "text": "The plates of a parallel-plate capacitor each have area A and are separated by a small distance d in vacuum. The plates carry charges +Q and −Q.\nWhat is the magnitude of the attractive force between the plates?\nA) F = Q²/(ε₀A)\nB) F = Q²/(2ε₀A)\nC) F = Q²/(4ε₀A)\nD) F = Q²d/(2ε₀A)\nE) F = Q²/(2ε₀A²)\nF) F = Q²/(2ε₀Ad)"
+ },
+ {
+  "id": "b4 Q21",
+  "kind": "sym",
+  "key": [
+   "D"
+  ],
+  "text": "A block of mass m hangs from a light string that is wound around a solid cylindrical pulley of mass M and radius R. The pulley rotates without friction about its fixed horizontal axis, and the string does not slip. In the following, a is the acceleration of the block.\nWhat is a?\nA) a = g\nB) a = mg/M\nC) a = mg/(m + M)\nD) a = 2mg/(2m + M)\nE) a = mg/(2m + M)\nF) a = 2mg/(m + 2M)\nG) Don't know"
+ },
+ {
+  "id": "b4 Q22",
+  "kind": "stat",
+  "key": [
+   "A",
+   "C",
+   "F"
+  ],
+  "text": "An ideal gas expands reversibly and adiabatically.\nWhich of the following statements are correct?\nA) The gas does positive work on its surroundings.\nB) The gas absorbs heat from its surroundings.\nC) The temperature of the gas decreases.\nD) The internal energy of the gas increases.\nE) The entropy of the gas decreases.\nF) The entropy of the gas does not change.\nG) The final pressure is higher than it would be after an isothermal expansion to the same final volume.\nH) Don't know"
+ },
+ {
+  "id": "b4 Q23",
+  "kind": "stat",
+  "key": [
+   "A",
+   "C",
+   "E"
+  ],
+  "text": "Two identical light bulbs are connected in series to an ideal battery. Assume that the resistance of a bulb is constant. A wire of negligible resistance is now connected directly across bulb 2.\nWhich of the following statements are correct?\nA) Bulb 1 becomes brighter.\nB) Bulb 1 becomes dimmer.\nC) Bulb 2 goes out.\nD) Bulb 2 becomes brighter.\nE) The current through the battery increases.\nF) The current through the battery decreases.\nG) The total power delivered by the battery is unchanged.\nH) Don't know"
+ },
+ {
+  "id": "b4 Q24",
+  "kind": "stat",
+  "key": [
+   "F"
+  ],
+  "text": "An electron moves in the +x direction through a region with a uniform magnetic field in the +y direction.\nWhat is the direction of the magnetic force on the electron at this instant?\nA) +x direction\nB) −x direction\nC) +y direction\nD) −y direction\nE) +z direction\nF) −z direction\nG) The force is zero\nH) Don't know"
+ },
+ {
+  "id": "b4 Q25",
+  "kind": "stat",
+  "key": [
+   "A",
+   "C",
+   "D",
+   "F"
+  ],
+  "text": "An elevator cabin is lifted upward by a cable at a constant speed.\nWhich of the following statements are correct?\nA) The tension in the cable equals the weight of the cabin.\nB) The tension in the cable is greater than the weight of the cabin.\nC) The net force on the cabin is zero.\nD) The net work done on the cabin is zero.\nE) The work done by the cable on the cabin is zero.\nF) The work done by gravity on the cabin is negative.\nG) The kinetic energy of the cabin increases.\nH) Don't know"
+ }
+]

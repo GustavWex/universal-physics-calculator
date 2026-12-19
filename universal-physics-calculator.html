@@ -14403,6 +14403,103 @@ function groupPick(sc, all){
   return out.length ? out : null;
 }
 /* the answer the app would give for one question: worked situations, formula options and rules first, then the tools */
+/* ================================================================
+   Chaining two tools. Many questions need two steps that live in
+   different tools (a heater's power at another voltage, then the
+   heating time). Tool A is filled from the question as usual and
+   solved; each value it finds is then put into an empty box of the
+   same kind in tool B, which is solved in turn. A chained answer
+   counts only when the two tools together use every value the
+   question gives (a step's value alone is a typical wrong option),
+   and only when exactly one option is matched.
+   ================================================================ */
+var CHAIN_CST = [9.8, 9.81, 9.82, 8.314, 6.674e-11, 6.67e-11, 1.381e-23, 1.38e-23, 6.022e23, 1.602e-19, 1.6e-19, 2.998e8, 3e8, 8.854e-12, 1.257e-6, 9.109e-31, 9.11e-31, 1.673e-27, 1.67e-27, 5.67e-8, 8.99e9, 4186, 101325, 1.013e5];
+function chainGivens(qty){
+  var siQ = function(q){ var p = q.p || q.p2; return q.v * p.f + (p.off || 0); }, out = [];
+  qty.forEach(function(q){
+    if(!q.u || !isFinite(q.v) || !(q.p || q.p2)) return;
+    var d = dimsOf(q); if(!d || d.every(function(x){ return !x; })) return;
+    if(CHAIN_CST.some(function(c){ return Math.abs(q.v / c - 1) < 0.004; })) return;
+    if(out.some(function(o){ var d2 = dimsOf(o); return dimEq(d2, d) && Math.abs(siQ(o) / siQ(q) - 1) < 0.01; })) return;
+    out.push(q);
+  });
+  return out;
+}
+function chainUsed(fills){ var u = []; for(var k in fills){ var f = fills[k]; if(f && f.q) u.push(f.q); } return u; }
+function chainCovers(givens, used){
+  var siQ = function(q){ var p = q.p || q.p2; return q.v * p.f + (p.off || 0); };
+  return givens.every(function(g){ return used.some(function(u){ return u === g || u.p && g.p && dimEq(dimsOf(u), dimsOf(g)) && Math.abs(siQ(u) / siQ(g) - 1) < 0.01; }); });
+}
+/* physics the question names that one of the chained tools must model (otherwise the chain silently drops it) */
+var CHAIN_CUES = [
+  [/\brol(l|ls|ling|led)\b|ruller/i, function(t){ return /roll|rul/i.test(t.name + " " + t.kw); }],
+  [/friction|μ|gnidning/i, function(t){ return t.names.some(function(n){ return /^(mu|μ)/i.test(n); }) || /friction|gnidning/i.test(t.name + " " + t.kw); }],
+  [/\bspring|fjeder/i, function(t){ return t.vars.some(function(v){ return v.kind === "spring"; }); }],
+  [/dielectric|dielektri/i, function(t){ return /dielectric|dielektri|κ|εr/i.test(t.name + " " + t.kw + " " + t.names.join(" ")); }],
+  [/internal resistance|indre modstand/i, function(t){ return /internal|indre/i.test(t.name + " " + t.kw + " " + t.vars.map(function(v){ return v.name; }).join(" ")); }],
+  [/air resistance|drag|luftmodstand/i, function(t){ return /drag|air resistance|luftmodstand/i.test(t.name + " " + t.kw); }],
+  [/efficien|virkningsgrad/i, function(t){ return t.vars.some(function(v){ return /efficien|virkningsgrad|η/i.test(v.name + " " + v.d); }); }]
+];
+function chainCuesOK(stem, A, B){ return CHAIN_CUES.every(function(c){ return !c[0].test(stem) || c[1](A) || c[1](B); }); }
+function chainSolve(stem, opts, qty, hits, dbg){
+  var numOpts = opts.filter(function(o){ return o.q && o.q.u && isFinite(o.q.v); });
+  if(numOpts.length < 2) return null;
+  var givens = chainGivens(qty); if(givens.length < 2) return null;
+  var want = optWant(opts), tools = wantFirst(hits, want).filter(function(h){ return !h.t.custom; }).slice(0, 4).map(function(h){ return h.t; });
+  var runs = tools.map(function(t){
+    var af; try { af = autoFill(t, qty, stem, want); } catch(e){ return null; }
+    var res; try { res = propagate(t, knownFromFill(t, af)); } catch(e){ return null; }
+    return {t:t, af:af, res:res, used:chainUsed(af.fills)};
+  }).filter(Boolean);
+  /* a single tool that already uses every given value is the ordinary search's job */
+  var cands = [];
+  runs.forEach(function(A){
+    if(chainCovers(givens, A.used)) return;
+    var outs = A.res.steps.filter(function(st){ return !A.res.given[st.n]; });
+    runs.forEach(function(B){
+      if(B === A || !chainCuesOK(stem, A.t, B.t)) return;
+      if(!chainCovers(givens, A.used.concat(B.used)) && !outs.length) return;
+      outs.forEach(function(st){
+        var kind = A.t.vmap[st.n].kind;
+        B.t.vars.forEach(function(bv){
+          if(bv.kind !== kind || B.af.fills[bv.k] && B.af.fills[bv.k].q || bv.c !== undefined && typeof bv.c === "string") return;
+          var known = knownFromFill(B.t, B.af); if(known[bv.k] !== undefined && B.af.fills[bv.k] !== null) return;
+          known[bv.k] = st.pick;
+          var used = A.used.concat(B.used);
+          if(!chainCovers(givens, used)) return;
+          var r2; try { r2 = propagate(B.t, known); } catch(e){ return; }
+          if(r2.warns && r2.warns.length) return;
+          r2.steps.forEach(function(s2){
+            if(s2.n === bv.k) return;
+            var isAsk = B.af.ask === s2.n; if(!isAsk) return;
+            cands.push({t:B.t, k:s2.n, v:s2.pick, w:isAsk ? 1 : 0.6, how:A.t.name + ": " + A.t.vmap[st.n].d + " = " + fmtSI(A.t, st.n, st.pick) + " → " + B.t.name + ": " + B.t.vmap[s2.n].d + " = " + fmtSI(B.t, s2.n, s2.pick)});
+          });
+        });
+      });
+    });
+  });
+  if(dbg){ dbg.cands = cands; dbg.givens = givens; dbg.runs = runs; }
+  if(!cands.length) return null;
+  /* match the options: each option gets its best candidate of a fitting kind */
+  var grades = opts.map(function(o){
+    var q = o.q; if(!q || !q.u || !isFinite(q.v)) return {o:o, conf:null};
+    var best = null;
+    cands.forEach(function(c){
+      var v = c.t.vmap[c.k]; if(!qtyFits(q, v)) return;
+      var ov = siOf(q, v); if(!isFinite(ov)) return;
+      var rel = Math.abs(ov - c.v) / Math.max(Math.abs(c.v), 1e-300), tol = optTol(q.raw || q.v, Math.max(Math.abs(q.v), 1e-300));
+      var m = Math.exp(-0.5 * Math.pow(rel / tol, 2)) * c.w;
+      if(!best || m > best.m) best = {m:m, c:c};
+    });
+    return {o:o, conf:best ? best.m : 0, how:best ? best.c.how : ""};
+  });
+  var hitsO = grades.filter(function(g){ return g.conf >= 0.5; });
+  /* exactly one option matched by an asked quantity, or one matched at all */
+  var strong = hitsO.filter(function(g){ return g.conf >= 0.85; });
+  var win = strong.length === 1 ? strong[0] : strong.length === 0 && hitsO.length === 1 ? hitsO[0] : null;
+  if(!win) return null;
+  return {grades:grades.map(function(g){ return {o:g.o, conf:g === win ? 0.9 : g.conf === null ? null : 0}; }), how:"two tools chained: " + win.how, method:"chain", id:"chain"};
+}
 function answerOf(full, type){
   var clean = canonText(cleanPaste(full)), sp = splitOptions(clean);
   var fig = null; try { fig = needsFigure(sp.stem, sp.opts); } catch(e){}
@@ -14423,7 +14520,10 @@ function answerOf(full, type){
   var sc = scoreOptions(sp.opts, hits, qty, sp.stem).filter(function(r){ return r.conf !== null; });
   if(!sc.length) return {why:"options are not numbers", kind:"none"};
   var p1 = pick(sc);
-  if(!p1) return {why:"no option matched", kind:"none"};
+  if(!p1){ var ch = null; try { ch = chainSolve(sp.stem, sp.opts, qty, hits); } catch(e){ ch = null; }
+    var pc = ch ? pick(ch.grades.filter(function(g){ return g.conf !== null; })) : null;
+    if(pc && pc.pick) return {pick:pc.pick, conf:pc.conf, how:ch.how};
+    return {why:"no option matched", kind:"none"}; }
   if(p1.tie) return {why:"tie between " + p1.tie.join(", "), kind:"none"};
   return {pick:p1.pick, conf:p1.conf, how:hits[0].t.name};
 }
