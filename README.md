@@ -305,7 +305,7 @@ exam), covering every tab: a first set of 76 and a second set of 42 written afte
 that fixes for the first set carry over. Each answer is computed in the file from the physics, and
 the options are the answer plus five typical slips (×2, ×½, ×√2, ÷√2, ×3). Today: all 118 right.
 
-`node tests/exam_style.js` runs 1360 more questions in the exam's own mix, in fifty-eight batches: numbers,
+`node tests/exam_style.js` runs 1459 more questions in the exam's own mix, in sixty-two batches: numbers,
 options with symbols, statements, several correct answers, Danish, uncertainties, and questions that
 need their figure (these count as handled when the app says so and does not guess). Each batch after
 the first was written after the earlier ones were tuned and run once blind, to see how the fixes carry
@@ -473,7 +473,19 @@ given, the entropy of a gas step, and formula answers for a block leaving a dome
 zero-field point of two charges, a throw with constant drag, a spring pushing two blocks apart, SHM speed at x = A/2 and an
 Atwood machine with or without a heavy pulley. Grading by kind now checks the unit (an entropy option is no longer read as an
 energy). The batches are fifty-five to fifty-eight.
-Today: 1152 of 1360 handled, none wrong. Run one batch with `first`, `hold-out`,
+Round thirteen was text only in real exam wording again (hard, several answers, two topics per question, and a whole-exam mix
+kept back as a hold-out; 99 of 100 keys agreed with an independent solver, one question set aside for an option format no real
+exam uses). Blind: 12, 13 and 7 right with 4, 0 and 2 wrong; hold-out 16 of 25 with 1 wrong. The wrong answers came from a
+river crossing steered "straight across" read as heading straight across, a pulley with mass, a pendulum released with the
+string horizontal (the "from rest" went into the speed at the bottom), statement options with relations but no values
+("T = 2T1", "a factor √2") number-matched, a net work per cycle taken from one step, and a heat pump's 6.00 kW read as the
+electric power because the words after the next "and" were read with it. Most unanswered number questions were two-step
+chains; the chain solver now takes more of them (see below). After fixing: 13, 13, 12 and 17 right, none wrong. Also new:
+"35 % of the Carnot efficiency" is a fraction, "in one hour" is 1 h, "two 4.0 Ω resistors" are written out, an orbit "just
+above the surface" has r = R, "the moon Io orbits Jupiter" no longer fills in the Moon's mass, "the plane of the coil makes
+30° with the field" puts 60° in the normal's angle, the resistor tool gives the total power, and a box whose whole name is in
+the question line ("the torque") is the one asked for. The batches are fifty-nine to sixty-two.
+Today: 1210 of 1459 handled, none wrong. Run one batch with `first`, `hold-out`,
 `third`, `fourth`, `fifth`, `sixth`, `seventh`, `eighth`, `ninth`, `tenth`, `eleventh`, `twelfth`, `thirteenth`, `fourteenth`, `fifteenth`, `sixteenth`, `seventeenth`, `eighteenth`, `nineteenth`, `twentieth`, `twenty-first`, `twenty-second`, `twenty-third`, `twenty-fourth`, `twenty-fifth`, `twenty-sixth`, `twenty-seventh`, `twenty-eighth`, `twenty-ninth`, `thirtieth`, `thirty-first`, `thirty-second`, `thirty-third`, `thirty-fourth`, `thirty-fifth`, `thirty-sixth`, `thirty-seventh`, `thirty-eighth`, `thirty-ninth`, `fortieth`, `forty-first`, `forty-second`, `forty-third`, `forty-fourth`, `forty-fifth`, `forty-sixth`, `forty-seventh`, `forty-eighth`, `forty-ninth`, `fiftieth`, `fifty-first`, `fifty-second`, `fifty-third`, `fifty-fourth`, `fifty-fifth`, `fifty-sixth`, `fifty-seventh` or `fifty-eighth`.
 
 `node tests/benchmark.js` is the fixed benchmark: 100 text questions in real exam wording, written on 2026-12-19 from the
@@ -483,7 +495,7 @@ measure how it does on questions it has not seen (the exam-style batches above h
 formula converter, the scaling judge and the stricter rules below. Most of the unanswered are statement lists and formula
 options. A change counts as an improvement only if this number goes up and no answer turns wrong. The same script also
 scores `tests/benchmark2.json`, 50 more questions written the same way later (two writers, keys confirmed by an independent
-solver, never tuned on): 28 right, 3 wrong, 19 not answered (25 right, 3 wrong before this round).
+solver, never tuned on): 29 right, 3 wrong, 18 not answered (25 right, 3 wrong before the formula converter).
 
 **Formula options through the numbers path.** When no tool takes the symbols directly, the question is turned into a
 numbers question: every symbol gets a test number with a unit from the words around it ("mass m" kg, "spring constant k"
@@ -542,7 +554,7 @@ clearer words for ambiguous symbols ("the reading of the scale", "the density of
 `tools/formulas_text.js`. The report sorts the misses by cause (the right tool not in the top five, on top but no
 answer, or ranked lower). The first run gave 696 right, 22 wrong and 322 unanswered of 1 040. Better set-up sentences
 in the generator brought it to 872 right and 14 wrong, and the reading fixes it pointed to brought it to **911 right,
-4 wrong, 125 unanswered** (English 711 of 780, Danish 200 of 260). The 4 still wrong are ambiguous in the generated
+4 wrong, 125 unanswered** (English 711 of 780, Danish 200 of 260); after round thirteen 917 right, the same 4 wrong. The 4 still wrong are ambiguous in the generated
 text itself ("the acceleration" when both the tangential and the total one fit). The fixes:
 - an option's symbol ("v = …") no longer blocks a tool box with another name when the tool has no value in its own
   box v (the speed at the ground of a fall is v<sub>g</sub>);
@@ -556,6 +568,22 @@ text itself ("the acceleration" when both the tangential and the total one fit).
 - two parallel plates set the plate geometry, and a bead or particle is a point mass;
 - Danish words next to a value are also read in English ("Gnidningskoefficienten er 0,47" fills the coefficient of
   friction).
+
+**Generated scaling statements.** `node tools/sgen.js` writes "what happens to y when x is doubled" questions from the same
+formulas (no AI): one input changes by 2, ½, 3 or 4 with the others kept the same, and the true factor comes from the formula
+itself (only clean power laws are used). Two forms, in English and Danish: one change with 4–5 options built from typical
+slips (the square forgotten, the root forgotten, the wrong direction, "unchanged"), and "In each statement only the quantity
+named is changed" lists of "If the x is doubled, the y …" statements. The first run gave 132 right, 57 wrong and 730
+unanswered of 919. The causes it found, all in the scaling check: constants such as g were used by name instead of value; a
+box that only got a starting number was taken as "unchanged"; a lone box of the right kind was used for words that do not
+name it (a period for "the time to the highest point"); the general rules judged "If … is halved" statements as if they
+described the situation itself; "dropped from rest" was ignored; Danish wording was not read at all (now "Hvis A fordobles,
+fordobles B", "vokser med en faktor", "ændres ikke" are put into English first); "unchanged" was accepted from a tool where the
+changed box only reaches the claimed one through boxes with starting values (the radius of a circle and its period through
+ω): now "unchanged" needs the two in one equation. Today **246 right, 19 wrong, 648 unanswered of 913**. The 19 still wrong
+are mostly questions with no set-up sentence ("The length is halved. What happens to the period?") where the general physics
+rules answer first, and set-ups no tool has (a car on a flat curve held by friction); a rule that dropped every tool without a
+box for a quantity "kept the same" removed 7 of them but cost 46 right answers, so it was left out.
 
 Each fix was kept only if the real exams, the figure set and every exam-style question gave the same answers as
 before; the two benchmarks were scored, never looked at (58/4 and 29/3 wrong after, 58/4 and 28/3 before).
@@ -597,7 +625,15 @@ When no single tool matches an option, the app tries two tools in a row: a value
 the same kind in the next tool (a capacitor's energy, then the power of its discharge). Such an answer counts only when
 the two tools together use every value the question gives, the second tool's result is the quantity asked for, exactly one
 option matches, and the physics the question names (rolling, friction, a spring, drag, efficiency, a dielectric, internal
-resistance) is modelled by one of the two tools.
+resistance, a collision) is modelled by one of the two tools. Since round thirteen the first step may come from any of the
+top eight tools (Hooke's law gives k from "compressed 5.0 cm by a force of 20 N", then the spring launch gives the speed),
+a step whose values contradict each other is tried once per value left out, and the second step is also tried without the
+values the first one used up (a stone dropped 1.50 m in 0.90 s gives the planet's mass; the 0.90 s is then no orbit period).
+Guards keep it honest: the value handed on must be positive and must change the answer, it must not be a given value read
+again or a special value the question never names (an escape speed, a period), a box such as "power in the load" only takes
+a value qualified the same way, the answer must not be a given value handed back or have two roots ("at which times …"),
+and a net work over a cycle is never chained. Under the formula check (test numbers for symbols) only the old strict chain
+runs.
 
 `node tests/pdfstyle.js` turns every exam-style question answered right into what a copy from the exam PDF looks like
 (symbols as doubled italic glyphs like 𝑣𝑣, "m/s2" and "⋅ 10-19" for lost superscripts, flattened subscripts, lines

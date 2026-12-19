@@ -30,6 +30,7 @@ function predict(app, text, type){
   }
   if(!hits.length) return { why: figWhy || "no tool", figure: !!fig };
   if(type !== "single" && app.plainStatements && app.plainStatements(sp.opts)) return { why: figWhy || "statements without numbers", tool: hits[0].t.id, figure: !!fig };
+  if(type !== "single" && app.claimStatements && app.claimStatements(sp.opts)) return { why: figWhy || "statements with relations but no values", tool: hits[0].t.id, figure: !!fig };
   const sc = app.scoreOptions(sp.opts, hits, qty, sp.stem).filter(r => r.conf !== null);
   if(!sc.length) return { why: figWhy || "options are not numbers", tool: hits[0].t.id, figure: !!fig };
   const p = pickFrom(sc, type, app, sp.opts);
