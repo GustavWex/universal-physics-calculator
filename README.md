@@ -517,6 +517,22 @@ out, the formulas that each give an option are listed the same way. Worked answe
 other route, letting a tool's result count only when it is the box the question asks for, was dropped: of the wrong tool
 answers on the two benchmarks only one used another box, and it cost two right answers on the real exams.
 
+**Curriculum coverage.** `tools/formulas.js` lists 288 formulas of the syllabus: the key equations of the OpenStax
+chapters the course uses (mechanics, oscillations, fluids, gravitation, heat, gases, engines and entropy, electricity,
+circuits, magnetism, induction) and the key equations of the course notes. `node tools/coverage.js` checks each one
+against the app: it draws random numbers, puts them into every tool box with the same unit (every placement, every
+dropdown choice) and counts the formula as covered when one tool reproduces the result for three different draws
+(`--missing` lists the rest). The first run found 233 of 288; thirteen new tools bring it to 260: springs in series and
+parallel, simple harmonic motion at a position, pressure and the hydraulic press, lever and balance, speed after
+rising in a gravity field (with tides and the Schwarzschild radius), kinetic theory (pressure from molecules, mean free
+path, gas density), energy density and the capacitance of a sphere, RC circuits, current divider and maximum power,
+the Hall effect, a rotating rod or disc, inductors and RL circuits, and area expansion. A narrow tool is offered only
+when the question has its own words (a piston, a Hall probe, a time constant …), so it cannot take over a question about
+something else; without that, two of them answered exam-style questions wrongly from a stray value. Most of the 28 left
+are in the app in another form (a hand-built tool, a box that needs a 0 for "at rest", degrees of freedom instead of
+C<sub>V</sub>); rocket thrust, mass flow and electric flux would need new units. The rolling-down-a-slope tool is no
+longer used for a yo-yo or a spool, which unwinds from a thinner axle.
+
 `node tools/factgen.js` is the statement generator. The app's physics situations (isothermal, adiabatic, rolling down
 a slope, a charge in a magnetic field … 41 in all) are the ground truth: it takes real set-ups from the past exams and the
 exam-style batches as seeds, writes every fact of the matching situation as sentences in many wordings (synonyms,

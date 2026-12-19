@@ -1178,7 +1178,7 @@ function prettyEq(src, t, vals, unk){
 /* ---------- build a tool from its declarative spec ---------- */
 function TOOLDEF(spec){
   var t = {id:spec.id, tab:spec.tab, name:spec.name, lead:spec.lead || "", kw:spec.kw || "", da:spec.da || "",
-    hint:spec.hint || "", note:spec.note || null, picks:spec.picks || [], custom:false, filled:{}, prio:spec.prio || PRIO[spec.id] || 0, not:spec.not || null};
+    hint:spec.hint || "", note:spec.note || null, picks:spec.picks || [], custom:false, filled:{}, prio:spec.prio || PRIO[spec.id] || 0, not:spec.not || null, need:spec.need || null};
   t.vars = spec.v.map(function(a){
     var o = a[3] || {};
     var v = {k:a[0], name:a[1], kind:a[2], d:o.d || autoDisp(a[0]), al:o.al || [], c:o.c, def:a[2] === "angle" && o.def !== undefined ? o.def * Math.PI / 180 : o.def,
@@ -1910,7 +1910,9 @@ TOOLDEF({id:"rr", tab:"rot", name:"Rolling without slipping down an incline",
   eq:["v^2 = 2*g*h/(1 + k)","a = g*sin(th)/(1 + k)","h = d*sin(th)","f = k*m*a","fr = k/(1 + k)","K = 0.5*m*v^2*(1 + k)"],
   kw:"rolling without slipping, rolls down, cylinder rolls, ball rolls, sphere rolls down an incline, hoop, which arrives first, rolling race",
   da:"ruller uden at glide, ruller ned, cylinder ruller, kugle ruller, skråplan, ring, hvem kommer først",
-  hint:"v² = 2gh/(1 + k), a = g sinθ/(1 + k)"});
+  hint:"v² = 2gh/(1 + k), a = g sinθ/(1 + k)",
+  /* a yo-yo or spool unwinds from an axle thinner than the body: v = ωr_axle, not ωR */
+  not:/yo-?yo|\baxle|\baksel|spool|spole|inner radius|indre radius/i});
 
 TOOLDEF({id:"rL", tab:"rot", name:"Conservation of angular momentum: two bodies couple",
   lead:"A disk I₂ (spinning at ω₂, often 0) is dropped onto a disk I₁ spinning at ω₁; they end with a common ω. For a ratio question set I₁ = 1 and read I₂ in units of I₁.",
@@ -2712,6 +2714,138 @@ TOOLDEF({id:"iT", tab:"ind", name:"Transformer and DC motor (back emf)",
   kw:"transformer, primary and secondary, turns ratio, electric motor, back emf, motor efficiency, electric vehicle motor",
   da:"transformer, primær og sekundær, vindingstal, elmotor, modinduceret emk, motorens virkningsgrad, elbil",
   hint:"V₂/V₁ = N₂/N₁"});
+
+/* ---------------- Curriculum formulas no other tool computed (found by tools/coverage.js) ---------------- */
+TOOLDEF({id:"xspr", tab:"osc", name:"Springs in series and in parallel",
+  lead:"Two springs one after the other (series) are softer: 1/k = 1/k₁ + 1/k₂. Side by side (parallel) they add: k = k₁ + k₂. A mass on the combination oscillates with T = 2π√(m/k).",
+  v:[["k1","Spring constant 1","spring"],["k2","Spring constant 2","spring"],["ks","Combined, in series","spring",{d:"k<sub>series</sub>"}],["kp","Combined, in parallel","spring",{d:"k<sub>parallel</sub>"}],
+     ["m","Mass on the springs","mass"],["Ts","Period on the series pair","time",{d:"T<sub>series</sub>"}],["Tp","Period on the parallel pair","time",{d:"T<sub>parallel</sub>"}]],
+  eq:["ks = k1*k2/(k1 + k2)","kp = k1 + k2","Ts = 2*pi*sqrt(m/ks)","Tp = 2*pi*sqrt(m/kp)"],
+  kw:"springs in series, springs in parallel, two springs, connected in series, connected in parallel, side by side, one after the other, effective spring constant, combined spring constant",
+  da:"fjedre i serie, fjedre parallelt, to fjedre, forbundet i serie, side om side, effektiv fjederkonstant, samlet fjederkonstant",
+  hint:"series: 1/k = 1/k₁ + 1/k₂; parallel: k = k₁ + k₂",
+  need:/(spring|fjeder|fjedre)[\s\S]*(series|parallel|serie)|(series|parallel|serie)[\s\S]*(spring|fjeder|fjedre)|two springs|to fjedre/i});
+
+TOOLDEF({id:"xshm", tab:"osc", name:"Simple harmonic motion at a position x (speed, acceleration, energies)",
+  lead:"For a mass on a spring with amplitude A: v = ω√(A² − x²), a = ω²x (towards the middle), K = ½mv², U = ½kx², and K + U = ½kA².",
+  v:[["k","Spring constant","spring"],["m","Mass","mass"],["w","Angular frequency","angvel",{d:"ω"}],["A","Amplitude","len"],["x","Position (distance from equilibrium)","len"],
+     ["v","Speed at x","speed"],["a","Acceleration at x","acc"],["K","Kinetic energy at x","energy"],["U","Spring energy at x","energy"],["E","Total energy","energy"]],
+  eq:["w = sqrt(k/m)","v = w*sqrt(A^2 - x^2)","a = w^2*x","K = 0.5*m*v^2","U = 0.5*k*x^2","E = 0.5*k*A^2"],
+  kw:"simple harmonic motion, speed at position, displacement from equilibrium, halfway, half the amplitude, spring oscillation, kinetic energy at, potential energy at, amplitude",
+  da:"harmonisk svingning, fart i positionen, udsving fra ligevægt, halvvejs, halv amplitude, fjedersvingning, kinetisk energi ved, amplitude",
+  hint:"v = ω√(A² − x²), a = ω²x",
+  need:/amplitude|harmonic|oscillat|svinger|svingning|harmonisk/i});
+
+TOOLDEF({id:"xhyd", tab:"osc", name:"Pressure from a force on an area, and the hydraulic press",
+  lead:"p = F/A. A hydraulic press passes the same pressure on: F₁/A₁ = F₂/A₂ (piston areas from diameters: A = πd²/4). Gauge pressure in a liquid: p = ρgh.",
+  v:[["p","Pressure","pres"],["F","Force","force"],["A","Area","area"],["F1","Force on the small piston","force"],["A1","Small piston area","area"],["d1","Small piston diameter","len"],
+     ["F2","Force on the large piston","force"],["A2","Large piston area","area"],["d2","Large piston diameter","len"],["rho","Liquid density","dens",{d:"ρ"}],["h","Depth","len"],["pg","Gauge pressure at the depth","pres",{d:"p<sub>gauge</sub>"}],G_VAR],
+  eq:["p = F/A","F1/A1 = F2/A2","A1 = pi*d1^2/4","A2 = pi*d2^2/4","pg = rho*g*h"],
+  kw:"hydraulic press, hydraulic lift, piston, small piston, large piston, pressure on an area, force per area, car lift, gauge pressure, pressure exerted",
+  da:"hydraulisk presse, hydraulisk løft, stempel, lille stempel, stort stempel, tryk på en flade, kraft pr areal, overtryk",
+  hint:"p = F/A, F₁/A₁ = F₂/A₂",
+  need:/piston|hydraulic|stempel|hydraulisk|force (on|per) (an |the |unit )?area|kraft pr/i});
+
+TOOLDEF({id:"xlev", tab:"rot", name:"Lever and balance (torques about a pivot)",
+  lead:"At balance the torques about the pivot cancel: F₁d₁ = F₂d₂ (arms measured from the pivot, perpendicular to the forces). A torque τ turned through an angle θ does work W = τθ.",
+  v:[["F1","Force on side 1","force"],["d1","Arm on side 1","len"],["F2","Force on side 2","force"],["d2","Arm on side 2","len"],["m1","Mass on side 1","mass"],["m2","Mass on side 2","mass"],
+     ["tau","Torque","torque",{d:"τ"}],["th","Angle turned","angle",{d:"θ"}],["W","Work done by the torque","energy"],G_VAR],
+  eq:["F1*d1 = F2*d2","F1 = m1*g","F2 = m2*g","tau = F1*d1","W = tau*th"],
+  kw:"lever, seesaw, balance, pivot, fulcrum, crowbar, equilibrium of torques, balanced, work done by a torque, wrench",
+  da:"vægtstang, vippe, balance, omdrejningspunkt, understøtning, ligevægt, kraftmoment, arbejde udført af et kraftmoment",
+  hint:"F₁d₁ = F₂d₂, W = τθ",
+  need:/lever|seesaw|see-saw|fulcrum|pivot|balanc|crowbar|wrench|vægtstang|vippe|understøt|ligevægt|work done by (a|the) torque/i});
+
+TOOLDEF({id:"xtid", tab:"grav", name:"Speed after rising in a gravity field, tidal difference and Schwarzschild radius",
+  lead:"Energy: ½v₀² − GM/R = ½v² − GM/r for a body moving from R to r. The difference in g over a length ℓ at distance r: Δg ≈ 2GMℓ/r³. A black hole of mass M has R<sub>S</sub> = 2GM/c².",
+  v:[["M","Mass of the planet or star","mass"],["R","Start distance from the centre","len"],["r","End distance from the centre","len"],["v0","Speed at R","speed",{d:"v₀"}],["v","Speed at r","speed"],
+     ["l","Length across (tidal)","len",{d:"ℓ"}],["dg","Tidal difference in g","acc",{d:"Δg"}],["Rs","Schwarzschild radius","len",{d:"R<sub>S</sub>"}]],
+  eq:["0.5*v0^2 - G*M/R = 0.5*v^2 - G*M/r","dg = 2*G*M*l/r^3","Rs = 2*G*M/c0^2"],
+  kw:"speed at a height, launched upward, rocket engine off, how fast at, tidal force, tidal difference, stretched, black hole, schwarzschild radius, event horizon",
+  da:"fart i en højde, skudt op, tidevandskraft, tidevandsforskel, sort hul, schwarzschild radius, begivenhedshorisont",
+  hint:"½v₀² − GM/R = ½v² − GM/r",
+  need:/tidal|\btides?\b|black hole|schwarzschild|event horizon|tidevand|sort hul|(launched|fired|shot|leaves)[^.]*(up|upward|surface|vertically)|(engine|motor)s? (is |are )?(off|shut|cut)/i});
+
+TOOLDEF({id:"xgk", tab:"gas", name:"Kinetic theory: pressure from molecules, mean free path, gas density",
+  lead:"pV = ⅓Nm⟨v²⟩ (N molecules of mass m with rms speed v). Mean free path λ = k<sub>B</sub>T/(√2·πd²p) for molecules of diameter d. Density of an ideal gas ρ = pM/(RT).",
+  v:[["p","Pressure","pres"],["V","Volume","vol"],["N","Number of molecules","count"],["m","Mass of one molecule","mass"],["v","rms speed","speed",{d:"v<sub>rms</sub>"}],
+     ["T","Temperature","T"],["d","Molecule diameter","len"],["lam","Mean free path","len",{d:"λ"}],["M","Molar mass","molar"],["rho","Gas density","dens",{d:"ρ"}]],
+  eq:["p*V = N*m*v^2/3","lam = kB*T/(sqrt(2)*pi*d^2*p)","rho = p*M/(Rg*T)"],
+  kw:"mean free path, molecular diameter, collisions between molecules, pressure from molecular speed, number of molecules hitting, density of the gas, density of air",
+  da:"middelfri vejlængde, molekylediameter, kollisioner mellem molekyler, tryk fra molekylernes fart, gassens densitet, luftens densitet",
+  hint:"pV = ⅓Nm⟨v²⟩, λ = kT/(√2πd²p)",
+  need:/mean free path|free path|molecul|density of (the )?(gas|air)|middelfri|molekyl|gassens densitet|luftens densitet/i});
+
+TOOLDEF({id:"xcap", tab:"elec", name:"Energy density of a field, and the capacitance of a sphere",
+  lead:"The field stores u = ½ε₀E² per volume. An isolated sphere of radius R has C = 4πε₀R; two concentric spheres C = 4πε₀R₁R₂/(R₂ − R₁).",
+  v:[["u","Energy density","pres",{u:"J/m³"}],["E","Field","efield"],["Vol","Volume of the field region","vol"],["U","Energy in that volume","energy"],
+     ["R","Sphere radius","len"],["C","Capacitance of the sphere","cap",{u:"pF"}],["R1","Inner radius","len"],["R2","Outer radius","len"],["C2","Capacitance of the two spheres","cap",{u:"pF"}]],
+  eq:["u = 0.5*eps0*E^2","U = u*Vol","C = 4*pi*eps0*R","C2 = 4*pi*eps0*R1*R2/(R2 - R1)"],
+  kw:"energy density, energy per volume, energy stored in the field, isolated sphere capacitance, spherical capacitor, concentric spheres",
+  da:"energitæthed, energi pr volumen, energi i feltet, kuglekondensator, kapacitans af en kugle, koncentriske kugler",
+  hint:"u = ½ε₀E², C = 4πε₀R",
+  need:/energy density|energy per (unit )?volume|spher|energitæthed|kugle/i});
+
+TOOLDEF({id:"xrc", tab:"circ", name:"RC circuit: charging and discharging a capacitor",
+  lead:"τ = RC. Charging from a battery ε: V<sub>C</sub> = ε(1 − e<sup>−t/τ</sup>), I = (ε/R)e<sup>−t/τ</sup>. Discharging from V₀: V = V₀e<sup>−t/τ</sup>. Half-time t½ = τ ln 2.",
+  v:[["R","Resistance","res"],["C","Capacitance","cap",{u:"µF"}],["tau","Time constant","time",{d:"τ"}],["t","Time","time"],["emf","Battery voltage (charging)","emf",{d:"ε"}],
+     ["Vc","Capacitor voltage while charging","volt",{d:"V<sub>C</sub>"}],["I","Current while charging","current"],["V0","Start voltage (discharging)","volt",{d:"V₀"}],
+     ["Vd","Capacitor voltage while discharging","volt",{d:"V"}],["Q","Charge on the capacitor while charging","charge",{u:"µC"}],["thalf","Half-time","time",{d:"t<sub>½</sub>"}]],
+  eq:["tau = R*C","Vc = emf*(1 - exp(0 - t/tau))","I = emf/R*exp(0 - t/tau)","Vd = V0*exp(0 - t/tau)","Q = C*Vc","thalf = tau*ln(2)"],
+  kw:"rc circuit, time constant, charging a capacitor, discharging, capacitor charges through a resistor, exponential, half of the voltage, after one time constant, switch is closed",
+  da:"rc-kredsløb, tidskonstant, opladning af kondensator, afladning, kondensatoren lades op gennem en modstand, eksponentiel, halvdelen af spændingen",
+  hint:"τ = RC, V = ε(1 − e^(−t/τ))",
+  need:/(capacitor|kondensator)[\s\S]*(resist|modstand)|(resist|modstand)[\s\S]*(capacitor|kondensator)|\brc\b|time constant|tidskonstant/i});
+
+TOOLDEF({id:"xdiv", tab:"circ", name:"Current divider and maximum power from a battery",
+  lead:"Two resistors in parallel share a current I: I₁ = I·R₂/(R₁ + R₂), I₂ = I·R₁/(R₁ + R₂). A battery with emf ε and internal resistance r gives the most power to a load R = r: P<sub>max</sub> = ε²/(4r).",
+  v:[["I","Total current","current"],["R1","Resistor 1","res"],["R2","Resistor 2","res"],["I1","Current through R1","current"],["I2","Current through R2","current"],
+     ["emf","Battery emf","emf",{d:"ε"}],["r","Internal resistance","res"],["Pmax","Maximum power to the load","power",{d:"P<sub>max</sub>"}]],
+  eq:["I1 = I*R2/(R1 + R2)","I2 = I*R1/(R1 + R2)","Pmax = emf^2/(4*r)"],
+  kw:"current divider, current splits, current through each branch, maximum power, load resistance equal to internal resistance, largest power to the load",
+  da:"strømdeler, strømmen deler sig, strøm gennem hver gren, maksimal effekt, belastningsmodstand lig den indre modstand",
+  hint:"I₁ = I·R₂/(R₁ + R₂), P<sub>max</sub> = ε²/4r",
+  need:/maximum power|largest power|most power|maximal power|maksimal effekt|størst mulig effekt|current divider|strømdeler|current splits|splits between|deler sig/i});
+
+TOOLDEF({id:"xhall", tab:"mag", name:"Hall effect",
+  lead:"A current I through a strip of thickness t (along B) in a field B gives the Hall voltage V<sub>H</sub> = IB/(nqt) across its width w. The carriers drift with v<sub>d</sub> = E<sub>H</sub>/B, E<sub>H</sub> = V<sub>H</sub>/w.",
+  v:[["VH","Hall voltage","volt",{d:"V<sub>H</sub>",u:"mV"}],["I","Current","current"],["B","Magnetic field","bfield"],["n","Carrier density","pervol"],["t","Strip thickness (along B)","len",{u:"mm"}],
+     ["w","Strip width (across which V_H is measured)","len",{u:"mm"}],["E","Hall field","efield",{d:"E<sub>H</sub>"}],["vd","Drift speed","speed",{d:"v<sub>d</sub>"}]],
+  eq:["VH = I*B/(n*qe*t)","E = VH/w","vd = E/B"],
+  kw:"hall effect, hall voltage, hall probe, carrier density, charge carriers, strip in a magnetic field, drift speed of the electrons",
+  da:"hall-effekt, hallspænding, hallsonde, ladningsbærertæthed, ladningsbærere, strimmel i magnetfelt, driftfart",
+  hint:"V<sub>H</sub> = IB/(nqt)",
+  need:/hall/i});
+
+TOOLDEF({id:"xrod", tab:"ind", name:"Rotating rod or disc in a magnetic field (emf)",
+  lead:"A rod of length L turning with ω about one end, perpendicular to B, has ε = ½BωL² between its ends (a disc of radius L: same, centre to rim). ω = 2πf.",
+  v:[["emf","Induced emf","emf",{d:"ε"}],["B","Magnetic field","bfield"],["w","Angular velocity","angvel",{d:"ω"}],["f","Revolutions per second","freq"],["L","Rod length or disc radius","len"],
+     ["R","Resistance in the circuit","res"],["I","Current","current"]],
+  eq:["emf = 0.5*B*w*L^2","w = 2*pi*f","I = emf/R"],
+  kw:"rotating rod, rod rotates about one end, spinning rod, rotating disc, faraday disc, homopolar generator, emf between the ends of the rod, propeller, helicopter blade",
+  da:"roterende stang, stangen drejer om den ene ende, roterende skive, faraday-skive, emk mellem stangens ender, propel",
+  hint:"ε = ½BωL²",
+  need:/(rod|bar|disc|disk|blade|propel|stang|skive)[\s\S]*(rotat|spin|turns|roter|drej)|(rotat|spin|roter|drej)[\s\S]*(rod|bar|disc|disk|blade|propel|stang|skive)/i});
+
+TOOLDEF({id:"xind", tab:"ind", name:"Inductor: inductance of a coil, stored energy, RL circuit",
+  lead:"A long coil: L = μ₀N²A/ℓ. Stored energy U = ½LI². In an RL circuit τ = L/R and the current grows as I = I₀(1 − e<sup>−t/τ</sup>) with I₀ = V/R.",
+  v:[["Lh","Inductance","ind",{d:"L"}],["N","Number of turns","count"],["A","Cross-section area","area"],["l","Coil length","len",{d:"ℓ"}],["U","Stored energy","energy"],
+     ["I","Current","current"],["R","Resistance","res"],["tau","Time constant","time",{d:"τ"}],["V","Battery voltage","volt"],["I0","Final current","current",{d:"I₀"}],["t","Time","time"],["It","Current at time t","current",{d:"I(t)"}]],
+  eq:["Lh = mu0*N^2*A/l","U = 0.5*Lh*I^2","tau = Lh/R","I0 = V/R","It = I0*(1 - exp(0 - t/tau))"],
+  kw:"inductor, inductance, self inductance, coil stores energy, energy in the magnetic field of the coil, rl circuit, time constant of the coil, henry",
+  da:"spole, induktans, selvinduktion, energi i spolen, energi i magnetfeltet, rl-kredsløb, tidskonstant for spolen, henry",
+  hint:"L = μ₀N²A/ℓ, U = ½LI², τ = L/R",
+  need:/induct|coil|solenoid|spole|henry|\bRL\b/i});
+
+TOOLDEF({id:"xarea", tab:"heat", name:"Area expansion (plate, hole in a plate)",
+  lead:"A plate (or a hole in it) grows in area as ΔA = 2αA₀ΔT; a disc's diameter grows as Δd = αd₀ΔT.",
+  v:[["dA","Change in area","area",{d:"ΔA",u:"mm²"}],["al","Linear expansion coefficient","expan",{d:"α"}],["A0","Area at the start","area",{d:"A₀"}],["dT","Temperature change","dT",{d:"ΔT"}],
+     ["d0","Diameter at the start","len",{d:"d₀"}],["dd","Change in diameter","len",{d:"Δd",u:"mm"}]],
+  eq:["dA = 2*al*A0*dT","dd = al*d0*dT"],
+  kw:"area expansion, hole in a plate, plate is heated, ring heated to fit, area increases, hole gets bigger",
+  da:"arealudvidelse, hul i en plade, pladen opvarmes, ring opvarmes, arealet vokser, hullet bliver større",
+  hint:"ΔA = 2αA₀ΔT",
+  need:/(hole|plate|ring|areal|\barea|hul|plade)[\s\S]*(heat|expan|warm|opvarm|udvid)|(heat|expan|warm|opvarm|udvid)[\s\S]*(hole|plate|ring|\barea|hul|plade)/i});
 
 /* ================================================================
    Custom tools: things that are not a fixed set of equations.
@@ -4539,6 +4673,8 @@ function rankText(q, qty){
     }
     if(typeof TAUGHT !== "undefined" && TAUGHT) for(var tp in TAUGHT.kw){ if(TAUGHT.kw[tp] === e.t.id && taughtRe(tp, "i").test(qn)){ s += 8; why.push(tp); } }
     if(e.t.not && e.t.not.test(qn)) s -= 8;
+    /* a narrow tool is offered only when the question has its own words (a piston, a Hall probe …) */
+    if(e.t.need && !e.t.need.test(qn)) s = 0;
     if(s > 0) out.push({t:e.t, s:s + (e.t.prio || 0), why:why});
   });
   out.sort(function(a, b){ return b.s - a.s; });
