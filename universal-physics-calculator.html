@@ -4576,6 +4576,13 @@ var STOP = {};
  "following statement statements correct shown figure below above given value values assume let set find determine calculate page question " +
  "answer single multiple options option shown den det en et og er af til på med som at for de der har kan skal vil ved fra om hvad hvilke " +
  "hvilken hvor hvordan når eller ikke i hvis så nedenfor ovenfor figuren vist gælder korrekte udsagn spørgsmål svar side sættes antag").split(" ").forEach(function(w){ STOP[w] = 1; });
+/* the words before a number, back to the previous number; a label like "state 2", "spring 1" or "layer 2" is
+   part of the words, not a number */
+var CTX_LABEL = /\b(state|tilstand|spring|fjeder|layer|lag|stage|trin|section|snit|piston|stempel|reservoir|point|punkt|position)\s+([1-9])\b(?!\s*[.,]\d)/gi;
+function ctxCut(w){
+  return w.replace(CTX_LABEL, function(m, a, d){ return a + " " + String.fromCharCode(0xE000 + +d); }).replace(/^[\s\S]*\d/, "")
+    .replace(/[\uE001-\uE009]/g, function(c){ return String(c.charCodeAt(0) - 0xE000); });
+}
 function normText(s){ return mathToAscii(String(s)).toLowerCase().replace(/[−–—]/g, "-"); }
 function words(s){
   return normText(s).replace(/-/g, " ").replace(/[^a-z0-9æøåäöüé\- ]+/g, " ").split(/\s+/)
@@ -4790,8 +4797,8 @@ function extractQty(text){
     var onGas = /(work|arbejde)[^.]{0,25}(done on|udført på|on the gas|på gassen)/i.test(s.slice(Math.max(0, st - 20), endU + 40));
     if(v === 0 && !/^(°C|°F|K)$/.test(ut) && /surface|overflade|vandoverflade/i.test(s.slice(Math.max(0, st - 60), st))) continue;
     out.push({sym:m[1] || "", v:v, unc:unc, u:ut, p:u, p2:alt, txt:(m[1] ? m[1] + " = " : "") + m[2] + (m[4] || "") + (ut ? " " + ut : "") + (mult > 1 ? " × " + mult + " (each)" : "") + (half ? " × ½ (halfway)" : ""),
-      bare:bare, below:below, onGas:onGas, pos:st, single:mult > 1 ? single : undefined, pre:s.slice(Math.max(0, st - 12), st), ctx:normText(s.slice(Math.max(0, st - 80), st).replace(/^[\s\S]*\d/, "") + " " + aft + label),
-      near:normText(s.slice(Math.max(0, st - 28), st).replace(/^[\s\S]*\d/, "") + " " + aft.slice(0, 16))});
+      bare:bare, below:below, onGas:onGas, pos:st, single:mult > 1 ? single : undefined, pre:s.slice(Math.max(0, st - 12), st), ctx:normText(ctxCut(s.slice(Math.max(0, st - 80), st)) + " " + aft + label),
+      near:normText(ctxCut(s.slice(Math.max(0, st - 28), st)) + " " + aft.slice(0, 16))});
   }
   /* "10 cm by 20 cm", "2.0 m × 3.0 m": a rectangle, read as one area */
   for(var ai = out.length - 2; ai >= 0; ai--){
@@ -4817,7 +4824,7 @@ function plausibleUnit(ut){
   return true;
 }
 /* words in a box's name, and the words a question uses for them */
-var SYN = {common:"common combined together joint stuck coupled fælles sammen samlede", diameter:"diameter diameteren across", thickness:"thickness thick tykkelse tykkelsen tyk base bottom", radius:"radius radiussen",
+var SYN = {common:"common combined together joint stuck coupled fælles sammen samlede", combined:"combined combination kombination kombinationen", diameter:"diameter diameteren across", thickness:"thickness thick tykkelse tykkelsen tyk base bottom", radius:"radius radiussen",
   length:"length long længde længden lang", height:"height high højde højden høj", distance:"distance afstand afstanden away far apart",
   width:"width wide bredde", area:"area areal", depth:"depth deep dybde", mass:"mass masse weighs vejer heavy", speed:"speed velocity fart hastighed",
   time:"time times tid tidspunkt tidspunkter seconds long takes", temperature:"temperature temperatur", start:"start starts initial initially from fra begin before før first airport køledisken driving left cliff tower roof bridge balcony",
@@ -4834,8 +4841,28 @@ var SYN = {common:"common combined together joint stuck coupled fælles sammen s
 var STRONG = {diameter:1, thickness:1, radius:1, length:1, height:1, distance:1, width:1, area:1, depth:1, mass:1, temperature:1, pressure:1,
   volume:1, angle:1, altitude:1, separation:1, drop:1, coefficient:1, friction:1, charge:1, current:1, resistance:1, power:1, turns:1, density:1};
 function nameWords(v){ return (v.name + " " + v.k).toLowerCase().split(/[^a-zæøå]+/).filter(function(w){ return w.length > 2 && !STOP[w]; }); }
+/* qualifiers that exclude each other: text naming one of a group and a box named with another of it do not fit
+   ("potential energy" is not the kinetic energy box; "heat taken in" is not the heat rejected) */
+var QUAL_GROUPS = [
+  [{n:/potential/i, t:/potential|potentiel/}, {n:/kinetic/i, t:/kinetic|kinetisk/}, {n:/total/i, t:/\btotal|samlede/}, {n:/internal/i, t:/internal|indre energi/}],
+  [{n:/rejected|rejects|to the cold|gives off/i, t:/reject|gives? off|given off|exhaust|afgiv|to the cold/}, {n:/from the hot|absorbed|taken in/i, t:/taken in|takes in|absorb|from the hot|optag/}],
+  [{n:/\bout\b|useful|output/i, t:/output|useful|mechanical power|nyttig/}, {n:/power in\b|input|consum/i, t:/power input|input power|consum|electrical power (used|drawn)|tilført/}]];
+function qualClash(v, ctx){
+  return QUAL_GROUPS.some(function(g){
+    var tx = g.filter(function(m){ return m.t.test(ctx); }), nm = g.filter(function(m){ return m.n.test(v.name); });
+    return tx.length === 1 && nm.length === 1 && tx[0] !== nm[0];
+  });
+}
+var CTX_GLOSS = {};
+function ctxGloss(c){ if(CTX_GLOSS[c] === undefined){ var g = c; try { g = normText(daGloss(c)); } catch(e){} CTX_GLOSS[c] = g; } return CTX_GLOSS[c]; }
 function ctxScore(v, ctx, common){
   var s = 0, ab = /\((A|B)\)/.exec(v.name);
+  if(ctx && qualClash(v, ctx)) s -= 2;
+  /* Danish words around a number ("Gnidningskoefficienten er 0,47"): matched in English too */
+  if(ctx && /[a-zæøå]/.test(ctx)){ var cg = ctxGloss(ctx); if(cg !== ctx) ctx = ctx + " " + cg; }
+  /* "the temperature in state 2", "i tilstand 1": the box with that number */
+  var dn = /^[A-Za-z]+([12])$/.exec(v.k);
+  if(dn){ var sm = /\b(state|tilstand|point|punkt|position|stage|trin)\s*([12])\b/.exec(ctx); if(sm) s += sm[2] === dn[1] ? 2 : -2; }
   if(ab && new RegExp("(block|box|body|particle|mass|ball|car|cart|klods|kasse|legeme|partikel|blok|bold|bil|vogn) " + ab[1].toLowerCase() + "\\b").test(ctx)) s += 2;
   nameWords(v).forEach(function(w){
     if(common && common[w]) return;
@@ -4916,7 +4943,7 @@ var PHRASES = [
 ];
 var PICK_RX = [["Parallel","parallel|parallelt|parallelforbund"],["Series","\\bin series|\\bseries\\b|i serie|serieforbund"],["Water,","\\bwater\\b|\\bvand(et)?\\b"],["Ice,","\\bice\\b|\\bisen\\b"],["Steam,","\\bsteam\\b|vanddamp"],["Proton","\\bproton"],["Electron","\\belectron"],["Alpha","alpha|helium nucle|he2\\+"],["Deuteron","deuteron"],["Cl","chlor|\\bcl-|chloride|klor"],["Na","\\bna\\+|sodium|natrium"],
   ["Earth","\\bearth\\b|jorden"],["Moon","\\bmoon|månen"],["Sun","\\bsun\\b|\\bsolen"],["Mars","\\bmars\\b"],["Jupiter","jupiter"],
-  ["Point mass or thin ring","\\bring\\b|\\bhoop|point mass|punktmasse|bicycle wheel|cykelhjul"],["Solid disk","\\bdisk|\\bdisc|cylinder|skive|pulley|trisse|flywheel|svinghjul"],
+  ["Point mass or thin ring","\\bring\\b|\\bhoop|point mass|punktmasse|bicycle wheel|cykelhjul|\\bbeads?\\b|\\bperle[nr]?\\b|\\bparticle\\b|\\bpartikel(en)?\\b|point-like|punktformig"],["Solid disk","\\bdisk|\\bdisc|cylinder|skive|pulley|trisse|flywheel|svinghjul"],
   ["Thin rod about its centre","\\brod\\b|stick|ruler|lineal|\\bstang|\\bbar\\b|\\bpind"],["Thin rod about one end","(\\brod\\b|stick|ruler|lineal|\\bstang|\\bbar\\b|\\bpind)(?:[^.]|\\.\\d)*(one end|the end|its end|enden|ene ende)"],
   ["Solid sphere","solid sphere|\\bball\\b|bowling|massiv kugle|\\bkugle\\b|\\bkuglen\\b"],["Thin spherical shell","spherical shell|hollow sphere|hul kugle|kugleskal"],["Hollow cylinder","hollow cylinder|thin-walled cylinder|\\bpipe\\b|\\btube\\b"],
   ["H₂,","\\bh2\\b|hydrogen|brint"],["He,","helium"],["N₂","nitrogen|kvælstof|\\bn2\\b"],["O₂","oxygen|\\bilt\\b|\\bo2\\b"],["Air","\\bair\\b|\\bluft"],["Ar,","argon"],["Ne,","\\bneon"],["CO₂","co2|carbon dioxide|kuldioxid"],
@@ -4925,7 +4952,7 @@ var PICK_RX = [["Parallel","parallel|parallelt|parallelforbund"],["Series","\\bi
   ["Stainless","stainless|rustfri"],["Platinum","platin"],["Nichrome","nichrom|nikkelkrom"],["Brass","brass|messing"],["Lead,","\\blead\\b|\\bbly\\b"],["Glass","\\bglass|\\bglas\\b"],["Pyrex","pyrex"],["Concrete","concrete|beton"],
   ["Wood","\\bwood|\\btræ\\b"],["Wool","\\bwool|\\buld\\b"],["Mercury","mercury|kviksølv"],["Ethanol","ethanol|alcohol|alkohol"],
   ["Freeze or melt water","freez|frys|melt|smelt"],["Boil water away","boil away|boils away|evaporat|fordamp|koger væk"],["Water melting","melt|freez|smelt|frys|ice|\\bis\\b"],["Water boiling","boil|vapori|evaporat|\\bkog|fordamp|steam|damp"],
-  ["Between two","between (two|the) plates|parallel plates|capacitor|mellem (to|de) plader|kondensator"],["Thin-walled rim","thin-walled|thin walled|tyndvægget|\\brim\\b"],
+  ["Between two","between (two|the) plates|parallel plates|two (large |big |flat )?(parallel )?(metal )?plates|capacitor|mellem (to|de) plader|mellem pladerne|parallelle plader|to (store |plane )?(parallelle )?(metal)?plader|kondensator"],["Thin-walled rim","thin-walled|thin walled|tyndvægget|\\brim\\b"],
   ["At one end","one end|the end|its end|ene ende|enden"],["On the rim","\\brim\\b|\\bedge\\b|\\bkant"]];
 function autoPicks(t, tn){
   var out = {};
@@ -5098,7 +5125,11 @@ function autoFill(t, qty, text, want){
   /* the quantity the question asks for must stay empty, even if it has a default */
   var ask = askedVar(t, text) || askedByWords(t, text, want, fills);
   /* a fall to the ground: the time and speed asked for are the ones at the ground */
-  if(t.id === "kf" && (fellKF || /hits the ground|reaches the ground|rammer jorden|before it lands|lige før den rammer/i.test(text)) && !fills.y){ if(ask === "t") ask = "tg"; else if(ask === "v" || ask === "y0" && /speed|velocity|fart|hastighed/i.test(text)) ask = "vg"; }
+  if(t.id === "kf" && (fellKF || /hits the ground|reaches the ground|rammer jorden|before it lands|lige før den rammer/i.test(text)) && !fills.y){ if(ask === "t") ask = "tg"; else if(ask === "v" || ask === "y0" && /speed|velocity|fart|hastighed/i.test(text)) ask = "vg";
+    /* "the speed just before it hits the ground", read as no box: the question line says which */
+    else if(!ask){ var kfQ = (String(text).match(/[^.?!\n]*[?.!]?\s*$/) || [""])[0]; if(/hits the ground|reaches the ground|rammer jorden|before it lands|lige før den rammer/i.test(kfQ)){ if(/\b(speed|velocity|fart|hastighed)/i.test(kfQ)) ask = "vg"; else if(/\b(time|long|tid|lang tid)\b/i.test(kfQ)) ask = "tg"; } } }
+  /* "the time it takes to reach the highest point", "tiden til toppen": the time to the top, not the time t */
+  if(t.id === "kf" && ask === "t" && !fills.y && /highest point|the top\b|maximum height|højeste punkt|toppen|maksimal højde/i.test((String(text).match(/[^.?!\n]*[?.!]?\s*$/) || [""])[0])) ask = "tH";
   if(ask){ if(fills[ask] && fills[ask].q) {} else fills[ask] = null; }
   return {fills:fills, info:info, ask:ask, picks:picks};
 }
@@ -5121,7 +5152,7 @@ function askedVar(t, text){
    (-en, -et, -ens, -ne) are allowed after each. */
 var DA_GLOSS = [["vinkelhastighed", "angular speed"], ["vinkelacceleration", "angular acceleration"], ["inertimoment", "moment of inertia"],
   ["impulsmoment", "angular momentum"], ["kraftmoment", "torque"], ["drejningsmoment", "torque"], ["impuls", "momentum"],
-  ["sluttemperatur", "final temperature"], ["begyndelsestemperatur", "initial temperature"], ["starttemperatur", "initial temperature"],
+  ["gnidningskoefficient", "coefficient of friction"], ["friktionskoefficient", "coefficient of friction"], ["fjederkonstant", "spring constant"], ["sluttemperatur", "final temperature"], ["begyndelsestemperatur", "initial temperature"], ["starttemperatur", "initial temperature"],
   ["temperaturændring", "temperature change"], ["temperatur", "temperature"], ["sluthastighed", "final speed"], ["slutfart", "final speed"],
   ["begyndelseshastighed", "initial speed"], ["starthastighed", "initial speed"], ["udgangshastighed", "initial speed"],
   ["hastighed", "speed"], ["fart", "speed"], ["acceleration", "acceleration"], ["tyngdeacceleration", "gravitational acceleration"],
@@ -5167,6 +5198,12 @@ function askedByWords(t, text, want, fills){
   /* a tie between "time" and "time to the top": the plainest name is the one asked for */
   if(sc[0][0] >= 1){ var tied = sc.filter(function(x){ return x[0] === sc[0][0]; }).sort(function(a, b){ return nameWords(a[1]).length - nameWords(b[1]).length; });
     if(nameWords(tied[0][1]).length < nameWords(tied[1][1]).length) return tied[0][1].k; }
+  /* a tie in the question line ("the spring constant of the combination"): the set-up decides ("connected in series"),
+     read only in sentences with no number (a sentence with a number describes a given value, "15 kW of heating") */
+  if(sc.length > 1 && sc[0][0] >= 1 && sc[0][0] === sc[1][0]){
+    var full = normText(daGloss(mathToAscii(String(text)).split(/(?<=[.?!])\s+/).filter(function(x){ return x !== q && !/\d/.test(x); }).join(" "))), tie = sc.filter(function(x){ return x[0] === sc[0][0]; }).map(function(x){ return [ctxScore(x[1], full), x[1]]; }).sort(function(a, b){ return b[0] - a[0]; });
+    if(tie[0][0] > tie[1][0]) return tie[0][1].k;
+  }
   return null;
 }
 /* a tool that cannot produce the options' unit cannot answer the question: move it down */
@@ -5281,6 +5318,8 @@ function scoreOptions(opts, hits, qty, stem){
     var tw = (n === 0 ? 1 : 0.55) * Math.max(0.5, Math.min(1, 0.5 + (h.s - (hits[1] ? hits[1].s : 0)) / s1));
     if(n > 0) tw = (n === 1 ? 0.55 : 0.4) * Math.min(1, h.s / s1);
     toolsUsed.push(t);
+    /* the boxes this tool has a value in (given or worked out) */
+    var have = {}; for(var hk in knownFromFill(t, af)) have[hk] = 1; res.steps.forEach(function(st){ have[st.n] = 1; });
     var ns = res.steps.length;
     /* inputs given with ± : propagate them to every result by nudging each input by its uncertainty */
     var known0 = knownFromFill(t, af), uin = [];
@@ -5297,7 +5336,10 @@ function scoreOptions(opts, hits, qty, stem){
       }
       return Math.sqrt(s2);
     };
+    var askLine = normText(daGloss(askS));
     res.steps.forEach(function(st, si){
+      /* a box the question line rules out ("potential energy" asked, this is the kinetic or total energy) is no answer */
+      if(!af.ask && qualClash(t.vmap[st.n], askLine)) return;
       /* the asked quantity counts fully; otherwise later steps (final answers) beat intermediate ones */
       var vw = af.ask ? (af.ask === st.n ? 1 : 0.6) : 0.7 + 0.3 * (ns > 1 ? si / (ns - 1) : 1);
       st.roots.forEach(function(r){
@@ -5310,7 +5352,7 @@ function scoreOptions(opts, hits, qty, stem){
           w *= 0.5;
         }
         var neg = onGasAsk && /^work (done )?by/i.test(t.vmap[st.n].name || "");
-        cands.push({t:t, k:st.n, v:neg ? -r : r, w:w, alt:r !== st.pick, sig:optUnc ? sigOf(st.n, r) : undefined, onGas:neg, ask:af.ask});
+        cands.push({t:t, k:st.n, v:neg ? -r : r, w:w, alt:r !== st.pick, sig:optUnc ? sigOf(st.n, r) : undefined, onGas:neg, ask:af.ask, have:have});
       });
     });
   });
@@ -5326,7 +5368,8 @@ function scoreOptions(opts, hits, qty, stem){
       if(namedRx && v.kind === "speed" && !namedRx.test((v.name || "") + " " + (v.d || ""))) return;
       var fits = q.u ? qtyFits(q, v) : (v.kind === "count" || v.kind === "ratio" || v.kind === "angle");
       if(!fits) return;
-      if(q.sym){ var ms = matchSym(c.t, q.sym, false); if(ms && ms.v.k !== c.k && !(c.ask === c.k && ms.v.kind === v.kind && (ms.v.k.charAt(0).toLowerCase() === c.k.charAt(0).toLowerCase() || q.sym.charAt(0).toLowerCase() === c.k.charAt(0).toLowerCase()))) return; }
+      /* "v = …" names the box v: another box may not answer it, unless v itself is empty (the speed at the ground of a fall is v_g) */
+      if(q.sym){ var ms = matchSym(c.t, q.sym, false); if(ms && ms.v.k !== c.k && (!c.have || c.have[ms.v.k] || c.ask) && !(c.ask === c.k && ms.v.kind === v.kind && (ms.v.k.charAt(0).toLowerCase() === c.k.charAt(0).toLowerCase() || q.sym.charAt(0).toLowerCase() === c.k.charAt(0).toLowerCase()))) return; }
       var ov = q.u ? siOf(q, v) : (v.kind === "angle" ? q.v * (/revolution|rotations|turns|omdrejning|omgange/i.test(stem) ? 2 * Math.PI : Math.PI / 180) : q.v);
       if(!q.u && v.kind === "ratio" && Math.abs(q.v) > 1 && Math.abs(c.v) <= 1) ov = q.v / 100;
       if(!isFinite(ov)) return;

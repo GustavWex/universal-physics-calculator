@@ -533,6 +533,33 @@ are in the app in another form (a hand-built tool, a box that needs a 0 for "at 
 C<sub>V</sub>); rocket thrust, mass flow and electric flux would need new units. The rolling-down-a-slope tool is no
 longer used for a yo-yo or a spool, which unwinds from a thinner axle.
 
+**Generated questions from the formulas.** `node tools/qgen.js` turns every covered formula into four multiple-choice
+questions with a known answer and runs them through the app's own answer path (no AI): with a set-up sentence in exam
+wording that states what the formula assumes ("A stone is dropped from rest and falls freely to the ground"), the values
+as words or as symbols, in English and Danish, in mixed units and number formats (8 500, 8,5, 8.5e3, g, cm, km/h, °C),
+and 6–8 options made of the right value and typical mistakes (×2, ½, √2, a power of ten). The set-up sentences and the
+clearer words for ambiguous symbols ("the reading of the scale", "the density of the liquid") are in
+`tools/formulas_text.js`. The report sorts the misses by cause (the right tool not in the top five, on top but no
+answer, or ranked lower). The first run gave 696 right, 22 wrong and 322 unanswered of 1 040. Better set-up sentences
+in the generator brought it to 872 right and 14 wrong, and the reading fixes it pointed to brought it to **911 right,
+4 wrong, 125 unanswered** (English 711 of 780, Danish 200 of 260). The 4 still wrong are ambiguous in the generated
+text itself ("the acceleration" when both the tangential and the total one fit). The fixes:
+- an option's symbol ("v = …") no longer blocks a tool box with another name when the tool has no value in its own
+  box v (the speed at the ground of a fall is v<sub>g</sub>);
+- "the speed just before it hits the ground" asks for the speed at the ground, and "the time to reach the highest
+  point" for the time to the top;
+- "state 1", "spring 2", "layer 1" next to a value stay part of its words, so the temperature in state 2 goes in T₂;
+- qualifiers that exclude each other: "potential energy" is never read from a kinetic or total energy box, "heat
+  taken in" never goes into the heat rejected, "power output" never into the power in;
+- a tie in the question line ("the spring constant of the combination") is settled by the set-up sentences without
+  numbers ("connected in series");
+- two parallel plates set the plate geometry, and a bead or particle is a point mass;
+- Danish words next to a value are also read in English ("Gnidningskoefficienten er 0,47" fills the coefficient of
+  friction).
+
+Each fix was kept only if the real exams, the figure set and every exam-style question gave the same answers as
+before; the two benchmarks were scored, never looked at (58/4 and 29/3 wrong after, 58/4 and 28/3 before).
+
 `node tools/factgen.js` is the statement generator. The app's physics situations (isothermal, adiabatic, rolling down
 a slope, a charge in a magnetic field … 41 in all) are the ground truth: it takes real set-ups from the past exams and the
 exam-style batches as seeds, writes every fact of the matching situation as sentences in many wordings (synonyms,
