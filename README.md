@@ -37,6 +37,12 @@ double-click it.
   paste ("Question 2. [Continuation of previous question]", "Spørgsmål 2", "Opgave 2"; without one it is the
   next number after your last question, and it can be changed). A question that continues the previous one,
   or has no set-up of its own, uses the set-up of the saved question with the number before it.
+- **Theory tab for questions without numbers.** A box to paste a statement question: each statement is marked
+  ✓ true, ✗ false or ? with the reason (the situation's rules, a general fact, or the tool that checked its number),
+  and every ? links to the theory. Under it one search over 16 topic cards of exam facts (kinematics to induction),
+  32 situation tables (what happens to each quantity in an isothermal compression, a body rolling down a slope, a
+  charge in a magnetic field …, the same tables the statement checker uses) and the 34 past exam questions whose
+  options are words, with the right options marked. Every word typed must appear; "quotes" match a phrase.
 - **Paste a question, get the tool.** The **Home** page holds the question box, with the graph reader at the
   bottom of the same page. Paste the question text (Danish or English, straight from the
   exam PDF). The app ranks the tools, pulls the numbers with units out of the text (`242 tons`,
@@ -467,7 +473,7 @@ given, the entropy of a gas step, and formula answers for a block leaving a dome
 zero-field point of two charges, a throw with constant drag, a spring pushing two blocks apart, SHM speed at x = A/2 and an
 Atwood machine with or without a heavy pulley. Grading by kind now checks the unit (an entropy option is no longer read as an
 energy). The batches are fifty-five to fifty-eight.
-Today: 1122 of 1360 handled, none wrong. Run one batch with `first`, `hold-out`,
+Today: 1127 of 1360 handled, none wrong. Run one batch with `first`, `hold-out`,
 `third`, `fourth`, `fifth`, `sixth`, `seventh`, `eighth`, `ninth`, `tenth`, `eleventh`, `twelfth`, `thirteenth`, `fourteenth`, `fifteenth`, `sixteenth`, `seventeenth`, `eighteenth`, `nineteenth`, `twentieth`, `twenty-first`, `twenty-second`, `twenty-third`, `twenty-fourth`, `twenty-fifth`, `twenty-sixth`, `twenty-seventh`, `twenty-eighth`, `twenty-ninth`, `thirtieth`, `thirty-first`, `thirty-second`, `thirty-third`, `thirty-fourth`, `thirty-fifth`, `thirty-sixth`, `thirty-seventh`, `thirty-eighth`, `thirty-ninth`, `fortieth`, `forty-first`, `forty-second`, `forty-third`, `forty-fourth`, `forty-fifth`, `forty-sixth`, `forty-seventh`, `forty-eighth`, `forty-ninth`, `fiftieth`, `fifty-first`, `fifty-second`, `fifty-third`, `fifty-fourth`, `fifty-fifth`, `fifty-sixth`, `fifty-seventh` or `fifty-eighth`.
 
 `node tests/benchmark.js` is the fixed benchmark: 100 text questions in real exam wording, written on 2026-12-19 from the
@@ -475,6 +481,22 @@ past exams and the blueprints, with every key confirmed by an independent solver
 measure how it does on questions it has not seen (the exam-style batches above have all been tuned on). Today: 54 right,
 6 wrong, 40 not answered (numbers 49 of 69, formulas 4 of 16, statements 1 of 15). Most of the unanswered are statement
 lists (14) and formula options (12). A change counts as an improvement only if this number goes up and no answer turns wrong.
+
+`node tools/factgen.js` is the statement generator. The app's physics situations (isothermal, adiabatic, rolling down
+a slope, a charge in a magnetic field … 41 in all) are the ground truth: it takes real set-ups from the past exams and the
+exam-style batches as seeds, writes every fact of the matching situation as sentences in many wordings (synonyms,
+"goes up", lead-ins such as "During the process,", Danish), true and false, and reads each one back with the app's
+statement reader. Today 48 438 of 48 438 sentences are read and judged right. The first run found 613 misjudged
+("greater than zero" read as "zero") and 1 763 unread ("goes up", Danish "øges"); those were reader fixes.
+`--save` assembles 331 statement lists from the sentences (`tests/statements_gen.json`); `node tests/statements.js`
+runs them through the whole answer path: 309 right, 0 wrong, 22 not answered. The generator checks wordings, not physics:
+a situation's facts are only as right as the table they come from.
+
+Statement lists with numbers ("The work done per cycle is 180 J"): each sentence's words pick a box, and the tools for
+the set-up check the value. A tool counts only when it uses every value the question gives, models the process the
+question names (no constant-volume tool for "constant pressure"), reads at least two sentences and finds exactly one true
+among sentences about the same box. On the exam-style statement lists this reads 37 number sentences, all right. A
+list mixing number sentences and plain ones is answered when every statement gets a verdict.
 
 `lab/formatcheck.js` checks that generated test questions look like real exam questions: each one is compared with all
 198 real questions on its option format (value groups such as `v = 3.2 m/s`, bare formulas, sentences, relations, words),

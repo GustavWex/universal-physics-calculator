@@ -199,6 +199,21 @@
   .pos{color:var(--good);font-weight:700} .neg{color:var(--amber);font-weight:700}
   svg.plot{display:block;margin-top:10px;background:var(--card);border:1px solid var(--rule);border-radius:2px;max-width:100%;height:auto}
   .tut{padding-left:20px;margin:6px 0} .tut li{margin-bottom:6px;font-size:14px}
+  #theoText{width:100%;font:inherit;font-size:14px;padding:10px;border:1px solid var(--rule);border-radius:2px;background:var(--card);color:var(--ink)}
+  #theoQ{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--rule);border-radius:2px;background:var(--card);color:var(--ink)}
+  details.theogrp{margin-top:14px}
+  details.theogrp>summary{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;cursor:pointer}
+  details.theoitem{background:var(--card);border:1px solid var(--rule);border-radius:2px;padding:8px 12px;margin-top:8px}
+  details.theoitem>summary{cursor:pointer}
+  .theoul{margin:6px 0 4px 18px;padding:0;font-size:14px}
+  .theoul li{margin:3px 0}
+  table.theotab,table.theochk{border-collapse:collapse;width:100%;margin-top:6px;font-size:13.5px}
+  table.theotab td,table.theochk td{border-bottom:1px solid var(--rule);padding:4px 6px;vertical-align:top}
+  table.theotab td:first-child{color:var(--ink-soft);width:38%}
+  .theoT td:last-child,div.theoT{color:var(--good)}
+  .theoF td:last-child,div.theoF{color:var(--ink-faint)}
+  .theoU td:last-child{color:var(--amber)}
+  mark{background:var(--accent-soft);color:inherit}
   details.tutbox{background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:2px;padding:10px 14px;margin-top:22px}
   details.tutbox summary{cursor:pointer;font-weight:600;font-size:14px}
   footer.foot{max-width:900px;margin:0 auto;padding:0 20px 40px;font-size:11.5px;color:var(--ink-faint)}
@@ -1388,7 +1403,7 @@ function openTool(id, fills, picks){
    c constant name, def default, pos positive-only}]. eq: equations
    that hold at the same time. Any one-unknown equation is solved.
    ================================================================ */
-addTab("home","Home"); addTab("idx","Index"); addTab("prac","Practice"); addTab("basic","Basics"); addTab("kin","Kinematics"); addTab("force","Forces");
+addTab("home","Home"); addTab("idx","Index"); addTab("prac","Practice"); addTab("theo","Theory"); addTab("basic","Basics"); addTab("kin","Kinematics"); addTab("force","Forces");
 addTab("energy","Energy"); addTab("mom","Momentum"); addTab("rot","Rotation"); addTab("osc","Oscillations · Fluids");
 addTab("grav","Gravity"); addTab("heat","Heat"); addTab("gas","Gases"); addTab("eng","Engines · Entropy");
 addTab("elec","Electric"); addTab("circ","Circuits"); addTab("mag","Magnetism"); addTab("ind","Induction");
@@ -2254,7 +2269,7 @@ TOOLDEF({id:"gib", tab:"gas", name:"Isobaric process (constant pressure)",
   picks:FPICK,
   v:[["n","Amount","amount"],["p","Pressure","pres"],["V1","Start volume","vol"],["V2","End volume","vol"],["T1","Start temperature","T"],["T2","End temperature","T"],
      ["f","Degrees of freedom","count"],["W","Work by the gas","energy"],["dU","Change in internal energy","energy",{d:"ΔU"}],["Q","Heat added","energy"]],
-  eq:["p*V1 = n*Rg*T1","p*V2 = n*Rg*T2","W = p*(V2 - V1)","dU = f/2*p*(V2 - V1)","dU = f/2*n*Rg*(T2 - T1)","Q = dU + W"],
+  eq:["p*V1 = n*Rg*T1","p*V2 = n*Rg*T2","W = p*(V2 - V1)","W = n*Rg*(T2 - T1)","dU = f/2*p*(V2 - V1)","dU = f/2*n*Rg*(T2 - T1)","Q = dU + W"],
   kw:"isobaric, constant pressure, cooled at constant pressure, heat added at constant pressure, expands at constant pressure, how much heat is added",
   da:"isobar, isobart, isobarisk, konstant tryk, afkøles ved konstant tryk, varme tilført ved konstant tryk, varmemængde tilføres, udvider sig ved konstant tryk, ekspanderer isobart",
   hint:"W = pΔV, Q = (f/2 + 1)nRΔT"});
@@ -12466,10 +12481,12 @@ var RB_CLAIM = [
   ["out", /\breleases?\b|gives? (off|up|out)|gives? (\w+ )?heat to|gives?\s+(?:\w+\s+)?to (the|its) (surroundings|environment|bath|reservoir|water|room|air)|loses?\b|transfers? heat to|heat (to|into) the surroundings|given off|is removed|removed from|flows? out|\brejects?\b|afgiver|afgives|fjernes|strømmer ud/i],
   ["max", /\bmaxim|\blargest\b|\bgreatest\b|\bhighest\b|\bstørst\b|\bmaksimal/i],
   ["min", /\bminim|\bsmallest\b|\blowest\b|\bmindst\b|\bminimal/i],
+  /* "is greater than zero" is a sign, not zero */
+  ["pos", /\b(greater|larger|more|bigger) than (zero|nul|0)\b|\bstørre end (nul|0)\b|>\s*0\b/i], ["neg", /\b(less|smaller|lower) than (zero|nul|0)\b|\bmindre end (nul|0)\b|<\s*0\b/i],
   ["zero", /\bzero\b|\bnul\b|=\s*0\b|\bvanish|there is no\b|\bno \w+ (acts|is present)|\bis absent\b|\bder er ingen\b/i],
   ["pos", /\bpositive\b|\bpositiv\b/i], ["neg", /\bnegative\b|\bnegativ\b/i],
-  ["inc", /increas|\bgrows?\b|\bgrowing\b|\brises\b|gets (larger|bigger|greater)|speeds? up|\b(higher|greater|larger|faster|bigger|brighter|stronger|more|longer)\b|\bøges\b|\bstiger\b|\bvokser\b|bliver større|\b(højere|større|hurtigere)\b/i],
-  ["dec", /decreas|\breduc|\bfalls\b|\bdrops\b|gets smaller|slows? down|\b(lower|smaller|less|slower|dimmer|weaker|fewer|shorter)\b|\baftager\b|\bfalder\b|\bmindskes\b|bliver mindre|\b(lavere|mindre|langsommere)\b/i],
+  ["inc", /increas|\bgoes up\b|\bgo up\b|\bgrows?\b|\bgrowing\b|\brises\b|gets (larger|bigger|greater)|speeds? up|\b(higher|greater|larger|faster|bigger|brighter|stronger|more|longer)\b|\bøges\b|\bstiger\b|\bvokser\b|bliver større|\b(højere|større|hurtigere)\b/i],
+  ["dec", /decreas|\bgoes down\b|\bgo down\b|\breduc|\bfalls\b|\bdrops\b|gets smaller|slows? down|\b(lower|smaller|less|slower|dimmer|weaker|fewer|shorter)\b|\baftager\b|\bfalder\b|\bmindskes\b|bliver mindre|\b(lavere|mindre|langsommere)\b/i],
   ["const", /\bconstant\b|\bunchanged\b|\bconserved\b|stays the same|remains the same|\bthe same\b|\bkonstant\b|\buændret\b|\bbevaret\b|\b(den |det )?samme\b/i],
   ["changes", /\bchang|\bvar(y|ies)\b|\bændrer\b|\bvarierer\b/i],
   ["holds", /\bholds?\b|\bobeys?\b|\bis based on\b|\bsatisf|\bfollows?\b|from the start|\bgælder\b|\boverholder\b|\bopfylder\b|\brolls?\b|\bruller\b|\bbevæger sig efter\b/i],
@@ -12712,7 +12729,7 @@ function rbRead2(text){
 }
 function rbRead3(t){
   /* "does not change" is one claim, not a negation */
-  t = t.replace(/\b(does not|doesn.t|do not|ikke)\s+(change|vary|ændre[sr]?)\b/gi, " stays the same ").replace(/\bis not (changing|varying)\b/gi, " stays the same ");
+  t = t.replace(/(^|\s)øge(s|r)(?=[\s.,;]|$)/gi, " increases ").replace(/\b(goes|go|went|is going) up\b/gi, " increases ").replace(/\b(goes|go|went|is going) down\b/gi, " decreases ").replace(/\b(does not|doesn.t|do not|ikke)\s+(change|vary|ændre[sr]?)\b/gi, " stays the same ").replace(/\bis not (changing|varying)\b/gi, " stays the same ");
   var q = null, qi = 1e9, qm = null;
   RB_QTY.forEach(function(Q){ var m = Q[1].exec(t); if(m && m.index < qi){ q = Q[0]; qi = m.index; qm = m[0]; } });
   if(!q){
@@ -13515,6 +13532,119 @@ function sentenceList(opts){
   return parts;
 }
 /* the first of the top three tools that can read every option */
+/* One sentence with a number ("The work done per cycle is 180 J"), judged with the tools for the set-up:
+   the words before the number pick the box, and the tools that can fill that box from the question must agree.
+   Returns {ok:true|false, box, tool} or null when no tool reads it or the tools disagree. */
+var NS_CACHE = {key:null, runs:null};
+function numSentRuns(stem, qty, hits){
+  if(NS_CACHE.key === stem) return NS_CACHE.runs;
+  var runs = [];
+  hits.filter(function(h){ return !h.t.custom; }).slice(0, 5).forEach(function(h){
+    var t = h.t, af, res; try { af = autoFill(t, qty, stem); res = propagate(t, knownFromFill(t, af)); } catch(e){ return; }
+    if(res.warns && res.warns.length) return;
+    var vals = {}, given = {}; res.steps.forEach(function(st){ if(st.roots && st.roots.length) vals[st.n] = st.roots; });
+    for(var k in af.fills){ var f = af.fills[k]; if(f && isFinite(f.si)){ given[k] = 1; if(!vals[k]) vals[k] = [f.si]; } }
+    runs.push({t:t, vals:vals, given:given, used:chainUsed(af.fills)});
+  });
+  NS_CACHE = {key:stem, runs:runs};
+  return runs;
+}
+var NS_GENERIC = /^(gas|body|object|block|ball|car|wire|plate|system|particle|water|air|engine|resistor|capacitor|coil|loop|ring|rod|stone|box|cart|person|man|woman|she|he|it|its|their|ga)$/;
+function numSentBox(t, vals, p){
+  var st = p.subj.split(" "), best = null, n2 = 0;
+  t.vars.forEach(function(v){
+    if(!vals[v.k] || !qtyFits(p.q, v)) return;
+    var vt = sentToks(v.name + " " + (v.al || []).join(" ")), hw = st.filter(function(w){ return vt.indexOf(w) > -1; }), hit = hw.length;
+    if(!hw.some(function(w){ return !NS_GENERIC.test(w); })) return;
+    var qs = st.filter(function(w){ return SENT_QUAL.test(w) && vt.indexOf(w) < 0; }), qv = vt.filter(function(w){ return SENT_QUAL.test(w) && st.indexOf(w) < 0; });
+    if(qs.length || qv.length) return;
+    if(!best || hit > best.hit){ best = {v:v, hit:hit}; n2 = 1; } else if(hit === best.hit) n2++;
+  });
+  return best && n2 === 1 ? best.v : null;
+}
+/* the whole list: per tool, every number sentence it can read; a tool counts only when it uses every value the
+   question gives, reads at least two sentences, finds one true, and finds exactly one true among sentences about
+   the same box. Two such tools that disagree on a sentence: no verdict. Returns {label: {ok, ...}} */
+/* a tool for one gas process ("Isochoric process") does not model a question about another one */
+var NS_PROC = [["v", /isochoric|isokor|constant volume|konstant volumen|rigid|stiv/i], ["p", /isobaric|isobar|constant pressure|konstant tryk/i], ["t", /isothermal|isoterm|constant temperature|konstant temperatur/i], ["a", /adiabatic|adiabat/i]];
+function nsProcOK(stem, t){
+  var tp = NS_PROC.filter(function(x){ return x[1].test(t.name); }).map(function(x){ return x[0]; });
+  if(!tp.length) return true;
+  var sp = NS_PROC.filter(function(x){ return x[1].test(stem); }).map(function(x){ return x[0]; });
+  if(sp.indexOf("p") > -1 && sp.indexOf("v") > -1) sp = ["p"];
+  return !sp.length || sp.some(function(x){ return tp.indexOf(x) > -1; });
+}
+function numSentGrades(stem, opts, qty, hits){
+  var givens = chainGivens(qty); if(givens.length < 1) return null;
+  var parts = {}; opts.forEach(function(o){
+    if(!/\d/.test(o.text || "")) return; var p = sentParts(o); if(!p || !p.subj) return;
+    if(extractQty(o.text).filter(function(q){ return q.u; }).length > 1) return;
+    if(/\b(than|times|ratio|twice|half|doubl\w*|tripl\w*|halv\w*|gange|dobbelt|if|when|hvis|når)\b|%\s+of\b/i.test(o.text)) return;
+    /* "The gas does 2.49 kJ of work": the words after the number name the quantity too */
+    var aft = /^\s*\S*\s+of\s+(work|heat|energy|charge|arbejde|varme|energi)\b/i.exec(o.text.slice(p.q.pos).replace(/^[-−+]?\d[\d.,]*\s*(?:[×x·]\s*10\S*\s*)?/, ""));
+    if(aft) p = {q:p.q, subj:(p.subj + " " + sentToks(aft[1]).join(" ")).trim()};
+    parts[o.label] = p; });
+  var labels = Object.keys(parts); if(!labels.length) return null;
+  var good = [];
+  numSentRuns(stem, qty, hits).forEach(function(r){
+    if(!chainCovers(givens, r.used) || !nsProcOK(stem, r.t)) return;
+    var vd = {}, byBox = {};
+    labels.forEach(function(L){ var p = parts[L], v = numSentBox(r.t, r.vals, p); if(!v || r.given[v.k]) return;
+      var rawTxt = p.q.raw || ((p.q.txt || "").match(/\d[\d.,]*(?:\s*[×x]\s*10\S*)?/) || [p.q.v])[0];
+      var ov = siOf(p.q, v), tol = Math.max(optTol(rawTxt, Math.abs(ov)), 0.02);
+      var ok = r.vals[v.k].some(function(x){ return Math.abs(Math.abs(ov) - Math.abs(x)) <= tol * Math.max(Math.abs(x), 1e-300); });
+      vd[L] = {ok:ok, box:v.k, name:v.name, tool:r.t.name}; (byBox[v.k] = byBox[v.k] || []).push(ok); });
+    var ks = Object.keys(vd); if(ks.length < 2 || !ks.some(function(L){ return vd[L].ok; })) return;
+    for(var b in byBox){ var n = byBox[b].filter(Boolean).length; if(byBox[b].length >= 2 && n !== 1) return; }
+    good.push(vd);
+  });
+  if(!good.length) return null;
+  var out = {};
+  labels.forEach(function(L){ var vs = good.filter(function(g){ return g[L]; }).map(function(g){ return g[L]; });
+    if(vs.length && vs.every(function(x){ return x.ok === vs[0].ok; })) out[L] = vs[0]; });
+  return Object.keys(out).length ? out : null;
+}
+/* a statement list mixing sentences with numbers and plain sentences: the numbers checked with the tools,
+   the plain sentences with the physics rules; an answer only when every statement (but "Don't know") is judged */
+function mixedSentences(stem, opts, qty, hits, res){
+  if(opts.length < 3 || !hits || !hits.length) return null;
+  var ns = numSentGrades(stem, opts, qty, hits); if(!ns) return null;
+  var dk = function(o){ return /^\s*((i\s+)?(don[’'`]?t|do not) know|ved ikke)\b/i.test(o.text || ""); };
+  var base = {}; if(res && res.grades) res.grades.forEach(function(g){ if(g.conf !== null) base[g.o.label] = g.conf; });
+  var rb = null; try { rb = ruleBase(stem, opts); } catch(e){ rb = null; }
+  if(rb && rb.grades) rb.grades.forEach(function(g){ if(g.conf !== null && base[g.o.label] === undefined) base[g.o.label] = g.conf; });
+  var grades = opts.map(function(o){
+    if(dk(o)) return {o:o, conf:0};
+    var n = ns[o.label], b = base[o.label];
+    /* the rules judge the direction (heat is added), the tools the size: a wrong size makes it false, but a rule
+       saying false is not overruled by a matching number */
+    if(n && b !== undefined && b <= 0.5 && n.ok) return {o:o, conf:null, clash:true};
+    if(n) return {o:o, conf:n.ok ? 0.95 : 0};
+    if(b !== undefined) return {o:o, conf:b};
+    var v = null; try { v = genFactJudge(stem, o.text || ""); } catch(e){ v = null; }
+    return {o:o, conf:v === null ? null : v ? 1 : 0};
+  });
+  if(grades.some(function(g){ return g.conf === null; }) || !grades.some(function(g){ return g.conf > 0.5; })) return null;
+  var tools = {}; for(var L in ns) tools[ns[L].tool] = 1;
+  return {grades:grades.map(function(g){ return {o:g.o, conf:g.conf}; }), how:"each statement checked: the numbers with " + Object.keys(tools).join(" and ") + ", the rest with the physics rules", method:"rule", id:"mixedSentences"};
+}
+function numSentJudge(stem, o, qty, hits){
+  var p = sentParts(o); if(!p || p.subj.split(" ").length < 1 || !p.subj) return null;
+  /* a sentence with two numbers or a comparison ("larger than") is more than one value */
+  if(extractQty(o.text).filter(function(q){ return q.u; }).length > 1) return null;
+  if(/\b(than|times|ratio|twice|half|double|gange|dobbelt|halv)\b/i.test(o.text)) return null;
+  var runs = numSentRuns(stem, qty, hits), verdicts = [];
+  runs.forEach(function(r){
+    var v = numSentBox(r.t, r.vals, p); if(!v) return;
+    var rawTxt = p.q.raw || ((p.q.txt || "").match(/\d[\d.,]*(?:\s*[×x]\s*10\S*)?/) || [p.q.v])[0];
+    var ov = siOf(p.q, v), tol = Math.max(optTol(rawTxt, Math.abs(ov)), 0.02);
+    var ok = r.vals[v.k].some(function(x){ return Math.abs(Math.abs(ov) - Math.abs(x)) <= tol * Math.max(Math.abs(x), 1e-300); });
+    verdicts.push({ok:ok, box:v.k, name:v.name, tool:r.t.name, given:!!r.given[v.k]});
+  });
+  if(!verdicts.length) return null;
+  if(verdicts.some(function(x){ return x.ok !== verdicts[0].ok; })) return null;
+  return verdicts[0];
+}
 function sentenceGrade(opts, parts, hits, qty, stem){
   var first = null, gen = hits.filter(function(h){ return !h.t.custom; }).slice(0, 3);
   for(var i = 0; i < gen.length; i++){ var r = sentenceGrade1(gen[i].t, opts, parts, qty, stem); if(r && r.grades) return r; if(!first) first = r; }
@@ -13645,6 +13775,7 @@ function solveExtra1(stem, opts, qty, hits){
       if(r.dir){ var oppD = {up:/\bdown(ward)?s?\b|nedad|\bned\b/i, down:/\bup(ward)?s?\b|opad|\bop\b/i}[r.dir]; if(oppD) gr = gr.map(function(g){ return g.conf > 0 && oppD.test(g.o.text) ? {o:g.o, conf:0} : g; }); } if(gr.some(function(x){ return x.conf > 0.3; })) res = {grades:gr, how:r.how, method:"worked", id:R.id, vals:r.values}; }
   }
   if(!res){ var f = solveFacts(stem, opts); if(f) { res = f; res.method = "rule"; res.id = res.id || "facts"; } }
+  if(!res || res.grades.some(function(g){ return g.conf === null; })){ var mx = null; try { mx = mixedSentences(stem, opts, qty, hits, res); } catch(err){ mx = null; } if(mx) res = mx; }
   var nf = needsFigure(stem, opts);
   if(!res && sx && hits && hits.length && !(nf && nf.hard)){ var tt = sxToolTruth(stem, sx, hits); if(tt){ res = tt; res.method = "formula"; res.id = res.id || "tool:" + hits[0].t.id; } }
   if(!res) return null;
@@ -15223,10 +15354,241 @@ function refreshAll(){
     computeTool(t, null);
   });
 }
+/* ================================================================
+   Theory: the facts statement questions test, one search over them,
+   the situation tables the statement checker uses, the past exam
+   questions without numbers, and a checker that judges each
+   statement of a pasted question and says why.
+   ================================================================ */
+var THEORY = [
+  {t:"Kinematics and projectiles", k:"motion velocity acceleration projectile throw free fall horizontal vertical range height kast bevægelse", f:[
+    "Velocity is the slope of x(t); acceleration is the slope of v(t); displacement is the area under v(t).",
+    "Free fall (no air resistance): a = g downward the whole time, also at the top of a throw, where only the vertical velocity is zero.",
+    "Projectile: the horizontal velocity is constant, the vertical velocity changes by g each second. At the highest point the speed is the horizontal speed, not zero.",
+    "Launch angles θ and 90° − θ give the same range on level ground; 45° gives the largest range.",
+    "Time in the air depends only on the vertical motion: a ball thrown horizontally and one dropped from the same height land at the same time.",
+    "Speed is the size of the velocity. A body in uniform circular motion has constant speed but changing velocity (it accelerates)."]},
+  {t:"Forces, friction and Newton's laws", k:"force newton net friction normal tension weight incline slope static kinetic kraft gnidning normalkraft",  f:[
+    "Newton 1: constant velocity (or rest) ⇔ net force zero. Newton 2: F_net = ma, the acceleration points along the net force. Newton 3: the forces in a pair are equal, opposite and act on different bodies.",
+    "Static friction is at most μ_s N and only as large as needed; kinetic friction is μ_k N and points against the sliding.",
+    "A body at rest on a slope: static friction up the slope equals mg sin θ; the normal force mg cos θ is less than the weight.",
+    "On a frictionless slope a = g sin θ down the slope, whether it moves up or down. With friction moving down: a < g sin θ; moving up: the deceleration is > g sin θ.",
+    "Normal force on level ground equals mg only when nothing else pushes vertically; in a lift accelerating upward N > mg, downward N < mg, in free fall N = 0.",
+    "Tension in a massless string is the same at both ends; over a massless frictionless pulley too."]},
+  {t:"Work, energy and power", k:"work energy kinetic potential mechanical conservation power friction heat arbejde energi effekt",  f:[
+    "Work W = F·s·cos θ. A force perpendicular to the motion (normal force, centripetal force, magnetic force) does no work.",
+    "Work–energy theorem: the net work equals the change in kinetic energy.",
+    "Mechanical energy is conserved when only gravity and spring forces do work; friction and air resistance turn it into heat, so it decreases.",
+    "Rolling without slipping: static friction does no work, so mechanical energy is conserved.",
+    "Power P = W/t = F·v. At constant speed against friction or drag the engine's power equals the drag force times the speed."]},
+  {t:"Momentum and collisions", k:"momentum impulse collision elastic inelastic bevægelsesmængde impuls stød kollision",  f:[
+    "Momentum is conserved when no external net force acts (collisions, explosions, a person jumping off a boat).",
+    "Impulse = F·Δt = Δp; a longer stopping time (airbag, bent knees) gives a smaller force for the same Δp.",
+    "Elastic collision: kinetic energy is conserved too. Inelastic: kinetic energy is lost; perfectly inelastic: the bodies stick together, the largest loss.",
+    "Equal masses in a head-on elastic collision exchange velocities."]},
+  {t:"Rotation and rolling", k:"rotation torque moment of inertia angular rolling roll spin sphere cylinder hoop rotation kraftmoment inertimoment ruller",  f:[
+    "Torque τ = r F sin θ; τ_net = I α. Angular momentum L = I ω is conserved with no external torque (a skater pulling in the arms spins faster).",
+    "Moments of inertia: hoop/thin ring MR², solid cylinder/disc ½MR², solid sphere ⅖MR², hollow sphere ⅔MR², rod about the centre (1/12)ML², about an end ⅓ML².",
+    "Rolling without slipping: v = rω, the contact point is at rest and friction is static.",
+    "Rolling down the same slope from rest, the body with the smallest I/(MR²) arrives first: solid sphere, then solid cylinder, then hollow sphere, then hoop. Mass and radius do not matter.",
+    "A sliding body rolling down a frictionless slope does not spin up: it slides with a = g sin θ and arrives before any rolling body."]},
+  {t:"Circular motion and gravitation", k:"circle circular centripetal orbit satellite gravity gravitation kepler escape cirkel bane satellit tyngdekraft",  f:[
+    "Uniform circular motion: a = v²/r toward the centre; some real force (tension, friction, gravity, normal force) provides it. There is no outward force on the body.",
+    "Gravity F = GMm/r². A satellite in a circular orbit: v = √(GM/r), so a lower orbit is faster and has a shorter period. The speed does not depend on the satellite's mass.",
+    "Moving to a lower circular orbit: kinetic energy increases, potential energy decreases twice as much, total energy decreases. Kepler 3: T² ∝ r³.",
+    "Escape speed √(2GM/r) is √2 times the circular orbit speed at the same r.",
+    "Astronauts in orbit are weightless because they are in free fall, not because gravity is zero."]},
+  {t:"Oscillations and pendulums", k:"oscillation spring pendulum harmonic period frequency amplitude svingning fjeder pendul periode",  f:[
+    "Mass on a spring: T = 2π√(m/k), independent of the amplitude and of g. Simple pendulum: T = 2π√(L/g), independent of the mass and (small swings) the amplitude.",
+    "In simple harmonic motion the speed is largest at the equilibrium position (acceleration zero there) and zero at the turning points (acceleration largest there).",
+    "Total energy ½kA² is constant; doubling the amplitude gives 4 times the energy and twice the maximum speed.",
+    "At the bottom of a pendulum swing the tension is larger than mg (it also gives the centripetal force)."]},
+  {t:"Fluids", k:"fluid pressure buoyancy archimedes float sink density bernoulli continuity pipe væske tryk opdrift densitet",  f:[
+    "Pressure in a fluid at rest p = p₀ + ρgh; it depends only on the depth, not on the shape of the vessel.",
+    "Archimedes: the buoyant force equals the weight of the displaced fluid. A floating body displaces its own weight; it floats if its mean density is less than the fluid's.",
+    "Continuity A v = constant: the fluid moves faster where the pipe is narrow. Bernoulli: where it moves faster the pressure is lower (same height).",
+    "A body sinking at constant speed has drag + buoyancy = weight."]},
+  {t:"Temperature, heat and phase changes", k:"heat temperature specific heat latent phase melting boiling calorimeter conduction radiation varme temperatur smelte fordampe",  f:[
+    "Q = mcΔT for a temperature change; Q = mL during melting or boiling, when the temperature stays constant.",
+    "In a calorimeter (insulated) the heat given off by the hot parts equals the heat taken in by the cold parts.",
+    "Conduction rate P = kAΔT/L. Radiated power P = eσAT⁴ (T in kelvin): doubling T gives 16 times the power.",
+    "Melting ice at 0 °C takes in heat, its temperature is constant and its entropy increases (ΔS = Q/T)."]},
+  {t:"Ideal gas and the first law", k:"gas ideal first law isothermal isobaric isochoric adiabatic internal energy work heat pV process gas indre energi isoterm isobar isokor adiabatisk",  f:[
+    "pV = nRT (T in kelvin). Internal energy of an ideal gas depends only on T: ΔU = n C_V ΔT, with C_V = 3/2 R (monatomic), 5/2 R (diatomic).",
+    "First law: ΔU = Q − W, with W the work done by the gas (W > 0 when it expands, < 0 when it is compressed).",
+    "Isothermal: ΔU = 0, Q = W = nRT ln(V₂/V₁). Compressed: work is done on the gas and it gives off heat; expanded: it takes in heat and does work.",
+    "Isobaric: W = pΔV = nRΔT, Q = n C_p ΔT with C_p = C_V + R. Heated at constant pressure the gas expands and its temperature and internal energy rise.",
+    "Isochoric: W = 0, Q = ΔU; heating raises the pressure and the temperature.",
+    "Adiabatic: Q = 0, ΔU = −W. Compressed adiabatically, the temperature and pressure rise; expanded, the gas cools. pV^γ is constant.",
+    "Free expansion into vacuum: Q = 0, W = 0, ΔU = 0, the temperature is unchanged and the entropy increases (irreversible).",
+    "Mean kinetic energy per molecule (3/2) k_B T; the rms speed √(3RT/M) rises with temperature and is larger for lighter molecules."]},
+  {t:"Heat engines, refrigerators and entropy", k:"engine efficiency carnot refrigerator heat pump cop entropy second law reservoir varmekraftmaskine virkningsgrad entropi køleskab varmepumpe",  f:[
+    "Engine: W = Q_h − Q_c, efficiency e = W/Q_h < 1. Carnot (reversible) e = 1 − T_c/T_h is the largest possible between those temperatures, independent of the working substance.",
+    "After a full cycle the working substance is back in its start state: ΔU = 0 and its entropy change is 0.",
+    "Refrigerator COP = Q_c/W; heat pump COP = Q_h/W = COP_fridge + 1. Carnot limits: T_c/(T_h − T_c) and T_h/(T_h − T_c).",
+    "Second law: the total entropy of a closed system never decreases; it stays constant only for reversible processes. Heat flows by itself from hot to cold.",
+    "Entropy change of a reservoir ΔS = Q/T: heat Q flowing from T_h to T_c gives ΔS_total = Q/T_c − Q/T_h > 0."]},
+  {t:"Electric charge, field and potential", k:"charge electric field potential coulomb conductor equipotential ladning elektrisk felt potentiale leder",  f:[
+    "Coulomb F = k q₁q₂/r²; field E = F/q points away from positive and toward negative charges. Field lines point toward lower potential.",
+    "A positive charge released in a field accelerates along E toward lower potential and gains kinetic energy; a negative charge moves against E.",
+    "Inside a conductor in equilibrium E = 0 and the potential is constant (not necessarily zero); excess charge sits on the surface.",
+    "Moving a charge along an equipotential takes no work. ΔU = qΔV; an electron accelerated through ΔV gains eΔV of kinetic energy.",
+    "Uniform field between plates E = V/d."]},
+  {t:"Capacitors", k:"capacitor capacitance dielectric plates charge stored energy kondensator kapacitans dielektrikum",  f:[
+    "C = Q/V = ε₀ε_r A/d; stored energy U = ½CV² = Q²/(2C).",
+    "Connected to the battery (V fixed): pulling the plates apart lowers C, Q and U. Disconnected (Q fixed): pulling apart lowers C, raises V and U (you do work).",
+    "Inserting a dielectric raises C by ε_r. With the battery connected Q and U rise; isolated, V and U fall.",
+    "Series: 1/C = Σ1/C_i, the same charge on each. Parallel: C = ΣC_i, the same voltage across each."]},
+  {t:"Circuits and RC", k:"circuit current resistance voltage ohm series parallel power bulb kirchhoff internal resistance rc kredsløb strøm modstand spænding pære",  f:[
+    "Ohm V = RI; power P = VI = I²R = V²/R. A bulb's brightness follows its power.",
+    "Series: the same current, voltages add, R = ΣR_i. Parallel: the same voltage, currents add, 1/R = Σ1/R_i (less than the smallest).",
+    "Adding a bulb in parallel to an ideal battery leaves the others unchanged and raises the battery current; adding one in series dims all of them.",
+    "Battery with internal resistance: terminal voltage V = ε − Ir falls as the current rises; the most power goes to a load R = r.",
+    "RC circuit: τ = RC. Charging, the current starts at ε/R and falls; the capacitor voltage rises to ε. After about 5τ it is essentially done."]},
+  {t:"Magnetic force", k:"magnetic field force charge wire lorentz right hand circle cyclotron magnetisk felt kraft lorentzkraft leder",  f:[
+    "Force on a moving charge F = qv × B: perpendicular to v and B, so it does no work and the speed is constant. A charge moving along B feels no force.",
+    "In a uniform B a charge perpendicular to the field moves in a circle r = mv/(|q|B); the period 2πm/(|q|B) does not depend on the speed.",
+    "Force on a wire F = IL × B. Parallel currents attract, opposite currents repel; F/L = μ₀I₁I₂/(2πd).",
+    "Field of a long wire B = μ₀I/(2πr), circling the wire (right-hand rule); inside a solenoid B = μ₀nI, uniform."]},
+  {t:"Induction and Lenz's law", k:"induction faraday lenz flux emf induced current loop coil magnet generator transformer induktion fluks induceret strøm spole",  f:[
+    "Faraday: emf = −dΦ/dt, Φ = BA cos θ. Only a changing flux induces an emf; a constant field and a still loop give none.",
+    "Lenz: the induced current opposes the change in flux: increasing flux into the page gives a counter-clockwise current (its field points out of the page), decreasing gives clockwise.",
+    "A magnet falling through a ring is slowed: the ring repels it as it approaches and attracts it as it leaves. A cut ring has an emf but no current, so no braking.",
+    "A loop entering a field region feels a force opposing its motion; fully inside a uniform field no current flows.",
+    "Moving rod: emf = BLv. Generator emf = NBAω sin ωt. Transformer V₂/V₁ = N₂/N₁."]}
+];
+/* how the checker describes a situation's fact in words */
+function theoFact(f){
+  var p = [];
+  if(f.trend) p.push(RB_SAY[f.trend] || f.trend);
+  if(f.zero === true) p.push("is zero"); else if(f.zero === false && !f.trend && !f.sign) p.push("is not zero");
+  if(f.sign === 1) p.push("is positive"); if(f.sign === -1) p.push("is negative");
+  if(f.flow === "in") p.push("flows in (absorbed)"); if(f.flow === "out") p.push("flows out (given off)"); if(f.flow === "none") p.push("none flows");
+  if(f.by === "on") p.push("is done on it"); if(f.by === "by") p.push("is done by it"); if(f.by === "none") p.push("none is done");
+  if(f.dir) p.push("points " + f.dir.map(function(d){ return (RB_SAY[d] || RB_SAY2[d] || d).replace(/^points /, ""); }).join(" / "));
+  if(f.kind && f.kind !== "none") p.push("is " + f.kind); if(f.kind === "none") p.push("does not act");
+  if(f.acts === true) p.push("acts"); if(f.acts === false) p.push("does not act");
+  if(f.holds === true) p.push("holds"); if(f.holds === false) p.push("does not hold");
+  if(f.w) p.push({eq:"equals the weight", lt:"is less than the weight", gt:"is greater than the weight"}[f.w]);
+  if(f.gsin) p.push({eq:"equals g sin θ", lt:"is less than g sin θ", gt:"is greater than g sin θ"}[f.gsin]);
+  if(f.ext) p.push(f.ext === "max" ? "is at its maximum" : "is at its minimum");
+  if(f.d) p.push(f.d === "lt" ? "is less than the fluid's" : "is greater than the fluid's");
+  if(f.where) p.push(f.where === "surface" ? "sits on the surface" : f.where);
+  if(f.displaced) p.push("equals the weight of the displaced fluid");
+  return p.join(", ");
+}
+function theoName(k){ var q = k.replace(/_.*$/, ""), qual = k.slice(q.length); return (RB_NAMES[q] || RB_NAMES2[q] || q) + ({_max:" (maximum)", _in:" (inside)", _R:" (across the resistor)", _b:" (the other bulbs)"}[qual] || ""); }
+function theoSitTable(F){
+  var rows = []; for(var k in F){ var w = theoFact(F[k]); if(w) rows.push("<tr><td>" + esc(theoName(k)) + "</td><td>" + esc(w) + "</td></tr>"); }
+  return rows.length ? "<table class='theotab'>" + rows.join("") + "</table>" : "";
+}
+/* the situations with the variants a question decides (compressed or expanded, heated or cooled) */
+var THEO_VAR = {"isothermal":["The gas expands slowly at constant temperature.", "The gas is compressed slowly at constant temperature."],
+  "adiabatic":["The gas expands adiabatically.", "The gas is compressed adiabatically."],
+  "isobaric":["The gas is heated at constant pressure.", "The gas is cooled at constant pressure."],
+  "isochoric":["The gas in a rigid container is heated.", "The gas in a rigid container is cooled."]};
+function theoSits(){
+  var out = [];
+  RB_SIT2.concat(RB_SIT).forEach(function(sit){
+    var vars = THEO_VAR[sit.id] || [""], parts = [];
+    vars.forEach(function(v){ var F = null; try { F = sit.facts(v); } catch(e){ F = null; } var tb = F ? theoSitTable(F) : ""; if(tb) parts.push((v ? "<div class='hint'>" + esc(v) + "</div>" : "") + tb); });
+    if(parts.length) out.push({title:sit.name, html:parts.join(""), text:sit.name + " " + parts.join(" ").replace(/<[^>]+>/g, " ")});
+  });
+  return out;
+}
+/* past exam questions whose options are words, with the right ones marked */
+function theoPast(){
+  var out = [];
+  EXAMS.forEach(function(ex){ ex.questions.forEach(function(q){
+    if(q.lang || !q.key) return;
+    var sp = splitOptions(cleanPaste(q.text)); if(sp.opts.length < 2) return;
+    var words = sp.opts.filter(function(o){ return (o.text.match(/[A-Za-zæøå]{3,}/g) || []).length >= 4 && !/^\s*[A-Za-zΔ][\w₀-₉]*\s*=/.test(o.text); }).length;
+    if(words < sp.opts.length * 0.5) return;
+    var html = "<div class='prtext'>" + esc(sp.stem) + "</div><div class='propts'>" + sp.opts.map(function(o){ var ok = q.key.indexOf(o.label) > -1;
+      return "<div class='" + (ok ? "theoT" : "theoF") + "'>" + (ok ? "✓ " : "✗ ") + "<b>" + o.label + ")</b> " + esc(o.text) + "</div>"; }).join("") + "</div>";
+    out.push({title:ex.title + ", question " + q.n, html:html, text:sp.stem + " " + sp.opts.map(function(o){ return o.text; }).join(" ")});
+  }); });
+  return out;
+}
+var THEO_IDX = null;
+function theoIndex(){
+  if(THEO_IDX) return THEO_IDX;
+  var idx = [];
+  THEORY.forEach(function(c){ idx.push({g:"Theory", title:c.t, html:"<ul class='theoul'>" + c.f.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>", text:c.t + " " + c.k + " " + c.f.join(" "), lines:c.f}); });
+  theoSits().forEach(function(s){ s.g = "What happens in each situation"; idx.push(s); });
+  theoPast().forEach(function(s){ s.g = "Past exam questions without numbers"; idx.push(s); });
+  idx.forEach(function(o){ o.norm = normText(o.text); });
+  return THEO_IDX = idx;
+}
+function theoTerms(q){
+  var out = [], m, rx = /"([^"]+)"|(\S+)/g; q = normText(q || "");
+  while((m = rx.exec(q))){ var t = (m[1] || m[2]).replace(/^[^\wæøå]+|[^\wæøå]+$/g, ""); if(t.length > 1) out.push(t); }
+  return out;
+}
+function theoMark(html, terms){
+  if(!terms.length) return html;
+  var rx = new RegExp("(" + terms.map(function(t){ return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|") + ")", "gi");
+  return html.split(/(<[^>]+>)/).map(function(part){ return part.charAt(0) === "<" ? part : part.replace(rx, "<mark>$1</mark>"); }).join("");
+}
+function theoSearch(){
+  var q = $("theoQ").value, terms = theoTerms(q), out = $("theoOut");
+  var idx = theoIndex(), res = terms.length ? idx.filter(function(o){ return terms.every(function(t){ return o.norm.indexOf(t) > -1; }); }) : idx.filter(function(o){ return o.g === "Theory"; });
+  var groups = {}, order = ["Theory", "What happens in each situation", "Past exam questions without numbers"];
+  res.forEach(function(o){ (groups[o.g] = groups[o.g] || []).push(o); });
+  $("theoCount").textContent = terms.length ? (res.length ? res.length + " results" : "Nothing contains all of: " + terms.join(", ") + ". Try fewer or shorter words.") : "All topics. Type words to search the facts, the situations and the past exam questions.";
+  out.innerHTML = order.filter(function(g){ return groups[g]; }).map(function(g){
+    return "<details class='theogrp' open><summary>" + esc(g) + " <span class='hint'>" + groups[g].length + "</span></summary>" + groups[g].map(function(o){
+      /* a theory card shows the lines that match; the whole card when opened */
+      var snip = o.lines && terms.length ? "<ul class='theoul'>" + o.lines.filter(function(x){ var n = normText(x); return terms.some(function(t){ return n.indexOf(t) > -1; }); }).map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "";
+      return "<details class='theoitem'" + (!terms.length || g === "Theory" && !snip ? "" : "") + "><summary><b>" + esc(o.title) + "</b></summary>" + theoMark(o.html, terms) + "</details>" + (snip && snip !== "<ul class='theoul'></ul>" ? theoMark(snip, terms) : "");
+    }).join("") + "</details>";
+  }).join("");
+}
+/* judge each statement of a pasted question and say why */
+function theoCheck(){
+  var raw = $("theoText").value, out = $("theoRes");
+  if(!raw.trim()){ out.innerHTML = ""; return; }
+  var clean = canonText(cleanPaste(raw)), sp = splitOptions(clean);
+  if(sp.opts.length < 2){ out.innerHTML = "<p class='hint'>Paste the question with its options (A) … B) …).</p>"; return; }
+  var qty = extractQty(sp.stem), hits = rankText(sp.stem, qty).slice(0, 7), s = sxNorm ? sxNorm(sp.stem) : sp.stem;
+  var sit = null, F = null; RB_SIT2.concat(RB_SIT).some(function(x){ if(!x.test(s)) return false; try { F = x.facts(s); } catch(e){ F = null; } if(F){ sit = x; return true; } return false; });
+  var rb = null; try { rb = ruleBase(sp.stem, sp.opts); } catch(e){}
+  NS_CACHE.key = null; var ns = null; try { ns = numSentGrades(sp.stem, sp.opts, qty, hits); } catch(e){}
+  var type = examType({text:clean}), ans = null; try { ans = answerOf(raw, type); } catch(e){}
+  var rows = sp.opts.map(function(o){
+    var v = null, why = "";
+    if(ns && ns[o.label]){ v = ns[o.label].ok; why = "checked with the tool “" + ns[o.label].tool + "” (" + ns[o.label].name + ")"; }
+    var g = rb && rb.grades ? rb.grades.filter(function(x){ return x.o.label === o.label; })[0] : null;
+    if(v === null && g && g.conf !== null){ v = g.conf > 0.5; why = g.note || "the rules for " + (sit ? sit.name : "this situation"); }
+    if(v === null){ var gf = null; try { gf = genFactJudge(sp.stem, o.text || ""); } catch(e){} if(gf !== null){ v = gf; why = "a general physics fact"; } }
+    if(/^\s*((i\s+)?(don[’'`]?t|do not) know|ved ikke)\b/i.test(o.text || "")){ v = false; why = "“Don't know”"; }
+    var words = theoTerms(o.text).filter(function(w){ return w.length > 4 && !/^(which|their|there|about|these|those|after|while|would|could|should|because)$/.test(w); }).slice(0, 3).join(" ");
+    return "<tr class='" + (v === true ? "theoT" : v === false ? "theoF" : "theoU") + "'><td><b>" + o.label + ")</b></td><td>" + esc(o.text) + "<div class='hint'>" + (v === null ? "not judged: <a href='#' class='theoLook' data-q='" + esc(words) + "'>look it up in the theory</a>" : esc(why)) + "</div></td><td>" + (v === true ? "✓ true" : v === false ? "✗ false" : "?") + "</td></tr>";
+  });
+  out.innerHTML = (sit ? "<p>Situation: <b>" + esc(sit.name) + "</b></p><details class='theoitem'><summary>What happens in this situation</summary>" + theoSitTable(F) + "</details>" : "<p class='hint'>No worked situation matched; the statements are checked one by one.</p>") +
+    "<table class='theochk'>" + rows.join("") + "</table>" +
+    (ans && ans.pick ? "<p>The app's answer: <b>" + ans.pick.join(", ") + "</b>" + (ans.how ? " <span class='hint'>(" + esc(String(ans.how).replace(/<[^>]+>/g, "")) + ")</span>" : "") + "</p>" : "<p class='hint'>No answer from the app" + (ans && ans.why ? ": " + esc(ans.why) : "") + ". Judge the statements marked ? with the theory below.</p>");
+  Array.prototype.forEach.call(out.querySelectorAll(".theoLook"), function(a){ a.addEventListener("click", function(ev){ ev.preventDefault(); $("theoQ").value = a.getAttribute("data-q"); theoSearch(); $("theoQ").scrollIntoView({block:"start"}); }); });
+}
+function theoryHTML(){
+  return "<section class='sol-sec'><div class='sol-h'><span>Check the statements of a question</span></div>" +
+    "<p class='conv-lead'>Paste a question with statements (or any question without numbers). Each statement is judged true or false with the reason; the ones marked ? link to the theory.</p>" +
+    "<textarea id='theoText' rows='6' placeholder='Paste the question and its options here'></textarea><div class='rowb'><button type='button' class='tbtn pri' id='theoGo'>Check each statement</button></div><div id='theoRes'></div></section>" +
+    "<section class='sol-sec'><div class='sol-h'><span>Search the theory</span></div>" +
+    "<input type='text' id='theoQ' placeholder='e.g. isothermal heat, lenz clockwise, rolling friction, capacitor battery disconnected' autocomplete='off'>" +
+    "<div class='hint' id='theoCount'></div><div id='theoOut'></div></section>";
+}
+function wireTheory(){
+  var t = null;
+  $("theoQ").addEventListener("input", function(){ clearTimeout(t); t = setTimeout(theoSearch, 120); });
+  $("theoGo").addEventListener("click", theoCheck);
+  $("theoText").addEventListener("keydown", function(ev){ if(ev.key === "Enter" && (ev.metaKey || ev.ctrlKey)) theoCheck(); });
+  theoSearch();
+}
 (function init(){
   $("tabBar").innerHTML = TABS.map(function(tb){ return "<button class='tab' type='button' role='tab' data-panel='" + tb.id + "'>" + tb.label + "</button>"; }).join("");
   $("panels").innerHTML = TABS.map(function(tb){
-    return "<div id='p_" + tb.id + "' class='hidden'>" + (tb.id === "home" ? homeHTML() + TOOLS.filter(function(t){ return t.tab === "home"; }).map(toolHTML).join("") + homeTailHTML() : tb.id === "idx" ? indexHTML() : tb.id === "prac" ? practiceHTML() : TOOLS.filter(function(t){ return t.tab === tb.id; }).map(toolHTML).join("")) + "</div>";
+    return "<div id='p_" + tb.id + "' class='hidden'>" + (tb.id === "home" ? homeHTML() + TOOLS.filter(function(t){ return t.tab === "home"; }).map(toolHTML).join("") + homeTailHTML() : tb.id === "idx" ? indexHTML() : tb.id === "prac" ? practiceHTML() : tb.id === "theo" ? theoryHTML() : TOOLS.filter(function(t){ return t.tab === tb.id; }).map(toolHTML).join("")) + "</div>";
   }).join("");
   Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(b){ b.addEventListener("click", function(){ showTab(b.getAttribute("data-panel")); window.scrollTo(0, 0); }); });
   TOOLS.forEach(function(t){
@@ -15235,6 +15597,7 @@ function refreshAll(){
   buildConsts();
   buildIndexList();
   wirePractice();
+  try { wireTheory(); } catch(err){ console.error("theory", err); }
   $("idxSearch").addEventListener("input", filterIndex);
   var qT = null, sT = null;
   $("qText").addEventListener("input", function(){ clearQuestionFixes(); clearTimeout(qT); qT = setTimeout(runQuestion, 160); });

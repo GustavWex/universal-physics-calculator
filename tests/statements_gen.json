@@ -1,0 +1,3049 @@
+[
+ {
+  "id": "slide down smooth slope #0",
+  "sit": "slide down smooth slope",
+  "key": [
+   "D"
+  ],
+  "text": "A 2.0 kg block is released from rest at the top of a frictionless ramp 1.5 m high. What is its speed at the bottom?\nA) While it moves, the acceleration is negative.\nB) During the process, the net force points backwards.\nC) The normal force is larger than mg.\nD) The mechanical energy stays constant.\nE) The momentum is unchanged.\nF) Its speed vanishes."
+ },
+ {
+  "id": "slide down smooth slope #1",
+  "sit": "slide down smooth slope",
+  "key": [
+   "A",
+   "B",
+   "D",
+   "E"
+  ],
+  "text": "A 2.0 kg block is released from rest at the top of a frictionless ramp 1.5 m high. What is its speed at the bottom?\nA) After the change, the momentum rises.\nB) Its velocity rises.\nC) The net force on it points down.\nD) The kinetic energy rises.\nE) The mechanical energy remains constant.\nF) Its acceleration is negative."
+ },
+ {
+  "id": "slide down smooth slope #2",
+  "sit": "slide down smooth slope",
+  "key": [
+   "A"
+  ],
+  "text": "A 2.0 kg block is released from rest at the top of a frictionless ramp 1.5 m high. What is its speed at the bottom?\nA) During the process, the acceleration is constant.\nB) The momentum goes down.\nC) As a result, the kinetic energy decreases.\nD) After the change, the velocity falls.\nE) Its speed is zero.\nF) The net force on it points down."
+ },
+ {
+  "id": "circular orbit #3",
+  "sit": "circular orbit",
+  "key": [
+   "E"
+  ],
+  "text": "A satellite moves in a circular orbit 500 km above the Earth's surface. The Earth has mass 5.97×10^24 kg and radius 6.37×10^6 m. What is the orbital speed of the satellite?\nA) During the process, the net force points down.\nB) Its speed decreases.\nC) The mechanical energy will increase.\nD) The potential energy goes down.\nE) As a result, the acceleration points toward the centre.\nF) The kinetic energy becomes greater."
+ },
+ {
+  "id": "circular orbit #4",
+  "sit": "circular orbit",
+  "key": [
+   "B",
+   "F"
+  ],
+  "text": "A satellite moves in a circular orbit 500 km above the Earth's surface. The Earth has mass 5.97×10^24 kg and radius 6.37×10^6 m. What is the orbital speed of the satellite?\nA) As a result, the gravitational force points forward.\nB) The kinetic energy remains unchanged.\nC) Its speed drops.\nD) The potential energy is reduced.\nE) While it moves, the net force points forward.\nF) Its acceleration points towards the center."
+ },
+ {
+  "id": "circular orbit #5",
+  "sit": "circular orbit",
+  "key": [
+   "B"
+  ],
+  "text": "A satellite moves in a circular orbit 500 km above the Earth's surface. The Earth has mass 5.97×10^24 kg and radius 6.37×10^6 m. What is the orbital speed of the satellite?\nA) The gravitational force on it points down.\nB) As a result, the mechanical energy is constant.\nC) The potential energy is positive.\nD) The resultant force points downward.\nE) The velocity is conserved.\nF) Its momentum stays the same."
+ },
+ {
+  "id": "charge in B field #6",
+  "sit": "charge in B field",
+  "key": [
+   "A",
+   "E"
+  ],
+  "text": "A proton moves at 2.0×10^6 m/s perpendicular to a uniform magnetic field of 0.40 T. What is the radius of its circular path?\nA) The resultant force is perpendicular to the velocity.\nB) The magnetic force on it points up.\nC) The gas does work.\nD) The kinetic energy becomes lower.\nE) The speed stays the same.\nF) As a result, the acceleration points upward."
+ },
+ {
+  "id": "charge in B field #7",
+  "sit": "charge in B field",
+  "key": [
+   "E"
+  ],
+  "text": "A proton moves at 2.0×10^6 m/s perpendicular to a uniform magnetic field of 0.40 T. What is the radius of its circular path?\nA) The magnetic force on it points forward.\nB) The resultant force points down the slope.\nC) As a result, the momentum stays the same.\nD) Its velocity does not change.\nE) Its acceleration points towards the center.\nF) The speed grows."
+ },
+ {
+  "id": "adiabatic #8",
+  "sit": "adiabatic",
+  "key": [
+   "A",
+   "E"
+  ],
+  "text": "Air at 25 °C is compressed adiabatically so the volume becomes 20 % smaller. γ = 1.40. What is the temperature after the compression?\nA) The temperature goes up.\nB) The pressure of the gas is constant.\nC) While it moves, the internal energy of the gas is constant.\nD) The gas releases heat.\nE) The volume of the gas becomes smaller.\nF) The work done is zero."
+ },
+ {
+  "id": "adiabatic #9",
+  "sit": "adiabatic",
+  "key": [
+   "C"
+  ],
+  "text": "Air at 25 °C is compressed adiabatically so the volume becomes 20 % smaller. γ = 1.40. What is the temperature after the compression?\nA) The volume of the gas gets bigger.\nB) The gas temperature decreases.\nC) The gas's internal energy increases.\nD) The gas releases heat.\nE) The pressure is constant.\nF) Work is done by the gas."
+ },
+ {
+  "id": "top of throw #10",
+  "sit": "top of throw",
+  "key": [
+   "B",
+   "C",
+   "D",
+   "F"
+  ],
+  "text": "A stone is thrown vertically upward with speed v0. Air resistance is ignored. What is the maximum height h above the release point?\nA) The resultant force points towards the center.\nB) The vertical component of the velocity vanishes.\nC) Its speed vanishes.\nD) Its velocity vanishes.\nE) The acceleration will increase.\nF) As a result, the horizontal velocity is equal to zero."
+ },
+ {
+  "id": "top of throw #11",
+  "sit": "top of throw",
+  "key": [
+   "B",
+   "D",
+   "E"
+  ],
+  "text": "A stone is thrown vertically upward with speed v0. Air resistance is ignored. What is the maximum height h above the release point?\nA) The acceleration decreases.\nB) The horizontal velocity is zero.\nC) The mechanical energy decreases.\nD) As a result, the vertical velocity is zero.\nE) The speed is zero.\nF) The net force on it points up the incline."
+ },
+ {
+  "id": "top of throw #12",
+  "sit": "top of throw",
+  "key": [
+   "A"
+  ],
+  "text": "A stone is thrown vertically upward with speed v0. Air resistance is ignored. What is the maximum height h above the release point?\nA) While it moves, the potential energy has its largest value.\nB) After the change, the net force is zero.\nC) Its acceleration points upward.\nD) Its velocity is less than zero.\nE) The horizontal component of the velocity falls.\nF) The vertical velocity is positive."
+ },
+ {
+  "id": "slide down smooth slope #13",
+  "sit": "slide down smooth slope",
+  "key": [
+   "B",
+   "D"
+  ],
+  "text": "A block of mass m slides from rest down a frictionless incline from the height h. What is its speed v at the bottom?\nA) The net force points up.\nB) The speed grows.\nC) The acceleration drops.\nD) The velocity rises.\nE) The momentum is reduced.\nF) The kinetic energy is constant."
+ },
+ {
+  "id": "slide down smooth slope #14",
+  "sit": "slide down smooth slope",
+  "key": [
+   "A",
+   "E"
+  ],
+  "text": "A block of mass m slides from rest down a frictionless incline from the height h. What is its speed v at the bottom?\nA) The velocity becomes larger.\nB) As a result, the kinetic energy decreases.\nC) The friction force is less than zero.\nD) The momentum becomes smaller.\nE) The acceleration is constant.\nF) After the change, the net force is less than zero."
+ },
+ {
+  "id": "circle #15",
+  "sit": "circle",
+  "key": [
+   "E"
+  ],
+  "text": "A small ball of mass m moves in a horizontal circle of radius r with constant speed v on a frictionless table, held by a string. What is the tension F in the string?\nA) The kinetic energy increases.\nB) The speed will increase.\nC) The velocity is unchanged.\nD) The acceleration points backwards.\nE) The net force on it points towards the center.\nF) During the process, the angular speed decreases."
+ },
+ {
+  "id": "free fall #16",
+  "sit": "free fall",
+  "key": [
+   "B",
+   "D",
+   "E",
+   "F"
+  ],
+  "text": "Two disks rotate on the same axle. Disk 1 has moment of inertia I1 and angular velocity ω1. Disk 2, which is not rotating, is dropped onto disk 1, and the two end with a common angular velocity ω2 = 1/4 ω1. What is the moment of inertia I2 of disk 2?\nA) Its velocity does not change.\nB) While it moves, the acceleration points forward.\nC) Its speed does not change.\nD) The momentum will increase.\nE) The kinetic energy is increased.\nF) While it moves, the net force is positive."
+ },
+ {
+  "id": "free fall #17",
+  "sit": "free fall",
+  "key": [
+   "A",
+   "D",
+   "F"
+  ],
+  "text": "Two disks rotate on the same axle. Disk 1 has moment of inertia I1 and angular velocity ω1. Disk 2, which is not rotating, is dropped onto disk 1, and the two end with a common angular velocity ω2 = 1/4 ω1. What is the moment of inertia I2 of disk 2?\nA) The net force on it points downward.\nB) The velocity is reduced.\nC) As a result, the acceleration points down the incline.\nD) The momentum becomes greater.\nE) The speed decreases.\nF) The kinetic energy rises."
+ },
+ {
+  "id": "free fall #18",
+  "sit": "free fall",
+  "key": [
+   "B",
+   "C",
+   "E",
+   "F"
+  ],
+  "text": "Two disks rotate on the same axle. Disk 1 has moment of inertia I1 and angular velocity ω1. Disk 2, which is not rotating, is dropped onto disk 1, and the two end with a common angular velocity ω2 = 1/4 ω1. What is the moment of inertia I2 of disk 2?\nA) The kinetic energy will not change.\nB) The total mechanical energy is constant.\nC) The net force on it points down.\nD) Its acceleration points up.\nE) The velocity rises.\nF) While it moves, the momentum increases."
+ },
+ {
+  "id": "isothermal #19",
+  "sit": "isothermal",
+  "key": [
+   "B",
+   "D",
+   "E",
+   "F"
+  ],
+  "text": "An ideal gas is expanded slowly and reversibly at constant temperature while in contact with a heat reservoir. How does the entropy change?\nA) During the process, the pressure of the gas rises.\nB) The volume of the gas gets bigger.\nC) The gas's entropy does not change.\nD) The temperature of the gas is constant.\nE) The internal energy of the gas stays constant.\nF) ΔU = 0 for the gas."
+ },
+ {
+  "id": "isothermal #20",
+  "sit": "isothermal",
+  "key": [
+   "B",
+   "E",
+   "F"
+  ],
+  "text": "An ideal gas is expanded slowly and reversibly at constant temperature while in contact with a heat reservoir. How does the entropy change?\nA) The kinetic energy decreases.\nB) As a result, the volume of the gas increases.\nC) The internal energy falls.\nD) The work done is zero.\nE) The pressure of the gas drops.\nF) The temperature of the gas stays the same."
+ },
+ {
+  "id": "isothermal #21",
+  "sit": "isothermal",
+  "key": [
+   "A",
+   "C",
+   "F"
+  ],
+  "text": "An ideal gas is expanded slowly and reversibly at constant temperature while in contact with a heat reservoir. How does the entropy change?\nA) The temperature of the gas is conserved.\nB) The entropy of the gas becomes lower.\nC) The total entropy of the gas and its surroundings stays the same.\nD) The volume of the gas remains constant.\nE) The pressure of the gas rises.\nF) The internal energy of the gas remains constant."
+ },
+ {
+  "id": "free expansion #22",
+  "sit": "free expansion",
+  "key": [
+   "C",
+   "F"
+  ],
+  "text": "A gas expands freely into a vacuum in an insulated container. Which statements are correct?\nA) As a result, the internal energy of the gas falls.\nB) The entropy of the gas is constant.\nC) The volume rises.\nD) After the change, the pressure of the gas increases.\nE) The gas temperature rises.\nF) No heat is exchanged."
+ },
+ {
+  "id": "free expansion #23",
+  "sit": "free expansion",
+  "key": [
+   "F"
+  ],
+  "text": "A gas expands freely into a vacuum in an insulated container. Which statements are correct?\nA) The temperature of the gas becomes larger.\nB) The internal energy of the gas is increased.\nC) The entropy of the gas is reduced.\nD) The total entropy of the gas and its surroundings falls.\nE) The pressure of the gas will increase.\nF) The volume goes up."
+ },
+ {
+  "id": "free expansion #24",
+  "sit": "free expansion",
+  "key": [
+   "C",
+   "E",
+   "F"
+  ],
+  "text": "A gas expands freely into a vacuum in an insulated container. Which statements are correct?\nA) The temperature of the gas becomes greater.\nB) While it moves, the volume of the gas falls.\nC) The total entropy of the gas and its surroundings gets bigger.\nD) The entropy of the gas gets smaller.\nE) The heat exchanged is zero.\nF) The internal energy of the gas remains constant."
+ },
+ {
+  "id": "isobaric #25",
+  "sit": "isobaric",
+  "key": [
+   "D"
+  ],
+  "text": "n mol of a monatomic ideal gas at pressure p1 and volume V1 first expands in an isobaric process where the volume is doubled, and then in an isochoric process where the pressure is doubled. Which statements are correct?\nA) The gas temperature does not change.\nB) The internal energy of the gas remains constant.\nC) The entropy of the gas falls.\nD) The pressure of the gas stays the same.\nE) No heat is exchanged.\nF) The volume of the gas remains constant."
+ },
+ {
+  "id": "isobaric #26",
+  "sit": "isobaric",
+  "key": [
+   "A",
+   "C",
+   "E",
+   "F"
+  ],
+  "text": "n mol of a monatomic ideal gas at pressure p1 and volume V1 first expands in an isobaric process where the volume is doubled, and then in an isochoric process where the pressure is doubled. Which statements are correct?\nA) After the change, the entropy of the gas rises.\nB) The pressure of the gas gets smaller.\nC) The volume of the gas gets bigger.\nD) Work is done on the gas.\nE) The gas absorbs heat.\nF) The internal energy rises."
+ },
+ {
+  "id": "isobaric #27",
+  "sit": "isobaric",
+  "key": [
+   "A",
+   "B",
+   "C"
+  ],
+  "text": "n mol of a monatomic ideal gas at pressure p1 and volume V1 first expands in an isobaric process where the volume is doubled, and then in an isochoric process where the pressure is doubled. Which statements are correct?\nA) The pressure of the gas is constant.\nB) The temperature of the gas becomes greater.\nC) The gas does work on its surroundings.\nD) The volume of the gas gets smaller.\nE) The internal energy of the gas will not change.\nF) No heat is exchanged."
+ },
+ {
+  "id": "slide no spin #28",
+  "sit": "slide no spin",
+  "key": [
+   "C",
+   "E",
+   "F"
+  ],
+  "text": "A ball rolls off with no rotation on a rough horizontal floor: it is released sliding without rotation and moves to the right. Which statements are correct shortly after the release?\nA) The mechanical energy increases.\nB) Friction points forward.\nC) Its speed drops.\nD) The normal force is smaller than mg.\nE) While it moves, the acceleration points opposite to the motion.\nF) The momentum gets smaller."
+ },
+ {
+  "id": "slide no spin #29",
+  "sit": "slide no spin",
+  "key": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "text": "A ball rolls off with no rotation on a rough horizontal floor: it is released sliding without rotation and moves to the right. Which statements are correct shortly after the release?\nA) As a result, the angular acceleration is positive.\nB) The total mechanical energy falls.\nC) The frictional force is kinetic friction.\nD) The momentum gets smaller.\nE) Its velocity is zero.\nF) The speed remains constant."
+ },
+ {
+  "id": "slide no spin #30",
+  "sit": "slide no spin",
+  "key": [
+   "A",
+   "F"
+  ],
+  "text": "A ball rolls off with no rotation on a rough horizontal floor: it is released sliding without rotation and moves to the right. Which statements are correct shortly after the release?\nA) The resultant force points backward.\nB) Its speed vanishes.\nC) Its acceleration points towards the center.\nD) The velocity is increased.\nE) The momentum does not change.\nF) The kinetic energy drops."
+ },
+ {
+  "id": "slide slope constant #31",
+  "sit": "slide slope constant",
+  "key": [
+   "A",
+   "B",
+   "D",
+   "F"
+  ],
+  "text": "A 5.0 kg box is pushed up an incline of 25° by a force parallel to the incline. The box moves at constant speed and the coefficient of kinetic friction is 0.30. How large is the force?\nA) The frictional force points against the direction of motion.\nB) The velocity stays the same.\nC) Its kinetic energy falls.\nD) Its acceleration vanishes.\nE) The mechanical energy drops.\nF) The net force on it vanishes."
+ },
+ {
+  "id": "slide slope constant #32",
+  "sit": "slide slope constant",
+  "key": [
+   "A",
+   "E"
+  ],
+  "text": "A 5.0 kg box is pushed up an incline of 25° by a force parallel to the incline. The box moves at constant speed and the coefficient of kinetic friction is 0.30. How large is the force?\nA) The mechanical energy grows.\nB) The friction force points towards the center.\nC) The normal force on it is greater than the weight.\nD) The velocity goes up.\nE) The speed is unchanged.\nF) The momentum grows."
+ },
+ {
+  "id": "slide slope constant #33",
+  "sit": "slide slope constant",
+  "key": [
+   "C",
+   "D"
+  ],
+  "text": "A 5.0 kg box is pushed up an incline of 25° by a force parallel to the incline. The box moves at constant speed and the coefficient of kinetic friction is 0.30. How large is the force?\nA) The velocity becomes higher.\nB) The frictional force points forward.\nC) The normal force on it is less than the weight.\nD) The kinetic energy will not change.\nE) The momentum is decreased.\nF) The speed gets bigger."
+ },
+ {
+  "id": "phase change #34",
+  "sit": "phase change",
+  "key": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "text": "A 0.20 kg ice cube at 0 °C is put in 1.0 kg of water at 30 °C in an insulated cup. The latent heat of fusion of ice is 334 kJ/kg. What is the final temperature when all the ice has melted?\nA) The temperature is constant.\nB) The internal energy of the gas rises.\nC) The gas absorbs heat.\nD) The entropy of the gas will increase."
+ },
+ {
+  "id": "phase change #35",
+  "sit": "phase change",
+  "key": [
+   "C",
+   "D"
+  ],
+  "text": "A 0.20 kg ice cube at 0 °C is put in 1.0 kg of water at 30 °C in an insulated cup. The latent heat of fusion of ice is 334 kJ/kg. What is the final temperature when all the ice has melted?\nA) The temperature of the gas becomes larger.\nB) The entropy of the gas is decreased.\nC) The internal energy increases.\nD) The gas absorbs heat."
+ },
+ {
+  "id": "phase change #36",
+  "sit": "phase change",
+  "key": [
+   "A",
+   "C",
+   "D"
+  ],
+  "text": "A 0.20 kg ice cube at 0 °C is put in 1.0 kg of water at 30 °C in an insulated cup. The latent heat of fusion of ice is 334 kJ/kg. What is the final temperature when all the ice has melted?\nA) The entropy of the gas becomes higher.\nB) The internal energy of the gas does not change.\nC) The gas temperature is constant.\nD) The gas takes in heat."
+ },
+ {
+  "id": "free fall #37",
+  "sit": "free fall",
+  "key": [
+   "B",
+   "C",
+   "E"
+  ],
+  "text": "Hvor lang tid tager det en sten at falde 20 m, når den slippes fra hvile? Se bort fra luftmodstand. Which statements are correct?\nA) The resultant force points upward.\nB) The mechanical energy is unchanged.\nC) While it moves, the acceleration points forward.\nD) While it moves, the speed is equal to zero.\nE) The kinetic energy will increase.\nF) After the change, the velocity falls."
+ },
+ {
+  "id": "free fall #38",
+  "sit": "free fall",
+  "key": [
+   "A",
+   "C",
+   "F"
+  ],
+  "text": "Hvor lang tid tager det en sten at falde 20 m, når den slippes fra hvile? Se bort fra luftmodstand. Which statements are correct?\nA) Its kinetic energy increases.\nB) Its acceleration points backwards.\nC) The velocity increases.\nD) Its speed vanishes.\nE) The momentum stays constant.\nF) The mechanical energy remains constant."
+ },
+ {
+  "id": "free fall #39",
+  "sit": "free fall",
+  "key": [
+   "A",
+   "D"
+  ],
+  "text": "Hvor lang tid tager det en sten at falde 20 m, når den slippes fra hvile? Se bort fra luftmodstand. Which statements are correct?\nA) The velocity goes up.\nB) The momentum is conserved.\nC) The kinetic energy stays the same.\nD) The acceleration does not change.\nE) The mechanical energy will decrease.\nF) Its speed falls."
+ },
+ {
+  "id": "speeding up #40",
+  "sit": "speeding up",
+  "key": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "F"
+  ],
+  "text": "A car of mass 1000 kg accelerates from 0 to 25 m/s in 10 s on a level road. What is the average power delivered to the car?\nA) The acceleration is greater than zero.\nB) The kinetic energy will increase.\nC) The speed goes up.\nD) The velocity becomes greater.\nE) The resultant force points down.\nF) The momentum becomes higher."
+ },
+ {
+  "id": "speeding up #41",
+  "sit": "speeding up",
+  "key": [
+   "A",
+   "D"
+  ],
+  "text": "A car of mass 1000 kg accelerates from 0 to 25 m/s in 10 s on a level road. What is the average power delivered to the car?\nA) Its velocity goes up.\nB) After the change, the net force points up the incline.\nC) The acceleration is less than zero.\nD) The speed gets bigger.\nE) During the process, the kinetic energy stays the same.\nF) The momentum is reduced."
+ },
+ {
+  "id": "smooth level #42",
+  "sit": "smooth level",
+  "key": [
+   "C",
+   "D"
+  ],
+  "text": "A bullet of mass m and speed v gets stuck in a block of mass M that is at rest on a frictionless surface. What is the speed V of the block afterwards?\nA) The momentum will decrease.\nB) The mechanical energy becomes smaller.\nC) During the process, the net force is equal to zero.\nD) Its speed is constant.\nE) Its acceleration is greater than zero.\nF) The velocity falls."
+ },
+ {
+  "id": "smooth level #43",
+  "sit": "smooth level",
+  "key": [
+   "A",
+   "D",
+   "E"
+  ],
+  "text": "A bullet of mass m and speed v gets stuck in a block of mass M that is at rest on a frictionless surface. What is the speed V of the block afterwards?\nA) During the process, the net force is equal to zero.\nB) Its velocity decreases.\nC) Its kinetic energy rises.\nD) The momentum stays constant.\nE) After the change, the speed stays the same.\nF) After the change, the acceleration is less than zero."
+ },
+ {
+  "id": "smooth level #44",
+  "sit": "smooth level",
+  "key": [
+   "E"
+  ],
+  "text": "A bullet of mass m and speed v gets stuck in a block of mass M that is at rest on a frictionless surface. What is the speed V of the block afterwards?\nA) The kinetic energy rises.\nB) The mechanical energy grows.\nC) Its speed rises.\nD) The velocity becomes larger.\nE) The momentum stays the same.\nF) Friction is negative."
+ },
+ {
+  "id": "circular orbit #45",
+  "sit": "circular orbit",
+  "key": [
+   "A"
+  ],
+  "text": "A satellite moves in a circular orbit of radius r around a planet of mass M. G is the gravitational constant. What is the period T of the orbit?\nA) Its kinetic energy is constant.\nB) The gravitational potential energy goes up.\nC) Its velocity is constant.\nD) As a result, the net force points upward.\nE) The speed will increase.\nF) During the process, the mechanical energy is greater than zero."
+ },
+ {
+  "id": "circular orbit #46",
+  "sit": "circular orbit",
+  "key": [
+   "B"
+  ],
+  "text": "A satellite moves in a circular orbit of radius r around a planet of mass M. G is the gravitational constant. What is the period T of the orbit?\nA) The resultant force points down.\nB) After the change, the speed stays the same.\nC) The total mechanical energy drops.\nD) The potential energy becomes smaller.\nE) The kinetic energy gets smaller.\nF) Its acceleration points up."
+ },
+ {
+  "id": "charge in B field #47",
+  "sit": "charge in B field",
+  "key": [
+   "B"
+  ],
+  "text": "A charged particle with charge q and mass m moves with speed v perpendicular to a uniform magnetic field B. What is the radius r of its path?\nA) The magnetic force points up the slope.\nB) The acceleration points toward the centre.\nC) Its momentum is constant.\nD) The net force on it points down the slope.\nE) The velocity remains unchanged.\nF) The kinetic energy increases."
+ },
+ {
+  "id": "charge in B field #48",
+  "sit": "charge in B field",
+  "key": [
+   "B",
+   "C"
+  ],
+  "text": "A charged particle with charge q and mass m moves with speed v perpendicular to a uniform magnetic field B. What is the radius r of its path?\nA) The kinetic energy will increase.\nB) The speed does not change.\nC) The magnetic force points towards the center.\nD) The gas does work.\nE) The acceleration is zero.\nF) The resultant force is zero."
+ },
+ {
+  "id": "charge in B field #49",
+  "sit": "charge in B field",
+  "key": [
+   "C"
+  ],
+  "text": "A charged particle with charge q and mass m moves with speed v perpendicular to a uniform magnetic field B. What is the radius r of its path?\nA) The net force on it points down the slope.\nB) The speed becomes higher.\nC) Its kinetic energy is constant.\nD) The velocity stays constant.\nE) The magnetic force on it is zero.\nF) The momentum is conserved."
+ },
+ {
+  "id": "adiabatic #50",
+  "sit": "adiabatic",
+  "key": [
+   "C"
+  ],
+  "text": "An ideal gas is compressed adiabatically. Which statements are correct?\nA) The pressure of the gas stays constant.\nB) The temperature of the gas remains unchanged.\nC) The internal energy of the gas becomes larger.\nD) The gas takes in heat.\nE) The volume rises.\nF) Work is done by the gas."
+ },
+ {
+  "id": "adiabatic #51",
+  "sit": "adiabatic",
+  "key": [
+   "A"
+  ],
+  "text": "An ideal gas is compressed adiabatically. Which statements are correct?\nA) The pressure goes up.\nB) The internal energy of the gas remains unchanged.\nC) The gas temperature is constant.\nD) The volume of the gas grows.\nE) The work done is zero.\nF) Heat is added to the gas."
+ },
+ {
+  "id": "adiabatic #52",
+  "sit": "adiabatic",
+  "key": [
+   "B",
+   "C"
+  ],
+  "text": "An ideal gas is compressed adiabatically. Which statements are correct?\nA) The pressure of the gas is decreased.\nB) The gas temperature increases.\nC) The gas's internal energy goes up.\nD) The gas gives off heat.\nE) The gas does work.\nF) The volume of the gas stays the same."
+ },
+ {
+  "id": "isothermal #53",
+  "sit": "isothermal",
+  "key": [
+   "B",
+   "E"
+  ],
+  "text": "An ideal gas in a cylinder is compressed slowly at constant temperature, in contact with a large reservoir. How does the entropy change?\nA) The gas pressure decreases.\nB) The temperature of the gas remains constant.\nC) The internal energy of the gas decreases.\nD) The total entropy of the gas and its surroundings becomes lower.\nE) The gas's entropy decreases.\nF) After the change, the volume of the gas is constant."
+ },
+ {
+  "id": "isothermal #54",
+  "sit": "isothermal",
+  "key": [
+   "D",
+   "F"
+  ],
+  "text": "An ideal gas in a cylinder is compressed slowly at constant temperature, in contact with a large reservoir. How does the entropy change?\nA) The kinetic energy is reduced.\nB) After the change, the total entropy of the gas and its surroundings increases.\nC) The volume of the gas increases.\nD) The pressure of the gas becomes greater.\nE) The internal energy drops.\nF) The gas gives off heat."
+ },
+ {
+  "id": "isothermal #55",
+  "sit": "isothermal",
+  "key": [
+   "C",
+   "D",
+   "F"
+  ],
+  "text": "An ideal gas in a cylinder is compressed slowly at constant temperature, in contact with a large reservoir. How does the entropy change?\nA) The entropy of the gas increases.\nB) The temperature of the gas decreases.\nC) The volume of the gas falls.\nD) The kinetic energy remains constant.\nE) The internal energy of the gas drops.\nF) The pressure of the gas is increased."
+ },
+ {
+  "id": "isothermal #56",
+  "sit": "isothermal",
+  "key": [
+   "D",
+   "E",
+   "F"
+  ],
+  "text": "An ideal gas undergoes an isothermal expansion. Which statements are correct?\nA) During the process, the temperature of the gas falls.\nB) The internal energy of the gas gets smaller.\nC) The entropy of the gas will not change.\nD) The volume of the gas gets bigger.\nE) The kinetic energy is conserved.\nF) The pressure of the gas drops."
+ },
+ {
+  "id": "isothermal #57",
+  "sit": "isothermal",
+  "key": [
+   "E"
+  ],
+  "text": "An ideal gas undergoes an isothermal expansion. Which statements are correct?\nA) The gas pressure is constant.\nB) The gas's entropy falls.\nC) Work is done on the gas.\nD) The kinetic energy goes up.\nE) While it moves, the temperature of the gas stays the same.\nF) The heat exchanged is zero."
+ },
+ {
+  "id": "isothermal #58",
+  "sit": "isothermal",
+  "key": [
+   "C"
+  ],
+  "text": "An ideal gas undergoes an isothermal expansion. Which statements are correct?\nA) The pressure of the gas remains unchanged.\nB) The kinetic energy rises.\nC) The entropy of the gas is increased.\nD) The volume of the gas is conserved.\nE) The internal energy of the gas grows.\nF) The gas temperature falls."
+ },
+ {
+  "id": "circular orbit #59",
+  "sit": "circular orbit",
+  "key": [
+   "C",
+   "F"
+  ],
+  "text": "A satellite moves in a circular orbit 400 km above the surface of the Earth. The Earth has mass 5.97×10^24 kg and radius 6.37×10^6 m. What is the period of the orbit?\nA) The gravitational force points downward.\nB) The velocity is constant.\nC) Its potential energy stays the same.\nD) The resultant force points up the slope.\nE) The acceleration points down.\nF) Its speed stays the same."
+ },
+ {
+  "id": "circular orbit #60",
+  "sit": "circular orbit",
+  "key": [
+   "B",
+   "C"
+  ],
+  "text": "A satellite moves in a circular orbit 400 km above the surface of the Earth. The Earth has mass 5.97×10^24 kg and radius 6.37×10^6 m. What is the period of the orbit?\nA) The potential energy falls.\nB) Its acceleration points toward the centre.\nC) The net force on it points toward the centre.\nD) The total mechanical energy is positive.\nE) The kinetic energy grows.\nF) The speed decreases."
+ },
+ {
+  "id": "isothermal #61",
+  "sit": "isothermal",
+  "key": [
+   "C",
+   "E",
+   "F"
+  ],
+  "text": "2.0 mol of an ideal gas expands isothermally at 300 K from 10 L to 30 L. How much work does the gas do?\nA) The gas pressure rises.\nB) The kinetic energy grows.\nC) The volume rises.\nD) The gas temperature drops.\nE) The internal energy of the gas does not change.\nF) The gas does work on its surroundings."
+ },
+ {
+  "id": "isothermal #62",
+  "sit": "isothermal",
+  "key": [
+   "F"
+  ],
+  "text": "2.0 mol of an ideal gas expands isothermally at 300 K from 10 L to 30 L. How much work does the gas do?\nA) The pressure of the gas does not change.\nB) The internal energy goes up.\nC) As a result, the kinetic energy increases.\nD) The temperature of the gas becomes lower.\nE) Heat is removed from the gas.\nF) The volume of the gas becomes larger."
+ },
+ {
+  "id": "isothermal #63",
+  "sit": "isothermal",
+  "key": [
+   "D",
+   "E"
+  ],
+  "text": "2.0 mol of an ideal gas expands isothermally at 300 K from 10 L to 30 L. How much work does the gas do?\nA) The kinetic energy becomes smaller.\nB) The internal energy of the gas falls.\nC) The temperature drops.\nD) Heat is added to the gas.\nE) The volume of the gas gets bigger.\nF) The pressure goes up."
+ },
+ {
+  "id": "charge in B field #64",
+  "sit": "charge in B field",
+  "key": [
+   "D"
+  ],
+  "text": "A proton moves with speed 2.0×10^6 m/s perpendicular to a uniform magnetic field of 0.50 T. What is the radius of its circular path?\nA) The net force on it points down the incline.\nB) The magnetic force on it points down the incline.\nC) The acceleration points down the incline.\nD) Its speed is constant.\nE) The kinetic energy is decreased.\nF) Its momentum is constant."
+ },
+ {
+  "id": "charge in B field #65",
+  "sit": "charge in B field",
+  "key": [
+   "D",
+   "E",
+   "F"
+  ],
+  "text": "A proton moves with speed 2.0×10^6 m/s perpendicular to a uniform magnetic field of 0.50 T. What is the radius of its circular path?\nA) The net force on it points backward.\nB) The momentum is constant.\nC) The acceleration points up the incline.\nD) The kinetic energy is conserved.\nE) No work is done.\nF) After the change, the speed stays the same."
+ },
+ {
+  "id": "charge in B field #66",
+  "sit": "charge in B field",
+  "key": [
+   "A",
+   "E"
+  ],
+  "text": "A proton moves with speed 2.0×10^6 m/s perpendicular to a uniform magnetic field of 0.50 T. What is the radius of its circular path?\nA) As a result, the net force points toward the centre.\nB) The momentum stays constant.\nC) Its acceleration is equal to zero.\nD) The velocity remains constant.\nE) No work is done.\nF) While it moves, the magnetic force points in the direction of motion."
+ },
+ {
+  "id": "circular orbit #67",
+  "sit": "circular orbit",
+  "key": [
+   "E"
+  ],
+  "text": "A moon moves in a circular orbit of radius r around a planet of mass M. What is the moon's speed v?\nA) The kinetic energy becomes larger.\nB) The net force on it points downward.\nC) The gravitational force points down the slope.\nD) Its acceleration points forward.\nE) The mechanical energy is less than zero.\nF) The speed is decreased."
+ },
+ {
+  "id": "circular orbit #68",
+  "sit": "circular orbit",
+  "key": [
+   "B",
+   "E"
+  ],
+  "text": "A moon moves in a circular orbit of radius r around a planet of mass M. What is the moon's speed v?\nA) The gravitational force points down the slope.\nB) Its kinetic energy stays the same.\nC) Its speed goes up.\nD) The acceleration vanishes.\nE) The resultant force points towards the center.\nF) During the process, the momentum is constant."
+ },
+ {
+  "id": "circular orbit #69",
+  "sit": "circular orbit",
+  "key": [
+   "C",
+   "D"
+  ],
+  "text": "A moon moves in a circular orbit of radius r around a planet of mass M. What is the moon's speed v?\nA) The gravitational force on it is equal to zero.\nB) Its speed vanishes.\nC) The mechanical energy is constant.\nD) The potential energy remains constant.\nE) Its kinetic energy decreases.\nF) The velocity does not change."
+ },
+ {
+  "id": "adiabatic #70",
+  "sit": "adiabatic",
+  "key": [
+   "C",
+   "D"
+  ],
+  "text": "An ideal gas is compressed adiabatically. Which statements are correct?\nA) The gas absorbs heat.\nB) The volume of the gas becomes greater.\nC) Work is done on the gas.\nD) The gas temperature increases.\nE) The internal energy of the gas becomes smaller.\nF) The pressure of the gas is unchanged."
+ },
+ {
+  "id": "adiabatic #71",
+  "sit": "adiabatic",
+  "key": [
+   "E"
+  ],
+  "text": "An ideal gas is compressed adiabatically. Which statements are correct?\nA) Heat is added to the gas.\nB) The gas's internal energy decreases.\nC) The volume of the gas remains constant.\nD) The temperature of the gas remains unchanged.\nE) The pressure of the gas becomes higher.\nF) The gas does no work."
+ },
+ {
+  "id": "narrowing pipe #72",
+  "sit": "narrowing pipe",
+  "key": [
+   "B"
+  ],
+  "text": "Water flows at 2.0 m/s in a pipe with diameter 4.0 cm. The pipe narrows to a diameter of 2.0 cm. What is the speed of the water in the narrow part?\nA) After the change, the volume flow rate increases.\nB) As a result, the speed rises.\nC) Its velocity does not change.\nD) During the process, the pressure of the gas rises."
+ },
+ {
+  "id": "narrowing pipe #73",
+  "sit": "narrowing pipe",
+  "key": [
+   "C",
+   "D"
+  ],
+  "text": "Water flows at 2.0 m/s in a pipe with diameter 4.0 cm. The pipe narrows to a diameter of 2.0 cm. What is the speed of the water in the narrow part?\nA) The volume flow rate decreases.\nB) While it moves, the velocity decreases.\nC) The speed becomes greater.\nD) The pressure decreases."
+ },
+ {
+  "id": "roll down slope #74",
+  "sit": "roll down slope",
+  "key": [
+   "C",
+   "E",
+   "F"
+  ],
+  "text": "A solid sphere starts from rest and rolls without slipping down an incline. The height of the incline is 1.5 m. What is the speed of the sphere at the bottom?\nA) The momentum goes down.\nB) The net force on it points down.\nC) The velocity gets bigger.\nD) The speed gets smaller.\nE) Its acceleration is constant.\nF) The frictional force points opposite to the motion."
+ },
+ {
+  "id": "roll down slope #75",
+  "sit": "roll down slope",
+  "key": [
+   "A"
+  ],
+  "text": "A solid sphere starts from rest and rolls without slipping down an incline. The height of the incline is 1.5 m. What is the speed of the sphere at the bottom?\nA) While it moves, the kinetic energy rises.\nB) The net force on it points upward.\nC) The velocity goes down.\nD) During the process, the friction force points downward.\nE) The acceleration drops.\nF) The speed will not change."
+ },
+ {
+  "id": "roll down slope #76",
+  "sit": "roll down slope",
+  "key": [
+   "B"
+  ],
+  "text": "A solid sphere starts from rest and rolls without slipping down an incline. The height of the incline is 1.5 m. What is the speed of the sphere at the bottom?\nA) The acceleration points backward.\nB) The kinetic energy is increased.\nC) The speed does not change.\nD) After the change, the velocity falls.\nE) The angular speed stays the same.\nF) The net force points toward the centre."
+ },
+ {
+  "id": "phase change #77",
+  "sit": "phase change",
+  "key": [
+   "B",
+   "D"
+  ],
+  "text": "1.0 kg of ice at 0 °C melts to water at 0 °C. The latent heat of fusion is 334 kJ/kg. What is the change in entropy of the ice?\nA) The internal energy of the gas stays constant.\nB) The temperature of the gas does not change.\nC) The gas releases heat.\nD) The entropy of the gas becomes larger."
+ },
+ {
+  "id": "phase change #78",
+  "sit": "phase change",
+  "key": [
+   "D"
+  ],
+  "text": "1.0 kg of ice at 0 °C melts to water at 0 °C. The latent heat of fusion is 334 kJ/kg. What is the change in entropy of the ice?\nA) The temperature of the gas gets smaller.\nB) The internal energy falls.\nC) The entropy of the gas will not change.\nD) Heat is added to the gas."
+ },
+ {
+  "id": "phase change #79",
+  "sit": "phase change",
+  "key": [
+   "A",
+   "D"
+  ],
+  "text": "1.0 kg of ice at 0 °C melts to water at 0 °C. The latent heat of fusion is 334 kJ/kg. What is the change in entropy of the ice?\nA) The entropy of the gas gets bigger.\nB) After the change, the internal energy of the gas stays the same.\nC) The gas temperature drops.\nD) Heat flows into the gas."
+ },
+ {
+  "id": "lift #80",
+  "sit": "lift",
+  "key": [
+   "B",
+   "D"
+  ],
+  "text": "A 70 kg person stands on a scale in an elevator that accelerates upward at 2.0 m/s². What does the scale read?\nA) The net force points down the incline.\nB) The acceleration points upward.\nC) The tension in the string is equal to mg.\nD) While it moves, the normal force is greater than the weight."
+ },
+ {
+  "id": "charge in B field #81",
+  "sit": "charge in B field",
+  "key": [
+   "F"
+  ],
+  "text": "A particle with charge q and mass m moves with speed v perpendicular to a uniform magnetic field B. What is the radius r of its circular path?\nA) While it moves, the magnetic force points backward.\nB) The speed goes up.\nC) After the change, the acceleration points up the incline.\nD) After the change, the net force points backward.\nE) The velocity stays constant.\nF) Its kinetic energy does not change."
+ },
+ {
+  "id": "charge in B field #82",
+  "sit": "charge in B field",
+  "key": [
+   "B"
+  ],
+  "text": "A particle with charge q and mass m moves with speed v perpendicular to a uniform magnetic field B. What is the radius r of its circular path?\nA) Its acceleration points in the direction of motion.\nB) After the change, the speed stays the same.\nC) The kinetic energy decreases.\nD) The magnetic force on it points down.\nE) As a result, the net force points down the incline.\nF) The momentum remains constant."
+ },
+ {
+  "id": "isochoric #83",
+  "sit": "isochoric",
+  "key": [
+   "B",
+   "C",
+   "D"
+  ],
+  "text": "n moles of a monatomic ideal gas are heated at constant volume so that the temperature rises by ΔT. How much heat Q is added?\nA) The gas pressure decreases.\nB) The internal energy goes up.\nC) The gas temperature increases.\nD) The work done is zero.\nE) The entropy of the gas will not change.\nF) The heat exchanged is zero."
+ },
+ {
+  "id": "isochoric #84",
+  "sit": "isochoric",
+  "key": [
+   "D"
+  ],
+  "text": "n moles of a monatomic ideal gas are heated at constant volume so that the temperature rises by ΔT. How much heat Q is added?\nA) The temperature of the gas goes down.\nB) The internal energy of the gas decreases.\nC) The volume of the gas rises.\nD) The pressure of the gas gets bigger.\nE) Heat is removed from the gas.\nF) Work is done by the gas."
+ },
+ {
+  "id": "circle #85",
+  "sit": "circle",
+  "key": [
+   "A",
+   "F"
+  ],
+  "text": "A car drives around a circular track with constant speed. Which statements are correct?\nA) While it moves, the speed is constant.\nB) During the process, the acceleration is equal to zero.\nC) The velocity stays the same.\nD) The net force points up the slope.\nE) The angular velocity falls.\nF) The mechanical energy is constant."
+ },
+ {
+  "id": "circle #86",
+  "sit": "circle",
+  "key": [
+   "F"
+  ],
+  "text": "A car drives around a circular track with constant speed. Which statements are correct?\nA) The speed is increased.\nB) During the process, the net force points backwards.\nC) While it moves, the kinetic energy rises.\nD) Its acceleration points backwards.\nE) As a result, the angular speed falls.\nF) The total mechanical energy is constant."
+ },
+ {
+  "id": "phase change #87",
+  "sit": "phase change",
+  "key": [
+   "C",
+   "D"
+  ],
+  "text": "0.50 kg of water at 20 °C is heated until it has all boiled away at 100 °C. The latent heat of vaporization is 2.26 MJ/kg. How much heat is needed?\nA) The entropy of the gas stays the same.\nB) The internal energy of the gas decreases.\nC) While it moves, the temperature of the gas stays the same.\nD) The gas absorbs heat."
+ },
+ {
+  "id": "phase change #88",
+  "sit": "phase change",
+  "key": [
+   "A",
+   "B",
+   "D"
+  ],
+  "text": "0.50 kg of water at 20 °C is heated until it has all boiled away at 100 °C. The latent heat of vaporization is 2.26 MJ/kg. How much heat is needed?\nA) The gas's entropy increases.\nB) Heat is added to the gas.\nC) The temperature of the gas increases.\nD) The internal energy of the gas rises."
+ },
+ {
+  "id": "phase change #89",
+  "sit": "phase change",
+  "key": [
+   "B",
+   "C",
+   "D"
+  ],
+  "text": "0.50 kg of water at 20 °C is heated until it has all boiled away at 100 °C. The latent heat of vaporization is 2.26 MJ/kg. How much heat is needed?\nA) The internal energy of the gas falls.\nB) The gas takes in heat.\nC) The temperature of the gas does not change.\nD) The entropy of the gas goes up."
+ },
+ {
+  "id": "free fall #90",
+  "sit": "free fall",
+  "key": [
+   "A",
+   "D"
+  ],
+  "text": "En bold med massen 0,50 kg slippes og falder 12 m. Hvad er boldens kinetiske energi lige før den rammer jorden? Se bort fra luftmodstand. Which statements are correct?\nA) The speed rises.\nB) Its acceleration is less than zero.\nC) The net force on it points down the slope.\nD) The momentum is increased.\nE) Its kinetic energy decreases.\nF) The mechanical energy decreases."
+ },
+ {
+  "id": "free fall #91",
+  "sit": "free fall",
+  "key": [
+   "B",
+   "C",
+   "D",
+   "E",
+   "F"
+  ],
+  "text": "En bold med massen 0,50 kg slippes og falder 12 m. Hvad er boldens kinetiske energi lige før den rammer jorden? Se bort fra luftmodstand. Which statements are correct?\nA) The acceleration rises.\nB) The net force points downward.\nC) While it moves, the kinetic energy rises.\nD) The total mechanical energy is constant.\nE) Its velocity rises.\nF) During the process, the speed increases."
+ },
+ {
+  "id": "free fall #92",
+  "sit": "free fall",
+  "key": [
+   "E",
+   "F"
+  ],
+  "text": "En bold med massen 0,50 kg slippes og falder 12 m. Hvad er boldens kinetiske energi lige før den rammer jorden? Se bort fra luftmodstand. Which statements are correct?\nA) During the process, the velocity is equal to zero.\nB) The mechanical energy will increase.\nC) The momentum drops.\nD) After the change, the kinetic energy is constant.\nE) Its acceleration points forward.\nF) The net force is greater than zero."
+ },
+ {
+  "id": "slide to a stop #93",
+  "sit": "slide to a stop",
+  "key": [
+   "B",
+   "D"
+  ],
+  "text": "A 1500 kg car rounds a flat curve with radius 40 m. The coefficient of static friction between tyres and road is 0.60. What is the largest speed the car can have without sliding?\nA) While it moves, the friction force points down the incline.\nB) The mechanical energy will decrease.\nC) Its acceleration points forward.\nD) The net force is negative.\nE) During the process, the speed increases.\nF) The kinetic energy becomes greater."
+ },
+ {
+  "id": "slide to a stop #94",
+  "sit": "slide to a stop",
+  "key": [
+   "C",
+   "D"
+  ],
+  "text": "A 1500 kg car rounds a flat curve with radius 40 m. The coefficient of static friction between tyres and road is 0.60. What is the largest speed the car can have without sliding?\nA) The mechanical energy is increased.\nB) The frictional force points in the direction of motion.\nC) The resultant force points opposite to the motion.\nD) The acceleration points opposite to the motion.\nE) Its kinetic energy does not change.\nF) The speed does not change."
+ },
+ {
+  "id": "slide to a stop #95",
+  "sit": "slide to a stop",
+  "key": [
+   "A",
+   "C",
+   "E",
+   "F"
+  ],
+  "text": "A 1500 kg car rounds a flat curve with radius 40 m. The coefficient of static friction between tyres and road is 0.60. What is the largest speed the car can have without sliding?\nA) The speed is reduced.\nB) The frictional force is equal to zero.\nC) The resultant force points opposite to the motion.\nD) The kinetic energy is constant.\nE) The acceleration is negative.\nF) The momentum drops."
+ },
+ {
+  "id": "adiabatic #96",
+  "sit": "adiabatic",
+  "key": [
+   "A",
+   "B"
+  ],
+  "text": "An ideal gas expands adiabatically. Which statements are correct?\nA) After the change, the pressure of the gas decreases.\nB) The volume of the gas gets bigger.\nC) No work is done.\nD) The temperature of the gas is unchanged.\nE) The gas's internal energy does not change.\nF) Heat is removed from the gas."
+ },
+ {
+  "id": "adiabatic #97",
+  "sit": "adiabatic",
+  "key": [
+   "F"
+  ],
+  "text": "An ideal gas expands adiabatically. Which statements are correct?\nA) The pressure does not change.\nB) The volume of the gas does not change.\nC) The gas does no work.\nD) The internal energy of the gas will not change.\nE) The temperature of the gas remains unchanged.\nF) The heat exchanged is zero."
+ },
+ {
+  "id": "isobaric #98",
+  "sit": "isobaric",
+  "key": [
+   "C",
+   "E"
+  ],
+  "text": "An ideal gas expands at constant pressure. Which statements are correct?\nA) The temperature of the gas does not change.\nB) The pressure of the gas gets smaller.\nC) The internal energy rises.\nD) The volume of the gas gets smaller.\nE) Heat is added to the gas.\nF) While it moves, the entropy of the gas decreases."
+ },
+ {
+  "id": "isobaric #99",
+  "sit": "isobaric",
+  "key": [
+   "C",
+   "E"
+  ],
+  "text": "An ideal gas expands at constant pressure. Which statements are correct?\nA) The pressure goes up.\nB) While it moves, the temperature of the gas stays the same.\nC) The internal energy of the gas goes up.\nD) The entropy of the gas goes down.\nE) The volume of the gas gets bigger.\nF) Heat flows out of the gas."
+ },
+ {
+  "id": "isobaric #100",
+  "sit": "isobaric",
+  "key": [
+   "A",
+   "D",
+   "E",
+   "F"
+  ],
+  "text": "An ideal gas expands at constant pressure. Which statements are correct?\nA) The volume of the gas will increase.\nB) The entropy of the gas will not change.\nC) During the process, the pressure of the gas falls.\nD) The gas's internal energy increases.\nE) The temperature of the gas becomes greater.\nF) Heat is added to the gas."
+ },
+ {
+  "id": "isochoric #101",
+  "sit": "isochoric",
+  "key": [
+   "A",
+   "C"
+  ],
+  "text": "An ideal gas in a closed rigid container is heated. Which statements are correct?\nA) The volume of the gas remains constant.\nB) The gas temperature decreases.\nC) The gas's internal energy rises.\nD) The pressure of the gas goes down.\nE) The gas's entropy does not change.\nF) Heat is removed from the gas."
+ },
+ {
+  "id": "isochoric #102",
+  "sit": "isochoric",
+  "key": [
+   "B",
+   "E",
+   "F"
+  ],
+  "text": "An ideal gas in a closed rigid container is heated. Which statements are correct?\nA) While it moves, the entropy of the gas decreases.\nB) During the process, the volume of the gas stays the same.\nC) The temperature of the gas is reduced.\nD) The heat exchanged is zero.\nE) The pressure of the gas increases.\nF) The internal energy increases."
+ },
+ {
+  "id": "isochoric #103",
+  "sit": "isochoric",
+  "key": [
+   "A",
+   "D",
+   "E",
+   "F"
+  ],
+  "text": "An ideal gas in a closed rigid container is heated. Which statements are correct?\nA) The entropy of the gas is increased.\nB) The temperature of the gas is reduced.\nC) As a result, the internal energy of the gas falls.\nD) The volume of the gas remains constant.\nE) No work is done.\nF) The pressure increases."
+ },
+ {
+  "id": "top of throw #104",
+  "sit": "top of throw",
+  "key": [
+   "B",
+   "D",
+   "E"
+  ],
+  "text": "A ball is thrown at an angle above the horizontal. Ignore air resistance. Which statements are correct at the highest point of the path?\nA) The resultant force points down the slope.\nB) The speed is at its minimum.\nC) The horizontal velocity gets bigger.\nD) The vertical component of the velocity is zero.\nE) The acceleration stays the same.\nF) The mechanical energy becomes larger."
+ },
+ {
+  "id": "top of throw #105",
+  "sit": "top of throw",
+  "key": [
+   "B"
+  ],
+  "text": "A ball is thrown at an angle above the horizontal. Ignore air resistance. Which statements are correct at the highest point of the path?\nA) The acceleration grows.\nB) The net force points downward.\nC) The mechanical energy increases.\nD) Its kinetic energy is equal to zero.\nE) The velocity is equal to zero.\nF) The speed is equal to zero."
+ },
+ {
+  "id": "free fall #106",
+  "sit": "free fall",
+  "key": [
+   "A",
+   "F"
+  ],
+  "text": "Two balls of different mass are dropped from the same height at the same time. Ignore air resistance. Which statements are correct?\nA) The velocity becomes greater.\nB) The acceleration points toward the centre.\nC) While it moves, the momentum decreases.\nD) Its kinetic energy stays the same.\nE) The net force points down the slope.\nF) As a result, the speed rises."
+ },
+ {
+  "id": "free fall #107",
+  "sit": "free fall",
+  "key": [
+   "D",
+   "E",
+   "F"
+  ],
+  "text": "Two balls of different mass are dropped from the same height at the same time. Ignore air resistance. Which statements are correct?\nA) The acceleration points up.\nB) During the process, the kinetic energy stays the same.\nC) Its speed is equal to zero.\nD) The momentum gets bigger.\nE) The velocity will increase.\nF) After the change, the net force points downward."
+ },
+ {
+  "id": "free fall #108",
+  "sit": "free fall",
+  "key": [
+   "D",
+   "F"
+  ],
+  "text": "Two balls of different mass are dropped from the same height at the same time. Ignore air resistance. Which statements are correct?\nA) After the change, the kinetic energy is constant.\nB) Its speed stays the same.\nC) The momentum drops.\nD) The acceleration is conserved.\nE) The velocity is constant.\nF) The resultant force is positive."
+ },
+ {
+  "id": "charge in E field #109",
+  "sit": "charge in E field",
+  "key": [
+   "A",
+   "D"
+  ],
+  "text": "An electron is released from rest in a uniform electric field. Which statements are correct?\nA) The gravitational potential energy drops.\nB) During the process, the electric potential falls.\nC) The mechanical energy decreases.\nD) The speed will increase.\nE) While it moves, the net force points up.\nF) After the change, the acceleration points backward."
+ },
+ {
+  "id": "charge in E field #110",
+  "sit": "charge in E field",
+  "key": [
+   "B",
+   "C",
+   "E"
+  ],
+  "text": "An electron is released from rest in a uniform electric field. Which statements are correct?\nA) The kinetic energy is reduced.\nB) The net force on it points in the direction of motion.\nC) After the change, the acceleration points in the direction of motion.\nD) While it moves, the speed is constant.\nE) The velocity rises.\nF) During the process, the mechanical energy rises."
+ },
+ {
+  "id": "charge in E field #111",
+  "sit": "charge in E field",
+  "key": [
+   "A",
+   "C"
+  ],
+  "text": "An electron is released from rest in a uniform electric field. Which statements are correct?\nA) The acceleration stays the same.\nB) The speed is decreased.\nC) The net force points forward.\nD) Its velocity is constant.\nE) The mechanical energy is increased.\nF) The electric potential will not change."
+ },
+ {
+  "id": "spring equilibrium #112",
+  "sit": "spring equilibrium",
+  "key": [
+   "A",
+   "E"
+  ],
+  "text": "A mass on a spring oscillates in simple harmonic motion. Which statements are correct when the mass passes the equilibrium position?\nA) The net force is equal to zero.\nB) The mechanical energy is decreased.\nC) The kinetic energy is zero.\nD) The speed is zero.\nE) As a result, the potential energy is at its minimum.\nF) Its acceleration is negative."
+ },
+ {
+  "id": "spring equilibrium #113",
+  "sit": "spring equilibrium",
+  "key": [
+   "A",
+   "D"
+  ],
+  "text": "A mass on a spring oscillates in simple harmonic motion. Which statements are correct when the mass passes the equilibrium position?\nA) Its acceleration is zero.\nB) After the change, the net force is less than zero.\nC) The speed vanishes.\nD) The total mechanical energy is constant.\nE) Its kinetic energy is equal to zero.\nF) The velocity is zero."
+ },
+ {
+  "id": "spring equilibrium #114",
+  "sit": "spring equilibrium",
+  "key": [
+   "A",
+   "C",
+   "F"
+  ],
+  "text": "A mass on a spring oscillates in simple harmonic motion. Which statements are correct when the mass passes the equilibrium position?\nA) The net force is equal to zero.\nB) The acceleration is greater than zero.\nC) The potential energy has its smallest value.\nD) The speed is zero.\nE) The kinetic energy is equal to zero.\nF) As a result, the mechanical energy is constant."
+ },
+ {
+  "id": "pendulum bottom #115",
+  "sit": "pendulum bottom",
+  "key": [
+   "A",
+   "C"
+  ],
+  "text": "A pendulum swings back and forth. Which statements are correct when the bob passes the lowest point?\nA) The net force on it points up.\nB) While it moves, the kinetic energy is zero.\nC) While it moves, the potential energy has its smallest value.\nD) The acceleration is equal to zero.\nE) The speed is zero.\nF) Its velocity vanishes."
+ },
+ {
+  "id": "pendulum bottom #116",
+  "sit": "pendulum bottom",
+  "key": [
+   "B",
+   "C",
+   "D",
+   "E",
+   "F"
+  ],
+  "text": "A pendulum swings back and forth. Which statements are correct when the bob passes the lowest point?\nA) After the change, the acceleration points in the direction of motion.\nB) The total mechanical energy is constant.\nC) The tension in the string is greater than the weight.\nD) The net force on it points upward.\nE) Its speed is at its maximum.\nF) As a result, the kinetic energy is at its maximum."
+ },
+ {
+  "id": "pendulum bottom #117",
+  "sit": "pendulum bottom",
+  "key": [
+   "F"
+  ],
+  "text": "A pendulum swings back and forth. Which statements are correct when the bob passes the lowest point?\nA) During the process, the velocity is equal to zero.\nB) The net force on it points backwards.\nC) The tension is equal to mg.\nD) The mechanical energy rises.\nE) Its acceleration points backwards.\nF) Its speed is at its maximum."
+ },
+ {
+  "id": "top of throw #118",
+  "sit": "top of throw",
+  "key": [
+   "A",
+   "D"
+  ],
+  "text": "En bold kastes skråt op. Se bort fra luftmodstand. Hvilke udsagn gælder i banens højeste punkt?\nA) The acceleration points downward.\nB) Its speed vanishes.\nC) The horizontal velocity is decreased.\nD) The mechanical energy will not change.\nE) The resultant force is zero.\nF) Its kinetic energy vanishes."
+ },
+ {
+  "id": "top of throw #119",
+  "sit": "top of throw",
+  "key": [
+   "E",
+   "F"
+  ],
+  "text": "En bold kastes skråt op. Se bort fra luftmodstand. Hvilke udsagn gælder i banens højeste punkt?\nA) The horizontal component of the velocity is zero.\nB) The acceleration gets smaller.\nC) The resultant force points down the slope.\nD) While it moves, the kinetic energy is zero.\nE) The total mechanical energy stays the same.\nF) The gravitational potential energy has its largest value."
+ },
+ {
+  "id": "charge in E field #120",
+  "sit": "charge in E field",
+  "key": [
+   "B",
+   "E",
+   "F"
+  ],
+  "text": "A proton is released from rest in a uniform electric field. Which statements are correct?\nA) The speed is reduced.\nB) The potential energy gets smaller.\nC) After the change, the net force points up the incline.\nD) The acceleration gets smaller.\nE) The velocity gets bigger.\nF) The kinetic energy becomes greater."
+ },
+ {
+  "id": "charge in E field #121",
+  "sit": "charge in E field",
+  "key": [
+   "E"
+  ],
+  "text": "A proton is released from rest in a uniform electric field. Which statements are correct?\nA) The resultant force is equal to zero.\nB) The mechanical energy gets smaller.\nC) After the change, the electric potential increases.\nD) The electric field gets bigger.\nE) The potential energy is reduced.\nF) The velocity remains unchanged."
+ },
+ {
+  "id": "charge in E field #122",
+  "sit": "charge in E field",
+  "key": [
+   "A",
+   "D",
+   "E"
+  ],
+  "text": "A proton is released from rest in a uniform electric field. Which statements are correct?\nA) The acceleration is constant.\nB) As a result, the electric potential is constant.\nC) The mechanical energy falls.\nD) The potential energy will decrease.\nE) The kinetic energy will increase.\nF) The velocity remains unchanged."
+ },
+ {
+  "id": "spring equilibrium #123",
+  "sit": "spring equilibrium",
+  "key": [
+   "B",
+   "D",
+   "F"
+  ],
+  "text": "Et lod hænger i en fjeder og svinger op og ned. Hvilke udsagn gælder, når loddet passerer ligevægtsstillingen?\nA) The acceleration is negative.\nB) Its potential energy has its smallest value.\nC) The mechanical energy is reduced.\nD) The net force is equal to zero.\nE) After the change, the kinetic energy is equal to zero.\nF) Its speed is at its maximum."
+ },
+ {
+  "id": "spring equilibrium #124",
+  "sit": "spring equilibrium",
+  "key": [
+   "C",
+   "D",
+   "E"
+  ],
+  "text": "Et lod hænger i en fjeder og svinger op og ned. Hvilke udsagn gælder, når loddet passerer ligevægtsstillingen?\nA) The mechanical energy increases.\nB) While it moves, the acceleration is negative.\nC) The net force is equal to zero.\nD) While it moves, the potential energy has its smallest value.\nE) The kinetic energy has its largest value.\nF) As a result, the speed is zero."
+ },
+ {
+  "id": "spring equilibrium #125",
+  "sit": "spring equilibrium",
+  "key": [
+   "C",
+   "D"
+  ],
+  "text": "Et lod hænger i en fjeder og svinger op og ned. Hvilke udsagn gælder, når loddet passerer ligevægtsstillingen?\nA) While it moves, the acceleration is positive.\nB) The total mechanical energy drops.\nC) The net force is zero.\nD) As a result, the potential energy is at its minimum.\nE) The speed is zero.\nF) After the change, the velocity is zero."
+ },
+ {
+  "id": "pendulum bottom #126",
+  "sit": "pendulum bottom",
+  "key": [
+   "E"
+  ],
+  "text": "A pendulum bob is released from rest 45 cm above its lowest point. What is its speed at the lowest point?\nA) After the change, the acceleration points in the direction of motion.\nB) After the change, the net force points backward.\nC) After the change, the tension equals the weight.\nD) The mechanical energy increases.\nE) While it moves, the potential energy has its smallest value.\nF) Its velocity is zero."
+ },
+ {
+  "id": "pendulum bottom #127",
+  "sit": "pendulum bottom",
+  "key": [
+   "A",
+   "D",
+   "E"
+  ],
+  "text": "A pendulum bob is released from rest 45 cm above its lowest point. What is its speed at the lowest point?\nA) Its speed is at its maximum.\nB) The total mechanical energy increases.\nC) The tension is equal to mg.\nD) The net force on it points up.\nE) The gravitational potential energy has its smallest value.\nF) While it moves, the acceleration points up the slope."
+ },
+ {
+  "id": "pendulum bottom #128",
+  "sit": "pendulum bottom",
+  "key": [
+   "E"
+  ],
+  "text": "A pendulum bob is released from rest 45 cm above its lowest point. What is its speed at the lowest point?\nA) The net force on it points forward.\nB) The mechanical energy increases.\nC) During the process, the tension is smaller than mg.\nD) While it moves, the speed is equal to zero.\nE) The kinetic energy is at its maximum.\nF) The acceleration is equal to zero."
+ },
+ {
+  "id": "isobaric #129",
+  "sit": "isobaric",
+  "key": [
+   "A",
+   "C",
+   "E",
+   "F"
+  ],
+  "text": "A gas at the constant pressure 2.0×10^5 Pa expands from 2.0 L to 5.0 L. How much work does the gas do?\nA) The volume of the gas becomes greater.\nB) The gas temperature drops.\nC) As a result, the internal energy of the gas rises.\nD) Heat is removed from the gas.\nE) The gas pressure stays the same.\nF) While it moves, the entropy of the gas increases."
+ },
+ {
+  "id": "isobaric #130",
+  "sit": "isobaric",
+  "key": [
+   "B",
+   "C"
+  ],
+  "text": "A gas at the constant pressure 2.0×10^5 Pa expands from 2.0 L to 5.0 L. How much work does the gas do?\nA) The entropy of the gas will not change.\nB) The temperature of the gas becomes larger.\nC) The gas pressure stays the same.\nD) Heat flows out of the gas.\nE) The internal energy of the gas goes down.\nF) The volume does not change."
+ },
+ {
+  "id": "constant velocity #131",
+  "sit": "constant velocity",
+  "key": [
+   "C",
+   "F"
+  ],
+  "text": "A 2.0 kg box is pushed 3.0 m across a floor at constant speed. The coefficient of kinetic friction is 0.25. How much work does the pushing force do?\nA) The velocity gets smaller.\nB) After the change, the net force is less than zero.\nC) Its acceleration is zero.\nD) The momentum is decreased.\nE) Friction is equal to zero.\nF) The speed stays constant."
+ },
+ {
+  "id": "constant velocity #132",
+  "sit": "constant velocity",
+  "key": [
+   "D",
+   "E"
+  ],
+  "text": "A 2.0 kg box is pushed 3.0 m across a floor at constant speed. The coefficient of kinetic friction is 0.25. How much work does the pushing force do?\nA) Its kinetic energy goes up.\nB) Friction is zero.\nC) The momentum will increase.\nD) The net force vanishes.\nE) The acceleration is zero.\nF) The velocity is equal to zero."
+ },
+ {
+  "id": "constant velocity #133",
+  "sit": "constant velocity",
+  "key": [
+   "D"
+  ],
+  "text": "A 2.0 kg box is pushed 3.0 m across a floor at constant speed. The coefficient of kinetic friction is 0.25. How much work does the pushing force do?\nA) The acceleration is positive.\nB) The momentum falls.\nC) Friction is equal to zero.\nD) The net force is equal to zero.\nE) Its velocity drops.\nF) The speed will increase."
+ },
+ {
+  "id": "narrowing pipe #134",
+  "sit": "narrowing pipe",
+  "key": [
+   "C",
+   "D"
+  ],
+  "text": "Water flows at 2.0 m/s through a pipe with diameter 4.0 cm. The pipe narrows to a diameter of 2.0 cm. What is the speed of the water in the narrow part?\nA) The volume flow rate rises.\nB) The speed drops.\nC) The velocity rises.\nD) The pressure of the gas falls."
+ },
+ {
+  "id": "narrowing pipe #135",
+  "sit": "narrowing pipe",
+  "key": [
+   "A",
+   "D"
+  ],
+  "text": "Water flows at 2.0 m/s through a pipe with diameter 4.0 cm. The pipe narrows to a diameter of 2.0 cm. What is the speed of the water in the narrow part?\nA) After the change, the velocity rises.\nB) The flow rate decreases.\nC) While it moves, the speed is constant.\nD) The pressure of the gas becomes lower."
+ },
+ {
+  "id": "narrowing pipe #136",
+  "sit": "narrowing pipe",
+  "key": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "text": "Water flows at 2.0 m/s through a pipe with diameter 4.0 cm. The pipe narrows to a diameter of 2.0 cm. What is the speed of the water in the narrow part?\nA) The volume flow rate will not change.\nB) Its velocity rises.\nC) The speed becomes higher.\nD) During the process, the pressure of the gas falls."
+ },
+ {
+  "id": "slide down smooth slope #137",
+  "sit": "slide down smooth slope",
+  "key": [
+   "F"
+  ],
+  "text": "A block of mass m slides from rest a distance d down a frictionless incline that makes the angle θ with the horizontal. What is its speed after the distance d?\nA) The velocity falls.\nB) After the change, the acceleration points backward.\nC) Its speed drops.\nD) The net force points backwards.\nE) The mechanical energy becomes lower.\nF) Friction is zero."
+ },
+ {
+  "id": "slide down smooth slope #138",
+  "sit": "slide down smooth slope",
+  "key": [
+   "A",
+   "D"
+  ],
+  "text": "A block of mass m slides from rest a distance d down a frictionless incline that makes the angle θ with the horizontal. What is its speed after the distance d?\nA) While it moves, the net force points forward.\nB) The friction force is positive.\nC) During the process, the mechanical energy rises.\nD) The normal force is smaller than mg.\nE) The acceleration is negative.\nF) As a result, the momentum stays the same."
+ },
+ {
+  "id": "slide down smooth slope #139",
+  "sit": "slide down smooth slope",
+  "key": [
+   "A",
+   "C",
+   "D"
+  ],
+  "text": "A block of mass m slides from rest a distance d down a frictionless incline that makes the angle θ with the horizontal. What is its speed after the distance d?\nA) The kinetic energy will increase.\nB) After the change, the acceleration points backward.\nC) The net force is positive.\nD) The frictional force is zero.\nE) The mechanical energy is decreased.\nF) The normal force on it is equal to mg."
+ },
+ {
+  "id": "top of throw #140",
+  "sit": "top of throw",
+  "key": [
+   "A",
+   "C",
+   "E"
+  ],
+  "text": "A ball is thrown straight up. Ignore air resistance. Which is correct at the highest point?\nA) While it moves, the horizontal velocity stays the same.\nB) The acceleration becomes greater.\nC) The mechanical energy stays constant.\nD) Its speed is positive.\nE) While it moves, the kinetic energy has its smallest value.\nF) The net force on it points up the incline."
+ },
+ {
+  "id": "top of throw #141",
+  "sit": "top of throw",
+  "key": [
+   "C",
+   "D"
+  ],
+  "text": "A ball is thrown straight up. Ignore air resistance. Which is correct at the highest point?\nA) After the change, the mechanical energy decreases.\nB) The acceleration goes up.\nC) The vertical velocity vanishes.\nD) Its kinetic energy is equal to zero.\nE) The resultant force points in the direction of motion.\nF) The horizontal velocity becomes higher."
+ },
+ {
+  "id": "slide to a stop #142",
+  "sit": "slide to a stop",
+  "key": [
+   "A",
+   "B",
+   "C"
+  ],
+  "text": "A bike rider of mass m slides from rest down a hill of height h. Friction can be ignored. What is the speed at the bottom of the hill?\nA) The friction force is kinetic friction.\nB) As a result, the acceleration stays the same.\nC) The velocity gets smaller.\nD) The speed becomes greater.\nE) The momentum rises.\nF) The kinetic energy will increase."
+ },
+ {
+  "id": "slide to a stop #143",
+  "sit": "slide to a stop",
+  "key": [
+   "D"
+  ],
+  "text": "A bike rider of mass m slides from rest down a hill of height h. Friction can be ignored. What is the speed at the bottom of the hill?\nA) The kinetic energy will increase.\nB) The frictional force points up the incline.\nC) The momentum is unchanged.\nD) The mechanical energy drops.\nE) The acceleration becomes higher.\nF) The velocity is increased."
+ },
+ {
+  "id": "slide to a stop #144",
+  "sit": "slide to a stop",
+  "key": [
+   "A",
+   "B",
+   "C"
+  ],
+  "text": "A bike rider of mass m slides from rest down a hill of height h. Friction can be ignored. What is the speed at the bottom of the hill?\nA) The total mechanical energy falls.\nB) The acceleration stays the same.\nC) The speed goes down.\nD) As a result, the kinetic energy increases.\nE) The velocity vanishes.\nF) The frictional force is equal to zero."
+ },
+ {
+  "id": "slide to a stop #145",
+  "sit": "slide to a stop",
+  "key": [
+   "A",
+   "B",
+   "C",
+   "F"
+  ],
+  "text": "A cyclist rides around a flat circular track with radius r. The coefficient of static friction between tyres and track is μ. What is the largest speed the cyclist can have without sliding?\nA) The total mechanical energy drops.\nB) The speed decreases.\nC) The velocity will decrease.\nD) The kinetic energy stays the same.\nE) While it moves, the momentum increases.\nF) The acceleration will not change."
+ },
+ {
+  "id": "slide to a stop #146",
+  "sit": "slide to a stop",
+  "key": [
+   "E"
+  ],
+  "text": "A cyclist rides around a flat circular track with radius r. The coefficient of static friction between tyres and track is μ. What is the largest speed the cyclist can have without sliding?\nA) The frictional force is zero.\nB) The net force points down the slope.\nC) The total mechanical energy rises.\nD) The speed vanishes.\nE) As a result, the acceleration stays the same.\nF) The velocity is conserved."
+ },
+ {
+  "id": "slide to a stop #147",
+  "sit": "slide to a stop",
+  "key": [
+   "D",
+   "F"
+  ],
+  "text": "A cyclist rides around a flat circular track with radius r. The coefficient of static friction between tyres and track is μ. What is the largest speed the cyclist can have without sliding?\nA) After the change, the net force points in the direction of motion.\nB) The mechanical energy is conserved.\nC) The acceleration points towards the center.\nD) The frictional force points backwards.\nE) The kinetic energy gets bigger.\nF) The speed becomes smaller."
+ },
+ {
+  "id": "circle #148",
+  "sit": "circle",
+  "key": [
+   "D"
+  ],
+  "text": "A cyclist rides at constant speed around a flat circular track. Which statements are correct?\nA) Its velocity vanishes.\nB) The net force on it is equal to zero.\nC) The speed gets bigger.\nD) The mechanical energy is constant.\nE) The kinetic energy goes up.\nF) The acceleration points down the slope."
+ },
+ {
+  "id": "circle #149",
+  "sit": "circle",
+  "key": [
+   "A"
+  ],
+  "text": "A cyclist rides at constant speed around a flat circular track. Which statements are correct?\nA) The angular velocity does not change.\nB) The speed decreases.\nC) While it moves, the net force points forward.\nD) Its velocity is zero.\nE) Its acceleration points downward.\nF) The momentum remains unchanged."
+ },
+ {
+  "id": "circle #150",
+  "sit": "circle",
+  "key": [
+   "E"
+  ],
+  "text": "A cyclist rides at constant speed around a flat circular track. Which statements are correct?\nA) Its acceleration points backward.\nB) The resultant force points in the direction of motion.\nC) The speed becomes higher.\nD) As a result, the velocity stays the same.\nE) The mechanical energy remains constant.\nF) While it moves, the kinetic energy rises."
+ },
+ {
+  "id": "speeding up #151",
+  "sit": "speeding up",
+  "key": [
+   "A"
+  ],
+  "text": "A skateboarder rides along the track shown in the figure, starting from rest at point A. What is her speed at point C?\nA) The speed grows.\nB) The resultant force points upward.\nC) During the process, the velocity is equal to zero.\nD) The momentum is constant.\nE) The kinetic energy is conserved.\nF) Its acceleration increases."
+ },
+ {
+  "id": "speeding up #152",
+  "sit": "speeding up",
+  "key": [
+   "F"
+  ],
+  "text": "A skateboarder rides along the track shown in the figure, starting from rest at point A. What is her speed at point C?\nA) Its acceleration goes up.\nB) The momentum stays constant.\nC) The resultant force points down.\nD) During the process, the kinetic energy stays the same.\nE) The speed is equal to zero.\nF) The velocity goes up."
+ },
+ {
+  "id": "speeding up #153",
+  "sit": "speeding up",
+  "key": [
+   "C",
+   "D",
+   "E"
+  ],
+  "text": "A skateboarder rides along the track shown in the figure, starting from rest at point A. What is her speed at point C?\nA) The acceleration is reduced.\nB) The velocity is unchanged.\nC) The kinetic energy is increased.\nD) The momentum is increased.\nE) Its speed goes up.\nF) The net force on it points upward."
+ },
+ {
+  "id": "isochoric #154",
+  "sit": "isochoric",
+  "key": [
+   "B",
+   "F"
+  ],
+  "text": "2.0 mol of a monatomic ideal gas is heated at constant volume from 300 K to 400 K. How much heat is added?\nA) The pressure of the gas is constant.\nB) The temperature of the gas becomes greater.\nC) As a result, the internal energy of the gas falls.\nD) The volume decreases.\nE) During the process, the entropy of the gas is constant.\nF) The work done is zero."
+ },
+ {
+  "id": "isochoric #155",
+  "sit": "isochoric",
+  "key": [
+   "C",
+   "E"
+  ],
+  "text": "2.0 mol of a monatomic ideal gas is heated at constant volume from 300 K to 400 K. How much heat is added?\nA) The volume of the gas decreases.\nB) No heat flows into or out of the gas.\nC) The temperature rises.\nD) The internal energy of the gas is reduced.\nE) While it moves, the entropy of the gas increases.\nF) The pressure of the gas becomes smaller."
+ },
+ {
+  "id": "isochoric #156",
+  "sit": "isochoric",
+  "key": [
+   "A",
+   "D",
+   "F"
+  ],
+  "text": "2.0 mol of a monatomic ideal gas is heated at constant volume from 300 K to 400 K. How much heat is added?\nA) The entropy of the gas goes up.\nB) The gas temperature decreases.\nC) After the change, the internal energy of the gas stays the same.\nD) The pressure of the gas goes up.\nE) While it moves, the volume of the gas rises.\nF) The work done is zero."
+ },
+ {
+  "id": "isobaric #157",
+  "sit": "isobaric",
+  "key": [
+   "A",
+   "F"
+  ],
+  "text": "En gas i en cylinder har trykket 200 kPa og volumen 3,0 L. Den udvider sig ved konstant tryk til 5,0 L. Hvor stort arbejde udfører gassen?\nA) The internal energy of the gas is increased.\nB) The temperature of the gas stays the same.\nC) The gas releases heat.\nD) The entropy of the gas does not change.\nE) The pressure of the gas becomes larger.\nF) The volume of the gas will increase."
+ },
+ {
+  "id": "isobaric #158",
+  "sit": "isobaric",
+  "key": [
+   "A",
+   "C",
+   "D",
+   "F"
+  ],
+  "text": "En gas i en cylinder har trykket 200 kPa og volumen 3,0 L. Den udvider sig ved konstant tryk til 5,0 L. Hvor stort arbejde udfører gassen?\nA) As a result, the internal energy of the gas rises.\nB) The temperature of the gas is reduced.\nC) The gas pressure stays the same.\nD) The volume of the gas becomes larger.\nE) The entropy of the gas falls.\nF) Heat flows into the gas."
+ },
+ {
+  "id": "isobaric #159",
+  "sit": "isobaric",
+  "key": [
+   "B",
+   "D",
+   "E",
+   "F"
+  ],
+  "text": "En gas i en cylinder har trykket 200 kPa og volumen 3,0 L. Den udvider sig ved konstant tryk til 5,0 L. Hvor stort arbejde udfører gassen?\nA) The gas pressure rises.\nB) The gas temperature goes up.\nC) The internal energy does not change.\nD) The entropy of the gas grows.\nE) The gas takes in heat.\nF) The gas does work on its surroundings."
+ },
+ {
+  "id": "roll down slope #160",
+  "sit": "roll down slope",
+  "key": [
+   "C",
+   "E"
+  ],
+  "text": "A uniform solid cylinder rolls without slipping from rest down a ramp, losing a vertical height of 1.50 m. Its moment of inertia about its central axis is I = ½mR². What is the speed of its centre of mass at the bottom of the ramp? Take g = 9.82 m/s². Which statements are correct?\nA) The speed is decreased.\nB) During the process, the friction force is zero.\nC) As a result, the acceleration points down the incline.\nD) Its kinetic energy drops.\nE) The velocity becomes greater.\nF) Its momentum stays the same."
+ },
+ {
+  "id": "roll down slope #161",
+  "sit": "roll down slope",
+  "key": [
+   "E",
+   "F"
+  ],
+  "text": "A uniform solid cylinder rolls without slipping from rest down a ramp, losing a vertical height of 1.50 m. Its moment of inertia about its central axis is I = ½mR². What is the speed of its centre of mass at the bottom of the ramp? Take g = 9.82 m/s². Which statements are correct?\nA) The angular velocity does not change.\nB) The velocity goes down.\nC) The acceleration gets bigger.\nD) The speed goes down.\nE) The kinetic energy goes up.\nF) The friction force points up the slope."
+ },
+ {
+  "id": "roll down slope #162",
+  "sit": "roll down slope",
+  "key": [
+   "D",
+   "E"
+  ],
+  "text": "A uniform solid cylinder rolls without slipping from rest down a ramp, losing a vertical height of 1.50 m. Its moment of inertia about its central axis is I = ½mR². What is the speed of its centre of mass at the bottom of the ramp? Take g = 9.82 m/s². Which statements are correct?\nA) The angular speed remains unchanged.\nB) The velocity is constant.\nC) The acceleration becomes higher.\nD) The momentum rises.\nE) Its speed goes up.\nF) The kinetic energy is conserved."
+ },
+ {
+  "id": "RC #163",
+  "sit": "RC",
+  "key": [
+   "A",
+   "C",
+   "D"
+  ],
+  "text": "An initially uncharged 100 μF capacitor is connected in series with a 2.00 kΩ resistor to an ideal 12.0 V battery. How much charge is stored on the capacitor after 0.200 s?\nA) The stored energy rises.\nB) The charge on the capacitor decreases.\nC) The voltage will increase.\nD) The current drops."
+ },
+ {
+  "id": "RC #164",
+  "sit": "RC",
+  "key": [
+   "A",
+   "B",
+   "C"
+  ],
+  "text": "An initially uncharged 100 μF capacitor is connected in series with a 2.00 kΩ resistor to an ideal 12.0 V battery. How much charge is stored on the capacitor after 0.200 s?\nA) The stored energy grows.\nB) The charge on the capacitor rises.\nC) The current decreases.\nD) The potential difference drops."
+ },
+ {
+  "id": "constant velocity #165",
+  "sit": "constant velocity",
+  "key": [
+   "B",
+   "C"
+  ],
+  "text": "An automated guided vehicle moves along a straight factory aisle at a constant speed of 8.00 m/s. When its stopping signal is activated, the control system takes 0.400 s before the brakes engage. The brakes then produce a constant deceleration of 2.50 m/s² until the vehicle comes to rest. How far does the vehicle travel from the moment the signal is activated until it comes to rest?\nA) The speed is decreased.\nB) The net force on it is zero.\nC) Its momentum does not change.\nD) The velocity grows.\nE) The kinetic energy becomes larger.\nF) After the change, the acceleration is less than zero."
+ },
+ {
+  "id": "constant velocity #166",
+  "sit": "constant velocity",
+  "key": [
+   "B",
+   "D"
+  ],
+  "text": "An automated guided vehicle moves along a straight factory aisle at a constant speed of 8.00 m/s. When its stopping signal is activated, the control system takes 0.400 s before the brakes engage. The brakes then produce a constant deceleration of 2.50 m/s² until the vehicle comes to rest. How far does the vehicle travel from the moment the signal is activated until it comes to rest?\nA) The momentum becomes greater.\nB) The velocity remains constant.\nC) The speed becomes larger.\nD) The acceleration is zero.\nE) The kinetic energy is reduced.\nF) The resultant force is less than zero."
+ },
+ {
+  "id": "lift #167",
+  "sit": "lift",
+  "key": [
+   "A"
+  ],
+  "text": "A technician stands on a weighing scale inside an elevator. The technician has a mass of 72.0 kg, and the elevator accelerates vertically downwards at 1.20 m/s². What force does the scale exert on the technician? Take g = 9.82 m/s². Which statements are correct?\nA) The net force on it points downward.\nB) Its acceleration points down the incline.\nC) After the change, the tension is greater than the weight.\nD) The normal force on it is equal to mg."
+ },
+ {
+  "id": "phase change #168",
+  "sit": "phase change",
+  "key": [
+   "B"
+  ],
+  "text": "A 0.200 kg piece of ice initially at -10.0°C is heated until it has completely melted and reached a final temperature of 20.0°C. How much energy must be supplied? Assume no energy losses. The specific heat capacity of ice is 2100 J/(kg·K), the specific heat capacity of water is 4180 J/(kg·K), and the latent heat of fusion of ice is 334 kJ/kg. Which statements are correct?\nA) The internal energy drops.\nB) As a result, the temperature of the gas is constant.\nC) The entropy of the gas remains unchanged.\nD) The gas releases heat."
+ },
+ {
+  "id": "phase change #169",
+  "sit": "phase change",
+  "key": [
+   "A",
+   "D"
+  ],
+  "text": "A 0.200 kg piece of ice initially at -10.0°C is heated until it has completely melted and reached a final temperature of 20.0°C. How much energy must be supplied? Assume no energy losses. The specific heat capacity of ice is 2100 J/(kg·K), the specific heat capacity of water is 4180 J/(kg·K), and the latent heat of fusion of ice is 334 kJ/kg. Which statements are correct?\nA) The gas's internal energy goes up.\nB) The entropy of the gas is reduced.\nC) The temperature of the gas drops.\nD) Heat flows into the gas."
+ },
+ {
+  "id": "constant velocity #170",
+  "sit": "constant velocity",
+  "key": [
+   "C",
+   "E",
+   "F"
+  ],
+  "text": "A straight conducting rod of length L moves with constant speed v along two conducting rails. The rod moves perpendicular to its length and to a uniform magnetic field of magnitude B, which is perpendicular to the plane containing the rod and its motion. Which expression gives the magnitude of the induced electromotive force across the rod?\nA) The momentum drops.\nB) During the process, the velocity is equal to zero.\nC) The kinetic energy does not change.\nD) Its speed rises.\nE) Its acceleration is equal to zero.\nF) The resultant force is zero."
+ },
+ {
+  "id": "constant velocity #171",
+  "sit": "constant velocity",
+  "key": [
+   "B",
+   "C",
+   "D"
+  ],
+  "text": "A straight conducting rod of length L moves with constant speed v along two conducting rails. The rod moves perpendicular to its length and to a uniform magnetic field of magnitude B, which is perpendicular to the plane containing the rod and its motion. Which expression gives the magnitude of the induced electromotive force across the rod?\nA) The resultant force is less than zero.\nB) Its velocity stays the same.\nC) The kinetic energy remains constant.\nD) The momentum stays the same.\nE) As a result, the speed is zero.\nF) Its acceleration is negative."
+ },
+ {
+  "id": "roll down slope #172",
+  "sit": "roll down slope",
+  "key": [
+   "A"
+  ],
+  "text": "A solid disc starts from rest at the top of an incline of vertical height 1.5 m and rolls down without slipping. What is the speed of its centre of mass at the bottom?\nA) The velocity becomes higher.\nB) The speed becomes lower.\nC) The normal force equals the weight.\nD) The kinetic energy stays constant.\nE) While it moves, the acceleration decreases.\nF) The net force on it points upward."
+ },
+ {
+  "id": "roll down slope #173",
+  "sit": "roll down slope",
+  "key": [
+   "D"
+  ],
+  "text": "A solid disc starts from rest at the top of an incline of vertical height 1.5 m and rolls down without slipping. What is the speed of its centre of mass at the bottom?\nA) The acceleration points upward.\nB) Its kinetic energy falls.\nC) During the process, the speed decreases.\nD) The frictional force points up the slope.\nE) The angular speed becomes smaller.\nF) The mechanical energy becomes lower."
+ },
+ {
+  "id": "pendulum bottom #174",
+  "sit": "pendulum bottom",
+  "key": [
+   "F"
+  ],
+  "text": "A pendulum bob of mass m hangs from a string of length L. It is released from rest with the string making an angle θ₀ with the vertical. What is the tension in the string when the bob passes the lowest point?\nA) The net force on it points forward.\nB) The tension is equal to mg.\nC) After the change, the velocity is zero.\nD) The acceleration points down the incline.\nE) After the change, the kinetic energy is equal to zero.\nF) The potential energy is at its minimum."
+ },
+ {
+  "id": "pendulum bottom #175",
+  "sit": "pendulum bottom",
+  "key": [
+   "A",
+   "B",
+   "E"
+  ],
+  "text": "A pendulum bob of mass m hangs from a string of length L. It is released from rest with the string making an angle θ₀ with the vertical. What is the tension in the string when the bob passes the lowest point?\nA) After the change, the tension is greater than the weight.\nB) Its speed is at its maximum.\nC) After the change, the acceleration is zero.\nD) The total mechanical energy goes up.\nE) As a result, the net force points toward the centre.\nF) The velocity is zero."
+ },
+ {
+  "id": "pendulum bottom #176",
+  "sit": "pendulum bottom",
+  "key": [
+   "A",
+   "B",
+   "D",
+   "F"
+  ],
+  "text": "A pendulum bob of mass m hangs from a string of length L. It is released from rest with the string making an angle θ₀ with the vertical. What is the tension in the string when the bob passes the lowest point?\nA) The net force points toward the centre.\nB) The acceleration points toward the centre.\nC) Its speed vanishes.\nD) Its kinetic energy is at its maximum.\nE) During the process, the velocity is equal to zero.\nF) The mechanical energy stays the same."
+ },
+ {
+  "id": "circle #177",
+  "sit": "circle",
+  "key": [
+   "C"
+  ],
+  "text": "A car drives around a flat circular curve at constant speed. Which of the following statements is correct?\nA) The net force points forward.\nB) Its speed increases.\nC) The mechanical energy remains unchanged.\nD) Its acceleration is zero.\nE) The velocity remains constant.\nF) The momentum remains unchanged."
+ },
+ {
+  "id": "circle #178",
+  "sit": "circle",
+  "key": [
+   "F"
+  ],
+  "text": "A car drives around a flat circular curve at constant speed. Which of the following statements is correct?\nA) The speed becomes greater.\nB) The kinetic energy becomes higher.\nC) The net force on it points backwards.\nD) Its acceleration points down.\nE) Its velocity is constant.\nF) The angular speed is conserved."
+ },
+ {
+  "id": "circle #179",
+  "sit": "circle",
+  "key": [
+   "A",
+   "D"
+  ],
+  "text": "A car drives around a flat circular curve at constant speed. Which of the following statements is correct?\nA) Its speed stays the same.\nB) The momentum does not change.\nC) While it moves, the kinetic energy falls.\nD) The angular velocity stays the same.\nE) The net force on it points down the slope.\nF) Its acceleration points up."
+ },
+ {
+  "id": "roll down slope #180",
+  "sit": "roll down slope",
+  "key": [
+   "A",
+   "B"
+  ],
+  "text": "A solid homogeneous sphere is released from rest at the top of a ramp that is 3.00 m long and inclined at 20.0° to the horizontal. The sphere rolls without slipping. What is its speed at the bottom of the ramp? (g = 9.82 m/s²) Which statements are correct?\nA) The kinetic energy goes up.\nB) The friction force points opposite to the motion.\nC) The velocity becomes lower.\nD) The acceleration will decrease.\nE) The speed gets smaller.\nF) The net force is less than zero."
+ },
+ {
+  "id": "roll down slope #181",
+  "sit": "roll down slope",
+  "key": [
+   "A"
+  ],
+  "text": "A solid homogeneous sphere is released from rest at the top of a ramp that is 3.00 m long and inclined at 20.0° to the horizontal. The sphere rolls without slipping. What is its speed at the bottom of the ramp? (g = 9.82 m/s²) Which statements are correct?\nA) The kinetic energy grows.\nB) The momentum stays constant.\nC) The velocity will not change.\nD) The angular speed stays constant.\nE) While it moves, the friction force points down the incline.\nF) The acceleration decreases."
+ },
+ {
+  "id": "constant velocity #182",
+  "sit": "constant velocity",
+  "key": [
+   "C",
+   "D"
+  ],
+  "text": "A delivery drone flies horizontally at a constant speed of 12.0 m/s at a height of 45.0 m above flat ground. It releases a parcel. Air resistance is neglected. What horizontal distance does the parcel travel from the release point until it hits the ground?\nA) The kinetic energy decreases.\nB) The velocity is reduced.\nC) The speed stays the same.\nD) After the change, the acceleration is zero.\nE) The momentum gets bigger.\nF) After the change, the net force is less than zero."
+ },
+ {
+  "id": "constant velocity #183",
+  "sit": "constant velocity",
+  "key": [
+   "B",
+   "C"
+  ],
+  "text": "A delivery drone flies horizontally at a constant speed of 12.0 m/s at a height of 45.0 m above flat ground. It releases a parcel. Air resistance is neglected. What horizontal distance does the parcel travel from the release point until it hits the ground?\nA) The kinetic energy increases.\nB) The resultant force vanishes.\nC) The momentum will not change.\nD) While it moves, the acceleration is positive.\nE) The velocity is zero.\nF) During the process, the speed increases."
+ },
+ {
+  "id": "constant velocity #184",
+  "sit": "constant velocity",
+  "key": [
+   "E"
+  ],
+  "text": "A delivery drone flies horizontally at a constant speed of 12.0 m/s at a height of 45.0 m above flat ground. It releases a parcel. Air resistance is neglected. What horizontal distance does the parcel travel from the release point until it hits the ground?\nA) Its kinetic energy decreases.\nB) The speed is zero.\nC) The velocity grows.\nD) The momentum becomes smaller.\nE) The net force is equal to zero.\nF) After the change, the acceleration is greater than zero."
+ },
+ {
+  "id": "slide to a stop #185",
+  "sit": "slide to a stop",
+  "key": [
+   "B",
+   "C",
+   "D"
+  ],
+  "text": "A bobsled with mass 220 kg slides on level ice at 8.0 m/s. A crew member of mass 80 kg, who is standing still on the ice, jumps into the sled and stays in it. Friction is neglected. How much kinetic energy is lost in this process?\nA) The resultant force points down the incline.\nB) The momentum goes down.\nC) The kinetic energy gets smaller.\nD) The speed will decrease.\nE) The acceleration gets smaller.\nF) The friction force is zero."
+ },
+ {
+  "id": "slide to a stop #186",
+  "sit": "slide to a stop",
+  "key": [
+   "B",
+   "D",
+   "F"
+  ],
+  "text": "A bobsled with mass 220 kg slides on level ice at 8.0 m/s. A crew member of mass 80 kg, who is standing still on the ice, jumps into the sled and stays in it. Friction is neglected. How much kinetic energy is lost in this process?\nA) The acceleration is increased.\nB) The momentum drops.\nC) The kinetic energy remains constant.\nD) The normal force on it is equal to mg.\nE) During the process, the velocity is equal to zero.\nF) The speed drops."
+ },
+ {
+  "id": "slide to a stop #187",
+  "sit": "slide to a stop",
+  "key": [
+   "F"
+  ],
+  "text": "A bobsled with mass 220 kg slides on level ice at 8.0 m/s. A crew member of mass 80 kg, who is standing still on the ice, jumps into the sled and stays in it. Friction is neglected. How much kinetic energy is lost in this process?\nA) The net force on it points down.\nB) The mechanical energy is conserved.\nC) After the change, the acceleration points in the direction of motion.\nD) The momentum becomes greater.\nE) The kinetic energy is constant.\nF) As a result, the speed falls."
+ },
+ {
+  "id": "spring equilibrium #188",
+  "sit": "spring equilibrium",
+  "key": [
+   "B",
+   "D",
+   "E",
+   "F"
+  ],
+  "text": "A block of mass 0.40 kg is attached to a horizontal spring with spring constant 250 N/m and oscillates without friction with amplitude 0.060 m. What is the speed of the block when it is 0.030 m from the equilibrium position?\nA) The kinetic energy is zero.\nB) The total mechanical energy stays the same.\nC) The velocity is zero.\nD) As a result, the speed has its largest value.\nE) The resultant force is equal to zero.\nF) As a result, the potential energy is at its minimum."
+ },
+ {
+  "id": "spring equilibrium #189",
+  "sit": "spring equilibrium",
+  "key": [
+   "A",
+   "D"
+  ],
+  "text": "A block of mass 0.40 kg is attached to a horizontal spring with spring constant 250 N/m and oscillates without friction with amplitude 0.060 m. What is the speed of the block when it is 0.030 m from the equilibrium position?\nA) The kinetic energy has its largest value.\nB) The mechanical energy becomes greater.\nC) The acceleration is less than zero.\nD) During the process, the net force is equal to zero.\nE) The speed is zero.\nF) During the process, the velocity is equal to zero."
+ },
+ {
+  "id": "spring equilibrium #190",
+  "sit": "spring equilibrium",
+  "key": [
+   "C",
+   "D"
+  ],
+  "text": "A block of mass 0.40 kg is attached to a horizontal spring with spring constant 250 N/m and oscillates without friction with amplitude 0.060 m. What is the speed of the block when it is 0.030 m from the equilibrium position?\nA) While it moves, the net force is negative.\nB) After the change, the acceleration is less than zero.\nC) As a result, the kinetic energy is at its maximum.\nD) Its potential energy has its smallest value.\nE) The speed is zero.\nF) Its velocity is equal to zero."
+ },
+ {
+  "id": "roll level #191",
+  "sit": "roll level",
+  "key": [
+   "A",
+   "F"
+  ],
+  "text": "A uniform solid cylinder of mass M and radius R rolls without slipping on a horizontal surface with the speed v of its centre. Which expression gives its total kinetic energy?\nA) As a result, the friction force is equal to zero.\nB) The velocity is zero.\nC) While it moves, the momentum increases.\nD) The kinetic energy becomes smaller.\nE) The speed gets smaller.\nF) The mechanical energy remains unchanged."
+ },
+ {
+  "id": "roll level #192",
+  "sit": "roll level",
+  "key": [
+   "C"
+  ],
+  "text": "A uniform solid cylinder of mass M and radius R rolls without slipping on a horizontal surface with the speed v of its centre. Which expression gives its total kinetic energy?\nA) The angular velocity is equal to zero.\nB) While it moves, the momentum increases.\nC) The speed is conserved.\nD) The velocity will increase.\nE) Its kinetic energy rises.\nF) The net force on it is less than zero."
+ },
+ {
+  "id": "roll level #193",
+  "sit": "roll level",
+  "key": [
+   "A",
+   "C",
+   "D",
+   "F"
+  ],
+  "text": "A uniform solid cylinder of mass M and radius R rolls without slipping on a horizontal surface with the speed v of its centre. Which expression gives its total kinetic energy?\nA) The velocity stays constant.\nB) The momentum becomes higher.\nC) The kinetic energy is unchanged.\nD) The resultant force is zero.\nE) The angular velocity rises.\nF) The angular acceleration is zero."
+ },
+ {
+  "id": "capacitor change #194",
+  "sit": "capacitor change",
+  "key": [
+   "E"
+  ],
+  "text": "A parallel-plate capacitor with plate area A and plate separation d is filled with a dielectric of relative permittivity κ. It carries the charge Q and is isolated from the surroundings. Which expression gives the energy stored in it? (ε₀ is the vacuum permittivity.) Which statements are correct?\nA) The stored energy will not change.\nB) The potential difference stays the same.\nC) The field strength stays the same.\nD) While it moves, the charge falls.\nE) The capacitance gets bigger."
+ },
+ {
+  "id": "capacitor change #195",
+  "sit": "capacitor change",
+  "key": [
+   "E"
+  ],
+  "text": "A parallel-plate capacitor with plate area A and plate separation d is filled with a dielectric of relative permittivity κ. It carries the charge Q and is isolated from the surroundings. Which expression gives the energy stored in it? (ε₀ is the vacuum permittivity.) Which statements are correct?\nA) The charge decreases.\nB) The voltage is increased.\nC) As a result, the stored energy stays the same.\nD) The electric field will not change.\nE) The capacitance will increase."
+ },
+ {
+  "id": "capacitor change #196",
+  "sit": "capacitor change",
+  "key": [
+   "E"
+  ],
+  "text": "A parallel-plate capacitor with plate area A and plate separation d is filled with a dielectric of relative permittivity κ. It carries the charge Q and is isolated from the surroundings. Which expression gives the energy stored in it? (ε₀ is the vacuum permittivity.) Which statements are correct?\nA) The stored energy rises.\nB) The charge becomes larger.\nC) The potential difference increases.\nD) The capacitance drops.\nE) The electric field will decrease."
+ },
+ {
+  "id": "slide slope constant #197",
+  "sit": "slide slope constant",
+  "key": [
+   "B",
+   "C"
+  ],
+  "text": "En kasse med massen m glider ned ad et skråplan med hældningsvinklen θ med konstant hastighed. Den kinetiske friktionskoefficient mellem kassen og planet er μ. Hvilke af følgende udsagn er korrekte? (Et eller flere svar.) Which statements are correct?\nA) The mechanical energy becomes greater.\nB) The net force on it is zero.\nC) Its speed is constant.\nD) The friction force points in the direction of motion.\nE) After the change, the velocity rises.\nF) The kinetic energy is decreased."
+ },
+ {
+  "id": "slide slope constant #198",
+  "sit": "slide slope constant",
+  "key": [
+   "C"
+  ],
+  "text": "En kasse med massen m glider ned ad et skråplan med hældningsvinklen θ med konstant hastighed. Den kinetiske friktionskoefficient mellem kassen og planet er μ. Hvilke af følgende udsagn er korrekte? (Et eller flere svar.) Which statements are correct?\nA) As a result, the friction force is equal to zero.\nB) The kinetic energy gets smaller.\nC) The momentum is conserved.\nD) Its velocity is equal to zero.\nE) As a result, the mechanical energy is constant.\nF) The net force is less than zero."
+ },
+ {
+  "id": "slide slope constant #199",
+  "sit": "slide slope constant",
+  "key": [
+   "A",
+   "F"
+  ],
+  "text": "En kasse med massen m glider ned ad et skråplan med hældningsvinklen θ med konstant hastighed. Den kinetiske friktionskoefficient mellem kassen og planet er μ. Hvilke af følgende udsagn er korrekte? (Et eller flere svar.) Which statements are correct?\nA) The net force on it is zero.\nB) The total mechanical energy increases.\nC) As a result, the friction force points down.\nD) The acceleration is negative.\nE) While it moves, the velocity decreases.\nF) The momentum is conserved."
+ },
+ {
+  "id": "spring equilibrium #200",
+  "sit": "spring equilibrium",
+  "key": [
+   "D",
+   "E"
+  ],
+  "text": "A block of mass m on a horizontal frictionless surface is attached to a spring with spring constant k. The block oscillates with amplitude A about the equilibrium position x = 0. Which of the following statements are correct? (One or several answers.) Which statements are correct?\nA) While it moves, the acceleration is positive.\nB) While it moves, the net force is negative.\nC) The mechanical energy rises.\nD) Its speed is at its maximum.\nE) While it moves, the kinetic energy has its largest value.\nF) Its velocity vanishes."
+ },
+ {
+  "id": "spring equilibrium #201",
+  "sit": "spring equilibrium",
+  "key": [
+   "B",
+   "C",
+   "F"
+  ],
+  "text": "A block of mass m on a horizontal frictionless surface is attached to a spring with spring constant k. The block oscillates with amplitude A about the equilibrium position x = 0. Which of the following statements are correct? (One or several answers.) Which statements are correct?\nA) The net force on it is less than zero.\nB) The mechanical energy remains unchanged.\nC) After the change, the acceleration is zero.\nD) The velocity is zero.\nE) The kinetic energy is equal to zero.\nF) Its potential energy has its smallest value."
+ },
+ {
+  "id": "spring equilibrium #202",
+  "sit": "spring equilibrium",
+  "key": [
+   "C",
+   "E",
+   "F"
+  ],
+  "text": "A block of mass m on a horizontal frictionless surface is attached to a spring with spring constant k. The block oscillates with amplitude A about the equilibrium position x = 0. Which of the following statements are correct? (One or several answers.) Which statements are correct?\nA) The mechanical energy increases.\nB) The speed is zero.\nC) The acceleration vanishes.\nD) The velocity vanishes.\nE) As a result, the potential energy is at its minimum.\nF) The kinetic energy has its largest value."
+ },
+ {
+  "id": "slide down smooth slope #203",
+  "sit": "slide down smooth slope",
+  "key": [
+   "A",
+   "C",
+   "D"
+  ],
+  "text": "A block of mass m rests on a frictionless incline with angle θ to the horizontal. It is connected by a light string over a frictionless pulley at the top of the incline to a hanging block of mass M. The hanging block moves downward and the block on the incline moves up. What is the magnitude of the acceleration of the blocks?\nA) The velocity gets bigger.\nB) Its acceleration points up.\nC) Its kinetic energy rises.\nD) The speed will increase.\nE) The momentum will not change.\nF) The net force on it points backwards."
+ },
+ {
+  "id": "slide down smooth slope #204",
+  "sit": "slide down smooth slope",
+  "key": [
+   "C"
+  ],
+  "text": "A block of mass m rests on a frictionless incline with angle θ to the horizontal. It is connected by a light string over a frictionless pulley at the top of the incline to a hanging block of mass M. The hanging block moves downward and the block on the incline moves up. What is the magnitude of the acceleration of the blocks?\nA) The momentum decreases.\nB) The acceleration becomes larger.\nC) The resultant force points in the direction of motion.\nD) Its velocity falls.\nE) The speed gets smaller.\nF) The kinetic energy is conserved."
+ },
+ {
+  "id": "slide up rough slope #205",
+  "sit": "slide up rough slope",
+  "key": [
+   "C",
+   "D",
+   "E",
+   "F"
+  ],
+  "text": "A block is launched with speed v up a rough incline of angle θ to the horizontal. The coefficient of kinetic friction is μ. How far along the incline does the block slide before it comes to rest momentarily?\nA) The net force on it points towards the center.\nB) Its acceleration points in the direction of motion.\nC) During the process, the friction force points backward.\nD) While it moves, the normal force is less than the weight.\nE) After the change, the mechanical energy decreases.\nF) The momentum is reduced."
+ },
+ {
+  "id": "slide up rough slope #206",
+  "sit": "slide up rough slope",
+  "key": [
+   "C",
+   "D",
+   "F"
+  ],
+  "text": "A block is launched with speed v up a rough incline of angle θ to the horizontal. The coefficient of kinetic friction is μ. How far along the incline does the block slide before it comes to rest momentarily?\nA) The velocity is increased.\nB) The speed does not change.\nC) The resultant force points down the slope.\nD) The mechanical energy is decreased.\nE) While it moves, the acceleration points forward.\nF) The frictional force points down the incline."
+ },
+ {
+  "id": "slide up rough slope #207",
+  "sit": "slide up rough slope",
+  "key": [
+   "B",
+   "F"
+  ],
+  "text": "A block is launched with speed v up a rough incline of angle θ to the horizontal. The coefficient of kinetic friction is μ. How far along the incline does the block slide before it comes to rest momentarily?\nA) Its acceleration points toward the centre.\nB) The net force points backward.\nC) The friction force is zero.\nD) Its kinetic energy stays the same.\nE) The momentum remains constant.\nF) The mechanical energy drops."
+ },
+ {
+  "id": "capacitor change #208",
+  "sit": "capacitor change",
+  "key": [
+   "B",
+   "E"
+  ],
+  "text": "A parallel-plate capacitor with plate area A and plate separation d is charged to a voltage V and then disconnected from the battery. The plates are slowly pulled apart until the separation is 2d. How much work is done in pulling the plates apart? (The permittivity of vacuum is ε₀.) Which statements are correct?\nA) The charge falls.\nB) The electric field is conserved.\nC) The voltage gets smaller.\nD) The energy stored in the capacitor drops.\nE) The capacitance will decrease."
+ },
+ {
+  "id": "capacitor change #209",
+  "sit": "capacitor change",
+  "key": [
+   "A",
+   "B"
+  ],
+  "text": "A parallel-plate capacitor with plate area A and plate separation d is charged to a voltage V and then disconnected from the battery. The plates are slowly pulled apart until the separation is 2d. How much work is done in pulling the plates apart? (The permittivity of vacuum is ε₀.) Which statements are correct?\nA) The capacitance goes down.\nB) After the change, the stored energy rises.\nC) The charge falls.\nD) The electric field becomes higher.\nE) The voltage is constant."
+ },
+ {
+  "id": "lift #210",
+  "sit": "lift",
+  "key": [
+   "B",
+   "C"
+  ],
+  "text": "An elevator cabin of mass 850 kg carries four persons with a total mass of 200 kg. It accelerates upwards at 1.2 m/s² until it reaches its top speed of 2.5 m/s. What is the tension in the cable during the acceleration?\nA) The net force points down the incline.\nB) After the change, the normal force is larger than mg.\nC) Its acceleration points upward.\nD) The tension is less than the weight."
+ },
+ {
+  "id": "lift #211",
+  "sit": "lift",
+  "key": [
+   "B"
+  ],
+  "text": "An elevator cabin of mass 850 kg carries four persons with a total mass of 200 kg. It accelerates upwards at 1.2 m/s² until it reaches its top speed of 2.5 m/s. What is the tension in the cable during the acceleration?\nA) While it moves, the acceleration points forward.\nB) The resultant force points up.\nC) The tension equals the weight.\nD) The normal force on it is smaller than mg."
+ },
+ {
+  "id": "RC #212",
+  "sit": "RC",
+  "key": [
+   "A",
+   "B"
+  ],
+  "text": "A smoothing capacitor of 470 μF in a USB charger is charged to 5.0 V and then discharges through a 100 Ω resistor. The charger is rated for 2 A. How long does it take until the voltage across the capacitor has fallen to 1.0 V?\nA) The charge becomes lower.\nB) The stored energy is reduced.\nC) The voltage gets bigger.\nD) The current is unchanged."
+ },
+ {
+  "id": "RC #213",
+  "sit": "RC",
+  "key": [
+   "A",
+   "B",
+   "D"
+  ],
+  "text": "A smoothing capacitor of 470 μF in a USB charger is charged to 5.0 V and then discharges through a 100 Ω resistor. The charger is rated for 2 A. How long does it take until the voltage across the capacitor has fallen to 1.0 V?\nA) The voltage will decrease.\nB) The charge falls.\nC) The current does not change.\nD) While it moves, the stored energy decreases."
+ },
+ {
+  "id": "isochoric #214",
+  "sit": "isochoric",
+  "key": [
+   "A",
+   "E"
+  ],
+  "text": "2 mol of a monatomic ideal gas start at 300 K. The gas is first expanded at constant pressure until its volume has doubled, and then cooled at constant volume until it is back at 300 K. What is the net heat absorbed by the gas during the two processes? (R = 8.314 J/(mol⋅K)) Which statements are correct?\nA) The gas's internal energy decreases.\nB) The entropy of the gas remains unchanged.\nC) The temperature of the gas becomes higher.\nD) The gas does work on its surroundings.\nE) The volume of the gas remains unchanged.\nF) The heat exchanged is zero."
+ },
+ {
+  "id": "isochoric #215",
+  "sit": "isochoric",
+  "key": [
+   "B",
+   "C"
+  ],
+  "text": "2 mol of a monatomic ideal gas start at 300 K. The gas is first expanded at constant pressure until its volume has doubled, and then cooled at constant volume until it is back at 300 K. What is the net heat absorbed by the gas during the two processes? (R = 8.314 J/(mol⋅K)) Which statements are correct?\nA) The volume of the gas rises.\nB) The internal energy of the gas gets smaller.\nC) The temperature of the gas falls.\nD) No heat flows into or out of the gas.\nE) The pressure of the gas remains constant.\nF) While it moves, the entropy of the gas increases."
+ },
+ {
+  "id": "isochoric #216",
+  "sit": "isochoric",
+  "key": [
+   "B",
+   "D",
+   "F"
+  ],
+  "text": "2 mol of a monatomic ideal gas start at 300 K. The gas is first expanded at constant pressure until its volume has doubled, and then cooled at constant volume until it is back at 300 K. What is the net heat absorbed by the gas during the two processes? (R = 8.314 J/(mol⋅K)) Which statements are correct?\nA) During the process, the entropy of the gas is constant.\nB) The temperature falls.\nC) The gas's internal energy rises.\nD) The pressure of the gas falls.\nE) As a result, the volume of the gas increases.\nF) No work is done."
+ },
+ {
+  "id": "orbit change #217",
+  "sit": "orbit change",
+  "key": [
+   "C",
+   "D",
+   "E",
+   "F"
+  ],
+  "text": "A satellite moves in a circular orbit around the Earth. Its orbit is changed to a circular orbit of larger radius. Which statements are correct?\nA) The angular velocity increases.\nB) The speed becomes higher.\nC) The gravitational force on it falls.\nD) The period of oscillation increases.\nE) The potential energy increases.\nF) The total mechanical energy rises."
+ },
+ {
+  "id": "orbit change #218",
+  "sit": "orbit change",
+  "key": [
+   "A",
+   "C",
+   "E"
+  ],
+  "text": "A satellite moves in a circular orbit around the Earth. Its orbit is changed to a circular orbit of larger radius. Which statements are correct?\nA) The angular velocity drops.\nB) The period gets smaller.\nC) As a result, the kinetic energy decreases.\nD) The acceleration goes up.\nE) The speed decreases.\nF) The gravitational force remains unchanged."
+ },
+ {
+  "id": "orbit change #219",
+  "sit": "orbit change",
+  "key": [
+   "A",
+   "C",
+   "D",
+   "F"
+  ],
+  "text": "A satellite moves in a circular orbit around the Earth. Its orbit is changed to a circular orbit of larger radius. Which statements are correct?\nA) The gravitational force becomes smaller.\nB) The potential energy decreases.\nC) The kinetic energy drops.\nD) The period grows.\nE) The acceleration is unchanged.\nF) As a result, the speed falls."
+ },
+ {
+  "id": "speeding up #220",
+  "sit": "speeding up",
+  "key": [
+   "A",
+   "B",
+   "C"
+  ],
+  "text": "A 1200 kg car accelerates uniformly from rest to 25.0 m/s in 8.00 s on a level road. A constant resistive force of 400 N acts on the car during the acceleration. What average power must the engine deliver to the wheels?\nA) The momentum is increased.\nB) Its speed increases.\nC) During the process, the acceleration is constant.\nD) Its kinetic energy does not change.\nE) During the process, the net force points down.\nF) Its velocity is zero."
+ },
+ {
+  "id": "speeding up #221",
+  "sit": "speeding up",
+  "key": [
+   "A",
+   "D"
+  ],
+  "text": "A 1200 kg car accelerates uniformly from rest to 25.0 m/s in 8.00 s on a level road. A constant resistive force of 400 N acts on the car during the acceleration. What average power must the engine deliver to the wheels?\nA) The acceleration stays the same.\nB) The net force points backwards.\nC) The momentum will not change.\nD) The kinetic energy becomes greater.\nE) The velocity is reduced.\nF) The speed drops."
+ },
+ {
+  "id": "speeding up #222",
+  "sit": "speeding up",
+  "key": [
+   "C",
+   "F"
+  ],
+  "text": "A 1200 kg car accelerates uniformly from rest to 25.0 m/s in 8.00 s on a level road. A constant resistive force of 400 N acts on the car during the acceleration. What average power must the engine deliver to the wheels?\nA) While it moves, the acceleration points towards the center.\nB) During the process, the kinetic energy stays the same.\nC) The speed becomes larger.\nD) The velocity gets smaller.\nE) The momentum does not change.\nF) The resultant force is greater than zero."
+ },
+ {
+  "id": "slide up rough slope #223",
+  "sit": "slide up rough slope",
+  "key": [
+   "D",
+   "E"
+  ],
+  "text": "A block of mass m is launched up a rough incline of angle θ with initial speed v0. The coefficient of kinetic friction is μ. Which expression gives the distance d the block travels up the incline before it comes to rest momentarily?\nA) The resultant force points up.\nB) Its acceleration falls.\nC) While it moves, the velocity increases.\nD) The kinetic energy falls.\nE) The friction force points down the slope.\nF) The speed vanishes."
+ },
+ {
+  "id": "slide up rough slope #224",
+  "sit": "slide up rough slope",
+  "key": [
+   "B",
+   "F"
+  ],
+  "text": "A block of mass m is launched up a rough incline of angle θ with initial speed v0. The coefficient of kinetic friction is μ. Which expression gives the distance d the block travels up the incline before it comes to rest momentarily?\nA) The acceleration points in the direction of motion.\nB) While it moves, the momentum decreases.\nC) During the process, the kinetic energy stays the same.\nD) Its speed rises.\nE) The velocity is equal to zero.\nF) As a result, the friction force points down the slope."
+ },
+ {
+  "id": "slide up rough slope #225",
+  "sit": "slide up rough slope",
+  "key": [
+   "A",
+   "B",
+   "C"
+  ],
+  "text": "A block of mass m is launched up a rough incline of angle θ with initial speed v0. The coefficient of kinetic friction is μ. Which expression gives the distance d the block travels up the incline before it comes to rest momentarily?\nA) The speed gets smaller.\nB) The resultant force is less than zero.\nC) The mechanical energy becomes smaller.\nD) Friction is zero.\nE) Its kinetic energy goes up.\nF) Its acceleration points up."
+ },
+ {
+  "id": "speeding up #226",
+  "sit": "speeding up",
+  "key": [
+   "A",
+   "B",
+   "D",
+   "F"
+  ],
+  "text": "A block of mass m1 lies on a horizontal table with coefficient of kinetic friction μ. It is connected by a light string over a frictionless pulley to a hanging block of mass m2. The system accelerates with m2 moving down. Which expression gives the tension T in the string?\nA) The speed grows.\nB) The resultant force is greater than zero.\nC) Its kinetic energy is constant.\nD) Its velocity rises.\nE) After the change, the acceleration is less than zero.\nF) The momentum rises."
+ },
+ {
+  "id": "speeding up #227",
+  "sit": "speeding up",
+  "key": [
+   "D",
+   "E"
+  ],
+  "text": "A block of mass m1 lies on a horizontal table with coefficient of kinetic friction μ. It is connected by a light string over a frictionless pulley to a hanging block of mass m2. The system accelerates with m2 moving down. Which expression gives the tension T in the string?\nA) The acceleration gets smaller.\nB) The net force on it points up.\nC) The momentum is conserved.\nD) The kinetic energy is increased.\nE) Its velocity goes up.\nF) The speed does not change."
+ },
+ {
+  "id": "speeding up #228",
+  "sit": "speeding up",
+  "key": [
+   "F"
+  ],
+  "text": "A block of mass m1 lies on a horizontal table with coefficient of kinetic friction μ. It is connected by a light string over a frictionless pulley to a hanging block of mass m2. The system accelerates with m2 moving down. Which expression gives the tension T in the string?\nA) Its acceleration points up.\nB) During the process, the kinetic energy stays the same.\nC) The speed remains constant.\nD) The velocity drops.\nE) The momentum gets smaller.\nF) The net force on it is positive."
+ },
+ {
+  "id": "narrowing pipe #229",
+  "sit": "narrowing pipe",
+  "key": [
+   "A",
+   "D"
+  ],
+  "text": "Water (density 1000 kg/m³) flows horizontally through a pipe whose diameter narrows from 8.0 cm to 4.0 cm. The flow speed in the wide part is 1.5 m/s. How large is the pressure difference p1 - p2 between the wide and the narrow part?\nA) Its speed increases.\nB) The flow rate decreases.\nC) During the process, the velocity is constant.\nD) The pressure falls."
+ },
+ {
+  "id": "narrowing pipe #230",
+  "sit": "narrowing pipe",
+  "key": [
+   "A",
+   "D"
+  ],
+  "text": "Water (density 1000 kg/m³) flows horizontally through a pipe whose diameter narrows from 8.0 cm to 4.0 cm. The flow speed in the wide part is 1.5 m/s. How large is the pressure difference p1 - p2 between the wide and the narrow part?\nA) After the change, the velocity rises.\nB) The speed is decreased.\nC) The pressure of the gas will increase.\nD) The volume flow rate stays the same."
+ },
+ {
+  "id": "narrowing pipe #231",
+  "sit": "narrowing pipe",
+  "key": [
+   "B",
+   "D"
+  ],
+  "text": "Water (density 1000 kg/m³) flows horizontally through a pipe whose diameter narrows from 8.0 cm to 4.0 cm. The flow speed in the wide part is 1.5 m/s. How large is the pressure difference p1 - p2 between the wide and the narrow part?\nA) The velocity will decrease.\nB) Its speed increases.\nC) The pressure is constant.\nD) The volume flow rate stays the same."
+ },
+ {
+  "id": "RC #232",
+  "sit": "RC",
+  "key": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "text": "A capacitor of 10 µF, initially uncharged, is charged through a 47 kΩ resistor from a 9.0 V battery. How long after the connection has been made does the voltage across the capacitor reach 6.0 V?\nA) The charge becomes higher.\nB) The current decreases.\nC) The stored energy becomes larger.\nD) The voltage increases."
+ },
+ {
+  "id": "RC #233",
+  "sit": "RC",
+  "key": [
+   "A",
+   "B"
+  ],
+  "text": "A capacitor of 10 µF, initially uncharged, is charged through a 47 kΩ resistor from a 9.0 V battery. How long after the connection has been made does the voltage across the capacitor reach 6.0 V?\nA) The voltage grows.\nB) The current goes down.\nC) After the change, the charge is constant.\nD) The energy stored in the capacitor drops."
+ },
+ {
+  "id": "RC #234",
+  "sit": "RC",
+  "key": [
+   "C"
+  ],
+  "text": "A capacitor of 10 µF, initially uncharged, is charged through a 47 kΩ resistor from a 9.0 V battery. How long after the connection has been made does the voltage across the capacitor reach 6.0 V?\nA) The energy stored in the capacitor decreases.\nB) The voltage does not change.\nC) The current falls.\nD) The charge on the capacitor decreases."
+ },
+ {
+  "id": "RC #235",
+  "sit": "RC",
+  "key": [
+   "A",
+   "C",
+   "D"
+  ],
+  "text": "A capacitor of capacitance C is charged to voltage V0 and then discharged through a resistor R. After what time t has the energy stored in the capacitor dropped to one quarter of its initial value?\nA) The voltage is reduced.\nB) During the process, the current is constant.\nC) The charge on the capacitor decreases.\nD) The stored energy drops."
+ },
+ {
+  "id": "RC #236",
+  "sit": "RC",
+  "key": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "text": "A capacitor of capacitance C is charged to voltage V0 and then discharged through a resistor R. After what time t has the energy stored in the capacitor dropped to one quarter of its initial value?\nA) The charge will decrease.\nB) The current gets smaller.\nC) The energy stored in the capacitor decreases.\nD) While it moves, the voltage decreases."
+ },
+ {
+  "id": "RC #237",
+  "sit": "RC",
+  "key": [
+   "A"
+  ],
+  "text": "A capacitor of capacitance C is charged to voltage V0 and then discharged through a resistor R. After what time t has the energy stored in the capacitor dropped to one quarter of its initial value?\nA) The charge becomes lower.\nB) The stored energy remains unchanged.\nC) The current becomes larger.\nD) The potential difference goes up."
+ },
+ {
+  "id": "roll level #238",
+  "sit": "roll level",
+  "key": [
+   "D",
+   "F"
+  ],
+  "text": "A solid cylinder of mass 3.0 kg and radius 0.20 m rolls down a plane without slipping. The plane makes an angle 25° with the horizontal. Find the acceleration of the centre of the cylinder along the plane. Which statements are correct?\nA) During the process, the speed increases.\nB) The net force on it is negative.\nC) Its acceleration is less than zero.\nD) The angular speed is unchanged.\nE) The frictional force is greater than zero.\nF) The mechanical energy does not change."
+ },
+ {
+  "id": "roll level #239",
+  "sit": "roll level",
+  "key": [
+   "B",
+   "D"
+  ],
+  "text": "A solid cylinder of mass 3.0 kg and radius 0.20 m rolls down a plane without slipping. The plane makes an angle 25° with the horizontal. Find the acceleration of the centre of the cylinder along the plane. Which statements are correct?\nA) The speed will increase.\nB) The normal force equals the weight.\nC) The velocity goes down.\nD) Its kinetic energy is constant.\nE) While it moves, the net force is positive.\nF) The angular speed grows."
+ },
+ {
+  "id": "roll level #240",
+  "sit": "roll level",
+  "key": [
+   "F"
+  ],
+  "text": "A solid cylinder of mass 3.0 kg and radius 0.20 m rolls down a plane without slipping. The plane makes an angle 25° with the horizontal. Find the acceleration of the centre of the cylinder along the plane. Which statements are correct?\nA) While it moves, the angular acceleration is less than zero.\nB) As a result, the angular speed is zero.\nC) The mechanical energy becomes larger.\nD) The friction force is positive.\nE) The acceleration is positive.\nF) The net force on it is zero."
+ },
+ {
+  "id": "narrowing pipe #241",
+  "sit": "narrowing pipe",
+  "key": [
+   "C"
+  ],
+  "text": "Water flows through a horizontal pipe of inner diameter 8.0 cm with speed 2.0 m/s. The pipe becomes narrower, and there the inner diameter is 4.0 cm. Find the pressure drop between the wide and the narrow part. Density of water is 1000 kg/m³. Which statements are correct?\nA) The speed falls.\nB) Its velocity decreases.\nC) The pressure of the gas becomes lower.\nD) The volume flow rate will decrease."
+ },
+ {
+  "id": "narrowing pipe #242",
+  "sit": "narrowing pipe",
+  "key": [
+   "A",
+   "D"
+  ],
+  "text": "Water flows through a horizontal pipe of inner diameter 8.0 cm with speed 2.0 m/s. The pipe becomes narrower, and there the inner diameter is 4.0 cm. Find the pressure drop between the wide and the narrow part. Density of water is 1000 kg/m³. Which statements are correct?\nA) The speed becomes greater.\nB) The flow rate drops.\nC) The velocity remains unchanged.\nD) The pressure of the gas will decrease."
+ },
+ {
+  "id": "narrowing pipe #243",
+  "sit": "narrowing pipe",
+  "key": [
+   "D"
+  ],
+  "text": "Water flows through a horizontal pipe of inner diameter 8.0 cm with speed 2.0 m/s. The pipe becomes narrower, and there the inner diameter is 4.0 cm. Find the pressure drop between the wide and the narrow part. Density of water is 1000 kg/m³. Which statements are correct?\nA) During the process, the volume flow rate falls.\nB) The velocity will not change.\nC) Its speed does not change.\nD) After the change, the pressure of the gas decreases."
+ },
+ {
+  "id": "skid #244",
+  "sit": "skid",
+  "key": [
+   "A",
+   "B"
+  ],
+  "text": "A delivery van of mass 1500 kg travelling east at 16 m/s collides at an intersection with a truck of mass 2500 kg travelling north at 8.0 m/s. The vehicles lock together and slide with all wheels locked on a road with coefficient of kinetic friction 0.60. How far do they slide? Use g = 9.82 m/s². Which statements are correct?\nA) The velocity gets smaller.\nB) The momentum drops.\nC) Its speed rises.\nD) The kinetic energy stays the same.\nE) The net force is greater than zero.\nF) The mechanical energy is conserved."
+ },
+ {
+  "id": "skid #245",
+  "sit": "skid",
+  "key": [
+   "C",
+   "D"
+  ],
+  "text": "A delivery van of mass 1500 kg travelling east at 16 m/s collides at an intersection with a truck of mass 2500 kg travelling north at 8.0 m/s. The vehicles lock together and slide with all wheels locked on a road with coefficient of kinetic friction 0.60. How far do they slide? Use g = 9.82 m/s². Which statements are correct?\nA) The velocity does not change.\nB) The momentum becomes larger.\nC) The acceleration is less than zero.\nD) As a result, the kinetic energy decreases.\nE) The net force on it points towards the center.\nF) The frictional force points up the slope."
+ },
+ {
+  "id": "skid #246",
+  "sit": "skid",
+  "key": [
+   "F"
+  ],
+  "text": "A delivery van of mass 1500 kg travelling east at 16 m/s collides at an intersection with a truck of mass 2500 kg travelling north at 8.0 m/s. The vehicles lock together and slide with all wheels locked on a road with coefficient of kinetic friction 0.60. How far do they slide? Use g = 9.82 m/s². Which statements are correct?\nA) The momentum is increased.\nB) The speed is constant.\nC) The net force on it points down the incline.\nD) After the change, the acceleration points downward.\nE) Friction is zero.\nF) The velocity drops."
+ },
+ {
+  "id": "smooth level #247",
+  "sit": "smooth level",
+  "key": [
+   "F"
+  ],
+  "text": "A metal rod of length 0.40 m slides with constant speed 3.0 m/s along two horizontal, frictionless, parallel rails. The rails are connected at one end by a resistor of 2.0 Ω; the resistance of the rod and the rails can be neglected. The whole set-up is in a uniform vertical magnetic field of 0.50 T. What mechanical power must be supplied to keep the rod moving at constant speed?\nA) The velocity becomes smaller.\nB) The mechanical energy increases.\nC) Its kinetic energy increases.\nD) The net force is positive.\nE) The normal force is less than the weight.\nF) After the change, the speed stays the same."
+ },
+ {
+  "id": "smooth level #248",
+  "sit": "smooth level",
+  "key": [
+   "A",
+   "F"
+  ],
+  "text": "A metal rod of length 0.40 m slides with constant speed 3.0 m/s along two horizontal, frictionless, parallel rails. The rails are connected at one end by a resistor of 2.0 Ω; the resistance of the rod and the rails can be neglected. The whole set-up is in a uniform vertical magnetic field of 0.50 T. What mechanical power must be supplied to keep the rod moving at constant speed?\nA) After the change, the normal force is equal to mg.\nB) Its momentum goes up.\nC) After the change, the acceleration is less than zero.\nD) The net force is positive.\nE) The total mechanical energy decreases.\nF) Friction vanishes."
+ },
+ {
+  "id": "smooth level #249",
+  "sit": "smooth level",
+  "key": [
+   "A",
+   "D",
+   "F"
+  ],
+  "text": "A metal rod of length 0.40 m slides with constant speed 3.0 m/s along two horizontal, frictionless, parallel rails. The rails are connected at one end by a resistor of 2.0 Ω; the resistance of the rod and the rails can be neglected. The whole set-up is in a uniform vertical magnetic field of 0.50 T. What mechanical power must be supplied to keep the rod moving at constant speed?\nA) While it moves, the normal force equals the weight.\nB) The speed rises.\nC) The velocity is increased.\nD) While it moves, the mechanical energy stays the same.\nE) Its momentum rises.\nF) After the change, the acceleration is zero."
+ },
+ {
+  "id": "skid #250",
+  "sit": "skid",
+  "key": [
+   "B",
+   "F"
+  ],
+  "text": "Two cars collide on a level road: a 1500 kg car travelling at 20 m/s runs into the back of a stationary 1000 kg car. The cars lock together and skid on the road until they stop. The coefficient of kinetic friction between the tyres and the road is 0.60, and g = 9.82 m/s². How far do the locked cars skid?\nA) The resultant force points down.\nB) The speed becomes lower.\nC) The acceleration is decreased.\nD) The momentum increases.\nE) The kinetic energy is constant.\nF) Its velocity drops."
+ },
+ {
+  "id": "skid #251",
+  "sit": "skid",
+  "key": [
+   "D"
+  ],
+  "text": "Two cars collide on a level road: a 1500 kg car travelling at 20 m/s runs into the back of a stationary 1000 kg car. The cars lock together and skid on the road until they stop. The coefficient of kinetic friction between the tyres and the road is 0.60, and g = 9.82 m/s². How far do the locked cars skid?\nA) During the process, the friction force is zero.\nB) The total mechanical energy increases.\nC) Its momentum does not change.\nD) Its kinetic energy drops.\nE) The speed will not change.\nF) The net force points downward."
+ },
+ {
+  "id": "smooth level #252",
+  "sit": "smooth level",
+  "key": [
+   "A",
+   "C",
+   "D",
+   "E"
+  ],
+  "text": "A vertical cylinder closed by a frictionless piston of mass M and cross-sectional area A contains an ideal gas. The space above the piston is open to the atmosphere, with pressure p₀. In equilibrium the gas column has height h₀ and temperature T₀. The gas is now heated slowly until its temperature is T₁. How much work does the gas do on the piston?\nA) The kinetic energy is constant.\nB) The speed will increase.\nC) The velocity is conserved.\nD) The mechanical energy is unchanged.\nE) The frictional force vanishes.\nF) The momentum grows."
+ },
+ {
+  "id": "smooth level #253",
+  "sit": "smooth level",
+  "key": [
+   "F"
+  ],
+  "text": "A vertical cylinder closed by a frictionless piston of mass M and cross-sectional area A contains an ideal gas. The space above the piston is open to the atmosphere, with pressure p₀. In equilibrium the gas column has height h₀ and temperature T₀. The gas is now heated slowly until its temperature is T₁. How much work does the gas do on the piston?\nA) The acceleration is negative.\nB) The kinetic energy will decrease.\nC) The speed will decrease.\nD) The velocity goes up.\nE) The momentum drops.\nF) The net force on it is zero."
+ },
+ {
+  "id": "smooth level #254",
+  "sit": "smooth level",
+  "key": [
+   "A",
+   "C",
+   "F"
+  ],
+  "text": "A vertical cylinder closed by a frictionless piston of mass M and cross-sectional area A contains an ideal gas. The space above the piston is open to the atmosphere, with pressure p₀. In equilibrium the gas column has height h₀ and temperature T₀. The gas is now heated slowly until its temperature is T₁. How much work does the gas do on the piston?\nA) The mechanical energy is unchanged.\nB) The speed gets bigger.\nC) The kinetic energy stays the same.\nD) After the change, the velocity falls.\nE) The net force is greater than zero.\nF) Its momentum does not change."
+ },
+ {
+  "id": "smooth level #255",
+  "sit": "smooth level",
+  "key": [
+   "B",
+   "C",
+   "D",
+   "E",
+   "F"
+  ],
+  "text": "A bullet of mass m moving at speed v hits a block of mass M that is at rest on a frictionless horizontal surface, and embeds itself in the block. What fraction of the bullet's initial kinetic energy is converted to other forms of energy in the collision?\nA) Its momentum falls.\nB) Its velocity is constant.\nC) The speed is constant.\nD) Its acceleration is equal to zero.\nE) The net force vanishes.\nF) The mechanical energy does not change."
+ },
+ {
+  "id": "smooth level #256",
+  "sit": "smooth level",
+  "key": [
+   "E"
+  ],
+  "text": "A bullet of mass m moving at speed v hits a block of mass M that is at rest on a frictionless horizontal surface, and embeds itself in the block. What fraction of the bullet's initial kinetic energy is converted to other forms of energy in the collision?\nA) The mechanical energy becomes greater.\nB) While it moves, the acceleration is negative.\nC) The momentum rises.\nD) The normal force is less than the weight.\nE) The net force on it is zero.\nF) The velocity vanishes."
+ },
+ {
+  "id": "smooth level #257",
+  "sit": "smooth level",
+  "key": [
+   "B"
+  ],
+  "text": "A bullet of mass m moving at speed v hits a block of mass M that is at rest on a frictionless horizontal surface, and embeds itself in the block. What fraction of the bullet's initial kinetic energy is converted to other forms of energy in the collision?\nA) During the process, the speed increases.\nB) As a result, the momentum stays the same.\nC) The kinetic energy is reduced.\nD) The velocity gets bigger.\nE) Its acceleration is greater than zero.\nF) The net force is negative."
+ },
+ {
+  "id": "charge in E field #258",
+  "sit": "charge in E field",
+  "key": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "text": "An electron is released from rest in a region with a static electric field. Which statement is correct?\nA) Its velocity goes up.\nB) The electric field remains unchanged.\nC) The speed gets bigger.\nD) The acceleration is conserved.\nE) The net force on it points down.\nF) The kinetic energy becomes lower."
+ },
+ {
+  "id": "charge in E field #259",
+  "sit": "charge in E field",
+  "key": [
+   "E",
+   "F"
+  ],
+  "text": "An electron is released from rest in a region with a static electric field. Which statement is correct?\nA) The speed stays constant.\nB) The net force on it points down.\nC) The kinetic energy falls.\nD) The mechanical energy becomes greater.\nE) The electric potential becomes larger.\nF) Its acceleration points in the direction of motion."
+ },
+ {
+  "id": "charge in E field #260",
+  "sit": "charge in E field",
+  "key": [
+   "A",
+   "E",
+   "F"
+  ],
+  "text": "An electron is released from rest in a region with a static electric field. Which statement is correct?\nA) The acceleration is constant.\nB) The electric potential is reduced.\nC) The mechanical energy rises.\nD) The field strength falls.\nE) The kinetic energy gets bigger.\nF) The gravitational potential energy decreases."
+ },
+ {
+  "id": "free expansion #261",
+  "sit": "free expansion",
+  "key": [
+   "A"
+  ],
+  "text": "En pladekondensator med vakuum mellem pladerne er tilsluttet et batteri med konstant spænding. Uden at afbryde batteriet fordobles afstanden mellem pladerne. Hvilket udsagn er korrekt?\nA) The total entropy of the gas and its surroundings is increased.\nB) The internal energy rises.\nC) The temperature of the gas becomes smaller.\nD) The entropy of the gas stays constant.\nE) Heat flows into the gas.\nF) The pressure of the gas is increased."
+ },
+ {
+  "id": "free expansion #262",
+  "sit": "free expansion",
+  "key": [
+   "C",
+   "E"
+  ],
+  "text": "En pladekondensator med vakuum mellem pladerne er tilsluttet et batteri med konstant spænding. Uden at afbryde batteriet fordobles afstanden mellem pladerne. Hvilket udsagn er korrekt?\nA) The entropy of the gas stays constant.\nB) The temperature of the gas will increase.\nC) The gas's internal energy stays the same.\nD) The pressure of the gas is constant.\nE) The work done is zero.\nF) While it moves, the volume of the gas falls."
+ },
+ {
+  "id": "free expansion #263",
+  "sit": "free expansion",
+  "key": [
+   "C"
+  ],
+  "text": "En pladekondensator med vakuum mellem pladerne er tilsluttet et batteri med konstant spænding. Uden at afbryde batteriet fordobles afstanden mellem pladerne. Hvilket udsagn er korrekt?\nA) The total entropy of the gas and its surroundings is unchanged.\nB) The internal energy of the gas is reduced.\nC) The temperature of the gas is conserved.\nD) The pressure of the gas grows.\nE) The volume of the gas stays constant.\nF) The gas does work on its surroundings."
+ },
+ {
+  "id": "capacitor change #264",
+  "sit": "capacitor change",
+  "key": [
+   "D",
+   "E"
+  ],
+  "text": "An isolated parallel-plate capacitor with an air gap of width d has been charged to 120 V and is then disconnected from the battery. A slab of dielectric with κ = 4.0 and thickness d/2, with the same area as the plates, is slid into the gap and fills one half of the gap thickness (the other half stays air).\nWhat is the potential difference across the capacitor afterwards?\nA) The stored energy will not change.\nB) The electric field will not change.\nC) The voltage is conserved.\nD) The capacitance increases.\nE) The charge stays constant."
+ },
+ {
+  "id": "capacitor change #265",
+  "sit": "capacitor change",
+  "key": [
+   "A"
+  ],
+  "text": "An isolated parallel-plate capacitor with an air gap of width d has been charged to 120 V and is then disconnected from the battery. A slab of dielectric with κ = 4.0 and thickness d/2, with the same area as the plates, is slid into the gap and fills one half of the gap thickness (the other half stays air).\nWhat is the potential difference across the capacitor afterwards?\nA) The stored energy falls.\nB) The voltage will increase.\nC) While it moves, the electric field rises.\nD) The charge on the capacitor goes up.\nE) The capacitance will decrease."
+ },
+ {
+  "id": "capacitor change #266",
+  "sit": "capacitor change",
+  "key": [
+   "E"
+  ],
+  "text": "An isolated parallel-plate capacitor with an air gap of width d has been charged to 120 V and is then disconnected from the battery. A slab of dielectric with κ = 4.0 and thickness d/2, with the same area as the plates, is slid into the gap and fills one half of the gap thickness (the other half stays air).\nWhat is the potential difference across the capacitor afterwards?\nA) The charge grows.\nB) The electric field is unchanged.\nC) While it moves, the capacitance decreases.\nD) The stored energy becomes greater.\nE) The voltage drops."
+ },
+ {
+  "id": "capacitor change #267",
+  "sit": "capacitor change",
+  "key": [
+   "C",
+   "E"
+  ],
+  "text": "A parallel-plate capacitor in vacuum has plate area A and plate separation d. The plates carry the charges +Q and -Q, and the capacitor is not connected to anything. The plates are slowly pulled apart until the separation is 2d.\nHow much work must be done in pulling the plates apart?\nA) The charge becomes larger.\nB) The capacitance is increased.\nC) The voltage goes up.\nD) The energy stored in the capacitor drops.\nE) The electric field stays the same."
+ },
+ {
+  "id": "capacitor change #268",
+  "sit": "capacitor change",
+  "key": [
+   "C"
+  ],
+  "text": "A parallel-plate capacitor in vacuum has plate area A and plate separation d. The plates carry the charges +Q and -Q, and the capacitor is not connected to anything. The plates are slowly pulled apart until the separation is 2d.\nHow much work must be done in pulling the plates apart?\nA) The capacitance increases.\nB) As a result, the charge decreases.\nC) The voltage becomes greater.\nD) The field strength drops.\nE) The stored energy is reduced."
+ },
+ {
+  "id": "roll level #269",
+  "sit": "roll level",
+  "key": [
+   "A",
+   "F"
+  ],
+  "text": "A uniform solid disc of mass M and radius R lies on a horizontal surface and rolls without slipping. A constant horizontal force F is applied to the disc at its highest point, in the plane of the disc and perpendicular to its axis.\nWhat is the acceleration of the centre of the disc?\nA) The momentum remains unchanged.\nB) While it moves, the angular acceleration is less than zero.\nC) The angular speed drops.\nD) The normal force is less than the weight.\nE) The total mechanical energy increases.\nF) After the change, the net force is zero."
+ },
+ {
+  "id": "roll level #270",
+  "sit": "roll level",
+  "key": [
+   "A",
+   "B",
+   "E"
+  ],
+  "text": "A uniform solid disc of mass M and radius R lies on a horizontal surface and rolls without slipping. A constant horizontal force F is applied to the disc at its highest point, in the plane of the disc and perpendicular to its axis.\nWhat is the acceleration of the centre of the disc?\nA) The kinetic energy stays the same.\nB) The normal force is equal to mg.\nC) The velocity becomes higher.\nD) The speed is zero.\nE) The momentum remains unchanged.\nF) While it moves, the acceleration is negative."
+ },
+ {
+  "id": "roll level #271",
+  "sit": "roll level",
+  "key": [
+   "A",
+   "C"
+  ],
+  "text": "A uniform solid disc of mass M and radius R lies on a horizontal surface and rolls without slipping. A constant horizontal force F is applied to the disc at its highest point, in the plane of the disc and perpendicular to its axis.\nWhat is the acceleration of the centre of the disc?\nA) After the change, the net force is zero.\nB) Its momentum decreases.\nC) The kinetic energy remains unchanged.\nD) During the process, the velocity is equal to zero.\nE) During the process, the mechanical energy falls.\nF) The angular speed vanishes."
+ },
+ {
+  "id": "free expansion #272",
+  "sit": "free expansion",
+  "key": [
+   "B",
+   "C"
+  ],
+  "text": "A weather balloon holds 2.0 m³ of gas at 1.00 atm and 20 °C at ground level. At its maximum altitude the pressure is 0.30 atm and the temperature is -40 °C. Assume the amount of gas is unchanged and the balloon expands freely. What is the volume of the balloon at that altitude?\nA) The entropy of the universe stays the same.\nB) During the process, the pressure of the gas falls.\nC) ΔU = 0 for the gas.\nD) The internal energy of the gas goes down.\nE) The entropy of the gas decreases.\nF) The gas takes in heat."
+ },
+ {
+  "id": "free expansion #273",
+  "sit": "free expansion",
+  "key": [
+   "D"
+  ],
+  "text": "A weather balloon holds 2.0 m³ of gas at 1.00 atm and 20 °C at ground level. At its maximum altitude the pressure is 0.30 atm and the temperature is -40 °C. Assume the amount of gas is unchanged and the balloon expands freely. What is the volume of the balloon at that altitude?\nA) The volume of the gas stays the same.\nB) Heat flows into the gas.\nC) The temperature of the gas is decreased.\nD) The gas does no work.\nE) The total entropy of the gas and its surroundings is unchanged.\nF) The pressure of the gas increases."
+ },
+ {
+  "id": "free expansion #274",
+  "sit": "free expansion",
+  "key": [
+   "B",
+   "C",
+   "F"
+  ],
+  "text": "A weather balloon holds 2.0 m³ of gas at 1.00 atm and 20 °C at ground level. At its maximum altitude the pressure is 0.30 atm and the temperature is -40 °C. Assume the amount of gas is unchanged and the balloon expands freely. What is the volume of the balloon at that altitude?\nA) After the change, the pressure of the gas increases.\nB) The gas's entropy increases.\nC) The volume of the gas becomes greater.\nD) The gas takes in heat.\nE) The temperature of the gas becomes greater.\nF) The total entropy of the gas and its surroundings goes up."
+ },
+ {
+  "id": "lift #275",
+  "sit": "lift",
+  "key": [
+   "A",
+   "D"
+  ],
+  "text": "A pendulum has a period of 2.00 s when it hangs at rest in a laboratory. It is then hung inside an elevator that accelerates upwards at 2.0 m/s². Use g = 9.82 m/s² and assume small oscillations. What is the period of the pendulum in the accelerating elevator?\nA) The net force on it points up.\nB) During the process, the acceleration points down the slope.\nC) The tension in the string equals the weight.\nD) The normal force on it is greater than the weight."
+ },
+ {
+  "id": "lift #276",
+  "sit": "lift",
+  "key": [
+   "B"
+  ],
+  "text": "A pendulum has a period of 2.00 s when it hangs at rest in a laboratory. It is then hung inside an elevator that accelerates upwards at 2.0 m/s². Use g = 9.82 m/s² and assume small oscillations. What is the period of the pendulum in the accelerating elevator?\nA) While it moves, the net force points forward.\nB) While it moves, the normal force is greater than the weight.\nC) The acceleration points towards the center.\nD) After the change, the tension is less than the weight."
+ },
+ {
+  "id": "lift #277",
+  "sit": "lift",
+  "key": [
+   "A",
+   "D"
+  ],
+  "text": "A pendulum has a period of 2.00 s when it hangs at rest in a laboratory. It is then hung inside an elevator that accelerates upwards at 2.0 m/s². Use g = 9.82 m/s² and assume small oscillations. What is the period of the pendulum in the accelerating elevator?\nA) While it moves, the normal force is greater than the weight.\nB) During the process, the acceleration is equal to zero.\nC) While it moves, the net force points forward.\nD) The tension in the string is greater than the weight."
+ },
+ {
+  "id": "free expansion #278",
+  "sit": "free expansion",
+  "key": [
+   "D",
+   "F"
+  ],
+  "text": "An ideal gas is in one half of a rigid, thermally insulated container. The other half is evacuated. A partition is removed and the gas expands freely to fill the whole container, which then reaches equilibrium.\nWhich statement is correct?\nA) The volume of the gas decreases.\nB) The pressure of the gas grows.\nC) The entropy of the universe drops.\nD) The entropy of the gas gets bigger.\nE) The gas takes in heat.\nF) The gas temperature is constant."
+ },
+ {
+  "id": "free expansion #279",
+  "sit": "free expansion",
+  "key": [
+   "C"
+  ],
+  "text": "An ideal gas is in one half of a rigid, thermally insulated container. The other half is evacuated. A partition is removed and the gas expands freely to fill the whole container, which then reaches equilibrium.\nWhich statement is correct?\nA) The gas's internal energy drops.\nB) The gas temperature increases.\nC) The pressure of the gas goes down.\nD) The gas's entropy decreases.\nE) Work is done on the gas.\nF) The total entropy of the gas and its surroundings remains constant."
+ },
+ {
+  "id": "free expansion #280",
+  "sit": "free expansion",
+  "key": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E"
+  ],
+  "text": "An ideal gas is in one half of a rigid, thermally insulated container. The other half is evacuated. A partition is removed and the gas expands freely to fill the whole container, which then reaches equilibrium.\nWhich statement is correct?\nA) The temperature of the gas stays constant.\nB) The internal energy of the gas is conserved.\nC) No heat is exchanged.\nD) The gas does no work.\nE) The change in internal energy is zero.\nF) The volume does not change."
+ },
+ {
+  "id": "roll level #281",
+  "sit": "roll level",
+  "key": [
+   "B",
+   "E",
+   "F"
+  ],
+  "text": "A solid sphere of mass 2.0 kg and radius 0.10 m rolls without slipping along a horizontal floor. The speed of its centre is 3.0 m/s. The moment of inertia of a solid sphere about a diameter is (2/5)mr².\nWhat is the total kinetic energy of the sphere?\nA) Its acceleration is negative.\nB) The speed is conserved.\nC) The velocity gets bigger.\nD) The angular speed increases.\nE) Its kinetic energy stays the same.\nF) The momentum is constant."
+ },
+ {
+  "id": "roll level #282",
+  "sit": "roll level",
+  "key": [
+   "F"
+  ],
+  "text": "A solid sphere of mass 2.0 kg and radius 0.10 m rolls without slipping along a horizontal floor. The speed of its centre is 3.0 m/s. The moment of inertia of a solid sphere about a diameter is (2/5)mr².\nWhat is the total kinetic energy of the sphere?\nA) After the change, the velocity is zero.\nB) The momentum falls.\nC) The angular speed is reduced.\nD) After the change, the net force is greater than zero.\nE) Its acceleration is positive.\nF) The mechanical energy remains constant."
+ },
+ {
+  "id": "roll level #283",
+  "sit": "roll level",
+  "key": [
+   "A",
+   "B",
+   "E",
+   "F"
+  ],
+  "text": "A solid sphere of mass 2.0 kg and radius 0.10 m rolls without slipping along a horizontal floor. The speed of its centre is 3.0 m/s. The moment of inertia of a solid sphere about a diameter is (2/5)mr².\nWhat is the total kinetic energy of the sphere?\nA) The kinetic energy remains constant.\nB) During the process, the friction force is zero.\nC) The momentum decreases.\nD) The speed gets smaller.\nE) Its acceleration is equal to zero.\nF) The velocity is unchanged."
+ },
+ {
+  "id": "rest on slope #284",
+  "sit": "rest on slope",
+  "key": [
+   "B",
+   "C",
+   "D",
+   "F"
+  ],
+  "text": "A small pith ball of mass 1.5 g carrying a charge of +4.0 μC rests on a smooth plane inclined at 30° to the horizontal. A uniform horizontal electric field, lying in the vertical plane that contains the line of steepest descent and pointing towards the slope, holds the ball in equilibrium. Use g = 9.82 m/s². What is the magnitude of the electric field?\nA) While it moves, the acceleration is negative.\nB) The mechanical energy remains unchanged.\nC) The velocity vanishes.\nD) As a result, the speed is zero.\nE) After the change, the normal force is equal to mg.\nF) The frictional force points up the incline."
+ },
+ {
+  "id": "rest on slope #285",
+  "sit": "rest on slope",
+  "key": [
+   "A",
+   "C",
+   "D",
+   "E",
+   "F"
+  ],
+  "text": "A small pith ball of mass 1.5 g carrying a charge of +4.0 μC rests on a smooth plane inclined at 30° to the horizontal. A uniform horizontal electric field, lying in the vertical plane that contains the line of steepest descent and pointing towards the slope, holds the ball in equilibrium. Use g = 9.82 m/s². What is the magnitude of the electric field?\nA) The frictional force points up the slope.\nB) Its acceleration is negative.\nC) The net force vanishes.\nD) The total mechanical energy does not change.\nE) After the change, the normal force is smaller than mg.\nF) Its speed vanishes."
+ },
+ {
+  "id": "rest on slope #286",
+  "sit": "rest on slope",
+  "key": [
+   "A",
+   "B",
+   "F"
+  ],
+  "text": "A small pith ball of mass 1.5 g carrying a charge of +4.0 μC rests on a smooth plane inclined at 30° to the horizontal. A uniform horizontal electric field, lying in the vertical plane that contains the line of steepest descent and pointing towards the slope, holds the ball in equilibrium. Use g = 9.82 m/s². What is the magnitude of the electric field?\nA) After the change, the normal force is smaller than mg.\nB) The net force vanishes.\nC) The frictional force points forward.\nD) While it moves, the acceleration is positive.\nE) The speed is negative.\nF) The mechanical energy stays the same."
+ },
+ {
+  "id": "rest on slope #287",
+  "sit": "rest on slope",
+  "key": [
+   "B",
+   "C",
+   "D",
+   "F"
+  ],
+  "text": "A straight horizontal metal rod of mass m and length L carries a current I and rests on a smooth plane inclined at angle θ to the horizontal. The rod is horizontal and perpendicular to the line of steepest descent. A uniform vertical magnetic field B acts everywhere, and the current direction is such that the magnetic force on the rod is horizontal and points towards the slope. Let g be the acceleration of gravity. What current I holds the rod in equilibrium?\nA) The velocity is positive.\nB) The mechanical energy will not change.\nC) While it moves, the speed is equal to zero.\nD) While it moves, the normal force is less than the weight.\nE) Friction points in the direction of motion.\nF) Its acceleration is zero."
+ },
+ {
+  "id": "rest on slope #288",
+  "sit": "rest on slope",
+  "key": [
+   "B",
+   "F"
+  ],
+  "text": "A straight horizontal metal rod of mass m and length L carries a current I and rests on a smooth plane inclined at angle θ to the horizontal. The rod is horizontal and perpendicular to the line of steepest descent. A uniform vertical magnetic field B acts everywhere, and the current direction is such that the magnetic force on the rod is horizontal and points towards the slope. Let g be the acceleration of gravity. What current I holds the rod in equilibrium?\nA) The friction force vanishes.\nB) The net force vanishes.\nC) Its kinetic energy is negative.\nD) During the process, the mechanical energy rises.\nE) Its acceleration is positive.\nF) While it moves, the normal force is less than the weight."
+ },
+ {
+  "id": "rest on slope #289",
+  "sit": "rest on slope",
+  "key": [
+   "B",
+   "D",
+   "E"
+  ],
+  "text": "A straight horizontal metal rod of mass m and length L carries a current I and rests on a smooth plane inclined at angle θ to the horizontal. The rod is horizontal and perpendicular to the line of steepest descent. A uniform vertical magnetic field B acts everywhere, and the current direction is such that the magnetic force on the rod is horizontal and points towards the slope. Let g be the acceleration of gravity. What current I holds the rod in equilibrium?\nA) The frictional force points forward.\nB) The net force on it is equal to zero.\nC) While it moves, the acceleration is negative.\nD) The kinetic energy vanishes.\nE) The mechanical energy is unchanged.\nF) As a result, the speed is greater than zero."
+ },
+ {
+  "id": "orbit change #290",
+  "sit": "orbit change",
+  "key": [
+   "B",
+   "C",
+   "E",
+   "F"
+  ],
+  "text": "A satellite moves in a circular orbit around the Earth. Its thrusters are fired briefly and it ends up in a new circular orbit of larger radius. Compare the new orbit with the original one. Which of the following statements is correct?\nA) The mechanical energy is decreased.\nB) The gravitational force is decreased.\nC) The kinetic energy becomes lower.\nD) The gravitational potential energy does not change.\nE) The acceleration falls.\nF) The speed will decrease."
+ },
+ {
+  "id": "orbit change #291",
+  "sit": "orbit change",
+  "key": [
+   "A",
+   "B",
+   "E"
+  ],
+  "text": "A satellite moves in a circular orbit around the Earth. Its thrusters are fired briefly and it ends up in a new circular orbit of larger radius. Compare the new orbit with the original one. Which of the following statements is correct?\nA) The speed becomes smaller.\nB) The period becomes greater.\nC) The kinetic energy stays the same.\nD) As a result, the potential energy decreases.\nE) The gravitational force becomes lower.\nF) The acceleration gets bigger."
+ },
+ {
+  "id": "orbit change #292",
+  "sit": "orbit change",
+  "key": [
+   "A",
+   "C",
+   "E",
+   "F"
+  ],
+  "text": "A satellite moves in a circular orbit around the Earth. Its thrusters are fired briefly and it ends up in a new circular orbit of larger radius. Compare the new orbit with the original one. Which of the following statements is correct?\nA) The period goes up.\nB) The gravitational potential energy decreases.\nC) Its kinetic energy drops.\nD) The speed remains constant.\nE) The gravitational force gets smaller.\nF) Its acceleration drops."
+ },
+ {
+  "id": "slide up rough slope #293",
+  "sit": "slide up rough slope",
+  "key": [
+   "D",
+   "F"
+  ],
+  "text": "A road curve of radius 80 m is banked at 15° to the horizontal. The coefficient of static friction between tyres and road is 0.30. What is the largest speed at which a car can take the curve without sliding up the slope? (g = 9.82 m/s²) Which statements are correct?\nA) Its acceleration points toward the centre.\nB) The momentum becomes greater.\nC) The velocity increases.\nD) The kinetic energy goes down.\nE) The speed becomes greater.\nF) Friction points backwards."
+ },
+ {
+  "id": "slide up rough slope #294",
+  "sit": "slide up rough slope",
+  "key": [
+   "C",
+   "E",
+   "F"
+  ],
+  "text": "A road curve of radius 80 m is banked at 15° to the horizontal. The coefficient of static friction between tyres and road is 0.30. What is the largest speed at which a car can take the curve without sliding up the slope? (g = 9.82 m/s²) Which statements are correct?\nA) During the process, the kinetic energy stays the same.\nB) The frictional force is equal to zero.\nC) The mechanical energy decreases.\nD) While it moves, the acceleration points towards the center.\nE) The velocity will decrease.\nF) The net force on it is negative."
+ },
+ {
+  "id": "slide up rough slope #295",
+  "sit": "slide up rough slope",
+  "key": [
+   "B",
+   "F"
+  ],
+  "text": "A road curve of radius 80 m is banked at 15° to the horizontal. The coefficient of static friction between tyres and road is 0.30. What is the largest speed at which a car can take the curve without sliding up the slope? (g = 9.82 m/s²) Which statements are correct?\nA) The momentum increases.\nB) Its velocity falls.\nC) After the change, the friction force points up the slope.\nD) The net force points forward.\nE) Its acceleration points up.\nF) The speed is reduced."
+ },
+ {
+  "id": "slide slope constant #296",
+  "sit": "slide slope constant",
+  "key": [
+   "B",
+   "E"
+  ],
+  "text": "A crate of mass m is pulled up a rough ramp that is inclined at an angle θ to the horizontal. The pulling force F is directed parallel to the ramp, and the coefficient of kinetic friction between crate and ramp is μ. The crate moves up the ramp at constant speed. What is the magnitude of F?\nA) The normal force on it is equal to mg.\nB) The momentum remains unchanged.\nC) Its velocity goes up.\nD) The speed goes down.\nE) The friction force points down the incline.\nF) The kinetic energy becomes higher."
+ },
+ {
+  "id": "slide slope constant #297",
+  "sit": "slide slope constant",
+  "key": [
+   "C"
+  ],
+  "text": "A crate of mass m is pulled up a rough ramp that is inclined at an angle θ to the horizontal. The pulling force F is directed parallel to the ramp, and the coefficient of kinetic friction between crate and ramp is μ. The crate moves up the ramp at constant speed. What is the magnitude of F?\nA) While it moves, the speed is equal to zero.\nB) The kinetic energy grows.\nC) The resultant force is zero.\nD) During the process, the friction force is zero.\nE) The velocity is zero.\nF) The mechanical energy will not change."
+ },
+ {
+  "id": "slide slope constant #298",
+  "sit": "slide slope constant",
+  "key": [
+   "D"
+  ],
+  "text": "A crate of mass m is pulled up a rough ramp that is inclined at an angle θ to the horizontal. The pulling force F is directed parallel to the ramp, and the coefficient of kinetic friction between crate and ramp is μ. The crate moves up the ramp at constant speed. What is the magnitude of F?\nA) Friction points down.\nB) The net force on it is greater than zero.\nC) The speed drops.\nD) Its kinetic energy stays the same.\nE) The mechanical energy is unchanged.\nF) During the process, the velocity is equal to zero."
+ },
+ {
+  "id": "slide slope constant #299",
+  "sit": "slide slope constant",
+  "key": [
+   "D"
+  ],
+  "text": "A sled slides straight down a snow-covered slope at constant speed. All the energy that is dissipated ends up as thermal energy in the sled and the snow. Select all correct statements. Which statements are correct?\nA) The normal force on it equals the weight.\nB) Its speed drops.\nC) The momentum gets smaller.\nD) As a result, the friction force points backwards.\nE) The mechanical energy is conserved.\nF) The velocity grows."
+ },
+ {
+  "id": "slide slope constant #300",
+  "sit": "slide slope constant",
+  "key": [
+   "C",
+   "D"
+  ],
+  "text": "A sled slides straight down a snow-covered slope at constant speed. All the energy that is dissipated ends up as thermal energy in the sled and the snow. Select all correct statements. Which statements are correct?\nA) The velocity decreases.\nB) The frictional force vanishes.\nC) During the process, the net force is equal to zero.\nD) The speed is constant.\nE) After the change, the acceleration is greater than zero.\nF) While it moves, the kinetic energy rises."
+ },
+ {
+  "id": "slide slope constant #301",
+  "sit": "slide slope constant",
+  "key": [
+   "A",
+   "E"
+  ],
+  "text": "A sled slides straight down a snow-covered slope at constant speed. All the energy that is dissipated ends up as thermal energy in the sled and the snow. Select all correct statements. Which statements are correct?\nA) After the change, the kinetic energy is constant.\nB) While it moves, the acceleration is positive.\nC) The resultant force is positive.\nD) The mechanical energy is conserved.\nE) The momentum stays constant.\nF) The speed drops."
+ },
+ {
+  "id": "oscillator change #302",
+  "sit": "oscillator change",
+  "key": [
+   "A"
+  ],
+  "text": "A block on a spring oscillates in simple harmonic motion on a frictionless surface. The amplitude of the oscillation is doubled while the block and the spring stay the same. Which statement is correct?\nA) The amplitude will increase.\nB) The mechanical energy gets smaller.\nC) The period will decrease.\nD) The frequency is increased."
+ },
+ {
+  "id": "oscillator change #303",
+  "sit": "oscillator change",
+  "key": [
+   "A",
+   "B",
+   "C"
+  ],
+  "text": "A block on a spring oscillates in simple harmonic motion on a frictionless surface. The amplitude of the oscillation is doubled while the block and the spring stay the same. Which statement is correct?\nA) The period of oscillation stays the same.\nB) The total mechanical energy goes up.\nC) The amplitude goes up.\nD) The frequency gets bigger."
+ },
+ {
+  "id": "rest on slope #304",
+  "sit": "rest on slope",
+  "key": [
+   "C"
+  ],
+  "text": "A straight metal rod of mass 0.050 kg and length 0.40 m lies horizontally across two parallel frictionless conducting rails. The rails are inclined at 30° to the horizontal, and the rod is perpendicular to the rails. A uniform vertical magnetic field B = 0.30 T fills the region. A current through the rod keeps it at rest on the rails. Use g = 9.82 m/s². What is the magnitude of the current?\nA) After the change, the mechanical energy decreases.\nB) The resultant force is greater than zero.\nC) While it moves, the kinetic energy is zero.\nD) The normal force is equal to mg.\nE) Friction is zero.\nF) The velocity is less than zero."
+ },
+ {
+  "id": "rest on slope #305",
+  "sit": "rest on slope",
+  "key": [
+   "A",
+   "B",
+   "D",
+   "E"
+  ],
+  "text": "A straight metal rod of mass 0.050 kg and length 0.40 m lies horizontally across two parallel frictionless conducting rails. The rails are inclined at 30° to the horizontal, and the rod is perpendicular to the rails. A uniform vertical magnetic field B = 0.30 T fills the region. A current through the rod keeps it at rest on the rails. Use g = 9.82 m/s². What is the magnitude of the current?\nA) After the change, the friction force points up the slope.\nB) The mechanical energy stays the same.\nC) The net force on it is greater than zero.\nD) Its acceleration vanishes.\nE) Its kinetic energy vanishes.\nF) As a result, the speed is greater than zero."
+ },
+ {
+  "id": "spin set down #306",
+  "sit": "spin set down",
+  "key": [
+   "C"
+  ],
+  "text": "A uniform disc of mass 4.0 kg and radius 0.50 m rotates freely about a frictionless vertical axis through its centre at 30 rpm. A lump of clay of mass 1.0 kg is dropped onto the disc, lands at the rim and sticks there without slipping. How much thermal energy is produced in the process?\nA) The net force on it points upward.\nB) After the change, the acceleration rises.\nC) The momentum rises.\nD) The frictional force points up the incline.\nE) As a result, the angular speed rises.\nF) While it moves, the mechanical energy stays the same."
+ },
+ {
+  "id": "spin set down #307",
+  "sit": "spin set down",
+  "key": [
+   "B"
+  ],
+  "text": "A uniform disc of mass 4.0 kg and radius 0.50 m rotates freely about a frictionless vertical axis through its centre at 30 rpm. A lump of clay of mass 1.0 kg is dropped onto the disc, lands at the rim and sticks there without slipping. How much thermal energy is produced in the process?\nA) The mechanical energy is constant.\nB) Its speed goes up.\nC) While it moves, the acceleration decreases.\nD) The kinetic energy stays constant.\nE) The velocity is constant.\nF) The momentum drops."
+ },
+ {
+  "id": "spin set down #308",
+  "sit": "spin set down",
+  "key": [
+   "A",
+   "D",
+   "F"
+  ],
+  "text": "A uniform disc of mass 4.0 kg and radius 0.50 m rotates freely about a frictionless vertical axis through its centre at 30 rpm. A lump of clay of mass 1.0 kg is dropped onto the disc, lands at the rim and sticks there without slipping. How much thermal energy is produced in the process?\nA) The momentum increases.\nB) The velocity vanishes.\nC) The speed is conserved.\nD) During the process, the angular speed decreases.\nE) As a result, the friction force points down.\nF) As a result, the angular acceleration is negative."
+ },
+ {
+  "id": "charge in E field #309",
+  "sit": "charge in E field",
+  "key": [
+   "A",
+   "B",
+   "E"
+  ],
+  "text": "An electron is released from rest in the uniform electric field between two large parallel plates P and N. Plate P is at a higher electric potential than plate N. Gravity can be ignored. Which statement is correct?\nA) The electric potential goes up.\nB) The electric field is conserved.\nC) The kinetic energy is conserved.\nD) During the process, the velocity is constant.\nE) The potential energy decreases.\nF) The mechanical energy gets bigger."
+ },
+ {
+  "id": "charge in E field #310",
+  "sit": "charge in E field",
+  "key": [
+   "C",
+   "D"
+  ],
+  "text": "An electron is released from rest in the uniform electric field between two large parallel plates P and N. Plate P is at a higher electric potential than plate N. Gravity can be ignored. Which statement is correct?\nA) The mechanical energy drops.\nB) The resultant force is zero.\nC) The speed increases.\nD) While it moves, the velocity increases.\nE) Its acceleration points downward.\nF) Its kinetic energy stays the same."
+ },
+ {
+  "id": "orbit change #311",
+  "sit": "orbit change",
+  "key": [
+   "E"
+  ],
+  "text": "A satellite moves on a circular orbit around the Earth. Thin air drag slowly removes some of its energy, so that it ends up on a lower circular orbit. Compared with the original orbit, which statement is correct?\nA) The period goes up.\nB) The gravitational force on it stays the same.\nC) The kinetic energy is constant.\nD) The speed gets smaller.\nE) Its potential energy falls.\nF) The acceleration is decreased."
+ },
+ {
+  "id": "orbit change #312",
+  "sit": "orbit change",
+  "key": [
+   "A",
+   "B",
+   "F"
+  ],
+  "text": "A satellite moves on a circular orbit around the Earth. Thin air drag slowly removes some of its energy, so that it ends up on a lower circular orbit. Compared with the original orbit, which statement is correct?\nA) The period of oscillation drops.\nB) The speed becomes greater.\nC) The potential energy does not change.\nD) The mechanical energy does not change.\nE) Its kinetic energy drops.\nF) The gravitational force on it goes up."
+ },
+ {
+  "id": "orbit change #313",
+  "sit": "orbit change",
+  "key": [
+   "E"
+  ],
+  "text": "A satellite moves on a circular orbit around the Earth. Thin air drag slowly removes some of its energy, so that it ends up on a lower circular orbit. Compared with the original orbit, which statement is correct?\nA) Its acceleration stays the same.\nB) The angular speed does not change.\nC) The gravitational force goes down.\nD) Its potential energy increases.\nE) The period of oscillation falls.\nF) The total mechanical energy is constant."
+ },
+ {
+  "id": "slide up rough slope #314",
+  "sit": "slide up rough slope",
+  "key": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "text": "A block is given the speed v₀ up a rough incline of angle θ. The coefficient of kinetic friction between the block and the incline is μ, and the acceleration of gravity is g.\nHow far along the incline does the block slide before it momentarily comes to rest?\nA) The acceleration is conserved.\nB) The net force on it is less than zero.\nC) The kinetic energy falls.\nD) The speed decreases.\nE) The velocity becomes higher.\nF) The momentum rises."
+ },
+ {
+  "id": "slide up rough slope #315",
+  "sit": "slide up rough slope",
+  "key": [
+   "A",
+   "D",
+   "F"
+  ],
+  "text": "A block is given the speed v₀ up a rough incline of angle θ. The coefficient of kinetic friction between the block and the incline is μ, and the acceleration of gravity is g.\nHow far along the incline does the block slide before it momentarily comes to rest?\nA) As a result, the friction force points down the slope.\nB) The resultant force is positive.\nC) After the change, the acceleration points up the incline.\nD) During the process, the speed decreases.\nE) The momentum stays constant.\nF) After the change, the velocity falls."
+ },
+ {
+  "id": "slide up rough slope #316",
+  "sit": "slide up rough slope",
+  "key": [
+   "D"
+  ],
+  "text": "A block is given the speed v₀ up a rough incline of angle θ. The coefficient of kinetic friction between the block and the incline is μ, and the acceleration of gravity is g.\nHow far along the incline does the block slide before it momentarily comes to rest?\nA) The frictional force points towards the center.\nB) The velocity is equal to zero.\nC) The kinetic energy increases.\nD) The speed decreases.\nE) Its momentum is constant.\nF) While it moves, the acceleration decreases."
+ },
+ {
+  "id": "orbit change #317",
+  "sit": "orbit change",
+  "key": [
+   "A",
+   "B",
+   "C",
+   "E"
+  ],
+  "text": "A satellite moves in a circular orbit around the Earth. Because of very thin air at its altitude it slowly loses energy and spirals inwards, so that at each moment its orbit is still very nearly circular.\nWhich of the following statements about the change as it moves to a lower orbit is correct?\nA) The gravitational force becomes higher.\nB) Its potential energy falls.\nC) The speed rises.\nD) The period grows.\nE) Its kinetic energy increases.\nF) The angular speed does not change."
+ },
+ {
+  "id": "orbit change #318",
+  "sit": "orbit change",
+  "key": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "F"
+  ],
+  "text": "A satellite moves in a circular orbit around the Earth. Because of very thin air at its altitude it slowly loses energy and spirals inwards, so that at each moment its orbit is still very nearly circular.\nWhich of the following statements about the change as it moves to a lower orbit is correct?\nA) The period becomes lower.\nB) The total mechanical energy decreases.\nC) The kinetic energy is increased.\nD) The speed increases.\nE) The potential energy gets bigger.\nF) The acceleration is increased."
+ },
+ {
+  "id": "orbit change #319",
+  "sit": "orbit change",
+  "key": [
+   "A",
+   "D",
+   "E"
+  ],
+  "text": "A satellite moves in a circular orbit around the Earth. Because of very thin air at its altitude it slowly loses energy and spirals inwards, so that at each moment its orbit is still very nearly circular.\nWhich of the following statements about the change as it moves to a lower orbit is correct?\nA) As a result, the speed rises.\nB) The angular speed falls.\nC) The mechanical energy becomes greater.\nD) The gravitational force increases.\nE) As a result, the potential energy decreases.\nF) The kinetic energy drops."
+ },
+ {
+  "id": "roll up slope #320",
+  "sit": "roll up slope",
+  "key": [
+   "A",
+   "E",
+   "F"
+  ],
+  "text": "A cyclist is driving at 45.0 km/h on a road (situation on the left). The bike and the cyclist have a combined mass of 70.0 kg. The cyclist stops pedaling (position shown on the left), and the bike then rolls up a hill and ends up in the position shown on the right. In this position, the speed is 30.0 km/h. The difference in altitude between the two positions shown is 5.00 m. The wind is strong, and the cyclist has a tailwind. The acceleration of gravity is set to g = 9.82 m/s².\nWhat is the work, W, the wind has done on the bicycle and the cyclist?\nA) After the change, the net force points backward.\nB) Its acceleration is greater than zero.\nC) Its momentum rises.\nD) As a result, the kinetic energy increases.\nE) The velocity gets smaller.\nF) The angular speed will decrease."
+ },
+ {
+  "id": "roll up slope #321",
+  "sit": "roll up slope",
+  "key": [
+   "D"
+  ],
+  "text": "A cyclist is driving at 45.0 km/h on a road (situation on the left). The bike and the cyclist have a combined mass of 70.0 kg. The cyclist stops pedaling (position shown on the left), and the bike then rolls up a hill and ends up in the position shown on the right. In this position, the speed is 30.0 km/h. The difference in altitude between the two positions shown is 5.00 m. The wind is strong, and the cyclist has a tailwind. The acceleration of gravity is set to g = 9.82 m/s².\nWhat is the work, W, the wind has done on the bicycle and the cyclist?\nA) The resultant force points upward.\nB) The velocity will increase.\nC) The acceleration points downward.\nD) The kinetic energy goes down.\nE) The momentum becomes greater.\nF) The speed vanishes."
+ },
+ {
+  "id": "roll up slope #322",
+  "sit": "roll up slope",
+  "key": [
+   "E"
+  ],
+  "text": "A cyclist is driving at 45.0 km/h on a road (situation on the left). The bike and the cyclist have a combined mass of 70.0 kg. The cyclist stops pedaling (position shown on the left), and the bike then rolls up a hill and ends up in the position shown on the right. In this position, the speed is 30.0 km/h. The difference in altitude between the two positions shown is 5.00 m. The wind is strong, and the cyclist has a tailwind. The acceleration of gravity is set to g = 9.82 m/s².\nWhat is the work, W, the wind has done on the bicycle and the cyclist?\nA) Its speed does not change.\nB) The kinetic energy is conserved.\nC) The angular velocity goes up.\nD) The acceleration becomes lower.\nE) The frictional force is static friction.\nF) After the change, the net force points up the incline."
+ },
+ {
+  "id": "slide no spin #323",
+  "sit": "slide no spin",
+  "key": [
+   "C",
+   "E"
+  ],
+  "text": "A bowling ball has just been released at a horizontal speed and without rotation. The ball will begin to slide on a horizontal, rough surface. The ball moves to the right and is affected by a gravitational force, a normal force and a frictional force. A force diagram for the bowling ball is shown below. In the following v is the velocity, ω is the angular velocity, and r is the radius.\nWhich of the following statements is correct shortly after the bowling ball has been released?\nA) The momentum is constant.\nB) The friction force points down the slope.\nC) The normal force on it is equal to mg.\nD) While it moves, the angular speed is constant.\nE) The net force points backwards.\nF) The velocity remains constant."
+ },
+ {
+  "id": "slide no spin #324",
+  "sit": "slide no spin",
+  "key": [
+   "C",
+   "E"
+  ],
+  "text": "A bowling ball has just been released at a horizontal speed and without rotation. The ball will begin to slide on a horizontal, rough surface. The ball moves to the right and is affected by a gravitational force, a normal force and a frictional force. A force diagram for the bowling ball is shown below. In the following v is the velocity, ω is the angular velocity, and r is the radius.\nWhich of the following statements is correct shortly after the bowling ball has been released?\nA) The angular speed is constant.\nB) The resultant force points in the direction of motion.\nC) As a result, the friction force points backwards.\nD) Its acceleration rises.\nE) The speed decreases.\nF) The mechanical energy grows."
+ },
+ {
+  "id": "slide no spin #325",
+  "sit": "slide no spin",
+  "key": [
+   "C"
+  ],
+  "text": "A bowling ball has just been released at a horizontal speed and without rotation. The ball will begin to slide on a horizontal, rough surface. The ball moves to the right and is affected by a gravitational force, a normal force and a frictional force. A force diagram for the bowling ball is shown below. In the following v is the velocity, ω is the angular velocity, and r is the radius.\nWhich of the following statements is correct shortly after the bowling ball has been released?\nA) The momentum gets bigger.\nB) The friction force points down the slope.\nC) Its acceleration is constant.\nD) The kinetic energy remains constant.\nE) The speed grows.\nF) The angular speed stays constant."
+ },
+ {
+  "id": "rest on slope #326",
+  "sit": "rest on slope",
+  "key": [
+   "A",
+   "B",
+   "E"
+  ],
+  "text": "A ski jumper with a mass of 95.3 kg including skis and clothing starts their jump at rest from the top of a ski jump hill and lands 130 meters below with a velocity of 28.0 m/s at impact. How much thermal energy, Ev has been generated by air resistance and sliding friction in the ski jumper's movement up to the moment of impact? The acceleration due to gravity can be set to g = 9.81 m/s² on the ski jump hill. Which statements are correct?\nA) The mechanical energy is constant.\nB) Its speed vanishes.\nC) The normal force is equal to mg.\nD) The kinetic energy is greater than zero.\nE) During the process, the velocity is equal to zero.\nF) While it moves, the net force is negative."
+ },
+ {
+  "id": "rest on slope #327",
+  "sit": "rest on slope",
+  "key": [
+   "E",
+   "F"
+  ],
+  "text": "A ski jumper with a mass of 95.3 kg including skis and clothing starts their jump at rest from the top of a ski jump hill and lands 130 meters below with a velocity of 28.0 m/s at impact. How much thermal energy, Ev has been generated by air resistance and sliding friction in the ski jumper's movement up to the moment of impact? The acceleration due to gravity can be set to g = 9.81 m/s² on the ski jump hill. Which statements are correct?\nA) Its kinetic energy is negative.\nB) Friction points down the slope.\nC) The acceleration is greater than zero.\nD) The net force is greater than zero.\nE) The mechanical energy stays constant.\nF) Its velocity is equal to zero."
+ },
+ {
+  "id": "rest on slope #328",
+  "sit": "rest on slope",
+  "key": [
+   "D",
+   "E"
+  ],
+  "text": "A ski jumper with a mass of 95.3 kg including skis and clothing starts their jump at rest from the top of a ski jump hill and lands 130 meters below with a velocity of 28.0 m/s at impact. How much thermal energy, Ev has been generated by air resistance and sliding friction in the ski jumper's movement up to the moment of impact? The acceleration due to gravity can be set to g = 9.81 m/s² on the ski jump hill. Which statements are correct?\nA) The frictional force points up.\nB) The net force on it is positive.\nC) The total mechanical energy falls.\nD) The acceleration is zero.\nE) After the change, the velocity is zero.\nF) The kinetic energy is greater than zero."
+ },
+ {
+  "id": "pendulum bottom #329",
+  "sit": "pendulum bottom",
+  "key": [
+   "A",
+   "B",
+   "E"
+  ],
+  "text": "In a simple model of a child on a swing, the swing consists of two parallel bars of length L. The swing rotates smoothly about an axis O through the ends of the rods. The child is sitting on a seat, whose mass can be ignored, and one can also ignore the masses of the rods. The child has a mass M, and can be considered a homogeneous rod of length L/3, located parallel to the rods of the swing and with one end of the seat (see figure). The moment of inertia of the rod (child) with respect to the axis of rotation is I0 = 19 27 ML2.\nThe swing with the child is pulled away from the equilibrium position and released. As the swing is released, the center of gravity is at a location that is h higher than the center of gravity would be when the swing is at its lowest point.\nWhat is the force on the bearing in point O when the swing with the child passes its lowest position?\nA) As a result, the acceleration points upward.\nB) As a result, the potential energy is at its minimum.\nC) After the change, the net force points downward.\nD) The velocity is equal to zero.\nE) The mechanical energy will not change.\nF) The tension in the string is less than the weight."
+ },
+ {
+  "id": "pendulum bottom #330",
+  "sit": "pendulum bottom",
+  "key": [
+   "B",
+   "C",
+   "F"
+  ],
+  "text": "In a simple model of a child on a swing, the swing consists of two parallel bars of length L. The swing rotates smoothly about an axis O through the ends of the rods. The child is sitting on a seat, whose mass can be ignored, and one can also ignore the masses of the rods. The child has a mass M, and can be considered a homogeneous rod of length L/3, located parallel to the rods of the swing and with one end of the seat (see figure). The moment of inertia of the rod (child) with respect to the axis of rotation is I0 = 19 27 ML2.\nThe swing with the child is pulled away from the equilibrium position and released. As the swing is released, the center of gravity is at a location that is h higher than the center of gravity would be when the swing is at its lowest point.\nWhat is the force on the bearing in point O when the swing with the child passes its lowest position?\nA) During the process, the net force is equal to zero.\nB) The acceleration points upward.\nC) The total mechanical energy does not change.\nD) The speed is zero.\nE) Its kinetic energy is equal to zero.\nF) As a result, the potential energy is at its minimum."
+ }
+]
