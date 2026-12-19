@@ -249,6 +249,8 @@
   .twin{border-left:3px solid var(--ink-faint);padding:6px 10px;background:var(--card)}
   .anshead{border:2px solid var(--good);background:var(--card);padding:9px 14px;margin:10px 0;font-size:16px;color:var(--ink)}
   .anshead .al{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--good);font-weight:700;margin-right:6px}
+  .fchk{border:1px solid var(--rule);background:var(--card);padding:7px 12px;margin:-4px 0 10px;font-size:13.5px}
+  .fchk .fpick{display:block;text-align:left;margin:5px 0 0;font-weight:400;width:100%}
   .anshead .alt{font-size:12.5px;color:var(--ink-faint);margin-left:6px}
   .needfig{border:2px solid var(--amber);background:var(--amber-soft);padding:10px 14px;margin:10px 0;color:var(--ink)}
   .needfig .nt{font-size:16px;font-weight:700;color:var(--amber)}.needfig .nd{font-size:13px;margin-top:4px}
@@ -15608,6 +15610,42 @@ function qClearAll(){
   qClear(); var o = document.getElementById("pdfOut"); if(o) o.innerHTML = ""; qListDraw(); showTab("home"); window.scrollTo(0, 0);
 }
 function qSide(on){ document.body.classList.toggle("qside-on", on === undefined ? !document.body.classList.contains("qside-on") : on); }
+/* Which formula gives which option: each of the top tools on its own, the equations it used to reach the option it
+   matches. The answer from the tools is only as good as the formula behind it, so the student confirms it, or picks
+   another formula (that tool is then used first for this question). */
+function formulaChoices(opts, hits, qty, text){
+  var rows = [];
+  var top = hits.length ? hits[0].s : 1;
+  hits.filter(function(h, n){ return !h.t.custom && (n === 0 || h.s >= 0.5 * top); }).slice(0, 5).forEach(function(h){
+    var t = h.t, sc; try { sc = scoreOptions(opts, [h], qty, text); } catch(e){ return; }
+    var mx = Math.max.apply(null, sc.map(function(r){ return r.conf || 0; }).concat([0])); if(mx < 0.3) return;
+    var tops = sc.filter(function(r){ return r.conf !== null && r.conf >= 0.9 * mx && r.best; }); if(!tops.length) return;
+    var b = tops[0].best.c, af = autoFill(t, qty, text), res; try { res = propagate(t, knownFromFill(t, af)); } catch(e){ return; }
+    /* the equations that lead to the box: the box's own step and the steps of every unknown it needs */
+    var byN = {}; res.steps.forEach(function(st){ byN[st.n] = st; });
+    var eqs = [], seen = {}, walk = function(n, d){ var st = byN[n]; if(!st || seen[n] || d > 6) return; seen[n] = 1;
+      (st.eqs || [st.eq]).forEach(function(i){ t.eqs[i].vars.forEach(function(x){ if(x !== n) walk(x, d + 1); }); if(eqs.indexOf(i) < 0) eqs.push(i); }); };
+    walk(b.k, 0);
+    /* a box that only names a ratio of two others ("e/eC = e/eC") is not a formula worth showing */
+    eqs = eqs.filter(function(i){ var sides = prettyEq(t.eqs[i].src, t).split(" = "); return !(sides.length === 2 && sides[0] === sides[1]); }).slice(-3);
+    if(!eqs.length) return;
+    rows.push({t:t, labels:tops.map(function(r){ return r.o.label; }), box:t.vmap[b.k].d, eqs:eqs, v:b.v, k:b.k});
+  });
+  return rows;
+}
+function formulaChoiceHTML(rows, pickLabels){
+  if(!rows.length) return "";
+  var same = function(r){ return pickLabels && r.labels.join("") === pickLabels; };
+  var used = pickLabels ? (rows.filter(function(r, i){ return i === 0 && same(r); })[0] || rows.filter(same)[0]) : null, other = rows.filter(function(r){ return !same(r) && rows.filter(function(x){ return x.labels.join("") === r.labels.join(""); })[0] === r; });
+  if(!used && !other.length) return "";
+  var undo = Q_TOOL ? " <a href='#' data-ftool=''>(picked by you: undo)</a>" : "";
+  var line = function(r){ return r.eqs.map(function(i){ return "<span class='fx'>" + prettyEq(r.t.eqs[i].src, r.t) + "</span>"; }).join(" then ") + " <span class='alt'>(" + esc(r.t.name.replace(/\s*\(.*$/, "")) + ")</span>"; };
+  var html = "<div class='fchk'>";
+  if(used) html += "<div><b>Formula used:</b> " + line(used) + undo + "</div>"; else if(undo) html += "<div>The formula you picked gives none of the options." + undo + "</div>";
+  if(other.length) html += "<div class='hs'>" + (used ? "If the set-up needs another formula, pick it:" : "No answer yet. Each of these formulas gives an option; pick the one that fits the set-up:") + "</div>" +
+    other.map(function(r){ return "<button type='button' class='tbtn fpick' data-ftool='" + r.t.id + "'><b>" + r.labels.join(", ") + ")</b> " + line(r) + "</button>"; }).join("");
+  return html + "</div>";
+}
 function runQuestion(){
   var full = $("qText").value, out = $("qOut"), vbox = $("qVals"), sbox = $("qSim"), fbox = $("qFig");
   homeShape(); Q_ANS = null; Q_NEED = "noans";
@@ -15652,7 +15690,8 @@ function runQuestion(){
     if(op){ var best = extra ? extra.grades.filter(function(g){ return g.conf !== null && g.conf >= 0.75 * Math.max.apply(null, extra.grades.map(function(x){ return x.conf || 0; })) && g.conf >= 0.3; }).map(function(g){ return g.o.label; }) : null;
       html += optionPlotsHTML(op, best && best.length ? best : null); } }
   /* an answer from formulas, units or rules: the number table below would only add noise */
-  var scored = null; if(sp.opts.length){ try { scored = scoreOptions(sp.opts, hits, qty, text); } catch(err){ console.error(err); } }
+  /* a formula picked by hand: only that tool scores the options */
+  var scored = null; if(sp.opts.length){ try { scored = scoreOptions(sp.opts, Q_TOOL && hits[0] && hits[0].t.id === Q_TOOL ? hits.slice(0, 1) : hits, qty, text); } catch(err){ console.error(err); } }
   var toolBest = scored ? scored.filter(function(r){ return r.conf !== null && r.conf > 0.3; }) : [];
   /* a worked answer's confidence goes into the usual options table, beside what the tools found */
   if(scored && extra && extra.method === "worked") scored.forEach(function(r){
@@ -15701,6 +15740,9 @@ function runQuestion(){
     html += "<div class='rowb'><button type='button' class='tbtn pri' data-open='" + t.id + "' data-n='" + n + "'>" + (af && Object.keys(af.fills).length ? "Open and fill" : "Open") + "</button></div></div>";
   });
   if(hits.length > nFull) html += "</details>";
+  /* the formula behind an answer from the tools, with the other formulas that give another option */
+  if(sp.opts.length && !(extra && head && head.how === "worked out")){ try { var fcHTML = formulaChoiceHTML(formulaChoices(sp.opts, hits, qty, text), head ? head.opts.map(function(g){ return g.o.label; }).join("") : null);
+    if(fcHTML) html = html.replace(/(<div class='anshead'>[\s\S]*?<\/div>)/, "$1" + fcHTML), html = /class='anshead'/.test(html) ? html : fcHTML + html; } catch(err){ console.error(err); } }
   if(!head && sp.opts.length) html = "<div class='hint noans'>No answer option stands out yet. Check what was read in step 2, or read the figure in step 3.</div>" + html;
   out.innerHTML = html; vbox.innerHTML = hv; sbox.innerHTML = hs; fbox.innerHTML = hf; valsSum(extractQty(stem0).filter(function(q){ return !q.bare; }), optsRaw);
   if(Q_MFLAGS.length) homeOpen("vals");
@@ -15722,6 +15764,8 @@ $("panels").addEventListener("click", function(ev){
     Array.prototype.forEach.call(document.querySelectorAll("[data-figpick]"), function(x){ x.classList.toggle("pri", x === fp); }); return; }
   var fh = ev.target.closest ? ev.target.closest("[data-fold]") : null;
   if(fh){ var fs = document.getElementById("sec_" + fh.getAttribute("data-fold")); if(fs) fs.classList.toggle("shut"); return; }
+  var fpk = ev.target.closest ? ev.target.closest("[data-ftool]") : null;
+  if(fpk){ ev.preventDefault(); Q_TOOL = fpk.getAttribute("data-ftool") || null; runQuestion(); var ah = document.querySelector(".anshead") || $("qOut"); if(ah) ah.scrollIntoView({block:"start", behavior:"smooth"}); return; }
   var b = ev.target.closest ? ev.target.closest("[data-open]") : null;
   if(!b) return;
   var id = b.getAttribute("data-open"), t = TOOL[id];

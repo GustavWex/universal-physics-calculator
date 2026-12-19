@@ -509,6 +509,14 @@ lengths only as radius plus height and leaves escape speeds and elliptical orbit
 heat capacity, work done on the gas and multi-step processes (then, next, first …) alone; the dielectric rule leaves a slab
 that fills only part of the gap alone.
 
+**Formula used, and picking another.** An answer from the tools now shows the formula behind it under the answer
+("Formula used: r = m·v·sin(θ)/(|q|·B)"), so a formula that does not fit the set-up is seen at once. When another tool
+that matches the question about as well gives a different option, its formula is listed as a button; clicking it makes
+that tool the only one that scores the options for this question (undo puts the app's choice back). When no option stands
+out, the formulas that each give an option are listed the same way. Worked answers keep their own working. A test of the
+other route, letting a tool's result count only when it is the box the question asks for, was dropped: of the wrong tool
+answers on the two benchmarks only one used another box, and it cost two right answers on the real exams.
+
 `node tools/factgen.js` is the statement generator. The app's physics situations (isothermal, adiabatic, rolling down
 a slope, a charge in a magnetic field … 41 in all) are the ground truth: it takes real set-ups from the past exams and the
 exam-style batches as seeds, writes every fact of the matching situation as sentences in many wordings (synonyms,
