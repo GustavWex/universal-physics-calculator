@@ -675,17 +675,26 @@ function cleanPaste(raw){
   s = s.replace(/\b(k?m|c?m|kg|g|J|N|W|mol|rad|L)\s+\/\s+(s²?|s2|h|min|m³|m3|cm3|cm³|kg|mol|K|m|L|s)\b/g, "$1/$2");
   /* an option written as a stacked fraction: "A) RA RB = 1 20"  ->  "A) RA/RB = 1/20" */
   s = s.replace(/^(\s*\(?[A-L][).:]\s+)(\w+)\s+(\w+)\s*=\s*(\d+)\s*\n\s*(\d+)\s*$/gm, "$1$2/$3 = $4/$5");
+  /* a line broken between a number and its unit: "1.5\nA in the coil", "4186 J/(kg\nK)" */
+  s = s.replace(/(\d)[ \t]*\n[ \t]*(?=(?:m\/s²?|m²|m³|km\/h|kg|kJ|kW|kPa|kN|mA|mm|cm|km|Pa|J|W|N|A|V|K|C|T|Hz|mol|L|s|m|g)(?:[ \t.,;:?)]|$)(?![ \t]*[).:]))(?!\s*[A-L][).:])/g, "$1 ").replace(/\(kg[ \t]*\n[ \t]*K\)/g, "(kg K)").replace(/\b(kg|N)[ \t]*\n[ \t]*(m²)/g, "$1 $2");
   /* a fraction over two lines: "1" / "2 C rho A"  ->  "1/2 C rho A" */
   s = s.replace(/(^|[=\s(])(\d)[ \t]*\n[ \t]*(\d)(?=\s)/g, "$1$2/$3");
   /* exponents that lost their superscript: "5.97 ⋅1024", "149⋅ 106", "1.6 × 10-19", "2.0 ∙ 10−6" */
   s = s.replace(/(\d)\s*[⋅·∙×x*]\s*10\s*\^?\s*(-?[1-9]\d?)(?![\d.,])/g, "$1×10^$2").replace(/(\d\s*\))\s*[⋅·∙×x*]\s*10\s*\^?\s*(-?[1-9]\d?)(?![\d.,])/g, "$1×10^$2");
   s = s.replace(/(?<![A-Za-zα-ωΑ-Ω_])(\d\s*)(m\/s|m|cm|mm|km|kg\/m|g\/cm)([23])(?![\d\w]|[.,]\d)/g, function(m, n, u, e){ return n + u + (e === "2" ? "²" : "³"); });
   /* negative exponents written inline: "300 ms-1" -> m/s, "9.8 m s-2" -> m/s², "0.12 s-1" -> 1/s; "W/(K ⋅ m)" -> W/(m⋅K) */
-  s = s.replace(/(\d\s*)(k?m)\s*s\s*-\s*1(?![\d.])/g, "$1$2/s").replace(/(\d\s*)m\s*s\s*-\s*2(?![\d.])/g, "$1m/s²").replace(/(\d\s*)s\s*-\s*1(?![\d.])/g, "$1 1/s")
+  s = s.replace(/(\d\s*)(k?m)\s*s\s*-\s*1(?!\d|\.\d)/g, "$1$2/s").replace(/(\d\s*)m\s*s\s*-\s*2(?!\d|\.\d)/g, "$1m/s²").replace(/(\d\s*)s\s*-\s*1(?!\d|\.\d)/g, "$1 1/s")
        .replace(/W\s*\/\s*\(\s*K\s*[⋅·∙]?\s*m\s*\)/g, "W/(m⋅K)").replace(/W\s*\/\s*\(\s*m\s*[⋅·∙]\s*K\s*\)/g, "W/(m⋅K)");
   /* typed exponents and two-word units: "m/s^2" -> m/s², "kg m^2" -> kg⋅m², "N s" -> N⋅s, "W/(m K)" -> W/(m⋅K) */
   s = s.replace(/([A-Za-zΩ)])\^(?:\((-?[1-3])\)|(-?[1-3]))(?!\d|\.\d)/g, function(m, u, e1, e2){ return u + {"2":"²","3":"³","-1":"⁻¹","-2":"⁻²","-3":"⁻³","1":""}[e1 || e2]; });
   s = s.replace(/(\d\s*(?:kg|g|N|Ω|J|A|C|T|W|V|mol))[ \t]+(m²|m|s|K|kg)(?=[\s.,;?)]|$)/g, "$1⋅$2").replace(/\((m|kg|mol)[ \t]+(K|°C)\)/g, "($1⋅$2)");
+  /* units written with negative powers: "m s⁻¹", "m·s⁻²", "kg m-3", "J kg⁻¹ K⁻¹", "W m⁻²" */
+  var NP = "\\s*(?:⁻|-|−)\\s*", SEP = "[ \\t]*[⋅·∙*]?[ \\t]*";
+  [["J" + SEP + "kg" + NP + "(?:1|¹)" + SEP + "K" + NP + "(?:1|¹)", "J/(kg⋅K)"], ["J" + SEP + "mol" + NP + "(?:1|¹)" + SEP + "K" + NP + "(?:1|¹)", "J/(mol⋅K)"],
+   ["W" + SEP + "m" + NP + "(?:1|¹)" + SEP + "K" + NP + "(?:1|¹)", "W/(m⋅K)"], ["J" + SEP + "K" + NP + "(?:1|¹)", "J/K"], ["W" + SEP + "m" + NP + "(?:2|²)", "W/m²"],
+   ["kg" + SEP + "m" + NP + "(?:3|³)", "kg/m³"], ["N" + SEP + "m" + NP + "(?:1|¹)", "N/m"], ["km" + SEP + "h" + NP + "(?:1|¹)", "km/h"],
+   ["m" + SEP + "s" + NP + "(?:2|²)", "m/s²"], ["m" + SEP + "s" + NP + "(?:1|¹)", "m/s"], ["rad" + SEP + "s" + NP + "(?:1|¹)", "rad/s"]].forEach(function(u){
+    s = s.replace(new RegExp("(\\d[ \\t]*|\\(|\\[)" + u[0] + "(?![\\d²³⁰-⁹]|\\.\\d)", "g"), function(m0, pre){ return pre + u[1]; }); });
   s = s.replace(/=\s*-\s*(?=\d)/g, "= -").replace(/=(?=\S)/g, "= ").replace(/(\S)=/g, "$1 =");
   /* both languages pasted: keep the English lines (a Danish-only paste is left as it is) */
   /* an option written in both languages on one line, "B) Maskine er en kølemaskine / The device is a refrigerator": keep the English half */
@@ -4754,6 +4763,8 @@ function words(s){
    to rest; "pace" -> speed). The bodies themselves (skier, drone, dog, widget) need no list: the numbers,
    units and the structure of the sentence pick the formula. Applied to the whole question, options too. */
 var CANON = [
+  /* "the magnitude of the velocity" is the speed */
+  [/\b(the|its|their|his|her)\s+magnitude of (?:the |its )?velocity\b/gi, "$1 speed"],
   /* "two 4.0 Ω resistors", "three identical 2.0 μF capacitors": each one written out */
   [/\b(two|three|four|to|tre|fire)\s+(identical\s+|equal\s+|ens\s+)?(\d+(?:[.,]\d+)?)\s*(Ω|ohm|kΩ|MΩ|μF|µF|uF|nF|pF|mF)\s+(resistors|capacitors|modstande|kondensatorer)\b/gi, function(m0, n, idn, v, u, w){
     var k = {two:2, to:2, three:3, tre:3, four:4, fire:4}[n.toLowerCase()], a = []; for(var i = 0; i < k; i++) a.push(v + " " + u);
@@ -5351,7 +5362,7 @@ function autoFill(t, qty, text, want){
   /* the quantity the question asks for must stay empty, even if it has a default */
   var ask = askedVar(t, text) || askedByWords(t, text, want, fills);
   /* a fall to the ground: the time and speed asked for are the ones at the ground */
-  if(t.id === "kf" && (fellKF || /hits the ground|reaches the ground|rammer jorden|before it lands|lige før den rammer/i.test(text)) && !fills.y){ if(ask === "t") ask = "tg"; else if(ask === "v" || ask === "y0" && /speed|velocity|fart|hastighed/i.test(text)) ask = "vg";
+  if(t.id === "kf" && (fellKF || /hits the ground|reaches the ground|rammer jorden|before it lands|lige før den rammer|(hits|reaches|lands in|lands on) the (water|sea|lake|river|floor)\b/i.test(text)) && !fills.y){ if(ask === "t") ask = "tg"; else if(ask === "v" || ask === "y0" && /speed|velocity|fart|hastighed/i.test(text)) ask = "vg";
     /* "the speed just before it hits the ground", read as no box: the question line says which */
     else if(!ask){ var kfQ = (String(text).match(/[^.?!\n]*[?.!]?\s*$/) || [""])[0]; if(/hits the ground|reaches the ground|rammer jorden|before it lands|lige før den rammer/i.test(kfQ)){ if(/\b(speed|velocity|fart|hastighed)/i.test(kfQ)) ask = "vg"; else if(/\b(time|long|tid|lang tid)\b/i.test(kfQ)) ask = "tg"; } } }
   /* "the time it takes to reach the highest point", "tiden til toppen": the time to the top, not the time t */
@@ -8015,12 +8026,12 @@ var RECIPES = [
     return null;
   }},
   /* a hoop or disc hung by a point on its rim, or a rod pivoted at one end with a small body at its free end: T = 2π√(I/(M g d)) */
-  {id:"pendBody", test:/hoop|ring|disc|disk|rod|stang|ring/i, run:function(c){
+  {id:"pendBody", test:/\b(hoop|ring|disc|disk|rod|stang)s?\b/i, run:function(c){
     var a = c.ask, s = c.stem; if(!/period|frequency|svingningstid|frekvens/i.test(a) || !/pivot|nail|peg|hinge|axle|hangs?|hung|suspended|søm|ophæng/i.test(s)) return null;
     var per = function(I, M, d){ return 2 * Math.PI * Math.sqrt(I / (M * c.g * d)); }, fr = /frequency|frekvens/i.test(a) && !/period|svingningstid/i.test(a);
     var out = function(T, how){ return {values:[fr ? 1 / T : T], kind:fr ? "freq" : "time", how:how}; };
-    if(/(hoop|ring|disc|disk)/i.test(s) && /(rim|edge|kant|point on its (rim|edge|circumference))/i.test(s)){
-      var hoop = /hoop|ring/i.test(s) && !/disc|disk/i.test(s), kI = hoop ? 2 : 1.5;
+    if(/\b(hoop|ring|disc|disk)s?\b/i.test(s) && /\b(rim|edge|kant|point on its (rim|edge|circumference))\b/i.test(s)){
+      var hoop = /\b(hoop|ring)s?\b/i.test(s) && !/\b(disc|disk)s?\b/i.test(s), kI = hoop ? 2 : 1.5;
       if(c.sx && !fr) return {truth:function(V){ return 2 * Math.PI * Math.sqrt(kI * V.R / V.g); }, names:["R", "g"], how:"about a point on the rim I = " + (hoop ? "MR² + MR² = 2MR²" : "½MR² + MR² = (3/2)MR²") + ", d = R: T = 2π√(I/(MgR))"};
       var R = qWith(c.qty, /^(m|cm|mm)$/); if(R.length !== 1) return null; var Rv = qSI(R[0], "len"); if(/diameter/i.test(R[0].pre + R[0].near)) Rv /= 2;
       return out(per(kI * Rv * Rv, 1, Rv), "I about the rim = " + (hoop ? "2MR²" : "(3/2)MR²") + ", d = R: T = 2π√(" + kI + "R/g)");
@@ -10947,7 +10958,7 @@ var RECIPES = [
     if(em) e = +em[2] / 100;
     else if(E.length === 2){ var a = qSI(E[0], "energy"), b = qSI(E[1], "energy"), W = /work/i.test(E[0].pre + E[0].near) ? a : b, Q = W === a ? b : a; if(/exhaust|reject|discard|expel|cold/i.test((W === a ? E[1] : E[0]).pre + (W === a ? E[1] : E[0]).near)) Q = Q + W; e = W / Q; }
     else if(P.length === 2){ var p1 = qSI(P[0], "power"), p2 = qSI(P[1], "power"); e = Math.min(p1, p2) / Math.max(p1, p2); }
-    if(!isFinite(e)) return null;
+    if(!isFinite(e) || e / eC > 1 + 1e-9) return null;   /* above the Carnot limit: not a possible engine */
     return {values:[e / eC], kind:"ratio", how:"e = W/Q_H = " + +e.toPrecision(3) + ", e_Carnot = 1 − T_C/T_H = " + +eC.toPrecision(3) + ", ratio e/e_C"};
   }},
   /* an inventor's engine claim, statement by statement: first law (W ≤ Q_H), second law (e ≤ 1 − T_C/T_H) */
@@ -11845,7 +11856,9 @@ var RECIPES = [
   {id:"slopeStop", test:/(slope|incline|ramp|hill|skråplan|bakke)[\s\S]*(horizontal|level|flat|vandret)/i, run:function(c){
     var m = qWith(c.qty, /^(kg|g)$/), L = qWith(c.qty, /^(m|km|cm)$/), th = qWith(c.qty, /^°$/), mu = c.qty.filter(function(q){ return !q.u && q.v > 0 && q.v < 1.5; });
     if(L.length !== 2 || th.length !== 1 || mu.length > 1) return null;
-    if(!/(from rest|starts at rest|released|fra hvile)/i.test(c.stem) || !/(stop|halt|rest|standser)/i.test(c.stem)) return null;
+    /* "released from rest" is not a stop: the block must come to rest on the flat; a pulley, rope or rolling body is another set-up */
+    if(!/(from rest|starts at rest|released|fra hvile)/i.test(c.stem) || !/\b(stops|stopped|comes to (a )?(stop|rest|halt)|came to (a )?(stop|rest)|halts|standser|stopper|kommer til hvile)\b/i.test(c.stem)) return null;
+    if(/pulley|rope|string|cord|cylinder|sphere|wheel|\brol(l|ls|ling)\b|trisse|snor|reb|cylind|kugle|ruller/i.test(c.stem)) return null;
     var hz = function(q){ var i = c.stem.indexOf(q.txt); return /horizontal|level|flat|vandret/i.test(c.stem.slice(Math.max(0, i - 120), i + 30)) && !/slope|incline|ramp/i.test(c.stem.slice(i - 40, i + 30)); };
     var ih = hz(L[1]) ? 1 : hz(L[0]) ? 0 : -1; if(ih < 0) return null;
     var s1 = qSI(L[1 - ih], "len"), d = qSI(L[ih], "len"), a = th[0].v * Math.PI / 180, MU = mu.length ? mu[0].v : 0;
@@ -13812,7 +13825,29 @@ function rbIsoCmp(t, F){
   if(rises && !/\bwork\b/.test(l) && exp) return null;
   return says === sgn;
 }
+/* ---- negation check: a rule that gives the same verdict to "X is not zero" as to "X is zero" has not read the "not";
+   the statement is then judged as the opposite of the plain one ---- */
+var NEG_ANY = /\b(not|never|cannot|ikke)\b|n't\b/i;
+function negStrip(t){
+  return String(t).replace(/\b(is|are|was|were|does|do|did|will|would|can|could|has|have|must|should)\s+not\b/gi, "$1").replace(/\b(is|are|was|were|does|do|did|has|have|could|would|should)n't\b/gi, "$1")
+    .replace(/\bcannot\b|\bcan't\b/gi, "can").replace(/\bwon't\b/gi, "will").replace(/\b(er|bliver|kan|vil|har|skal)\s+ikke\b/gi, "$1").replace(/\s{2,}/g, " ");
+}
+/* only a one-clause sentence with one "not" can be turned round by dropping it ("No current is induced, because the
+   magnet does not touch" is not the opposite of "… because the magnet does touch") */
+function negSimple(t){ t = String(t || ""); return (t.match(/\b(not|never|cannot|ikke)\b|n't\b/gi) || []).length === 1 && !/\b(no|none|nothing|neither|nor|ingen|intet|because|since|so that|therefore|fordi|da|while|whereas|although|if|unless|hvis)\b|,|;/i.test(t); }
+function negFlip(v, v0){ return v === null || v0 === null || v0 === undefined ? v : v0 === v ? !v : v; }
 function ruleBase(stem, opts){
+  var r = ruleBase0(stem, opts); if(!r || !r.grades) return r;
+  var neg = opts.filter(function(o){ return negSimple(o.text) && negStrip(o.text) !== o.text; }); if(!neg.length) return r;
+  var r2 = null; try { r2 = ruleBase0(stem, opts.map(function(o){ return neg.indexOf(o) > -1 ? {label:o.label, text:negStrip(o.text), q:o.q} : o; })); } catch(e){ r2 = null; }
+  return Object.assign({}, r, {grades:r.grades.map(function(g){
+    if(g.conf === null || neg.indexOf(g.o) < 0 && !neg.some(function(o){ return o.label === g.o.label; })) return g;
+    /* "the heat added is not 3.74 kJ": the rule read the direction, the "not" is about the number: no verdict */
+    if(/\d/.test(g.o.text || "")) return Object.assign({}, g, {conf:null});
+    var g2 = r2 && r2.grades ? r2.grades.find(function(x){ return x.o.label === g.o.label; }) : null; if(!g2 || g2.conf === null) return g;
+    return (g.conf >= 0.5) === (g2.conf >= 0.5) ? Object.assign({}, g, {conf:g.conf >= 0.5 ? 0 : 1, note:(g.note || "") + " (with “not”)"}) : g; })});
+}
+function ruleBase0(stem, opts){
   var s = sxNorm ? sxNorm(stem) : stem, sit = null;
   /* "three different processes: one isobaric, one isothermal and one adiabatic": no one situation fits */
   var famN = [/isobar|constant pressure|konstant tryk/i, /isochor|isokor|constant volume|konstant volumen/i, /isotherm|isoterm|constant temperature|konstant temperatur/i, /adiabat/i].filter(function(rx){ return rx.test(s); }).length;
@@ -14393,11 +14428,15 @@ function uncGrade(opts, y0, dy0, ySI, dySI, kind){
   return gr.some(function(g){ return g.conf > 0.5; }) ? gr : null;
 }
 function genFactJudge(stem, text){
+  var v = genFactJudge0(stem, text); if(v === null || !NEG_ANY.test(text || "")) return v; if(/\d/.test(text)) return null; if(!negSimple(text)) return v;
+  var t0 = negStrip(text); if(t0 === text) return v; return negFlip(v, genFactJudge0(stem, t0));
+}
+function genFactJudge0(stem, text){
   /* "2^(3/2)", "2√2": a number */
   var s = " " + text.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, " ").trim().replace(/(\d+(?:\.\d+)?)\s*\^\s*\(?\s*(\d+)\s*\/\s*(\d+)\s*\)?/g, function(m0, a, p, q){ return " " + +Math.pow(+a, +p / +q).toFixed(4) + " "; }).replace(/(\d+)\s*√\s*(\d+)/g, function(m0, a, b){ return " " + +(+a * Math.sqrt(+b)).toFixed(4) + " "; }) + " ", sn = gfClean(text), full = (stem + " " + text).toLowerCase(), neg = GF_NEG.test(sn);
   /* "X, because Y": a rule on the whole sentence decides; one saying true is overruled when the claim X alone is false */
   var bec = /,?\s+\b(because|since|fordi|eftersom)\b\s+/.exec(s);
-  if(bec && bec.index > 8 && !genFactJudge.inner){ genFactJudge.inner = true; var vw = null, vc = null; try { vw = genFactJudge(stem, text); vc = genFactJudge(stem, s.slice(0, bec.index)); } finally { genFactJudge.inner = false; } return vw === true && vc === false ? false : vw; }
+  if(bec && bec.index > 8 && !genFactJudge.inner){ genFactJudge.inner = true; var vw = null, vc = null; try { vw = genFactJudge0(stem, text); vc = genFactJudge0(stem, s.slice(0, bec.index)); } finally { genFactJudge.inner = false; } return vw === true && vc === false ? false : vw; }
   for(var i = 0; i < GEN_FACTS.length; i++){
     var R = GEN_FACTS[i]; if(R[1] === null) continue;
     if(R[2] && !R[2].test(full)) continue;
@@ -14586,7 +14625,7 @@ function numSentRuns(stem, qty, hits){
     if(res.warns && res.warns.length) return;
     var vals = {}, given = {}; res.steps.forEach(function(st){ if(st.roots && st.roots.length) vals[st.n] = st.roots; });
     for(var k in af.fills){ var f = af.fills[k]; if(f && isFinite(f.si)){ given[k] = 1; if(!vals[k]) vals[k] = [f.si]; } }
-    runs.push({t:t, vals:vals, given:given, used:chainUsed(af.fills)});
+    runs.push({t:t, vals:vals, given:given, used:chainUsed(af.fills), ask:af.ask});
   });
   NS_CACHE = {key:stem, runs:runs};
   return runs;
@@ -14626,13 +14665,15 @@ function numSentGrades(stem, opts, qty, hits){
   var givens = chainGivens(qty); if(givens.length < 1) return null;
   var angs = qty.filter(function(q){ return /^(°|deg)/.test(q.u || "") && q.v > 0 && q.v < 180 && !/latitude|breddegrad/i.test(q.pre || ""); });
   var parts = {}; opts.forEach(function(o){
-    if(!/\d/.test(o.text || "")) return; var p = sentParts(o); if(!p || !p.subj) return;
+    if(!/\d/.test(o.text || "") || NEG_ANY.test(o.text || "")) return; var p = sentParts(o); if(!p || !p.subj) return;
     if(extractQty(o.text).filter(function(q){ return q.u; }).length > 1) return;
     /* static and kinetic coefficients both given: whether the body slides decides which friction acts, and the tools
        take one of them without checking: only the maximum static friction is a plain product */
     if(/friction|friktion|gnidning/i.test(o.text) && !/maximum|\bmax|largest|størst/i.test(o.text) && /static|statisk|hvilefrikt/i.test(stem) && /kinetic|kinetisk|dynamisk|glidefrikt/i.test(stem)) return;
     /* "the pressure in the narrow section is 30 kPa lower than in the wide section": the difference */
     var lt = /^(.*\bpressure\b.*?)\s+is\s+(?:about\s+)?[-−+]?\d[\d.,]*\s*\S+\s+(lower|higher|less|greater)\s+than\b/i.exec(o.text);
+    /* the narrow part has the lower pressure (Bernoulli): "narrow … higher than … wide" is not just a size */
+    if(lt && /narrow|smal/i.test(lt[1]) !== /lower|less/i.test(lt[2])) return;
     if(lt && !/\b(times|twice|half|if|when)\b/i.test(o.text)){ parts[o.label] = {q:p.q, subj:"pressure difference narrow wide"}; return; }
     if(/\b(than|times|ratio|twice|half|doubl\w*|tripl\w*|halv\w*|gange|dobbelt|if|when|hvis|når)\b|%\s+of\b/i.test(o.text)) return;
     /* "The gas does 2.49 kJ of work": the words after the number name the quantity too */
@@ -14649,7 +14690,10 @@ function numSentGrades(stem, opts, qty, hits){
     labels.forEach(function(L){ var p = parts[L], v = numSentBox(r.t, r.vals, p); if(!v || r.given[v.k]) return;
       var rawTxt = p.q.raw || ((p.q.txt || "").match(/\d[\d.,]*(?:\s*[×x]\s*10\S*)?/) || [p.q.v])[0];
       var ov = siOf(p.q, v), tol = Math.min(Math.max(optTol(rawTxt, Math.abs(ov)), 0.02), 0.06);
-      var ok = r.vals[v.k].some(function(x){ return Math.abs(Math.abs(ov) - Math.abs(x)) <= tol * Math.max(Math.abs(x), 1e-300); });
+      /* "increases by 3.74 kJ" / "decreases by 3.74 kJ": the sign is part of the claim (the tool's change is signed) */
+      var oT = (opts.find(function(x){ return x.label === L; }) || {}).text || "";
+      var dirS = /\b(increases?|rises?|grows?|goes up|stiger|øges)\s+(by|med)\b/i.test(oT) ? 1 : /\b(decreases?|falls?|drops?|is reduced|goes down|falder|mindskes)\s+(by|med)\b/i.test(oT) ? -1 : 0;
+      var ok = r.vals[v.k].some(function(x){ return dirS ? Math.abs(dirS * Math.abs(ov) - x) <= tol * Math.max(Math.abs(x), 1e-300) : Math.abs(Math.abs(ov) - Math.abs(x)) <= tol * Math.max(Math.abs(x), 1e-300); });
       vd[L] = {ok:ok, box:v.k, name:v.name, tool:r.t.name}; (byBox[v.k] = byBox[v.k] || []).push(ok); });
     var ks = Object.keys(vd); if(ks.length < 2 || !ks.some(function(L){ return vd[L].ok; })) return;
     for(var b in byBox){ var n = byBox[b].filter(Boolean).length; if(byBox[b].length >= 2 && n !== 1) return; }
@@ -14660,6 +14704,100 @@ function numSentGrades(stem, opts, qty, hits){
   labels.forEach(function(L){ var vs = good.filter(function(g){ return g[L]; }).map(function(g){ return g[L]; });
     if(vs.length && vs.every(function(x){ return x.ok === vs[0].ok; })) out[L] = vs[0]; });
   return Object.keys(out).length ? out : null;
+}
+/* ---- a number sentence asked as its own question: "The speed of the block after 3.0 s is 6.2 m/s" becomes
+   "What is the speed of the block after 3.0 s?" with a grid of values around 6.2 m/s as options; the worked set-ups
+   (only when the sentence brings no numbers of its own) or a tool whose asked box is the quantity the sentence names
+   pick one; the claim is true when that is its own value, false when another value of the grid wins ---- */
+var SA_NUM = "([-−]?\\d[\\d.,]*(?:\\s*[×x·]\\s*10\\^?[-−]?\\d+)?)", SA_UNIT = "([A-Za-zµμΩ°][^\\s,;]*?)";
+var SA_SKIP = /\b(not|never|cannot|no|if|would|times|twice|half|than|ratio|percent|doubl\w*|tripl\w*|halv\w*|only|both|at least|at most|more|less|greater|smaller|larger|same|equal to)\b|%|, and\b/i;
+var SA_DIRW = /\b(up|down|upwards?|downwards?|left|right|north|south|east|west|towards?|away|into|out of|clockwise|direction|positive|negative)\b/i;
+function sentAskParse(text){
+  var t = String(text || "").replace(/\s+/g, " ").trim().replace(/\.$/, ""), m, r = null;
+  if(SA_SKIP.test(t) || /^[A-Za-zΔ][\w₀-₉\/]*\s*=/.test(t)) return null;
+  if((m = new RegExp("^(the|its|his|her)\\s+(.+)\\s+(?:is|are|equals|was|becomes|will be)\\s+(?:about |approximately |roughly )?" + SA_NUM + "\\s*" + SA_UNIT + "(\\s+[^\\d]*)?$", "i").exec(t)))
+    r = {ask:"What is " + m[1].toLowerCase() + " " + m[2] + (m[5] || "") + "?", num:m[3], unit:m[4], subj:m[2], rest:m[2] + " " + (m[5] || ""), tail:m[5] || ""};
+  else if((m = new RegExp("^(the .+?)\\s+(hits|reaches|returns to|lands on|lands|arrives at|stops|comes to rest)\\b(.*?)\\s+after\\s+" + SA_NUM + "\\s*(s|min|h)$", "i").exec(t)))
+    r = {ask:"What is the time until " + m[1].toLowerCase() + " " + m[2] + m[3] + "?", num:m[4], unit:m[5], subj:"time", rest:m[1] + " " + m[3], tail:""};
+  else if((m = new RegExp("^(the .+?)\\s+(moves|travels|slides|falls|rises|covers|goes|has fallen|has moved|has travelled|has traveled)\\s+" + SA_NUM + "\\s*(m|km|cm)\\b(.*)$", "i").exec(t)))
+    r = {ask:"What is the distance " + m[1].toLowerCase() + " " + m[2] + m[5] + "?", num:m[3], unit:m[4], subj:"distance", rest:m[1] + " " + m[5], tail:m[5]};
+  else if((m = new RegExp("^(the .+?)\\s+reaches\\s+(?:a |an )?((?:maximum |minimum |top |final |greatest )?(?:height|speed|velocity|distance|temperature|pressure|volume))\\s+of\\s+" + SA_NUM + "\\s*" + SA_UNIT + "(.*)$", "i").exec(t)))
+    r = {ask:"What is the " + m[2] + " " + m[1].toLowerCase() + " reaches" + m[5] + "?", num:m[3], unit:m[4], subj:m[2], rest:m[1] + " " + m[5], tail:m[5]};
+  else if((m = new RegExp("^(the .+?)\\s+(loses|gains|absorbs|releases|receives|gives off|delivers)\\s+" + SA_NUM + "\\s*" + SA_UNIT + "\\s+of\\s+(.+)$", "i").exec(t)))
+    r = {ask:"What is the " + m[5] + " " + m[1].toLowerCase() + " " + m[2] + "?", num:m[3], unit:m[4], subj:m[5] + " " + m[2], rest:m[1], tail:""};
+  if(!r || SA_DIRW.test(r.tail)) return null;
+  var uq = extractQty(r.num + " " + r.unit).filter(function(x){ return x.u; }); if(uq.length !== 1) return null;
+  r.q = uq[0]; r.cond = extractQty(r.rest).filter(function(x){ return x.u; });
+  return r;
+}
+function sentAskJudge(stem, o){
+  var p = sentAskParse(o.text); if(!p) return null;
+  var setup = stem.replace(/[^.?!\n]*\?[^\n]*$/, "").trim(); if(setup.length < 20) return null;
+  var q = setup + "\n" + p.ask, qty = extractQty(q), hits = rankText(q, qty).slice(0, 7); if(!hits.length) return null;
+  var base = p.q.v, L = "ABCDEFGHIJKLMNOPQRSTUVWXY", verdict = null, how = "";
+  var subjTok = sentToks(p.subj).join(" ");
+  for(var sh = 0; sh < 2; sh++){
+    var lines = []; for(var k = -12; k <= 12; k++){ var f = Math.exp((k + (k ? sh * 0.5 : 0)) * 0.08); lines.push(L[k + 12] + ") " + (k === 0 ? p.num.replace("−", "-") : String(+(base * f).toPrecision(3))) + " " + p.unit); }
+    var opts = splitOptions("Q\n" + lines.join("\n")).opts, win = null, route = "";
+    if(false){ var ex = null;
+      if(ex && ex.method === "worked"){ var g = ex.grades.filter(function(x){ return x.conf !== null && x.conf >= 0.5; }).sort(function(a, b){ return b.conf - a.conf; });
+        if(g.length && (!g[1] || g[1].conf < 0.9 * g[0].conf)){ win = g[0].o.label; route = "worked: " + (ex.how || ex.id); } } }
+    if(!win && sh === 0){
+      /* every tool that uses all the values given (the sentence's own included) and has a box named like the sentence's
+         quantity: its value decides; tools that disagree give no verdict */
+      var givens = chainGivens(qty), tv = [], tn = ""; NS_CACHE.key = null;
+      var sq = extractQty(setup), top3 = rankText(setup, sq).slice(0, 1).map(function(x){ return x.t.id; });
+      if(/friction|friktion/i.test(o.text) && !/maximum|\bmax|largest|størst/i.test(o.text) && /static|statisk/i.test(setup) && /kinetic|kinetisk|dynamisk/i.test(setup)) return null;
+      var angs = qty.filter(function(x){ return /^(°|deg)/.test(x.u || "") && x.v > 0 && x.v < 180; });
+      numSentRuns(q, qty, hits).forEach(function(r){
+        if(!chainCovers(givens, r.used) || !nsProcOK(q, r.t)) return;
+        if(angs.some(function(g){ return !r.used.some(function(u){ return u === g || /^(°|deg)/.test(u.u || "") && Math.abs(u.v - g.v) < 1e-9; }); })) return;
+        if(top3.indexOf(r.t.id) < 0) return;
+        /* the box the question asks for (if the tool knows), as long as its name fits the sentence's words; else the box named */
+        var v = null; if(r.ask){ var av = r.t.vars.find(function(x){ return x.k === r.ask; }); if(av && r.vals[av.k] && qtyFits(p.q, av)){ var bt = sentToks(av.name + " " + (av.al || []).join(" ")); if(!subjTok.split(" ").some(function(w){ return SENT_QUAL.test(w) && bt.indexOf(w) < 0; })) v = av; } }
+        else v = numSentBox(r.t, r.vals, {q:p.q, subj:subjTok});
+        if(!v || r.given[v.k]) return;
+        /* a claim written with a minus sign is compared with its sign; otherwise sizes */
+        var ovS = siOf(p.q, v), sgn = /^\s*[-−]/.test(p.num), ov = Math.abs(ovS);
+        var rs = r.vals[v.k].map(function(x){ return sgn ? Math.abs(x - ovS) / Math.max(Math.abs(x), 1e-300) : Math.abs(Math.abs(x) - ov) / Math.max(Math.abs(x), 1e-300); });
+        var best = Math.min.apply(null, rs), near = r.vals[v.k].reduce(function(a, x){ return Math.abs(Math.abs(x) - ov) < Math.abs(Math.abs(a) - ov) ? x : a; });
+        /* a tool value far from every option-like claim has misread the set-up: no verdict */
+        var ratio = Math.abs(near) / Math.max(ov, 1e-300); if(!(ratio > 0.2 && ratio < 5)){ tv.push(null); return; }
+        tv.push(best <= 0.03 ? true : best >= 0.08 ? false : null); tn = tn || r.t.name + " (" + v.name + " = " + sciHTML(r.vals[v.k][0], 3) + ")"; });
+      NS_CACHE.key = null;
+      if(tv.length && tv.every(function(x){ return x === tv[0]; }) && tv[0] !== null){ if(verdict !== null && verdict !== tv[0]) return null; return {ok:tv[0], how:tn}; }
+      if(tv.length) return null;
+    }
+    if(!win) continue;
+    var ok = win === "M"; if(verdict !== null && verdict !== ok) return null; verdict = ok; how = route;
+  }
+  return verdict === null ? null : {ok:verdict, how:how};
+}
+/* a list of sentences: every statement judged (the earlier parts, the rules, then sentAskJudge for the numbers) or null */
+function sentListGrades(stem, opts, ex){
+  var dk = function(o){ return /^\s*((i\s+)?(don[’'`]?t|do not) know|ved ikke)\b/i.test(o.text || ""); };
+  var sent = opts.filter(function(o){ return !dk(o) && (o.text || "").split(/\s+/).length >= 4; }); if(sent.length < 3 || sent.length < opts.filter(function(o){ return !dk(o); }).length - 1) return null;
+  if(!opts.some(function(o){ return /\d/.test(o.text || "") && sentAskParse(o.text); })) return null;
+  var base = ex && ex.grades ? ex.grades.slice() : null;
+  if(!base){ var rb = null; try { rb = ruleBase(stem, opts); } catch(e){ rb = null; }
+    base = opts.map(function(o){ var g = rb && rb.grades ? rb.grades.find(function(x){ return x.o.label === o.label; }) : null; if(g && g.conf !== null) return g;
+      if(!/\d/.test(o.text || "")){ var gv = null; try { gv = genFactJudge(stem, o.text); } catch(e){ gv = null; } if(gv !== null) return {o:o, conf:gv ? 1 : 0}; }
+      return {o:o, conf:null}; }); }
+  var g2 = sentFill(stem, opts, base); if(!g2 || unreadOpts(g2)) return null;
+  if(!g2.some(function(g){ return g.conf >= 0.5; })) return null;
+  return {grades:g2, how:"each statement checked: the numbers asked one by one as their own question, the rest with the physics rules", method:"rule", id:"sentAsk"};
+}
+/* fill the number sentences nobody could read with sentAskJudge; returns the grades or null when nothing changed */
+function sentFill(stem, opts, grades){
+  var dk = function(o){ return /^\s*((i\s+)?(don[’'`]?t|do not) know|ved ikke)\b/i.test(o.text || ""); }, any = false;
+  var out = opts.map(function(o){
+    var g = grades && grades.find(function(x){ return x.o.label === o.label; }); if(g && g.conf !== null) return g;
+    if(dk(o)) return {o:o, conf:0};
+    if(!/\d/.test(o.text || "")) return {o:o, conf:null};
+    var j = null; try { j = sentAskJudge(stem, o); } catch(e){ j = null; }
+    if(!j) return {o:o, conf:null}; any = true; return {o:o, conf:j.ok ? 0.9 : 0, note:j.how};
+  });
+  return any ? out : null;
 }
 /* a statement list mixing sentences with numbers and plain sentences: the numbers checked with the tools,
    the plain sentences with the physics rules; an answer only when every statement (but "Don't know") is judged */
@@ -15244,7 +15382,8 @@ function clauseFacts(stem, opts, qty, hits, raw){
   var ns = null; try { NS_CACHE.key = null; ns = numSentGrades(stem, opts, qty, hits || []); } catch(e){ ns = null; }
   var dk = function(o){ return /^\s*((i\s+)?(don[’'`]?t|do not) know|ved ikke)\b/i.test(o.text || ""); };
   var byModel = 0;
-  var judge1 = function(c, phase){
+  var judge1 = function(c, phase){ var v = judge1a(c, phase); if(v === null || !NEG_ANY.test(c)) return v; if(/\d/.test(c)) return null; if(!negSimple(c)) return v; var c0 = negStrip(c); return c0 === c ? v : negFlip(v, judge1a(c0, phase)); };
+  var judge1a = function(c, phase){
     var v = null;
     if(lz){ v = lenzClause(lz, c, phase, stem); if(v !== null){ byModel++; return v; } }
     if(wr){ v = wiresClause(wr, c); if(v !== null){ byModel++; return v; } }
@@ -16323,7 +16462,11 @@ function sciPlain(s){
   var sup = {"¹":1, "²":2, "³":3, "⁴":4};
   var f = function(m, a, e){ var n = sup[e] || +String(e).replace("+", ""); if(!(n >= 1 && n <= 4)) return m; var v = parseFloat(a.replace(",", ".")) * Math.pow(10, n); return String(+v.toPrecision(12)); };
   return s.replace(/(?<![\d.,±])(\d+(?:[.,]\d+)?)\s*[×·x*]\s*10\s*(?:\^\s*\+?([1-4])|([¹²³⁴]))(?![\d⁰-⁹^])/g, function(m, a, e1, e2){ return f(m, a, e1 || e2); })
-          .replace(/(?<![\d.,±A-Za-z])(\d+(?:\.\d+)?)[eE]\+?([1-4])(?![\d.])/g, function(m, a, e){ return f(m, a, e); });
+          .replace(/(?<![\d.,±A-Za-z])(\d+(?:\.\d+)?)[eE]\+?([1-4])(?![\d.])/g, function(m, a, e){ return f(m, a, e); })
+          /* a volume in dm³ is litres, which the worked set-ups read */
+          .replace(/(?<![\d.,±])(\d+(?:[.,]\d+)?)\s*dm(?:³|3|\^3)(?![\d])/g, "$1 L")
+          /* a speed in km/h: most worked set-ups read m/s ("90 km/h" -> "25 m/s") */
+          .replace(/(?<![\d.,±])(\d+(?:[.,]\d+)?)\s*km\s*\/\s*h\b/g, function(m, a){ return String(+(parseFloat(a.replace(",", ".")) / 3.6).toPrecision(6)) + " m/s"; });
 }
 function solveExtra1(stem, opts, qty, hits, sciDone){
   if(!opts.length) return null;
@@ -17171,7 +17314,9 @@ function groupPick(sc, all){
   /* "In which direction … and what is the radius?": word options and "r = …" options; with the words unread there is no answer */
   if(all){ var dk = function(o){ return /^\s*((i\s+)?(don[’'`]?t|do not) know|ved ikke)\b/i.test(o.text || ""); }, symO = all.filter(function(o){ return !dk(o) && /^\s*[A-Za-zΑ-ωΔ][\w₀-₉ΔΑ-ω]*(?:\s*\/\s*[A-Za-zΑ-ωΔ][\w₀-₉]*)?\s*=/.test(o.text || ""); }), wordO = all.filter(function(o){ return !dk(o) && !/^\s*[A-Za-zΑ-ωΔ][\w₀-₉ΔΑ-ω]*(?:\s*\/\s*[A-Za-zΑ-ωΔ][\w₀-₉]*)?\s*=/.test(o.text || ""); });
     if(symO.length >= 2 && wordO.length >= 2 && !wordO.some(function(o){ return sc.some(function(r){ return r.o === o && r.conf >= 0.45; }); })) return null; }
-  var sym = function(r){ var m = /^\s*([A-Za-zΑ-ωΔ][\w₀-₉ΔΑ-ω]*(?:\s*\/\s*[A-Za-zΑ-ωΔ][\w₀-₉]*)?)\s*=/.exec(r.o.text || ""); return m ? m[1] : null; };
+  var sym = function(r){ var m = /^\s*([A-Za-zΑ-ωΔ][\w₀-₉ΔΑ-ω]*(?:\s*\/\s*[A-Za-zΑ-ωΔ][\w₀-₉]*)?)\s*=/.exec(r.o.text || ""); if(m) return m[1];
+    /* "3.93 kV/m" and "78.6 V" with no symbol: the unit's dimensions name the group */
+    var q = r.o.q, pp = q && q.u && (q.p || q.p2); return pp && /^\s*[-−]?\d[\d.,]*(?:\s*[×x·]\s*10\S*)?\s*\S+\s*$/.test(r.o.text || "") ? "dim:" + pp.d.join(",") : null; };
   var gs = {}, all = true; sc.forEach(function(r){ if(/^\s*((i\s+)?(don[’'`]?t|do not) know|ved ikke)\b/i.test(r.o.text || "")) return; var k = sym(r); if(!k){ all = false; return; } (gs[k] = gs[k] || []).push(r); });
   var ks = Object.keys(gs); if(!all || ks.length < 2 || ks.some(function(k){ return gs[k].length < 2; })) return undefined;
   var out = [];
@@ -17357,6 +17502,8 @@ function answerOf(full, type){
   var ex = null; try { ex = solveExtra(sp.stem, sp.opts, qty, hits); } catch(e){}
   var type0 = type;
   if(ex){ if(type0 === "auto") type = ex.method === "worked" ? "single" : "multiple"; var p0 = type === "multiple" && unreadOpts(ex.grades) ? null : pick(ex.grades.filter(function(g){ return g.conf !== null; })); type = type0; if(p0 && p0.pick) return {pick:p0.pick, conf:p0.conf, how:ex.method === "formula" ? "formula options" : ex.method === "rule" ? "physics rules" : ex.method === "dimensions" ? "units" : "worked situation"}; }
+  if(type !== "single" && !fig){ var sl = null; try { sl = sentListGrades(sp.stem, sp.opts, ex); } catch(e){ sl = null; }
+    if(sl){ var ps = pick(sl.grades.filter(function(g){ return g.conf !== null; })); if(ps && ps.pick) return {pick:ps.pick, conf:ps.conf, how:"physics rules"}; } }
   if(fig) return {why:fig.why, kind:fig.kind};
   if(!hits.length) return {why:"no tool matched", kind:"none"};
   if(type !== "single" && plainStatements(sp.opts)) return {why:"statements without numbers: the tools cannot judge them", kind:"none"};

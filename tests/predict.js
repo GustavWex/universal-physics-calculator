@@ -27,6 +27,11 @@ function predict(app, text, type){
       const p = type !== "single" && app.unreadOpts && app.unreadOpts(ex.grades) ? null : pickFrom(ex.grades.filter(g => g.conf !== null), type, app, sp.opts);
       if(p && p.pick) return { pick: p.pick, tool: "extra:" + ex.method, conf: p.conf, rid: ex.id, how: ex.how, top: hits[0] ? hits[0].t.id : null };
     }
+    if(type !== "single" && !fig && app.sentListGrades){
+      let sl = null; try { sl = app.sentListGrades(sp.stem, sp.opts, ex); } catch(e){ sl = null; }
+      const ps = sl ? pickFrom(sl.grades.filter(g => g.conf !== null), type, app, sp.opts) : null;
+      if(ps && ps.pick) return { pick: ps.pick, tool: "extra:rule", conf: ps.conf, rid: "sentAsk", how: sl.how, top: hits[0] ? hits[0].t.id : null };
+    }
   }
   if(!hits.length) return { why: figWhy || "no tool", figure: !!fig };
   if(type !== "single" && app.plainStatements && app.plainStatements(sp.opts)) return { why: figWhy || "statements without numbers", tool: hits[0].t.id, figure: !!fig };

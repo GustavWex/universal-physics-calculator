@@ -649,6 +649,20 @@ unchanged question by question; benchmarks 64/5 and 32/2 (two new benchmark wron
 conical pendulum and the buoyancy tool matching a number by coincidence). The mechanics statement lists (set 71) are
 still all unanswered: their sentences mix several quantities, conditions ("after 1.0 s", "at half the height") and
 reasons.
+**Bug-hunt round** (2026-12-20). Three more hunting runs on answers the app already gets right: rewrites of the newer
+sets (`tests/rewrites.json`, 185 questions, `node tests/rewrites.js`), real exam questions with new numbers
+(`tests/realvar.json`, 420 questions, `node tests/realvar.js`) and every judged statement made negative. Fixes: units
+with negative powers ("m s⁻¹", "m·s⁻²", "kg m⁻³", "J kg⁻¹ K⁻¹", "N m⁻¹", "km h⁻¹") were read as metres or kilograms;
+km/h speeds and dm³ volumes are written as m/s and litres for the worked set-ups; a line break between a number and its
+unit; "the magnitude of the velocity" is the speed; two option groups without symbols ("3.93 kV/m", "78.6 V") are told
+apart by their units; the incline-stop recipe read "from rest" as "stops"; a Carnot ratio above 1 is refused; "not"
+is read in every statement rule (a rule that gives "X is not zero" the same verdict as "X is zero" is turned round, and
+a number sentence with "not" is left unjudged): negated statements judged the same as the plain ones fell from 114 to 1;
+"increases by"/"decreases by" with a number is checked with its sign; the narrow part of a pipe has the lower pressure.
+New: a statement list whose sentences each give one number ("The stone hits the ground after 3.0 s") is checked by the
+set-up's top tool, when that tool uses every given value. A guard that would let a tool answer only with its asked box
+was tried a third time and dropped (it lost two real exam answers).
+
 **Magnetism and induction statement models** (2026-12-20, in-syllabus topics only). Per claim, inside `clauseFacts`:
 a rod on rails or a loop moving out of a field (emf, current, force, power, heat, opposes the motion, ∝ speed, external force
 needed), a magnet falling through a copper tube, one long straight wire (field ∝ 1/r, circles, force on a moving charge,
