@@ -1906,8 +1906,9 @@ TOOLDEF({id:"rr", tab:"rot", name:"Rolling without slipping down an incline",
   picks:[{label:"Shape", opts:SHAPES}],
   v:[["k","Shape factor I/(MR²)","count"],["h","Height dropped","len"],["v","Speed at the bottom","speed"],["th","Slope angle","angle",{d:"θ"}],
      ["a","Acceleration down the slope","acc"],["d","Distance along the slope","len",{al:["L","s"]}],["m","Mass","mass"],
-     ["f","Static friction needed","force"],["fr","Rotational share of K","ratio",{d:"K<sub>rot</sub>/K"}],["K","Total kinetic energy (rolling)","energy",{d:"K"}],G_VAR],
-  eq:["v^2 = 2*g*h/(1 + k)","a = g*sin(th)/(1 + k)","h = d*sin(th)","f = k*m*a","fr = k/(1 + k)","K = 0.5*m*v^2*(1 + k)"],
+     ["f","Static friction needed","force"],["fr","Rotational share of K","ratio",{d:"K<sub>rot</sub>/K"}],["K","Total kinetic energy (rolling)","energy",{d:"K"}],
+     ["Kt","Translational kinetic energy","energy",{d:"K<sub>trans</sub>"}],["Kr","Rotational kinetic energy","energy",{d:"K<sub>rot</sub>"}],G_VAR],
+  eq:["v^2 = 2*g*h/(1 + k)","a = g*sin(th)/(1 + k)","h = d*sin(th)","f = k*m*a","fr = k/(1 + k)","K = 0.5*m*v^2*(1 + k)","Kt = 0.5*m*v^2","Kr = 0.5*k*m*v^2"],
   kw:"rolling without slipping, rolls down, cylinder rolls, ball rolls, sphere rolls down an incline, hoop, which arrives first, rolling race",
   da:"ruller uden at glide, ruller ned, cylinder ruller, kugle ruller, skråplan, ring, hvem kommer først",
   hint:"v² = 2gh/(1 + k), a = g sinθ/(1 + k)",
@@ -14313,10 +14314,11 @@ function scHeld(t, text){
    The other inputs are filled by kinds that describe the set-up; two orders of filling must agree, else a box is left open. */
 function scRun(t, change, held, seed, fixed){
   fixed = fixed || {};
-  var free = t.vars.filter(function(v){ return v.c === undefined && fixed[v.k] === undefined; }).map(function(v){ return v.k; });
+  var free = t.vars.filter(function(v){ return v.c === undefined && (fixed[v.k] === undefined || change[v.k] !== undefined); }).map(function(v){ return v.k; });
   var base = {}; t.vars.forEach(function(v){ if(v.c !== undefined) base[v.k] = typeof v.c === "string" ? K[v.c] : v.c; });
   for(var fk in fixed) if(change[fk] === undefined) base[fk] = fixed[fk];
   var rnd = sxRand(seed || 99), val = {}; free.forEach(function(k){ var v = t.vmap[k]; val[k] = v.kind === "angle" ? 0.3 + 0.8 * rnd() : v.kind === "ratio" || v.kind === "efficiency" ? 0.2 + 0.5 * rnd() : 0.5 + 2 * rnd(); });
+  for(var fk2 in fixed) if(change[fk2] !== undefined) val[fk2] = fixed[fk2];   /* a changed box with a real start value (a shape factor) */
   var seedKeys = Object.keys(change).concat(Object.keys(held).filter(function(k){ return change[k] === undefined; }));
   var results = [];
   [1, -1].forEach(function(dir){
@@ -14382,6 +14384,284 @@ function scDa(text){
     .replace(/\b(holdes|forbliver) (uændret|konstant|den samme|det samme)\b/gi, "are kept the same").replace(/\bmens\b/gi, "while")
     .replace(/\bog\b/gi, "and").replace(/(?<![a-zæøå])(vokser|stiger|øges)(?![a-zæøå])/gi, "increases").replace(/\b(falder|mindskes)\b/gi, "decreases");
   return normText(daGloss(t + end, true));
+}
+/* ---- Two or three objects in one set-up ("2.0 mol of helium and 2.0 mol of argon", "a solid cylinder and a hollow cylinder
+   roll down the same incline"). Every object is the same set-up with a few boxes changed (molar mass, degrees of freedom,
+   shape factor), so the scaling solver gives each quantity of object B as a factor of object A's. Claims such as "greater
+   for A than for B", "the two have the same Q", "reaches the bottom first" and "the largest fraction" are judged from
+   those factors, by every tool that has the boxes; the tools must agree. */
+var CMP_OBJ = [
+  {rx:/\bhelium\b|\bHe\b/, p:{molar:0.004, dof:3}},
+  {rx:/\bneon\b/i, p:{molar:0.020, dof:3}},
+  {rx:/\bargon\b|\bAr\b/, p:{molar:0.040, dof:3}},
+  {rx:/\bkrypton\b/i, p:{molar:0.084, dof:3}},
+  {rx:/\bxenon\b/i, p:{molar:0.131, dof:3}},
+  {rx:/\bnitrogen\b|\bkvælstof\w*|\bN₂|\bN2\b/i, p:{molar:0.028, dof:5}},
+  {rx:/\boxygen\b|\bilt\b|\bO₂|\bO2\b/i, p:{molar:0.032, dof:5}},
+  {rx:/\bhydrogen\b|\bbrint\b|\bH₂|\bH2\b/i, p:{molar:0.002, dof:5}},
+  {rx:/\b(solid|uniform|massiv[e]?) (cylinder|disc|disk|cylindre?|skive)\b/i, p:{shape:0.5}},
+  {rx:/\b((thin[- ]walled|hollow|tyndvægget|hul|hule) )+(cylinder|cylindre?|rør)\b|\bhoop\b|\bthin ring\b|\bcylindrical shell\b/i, p:{shape:1}},
+  {rx:/\b(solid|uniform|massiv[e]?) (sphere|ball|kugle)\b/i, p:{shape:0.4}},
+  {rx:/\b((thin[- ]walled|hollow|tyndvægget|hul|hule) )+(sphere|ball|kugle)\b|\bspherical shell\b/i, p:{shape:2 / 3}}
+];
+var CMP_QUAL = [/translation/i, /rotation/i, /\btotal\b/i, /\baverage\b|\bmean\b/i, /\brms\b/i, /internal/i, /potential/i, /most probable/i, /per (atom|molecule)/i];
+var CMP_BOX = {molar:function(v){ return v.kind === "molar"; }, dof:function(v){ return /degrees? of freedom/i.test(v.name); }, shape:function(v){ return /shape factor/i.test(v.name); }};
+var CMP_FILLER = /\b(the|a|an|its|their|is|are|was|were|be|has|have|had|than|that|those|of|for|in|on|at|to|by|with|both|two|three|all|each|one|other|gases?|atoms?|molecules?|bodies|body|objects?|containers?|per|does|do|also|same|equal|equally|greater|higher|larger|bigger|more|faster|smaller|lower|less|slower|largest|greatest|highest|biggest|most|smallest|lowest|least|fastest|slowest|reach\w*|bottom|first|last|time|simultaneously|together|the incline|incline|slope|ramp|and|s|centre|center|its centre|mass centre)\b/g;
+function compareFacts(stem, opts, hits){
+  var s = stem.replace(/\s+/g, " ");
+  /* the objects, in the order they are named */
+  var objs = [];
+  CMP_OBJ.forEach(function(o){ var m = o.rx.exec(s); if(m) objs.push({rx:o.rx, p:Object.assign({}, o.p), pos:m.index}); });
+  objs.sort(function(a, b){ return a.pos - b.pos; });
+  if(objs.length < 2 || objs.length > 4) return null;
+  var keys = Object.keys(objs[0].p); if(objs.some(function(o){ return Object.keys(o.p).join() !== keys.join(); })) return null;
+  if(keys.indexOf("dof") > -1){ if(/\b(treat|treated|regard|behave)\w*\b[^.]{0,40}\bmonatomic|\ball\b[^.]{0,30}\bmonatomic|\bboth\b[^.]{0,30}\bmonatomic|monatomic ideal gases/i.test(s)) objs.forEach(function(o){ o.p.dof = 3; }); }
+  var diff = keys.filter(function(k){ return objs.some(function(o){ return o.p[k] !== objs[0].p[k]; }); });
+  if(!diff.length) return null;
+  /* values given in the text are the same for every object: two different values of one kind ("1.0 mol of helium and
+     2.0 mol of argon") make it something else */
+  var qty = []; try { qty = extractQty(s); } catch(e){}
+  for(var a = 0; a < qty.length; a++) for(var b = a + 1; b < qty.length; b++){ var da = dimsOf(qty[a]), db = dimsOf(qty[b]);
+    if(da && db && dimEq(da, db) && Math.abs(toSI(qty[a].v, qty[a].u) - toSI(qty[b].v, qty[b].u)) > 1e-9 * Math.abs(toSI(qty[a].v, qty[a].u))) return null; }
+  var race = /same time|simultaneous|at the same moment|samtidig|race/i.test(s);
+  try { hits = rankText(s, qty); } catch(e){}
+  var tops = {}; (hits || []).slice(0, 25).forEach(function(h){ tops[h.t.id] = 1; });
+  var tab = hits && hits[0] ? hits[0].t.tab : null;
+  var tools = TOOLS.filter(function(t){ return !t.custom && t.vars && t.vars.length && tops[t.id] && diff.every(function(k){ return t.vars.some(CMP_BOX[k]); }); });
+  if(!tools.length) return null;
+  /* per tool: the factor of every box for each object against the first */
+  var runs = [];
+  tools.forEach(function(t){
+    var box = {}; keys.forEach(function(k){ var v = t.vars.filter(CMP_BOX[k])[0]; if(v) box[k] = v.k; });
+    var held = {};
+    qty.forEach(function(q){ var d = dimsOf(q); if(!d) return; var c = t.vars.filter(function(v){ return v.c === undefined && KDIM[v.kind] && dimEq(KDIM[v.kind], d); }); if(c.length === 1) held[c[0].k] = 1; });
+    var m, rx = /\b(?:same|equal|identical)\s+([a-zæøå\- ]{3,25}?)(?=[,.;]| and | as |$)/gi;
+    while((m = rx.exec(s))){ m[1].split(/\s+and\s+/).forEach(function(p){ var k = scVar(t, p); if(k) held[k] = 1; }); }
+    if(/rigid|equal volume|same volume|identical containers/i.test(s)) t.vars.forEach(function(v){ if(v.kind === "vol" && v.c === undefined) held[v.k] = 1; });
+    if(/same (incline|slope|ramp|height)|top of the same/i.test(s)) t.vars.forEach(function(v){ if((v.kind === "angle" || v.kind === "len") && v.c === undefined && !/radius/i.test(v.name)) held[v.k] = 1; });
+    var fixed = {}; keys.forEach(function(k){ if(box[k]) fixed[box[k]] = objs[0].p[k]; });
+    var F = [null];
+    for(var i = 1; i < objs.length; i++){
+      var change = {}; diff.forEach(function(k){ if(box[k]) change[box[k]] = objs[i].p[k] / objs[0].p[k]; });
+      var r1 = scRun(t, change, held, 7, fixed), r2 = scRun(t, change, held, 31, fixed);
+      if(!r1 || !r2) return;
+      var f = {}; for(var k in r1) if(r2[k] && Math.abs(r1[k].r - r2[k].r) <= 1e-6 * Math.abs(r1[k].r)) f[k] = r1[k].r;
+      F.push(f);
+    }
+    runs.push({t:t, F:F});
+  });
+  if(!runs.length) return null;
+  /* the best-ranked tool that can judge a claim decides it (a pulley tool with a rolling wheel is not this set-up) */
+  var rank = {}; (hits || []).forEach(function(h, i){ if(rank[h.t.id] === undefined) rank[h.t.id] = i; });
+  runs.sort(function(a, b){ return rank[a.t.id] - rank[b.t.id]; });
+  var judge = function(text, run){
+    var t = run.t, F = run.F, o = normText(text).toLowerCase().replace(/[.!]\s*$/, "");
+    if(/\d/.test(o.replace(/\b(h2|n2|o2|he|ar)\b/g, ""))) return null;
+    var reason = /\bbecause\b|\bsince\b|\bas a result\b|, as |\bfordi\b|\bda\b/.exec(o); if(reason) o = o.slice(0, reason.index);
+    var men = []; objs.forEach(function(ob, i){ var mm = ob.rx.exec(o); if(mm) men.push({i:i, pos:mm.index, len:mm[0].length}); });
+    var lr = /\b(?:in|for|of|container|gas|and|i|beholder)\s+([A-Z])\b/g, lmm; while((lmm = lr.exec(text))){ if(lab[lmm[1]] !== undefined && !men.some(function(x){ return x.i === lab[lmm[1]]; })) { var lp = o.indexOf(lmm[0].toLowerCase()); men.push({i:lab[lmm[1]], pos:lp < 0 ? o.length : lp + lmm[0].length - 1, len:lp < 0 ? 0 : 1}); } }
+    men.sort(function(a, b){ return a.pos - b.pos; });
+    var all = /\b(both|the two|all three|all of them|all|each|begge|alle)\b/.test(o);
+    var eq = /\b(the same|same|equal|equally|identical|samme|lige)\b|at the same time|simultaneous/.test(o), gt = /\b(greater|higher|larger|bigger|more|faster|større|højere|hurtigere)\b/.test(o), lt = /\b(smaller|lower|less|slower|mindre|lavere|langsommere)\b/.test(o);
+    var sup = /\b(largest|greatest|highest|biggest|most|fastest|størst\w*|højest\w*|hurtigst\w*)\b/.test(o) ? 1 : /\b(smallest|lowest|least|slowest|mindst\w*|lavest\w*|langsomst\w*)\b/.test(o) ? -1 : 0;
+    var first = /\bfirst\b|\bførst\b/.test(o) ? 1 : /\blast\b|\bsidst\b/.test(o) ? -1 : 0;
+    var phrase = o; men.slice().reverse().forEach(function(mm){ phrase = phrase.slice(0, mm.pos) + " " + phrase.slice(mm.pos + mm.len); });
+    var k = null;
+    if(first || (eq && /\b(reach\w*|arriv\w*|gets? to|når|ankommer)\b/.test(o))){ if(/depend|afhæng/.test(o)) return null;
+      var acc = t.vars.filter(function(v){ return v.kind === "acc" && v.c === undefined; }); if(acc.length !== 1) return null; k = acc[0].k; if(first){ sup = first; } }
+    else {
+      phrase = phrase.replace(CMP_FILLER, " ").replace(/\s+/g, " ").trim();
+      var w = []; phrase.split(" ").forEach(function(x){ if(x && w.indexOf(x) < 0) w.push(x); }); phrase = w.join(" ");
+      if(!phrase) return null;
+      if(/\b(fraction|share|proportion|part|percent\w*|ratio|andel|brøkdel)\b/.test(phrase)){
+        /* "the fraction of its kinetic energy that is rotational": a box named as a share, with the same qualifier */
+        var qw = /rotation|rotat/.test(phrase) ? /rotation/i : /translation/.test(phrase) ? /translation/i : null;
+        var fb = t.vars.filter(function(v){ return v.c === undefined && /share|fraction|andel/i.test(v.name) && qw && qw.test(v.name); });
+        if(fb.length !== 1) return null; k = fb[0].k;
+      } else k = scVar(t, phrase.replace(/\btranslational (speed|velocity)\b/, "$1"));
+      if(!k) return null;
+      /* a qualifier in the claim must be in the box's name ("translational kinetic energy" is not the total) */
+      var bn = t.vmap[k].name; if(CMP_QUAL.some(function(q){ return q.test(phrase.replace(/\btranslational (speed|velocity)\b/, "$1")) && !q.test(bn); })) return null;
+      keys.forEach(function(kk){ if(t.vars.some(function(v){ return v.k === k && CMP_BOX[kk](v); })) k = null; });
+      if(!k) return null;
+    }
+    var val = function(i){ return i === 0 ? 1 : F[i][k]; };
+    for(var i = 1; i < objs.length; i++) if(val(i) === undefined || !isFinite(val(i))) return null;
+    var same = function(a, b){ return Math.abs(val(a) - val(b)) <= 1e-6 * Math.max(Math.abs(val(a)), Math.abs(val(b))); };
+    var verdict = null;
+    if(sup){ if(men.length !== 1) return null; var me = men[0].i;
+      verdict = objs.every(function(ob, j){ return j === me || (sup > 0 ? val(me) > val(j) : val(me) < val(j)) && !same(me, j); }); }
+    else if(eq && !gt && !lt){ var idx = all || men.length < 2 ? objs.map(function(ob, j){ return j; }) : men.map(function(mm){ return mm.i; });
+      if(!all && men.length === 1) return null;
+      verdict = idx.every(function(j){ return same(idx[0], j); }); }
+    else if((gt || lt) && !(gt && lt) && objs.length === 2 && men.length === 1 && !all){ var A1 = men[0].i, B1 = 1 - A1;
+      if(/\b(twice|half|times|factor|gange)\b/.test(o)) return null;
+      verdict = !same(A1, B1) && (gt ? val(A1) > val(B1) : val(A1) < val(B1)); }
+    else if((gt || lt) && !(gt && lt) && men.length === 2 && men[0].i !== men[1].i){ var A = men[0].i, B = men[1].i;
+      if(/\b(twice|half|times|factor|gange)\b/.test(o)) return null;
+      verdict = !same(A, B) && (gt ? val(A) > val(B) : val(A) < val(B)); }
+    else return null;
+    if(reason && verdict) return null;
+    return verdict;
+  };
+  /* "the hollow one" → "the hollow cylinder"; "X arrives first, and at the bottom it has more …" → two claims, "it" = X */
+  var nouns = function(text){ return text.replace(/\b(solid|hollow|thin[- ]walled|uniform|massive|hule?|massiv[e]?) (one|body|object)\b/gi, function(all, adj){
+      var m = new RegExp("\\b" + adj + "\\s+(?:[a-z\\-]+\\s+)?(cylinder|sphere|disc|disk|ball|hoop|ring|kugle|cylinder)\\b", "i").exec(s); return m ? adj + " " + m[1] : all; }); };
+  /* "Container A holds 1.0 mol of nitrogen": labels for the objects, so "pA > pB" and "Eint,A = Eint,B" can be read */
+  var lab = {}, lm, lrx = /\b(?:[Cc]ontainer|[Vv]essel|[Tt]ank|[Cc]ylinder|[Bb]eholder|[Gg]as)\s+([A-Z])\b[^.]{0,40}?\b(?:holds?|contains?|is filled with|indeholder|rummer)\b(?=((?:[^.]|\.\d){0,60}))/g;
+  while((lm = lrx.exec(s))){ var seg = lm[2].split(/\b(?:[Cc]ontainer|[Vv]essel|[Tt]ank|[Cc]ylinder|[Bb]eholder|[Gg]as)\s+[A-Z]\b/)[0], best = null; objs.forEach(function(ob, i){ var mm = ob.rx.exec(seg); if(mm && (!best || mm.index < best.at)) best = {i:i, at:mm.index}; }); if(best && lab[lm[1]] === undefined) lab[lm[1]] = best.i; }
+  var symJudge = function(text, run){
+    var m = /^\s*([A-Za-z]+)\s*[,_]?\s*([A-Z])\s*([<>=])\s*([A-Za-z]+)\s*[,_]?\s*([A-Z])\s*\.?\s*$/.exec(text);
+    if(!m || m[1] !== m[4] || lab[m[2]] === undefined || lab[m[5]] === undefined || lab[m[2]] === lab[m[5]]) return undefined;
+    var v = run.t.vmap[m[1]]; if(!v || v.c !== undefined || keys.some(function(kk){ return CMP_BOX[kk](v); })) return null;
+    var va = function(i){ return i === 0 ? 1 : run.F[i][m[1]]; }, A = lab[m[2]], B = lab[m[5]];
+    if(va(A) === undefined || va(B) === undefined) return null;
+    var eqv = Math.abs(va(A) - va(B)) <= 1e-6 * Math.max(Math.abs(va(A)), Math.abs(va(B)));
+    return m[3] === "=" ? eqv : !eqv && (m[3] === ">" ? va(A) > va(B) : va(A) < va(B));
+  };
+  var judgeAll = function(text, run){
+    var sj = symJudge(text, run); if(sj !== undefined) return sj;
+    var parts = nouns(text).split(/,\s*(?:and|but|while|og|men)\s+|;\s*|\s+but\s+|\s+men\s+/i), out = true, lastSub = null;
+    for(var pi = 0; pi < parts.length; pi++){ var pt = parts[pi];
+      if(lastSub && /\b(it|its|den|dens)\b/i.test(pt)) pt = pt.replace(/\b(it|its|den|dens)\b/i, function(w){ return /s$/.test(w) ? lastSub + "'s" : lastSub; });
+      objs.forEach(function(ob){ var mm = ob.rx.exec(pt); if(mm && (!lastSub || pt.indexOf(mm[0]) < pt.indexOf(lastSub) || pt.indexOf(lastSub) < 0)) lastSub = lastSub || mm[0]; });
+      var fm = null; objs.forEach(function(ob){ var mm = ob.rx.exec(pt); if(mm && (!fm || mm.index < fm.index)) fm = mm; }); if(fm) lastSub = fm[0];
+      var v = judge(pt, run); if(v === false) return false; if(v === null) out = null; }
+    return out;
+  };
+  var n = 0, grades = opts.map(function(o){
+    if(/don'?t know|ved ikke/i.test(o.text || "")) return {o:o, conf:0};
+    for(var ri = 0; ri < runs.length; ri++){ var v = null; try { v = judgeAll(o.text || "", runs[ri]); } catch(e){ v = null; }
+      if(v !== null){ n++; return {o:o, conf:v ? 1 : 0, note:"compared with " + runs[ri].t.name}; } }
+    return {o:o, conf:null};
+  });
+  if(!n) return null;
+  return {grades:grades, method:"rule", id:"compareFacts", how:"the objects compared through the tool's own equations"};
+}
+/* ---- A heat engine between two reservoirs with its heats, work and temperatures given ("takes 800 J from a reservoir at
+   500 K and rejects 560 J to one at 300 K"). The model completes Q_h = W + Q_c, works out the efficiency, the Carnot
+   efficiency and the entropy changes (hot −Q_h/T_h, cold +Q_c/T_c, working substance 0 per cycle), and judges the usual
+   claims: a law violated, efficiency (also against Carnot), work, heats, the entropy of the universe, of either reservoir
+   or of the working substance, and what a reversible engine would deliver. Anything else is left open. */
+function engineModel(stem){
+  var s = stem.replace(/\s+/g, " ");
+  if(!/\b(engine|motor|power (station|plant)|kraftværk|varmekraftmaskine|maskine)\b/i.test(s) || /refrigerat|fridge|freezer|heat pump|air condition|køleskab|fryser|varmepumpe/i.test(s)) return null;
+  var qty = []; try { qty = extractQty(s); } catch(e){ return null; }
+  var Ts = [], E = {h:[], c:[], w:[]}, bad = false, edim = null;
+  qty.forEach(function(q, i){
+    var d = dimsOf(q); if(!d) return;
+    if(dimEq(d, KDIM.T)){ Ts.push(toSI(q.v, q.u, "T")); return; }
+    if(!dimEq(d, KDIM.energy) && !dimEq(d, KDIM.power)) return;
+    var p = q.pos, prevEnd = 0; qty.forEach(function(r){ if(r.pos < p) prevEnd = Math.max(prevEnd, r.pos + (r.txt || "").length); });
+    var nextPos = s.length; qty.forEach(function(r){ if(r.pos > p) nextPos = Math.min(nextPos, r.pos); });
+    var bef = s.slice(Math.max(prevEnd, p - 60), p).toLowerCase(), aft = s.slice(p + (q.txt || "").length, Math.min(nextPos, p + 60)).toLowerCase();
+    aft = aft.split(/[.;]|,| and /)[0];
+    var lastVerb = bef.split(/,| and |\. /).pop();
+    var W = /^\s*(of )?(mechanical |useful |net )?(work|energy as work)|^\s*(of )?(mechanical |useful )?(energy )?output/.test(aft) || /\b(work|output)( of| is| equal to)?\s*$/.test(lastVerb);
+    var C = /\b(to|into) (a |the )?(cold|colder|low[- ]temperature)|^\s*(of heat |of energy )?(to|into) (a |the )?(reservoir|surroundings|environment|river|cooling)/.test(aft) || /\b(rejects?|exhausts?|gives? off|releases?|discards?|dumps?|expels?|afgiver)\b[^,]*$/.test(lastVerb);
+    var H = /\bfrom (a |the )?(hot|hotter|warm|high[- ]temperature)|^\s*(of heat |of energy )?from (a |the )?(reservoir|source|fuel)/.test(aft) || /\b(absorbs?|takes?( in)?|draws?|receives?|extracts?|is supplied|optager|modtager)\b[^,]*$/.test(lastVerb);
+    var n = (W ? 1 : 0) + (C ? 1 : 0) + (H ? 1 : 0);
+    if(n !== 1){ /* the word right after the number settles it */
+      if(/^\s*(of )?(work)/.test(aft)) { W = true; C = H = false; }
+      else if(/^\s*(of heat |of energy )?(to|into)\b/.test(aft)) { C = true; W = H = false; }
+      else if(/^\s*(of heat |of energy )?from\b/.test(aft)) { H = true; W = C = false; }
+      else { bad = true; return; }
+    }
+    E[W ? "w" : C ? "c" : "h"].push(toSI(q.v, q.u)); edim = edim || d;
+  });
+  if(bad || E.h.length > 1 || E.c.length > 1 || E.w.length > 1) return null;
+  var Qh = E.h[0], Qc = E.c[0], W = E.w[0], given = [Qh, Qc, W].filter(function(x){ return x !== undefined; }).length;
+  if(given < 2) return null;
+  var first = true;
+  if(given === 3) first = Math.abs(Qh - W - Qc) <= 0.01 * Qh;
+  else if(Qh === undefined) Qh = W + Qc; else if(Qc === undefined) Qc = Qh - W; else W = Qh - Qc;
+  if(!(Qh > 0) || Qc < 0 || W < 0) return null;
+  var M = {Qh:Qh, Qc:Qc, W:W, first:first, e:W / Qh, dim:edim};
+  var Tu = Ts.filter(function(t, i){ return Ts.indexOf(t) === i; });
+  if(Tu.length === 2){ M.Th = Math.max(Tu[0], Tu[1]); M.Tc = Math.min(Tu[0], Tu[1]); M.eC = 1 - M.Tc / M.Th;
+    M.dSh = -Qh / M.Th; M.dSc = Qc / M.Tc; M.dSu = M.dSh + M.dSc; M.rev = Math.abs(M.dSu) <= 1e-3 * Math.abs(M.dSh); M.second = M.dSu > -1e-3 * Math.abs(M.dSh); }
+  return M;
+}
+function engineClause(o, M){
+  var raw = String(o).replace(/\s+/g, " ").replace(/[.!]\s*$/, ""), t = normText(raw).toLowerCase();
+  if(/don'?t know|ved ikke/.test(t)) return false;
+  var because = /\bbecause\b|\bsince\b|, as |\bfordi\b/.exec(t), main = because ? t.slice(0, because.index) : t;
+  var close = function(a, b){ return Math.abs(a - b) <= 0.03 * Math.abs(b) + 1e-9; };
+  var dir = function(x){ return /\b(increases?|grows?|rises?|goes up|stiger|øges|vokser)\b/.test(main) ? x > 1e-9 * (Math.abs(M.dSh) || 1) : /\b(decreases?|falls?|drops?|goes down|falder|mindskes)\b/.test(main) ? x < -1e-9 * (Math.abs(M.dSh) || 1) : /\b(unchanged|constant|zero|does not change|stays the same|remains the same|is conserved|uændret|nul)\b/.test(main) ? Math.abs(x) <= 1e-3 * (Math.abs(M.dSh) || 1) : null; };
+  var rawMain = because ? raw.slice(0, raw.toLowerCase().search(/\bbecause\b|\bsince\b|, as |\bfordi\b/)) : raw;
+  var q = []; try { q = extractQty(rawMain).filter(function(x){ return x.u; }); } catch(e){}
+  /* "an efficiency of 0.50" */
+  if(!q.length && /efficien|virkningsgrad/.test(main)){ var bm = /\b(0?\.\d+|0,\d+)\b/.exec(main); if(bm && !/\d\s*%/.test(main)) q = [{v:parseFloat(bm[1].replace(",", ".")), u:"%f"}]; }
+  var v = null, hyp = /\b(carnot|reversible|ideal|maximum|maximal|theoretical|largest possible|highest possible)\b/.test(main);
+  /* "a Carnot engine taking 1000 J from the same hot reservoir would deliver 500 J", "the maximum work from 800 J of heat is 320 J" */
+  if(q.length === 2 && hyp && M.eC !== undefined){
+    var e2 = q.map(function(z){ var dz = dimsOf(z); return dz && M.dim && dimEq(dz, M.dim) ? toSI(z.v, z.u) : NaN; });
+    if(e2.some(isNaN) || !/\bwork\b|deliver|arbejde|levere/.test(main)) return null;
+    var heat = /(of heat|from|absorb|\btak)/i.test(rawMain.slice(q[0].pos, q[0].pos + 40)) || /(absorb|\btak\w*|from)\s*$/i.test(rawMain.slice(0, q[0].pos)) ? 0 : 1;
+    return close(e2[1 - heat], M.eC * e2[heat]);
+  }
+  if(q.length > 1) return null;
+  if(q.length === 1){
+    var x = q[0].u === "%f" ? q[0].v : toSI(q[0].v, q[0].u), d = q[0].u === "%f" ? [0,0,0,0,0,0] : dimsOf(q[0]);
+    if(q[0].u === "%" || q[0].u === "%f" || (d && dimEq(d, [0,0,0,0,0,0]) && /efficien|virkningsgrad/.test(main))){
+      if(!/efficien|virkningsgrad|nyttevirkning/.test(main)) return null;
+      /* "75 % of the Carnot efficiency" */
+      if(/%\s*of (the )?(carnot|maximum|ideal|reversible|theoretical)/.test(main)){ if(M.eC === undefined) return null; v = close(x * M.eC, M.e); }
+      else if(hyp){ if(M.eC === undefined) return null; v = close(x, M.eC); } else v = close(x, M.e);
+    } else if(d && (dimEq(d, KDIM.energy) || dimEq(d, KDIM.power))){
+      if(!M.dim || !dimEq(d, M.dim) || /per second|each second|every second|pr\. sekund|i sekundet/.test(main)) return null;
+      if(hyp) return null;
+      if(/\bwork\b|arbejde/.test(main)) v = close(x, M.W);
+      else if(/reject|exhaust|give[sn]? off|gave off|releas|discard|to the cold|afgiv/.test(main)) v = close(x, M.Qc);
+      else if(/absorb|\btak(es|en)\b|from the hot|\bdraw|receiv|optag/.test(main)) v = close(x, M.Qh);
+      else return null;
+    } else if(d && dimEq(d, KDIM.entropy)){
+      if(M.dSu === undefined) return null;
+      if(/working (substance|gas|fluid|medium)|of the (gas|engine)|arbejdsstof/.test(main)) return Math.abs(x) < 1e-9;
+      var ds = /hot|varm/.test(main) && !/cold|kold/.test(main) ? M.dSh : /cold|kold/.test(main) && !/hot|varm/.test(main) ? M.dSc : /universe|total|reservoirs|surroundings|universet|samlede/.test(main) ? M.dSu : null;
+      if(ds === null) return null;
+      var sg = /\b(decreases?|falls?|drops?|falder)\b/.test(main) ? -1 : /\b(increases?|grows?|rises?|stiger|øges)\b/.test(main) ? 1 : 0;
+      v = sg ? (Math.sign(ds) === sg && close(x, Math.abs(ds))) : close(x, ds);
+    } else return null;
+  } else {
+    if(/violat|breaks?|contradict|is impossible|cannot work|could not work|bryder|strider mod/.test(main)){
+      if(/first law|1st law|energy conservation|conservation of energy|første hovedsætning/.test(main)) v = !M.first;
+      else if(/second law|2nd law|anden hovedsætning|entropy/.test(main)){ if(M.second === undefined) return null; v = !M.second; }
+      else return null;
+    }
+    else if(/\b(is possible|could work|can work|does not violate|obeys|is allowed|er mulig)\b/.test(main)){ if(M.second === undefined) return null; v = M.first && M.second; }
+    else if(/\bis (a )?(reversible|carnot)\b|works? reversibly/.test(main) && !/would|if/.test(main)){ if(M.rev === undefined) return null; v = M.rev; }
+    else if(/efficien|virkningsgrad/.test(main) && /carnot|reversible|maximum|ideal/.test(main) && !/would|if/.test(main)){
+      if(M.eC === undefined) return null;
+      v = /\b(greater|higher|larger|more|exceeds|above|større|højere)\b/.test(main) ? M.e > M.eC * (1 + 1e-3) : /\b(less|lower|smaller|below|mindre|lavere)\b/.test(main) ? M.e < M.eC * (1 - 1e-3) : /\b(equal|the same|lige)\b/.test(main) ? M.rev : null;
+    }
+    else if(/(reversible|carnot|ideal) (engine|machine|maskine)/.test(main) && /would|if/.test(main)){
+      if(M.eC === undefined) return null;
+      var Wr = M.eC * M.Qh, Qcr = M.Qh - Wr;
+      if(/\bwork\b|arbejde/.test(main)) v = /\bmore\b|greater|larger|mere|større/.test(main) ? Wr > M.W * (1 + 1e-3) : /\bless\b|smaller|mindre/.test(main) ? Wr < M.W * (1 - 1e-3) : /the same|equal|samme/.test(main) ? close(Wr, M.W) : null;
+      else if(/reject|exhaust|gives? off|heat to the cold|afgive/.test(main)) v = /\bmore\b|greater|larger/.test(main) ? Qcr > M.Qc * (1 + 1e-3) : /\bless\b|smaller/.test(main) ? Qcr < M.Qc * (1 - 1e-3) : null;
+      else return null;
+    }
+    else if(/entrop/.test(main)){
+      if(/working (substance|gas|fluid|medium)|of the (gas|engine|working)|arbejdsstof|gassen/.test(main)) v = dir(0);
+      else { if(M.dSu === undefined) return null;
+        if(/cold reservoir[^,]*(more|less) than[^,]*hot reservoir/.test(main)){ var mm = /\b(more|less)\b/.exec(main)[1]; v = mm === "more" ? M.dSc > -M.dSh * (1 + 1e-3) : M.dSc < -M.dSh * (1 - 1e-3); }
+        else if(/universe|total|both reservoirs|two reservoirs|surroundings|universet|samlede/.test(main)) v = dir(M.dSu);
+        else if(/hot reservoir|varme reservoir/.test(main)) v = dir(M.dSh);
+        else if(/cold reservoir|kolde reservoir/.test(main)) v = dir(M.dSc);
+        else return null; }
+    }
+    else return null;
+  }
+  if(v === null || v === undefined) return null;
+  if(because && v) return null;   /* a true claim with a reason: the reason is not checked */
+  return v;
+}
+function engineFacts(stem, opts){
+  var M = engineModel(stem); if(!M) return null;
+  var n = 0, grades = opts.map(function(o){ var v = null; try { v = engineClause(o.text || "", M); } catch(e){ v = null; } if(v !== null) n++; return {o:o, conf:v === null ? null : v ? 1 : 0}; });
+  if(n < 2) return null;
+  return {grades:grades, method:"rule", id:"engineFacts", how:"heat engine: Q<sub>h</sub> = W + Q<sub>c</sub>, e = W/Q<sub>h</sub>, e<sub>Carnot</sub> = 1 − T<sub>c</sub>/T<sub>h</sub>, ΔS = Q<sub>c</sub>/T<sub>c</sub> − Q<sub>h</sub>/T<sub>h</sub>"};
 }
 function scaleFacts(stem, opts, hits){
   if(!hits || !hits.length) return null;
@@ -14688,6 +14968,20 @@ function solveExtra1(stem, opts, qty, hits){
       else { var sb = {}; sf.grades.forEach(function(g){ sb[g.o.label] = g; });
         var agree = res.grades.every(function(g){ var h = sb[g.o.label]; return g.conf === null || !h || h.conf === null || (g.conf > 0.5) === (h.conf > 0.5); });
         if(agree) res.grades = res.grades.map(function(g){ var h = sb[g.o.label]; return g.conf === null && h && h.conf !== null ? h : g; }); } } }
+  /* a heat engine with its heats and temperatures given: a law violated, efficiency, entropy claims */
+  if(!res || res.grades.some(function(g){ return g.conf === null; })){ var ef = null; try { ef = engineFacts(stem, opts); } catch(err){ ef = null; }
+    if(ef && ef.grades.some(function(g){ return g.conf > 0.5; })){
+      if(!res) res = ef;
+      else { var eb = {}; ef.grades.forEach(function(g){ eb[g.o.label] = g; });
+        var eagree = res.grades.every(function(g){ var h = eb[g.o.label]; return g.conf === null || !h || h.conf === null || (g.conf > 0.5) === (h.conf > 0.5); });
+        if(eagree) res.grades = res.grades.map(function(g){ var h = eb[g.o.label]; return g.conf === null && h && h.conf !== null ? h : g; }); } } }
+  /* claims comparing two or three objects of one set-up (helium and argon, a solid and a hollow cylinder) */
+  if(!res || res.grades.some(function(g){ return g.conf === null; })){ var cf = null; try { cf = compareFacts(stem, opts, hits); } catch(err){ cf = null; }
+    if(cf && cf.grades.some(function(g){ return g.conf > 0.5; })){
+      if(!res) res = cf;
+      else { var cb = {}; cf.grades.forEach(function(g){ cb[g.o.label] = g; });
+        var cagree = res.grades.every(function(g){ var h = cb[g.o.label]; return g.conf === null || !h || h.conf === null || (g.conf > 0.5) === (h.conf > 0.5); });
+        if(cagree) res.grades = res.grades.map(function(g){ var h = cb[g.o.label]; return g.conf === null && h && h.conf !== null ? h : g; }); } } }
   var nf = needsFigure(stem, opts);
   if(!res && sx && hits && hits.length && !(nf && nf.hard)){ var tt = sxToolTruth(stem, sx, hits); if(tt){ res = tt; res.method = "formula"; res.id = res.id || "tool:" + hits[0].t.id; } }
   if(!res && sx && !(nf && nf.hard)){ var s2 = null; try { s2 = symToNum(stem, opts, sx); } catch(e){ s2 = null; } if(s2){ res = s2; res.method = "formula"; res.id = "symToNum"; } }

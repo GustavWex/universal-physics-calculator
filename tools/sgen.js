@@ -6,7 +6,8 @@
                options "The y doubles." / "… is halved." / "… increases by a factor 4." … (one is right);
      multiple: "Which of the following statements are correct?", options "If the x is doubled, the y …" for several
                inputs and claims, some true and some false.
-   Usage: node tools/sgen.js [-v] [--ch kin,force] [--form single|multiple] [--lang en|da] [--only missing|wrong]
+   Runs on 4 processes (tools/par.js); -j 1 for one.
+   Usage: node tools/sgen.js [-j N] [-v] [--ch kin,force] [--form single|multiple] [--lang en|da] [--only missing|wrong]
           [--save file.json] [--app=other.html] */
 "use strict";
 const fs = require("fs");
@@ -126,7 +127,7 @@ function makeMultiple(f, c, rng, lang){
   return { text: stem + "\n" + lines.join("\n"), key, type: "multiple" };
 }
 
-const rows = [], by = {};
+const rows = [], by = {}, P = require("./par")(__filename); let qi = 0;
 const add = (k, st) => { by[k] = by[k] || { right: 0, wrong: 0, none: 0 }; by[k][st]++; };
 FORMULAS.forEach((f, fi) => {
   if(CHS && !CHS.includes(f.ch)) return;
@@ -143,18 +144,22 @@ FORMULAS.forEach((f, fi) => {
     if(!FORM || FORM === "multiple"){ const q = makeMultiple(f, c, rng, lang); if(q) qs.push(Object.assign(q, { lang })); }
   });
   qs.forEach(q => {
+    const i = qi++; if(!P.take(i)) return;
     let r = null; try { r = app.answerOf(q.text, q.type); } catch(e){ r = { why: "error " + e.message }; }
     const got = r && r.pick ? r.pick.slice().sort().join("") : "", key = q.key.slice().sort().join("");
     const st = !got ? "none" : got === key ? "right" : "wrong";
-    add(f.ch, st); add(q.type + " " + q.lang, st);
-    rows.push({ ch: f.ch, name: f.name, eq: f.eq, type: q.type, lang: q.lang, text: q.text, key, got, st, how: r && (r.how || r.why || r.kind) || "" });
+    rows.push({ i, ch: f.ch, name: f.name, eq: f.eq, type: q.type, lang: q.lang, text: q.text, key, got, st, how: r && (r.how || r.why || r.kind) || "" });
   });
 });
-const only = arg("--only", "");
-if(V || only) rows.filter(r => !only || (only === "missing" ? r.st === "none" : r.st === "wrong")).forEach(r =>
-  console.log("\n[" + r.ch + "] " + r.eq + " | " + r.type + " " + r.lang + " | " + r.st + " got " + (r.got || "-") + " key " + r.key + " | " + String(r.how).slice(0, 80) + "\n  " + r.text.replace(/\n/g, " | ")));
-console.log("\nBy chapter and form:");
-Object.keys(by).forEach(k => console.log("  " + k.padEnd(16) + " right " + by[k].right + " wrong " + by[k].wrong + " none " + by[k].none));
-const R = rows.filter(r => r.st === "right").length, Wr = rows.filter(r => r.st === "wrong").length;
-console.log("Generated scaling questions: " + R + " right, " + Wr + " wrong, " + (rows.length - R - Wr) + " not answered (of " + rows.length + ").");
-const sv = arg("--save", ""); if(sv) fs.writeFileSync(sv, JSON.stringify(rows, null, 1));
+function finish(rows){
+  rows.forEach(r => { add(r.ch, r.st); add(r.type + " " + r.lang, r.st); });
+  const only = arg("--only", "");
+  if(V || only) rows.filter(r => !only || (only === "missing" ? r.st === "none" : r.st === "wrong")).forEach(r =>
+    console.log("\n[" + r.ch + "] " + r.eq + " | " + r.type + " " + r.lang + " | " + r.st + " got " + (r.got || "-") + " key " + r.key + " | " + String(r.how).slice(0, 80) + "\n  " + r.text.replace(/\n/g, " | ")));
+  console.log("\nBy chapter and form:");
+  Object.keys(by).forEach(k => console.log("  " + k.padEnd(16) + " right " + by[k].right + " wrong " + by[k].wrong + " none " + by[k].none));
+  const R = rows.filter(r => r.st === "right").length, Wr = rows.filter(r => r.st === "wrong").length;
+  console.log("Generated scaling questions: " + R + " right, " + Wr + " wrong, " + (rows.length - R - Wr) + " not answered (of " + rows.length + ").");
+  const sv = arg("--save", ""); if(sv) fs.writeFileSync(sv, JSON.stringify(rows, null, 1));
+}
+if(P.worker) P.send(rows); else P.gather(rows).then(finish);

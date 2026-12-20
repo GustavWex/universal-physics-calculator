@@ -305,6 +305,12 @@ exam), covering every tab: a first set of 76 and a second set of 42 written afte
 that fixes for the first set carry over. Each answer is computed in the file from the physics, and
 the options are the answer plus five typical slips (×2, ×½, ×√2, ÷√2, ×3). Today: all 118 right.
 
+The long scripts (`tests/exam_style.js`, `tests/esq.js`, `tools/qgen.js`, `tools/sgen.js`) run on 4 processes at once,
+one per fast core of an M1 (`tools/par.js`: each process takes every fourth question, and the results are merged and printed
+in the original order, the same output as one process). `-j 1` runs them in one process. exam_style now takes about 4 minutes
+instead of 12, sgen about a third of the time. `node tests/esq.js` prints one line per exam-style question (right, wrong or
+not answered, and the tool or rule used), to diff two versions question by question.
+
 `node tests/exam_style.js` runs 1459 more questions in the exam's own mix, in sixty-two batches: numbers,
 options with symbols, statements, several correct answers, Danish, uncertainties, and questions that
 need their figure (these count as handled when the app says so and does not guess). Each batch after
@@ -485,7 +491,7 @@ chains; the chain solver now takes more of them (see below). After fixing: 13, 1
 above the surface" has r = R, "the moon Io orbits Jupiter" no longer fills in the Moon's mass, "the plane of the coil makes
 30° with the field" puts 60° in the normal's angle, the resistor tool gives the total power, and a box whose whole name is in
 the question line ("the torque") is the one asked for. The batches are fifty-nine to sixty-two.
-Today: 1210 of 1459 handled, none wrong. Run one batch with `first`, `hold-out`,
+Today: 1225 of 1459 handled, none wrong. Run one batch with `first`, `hold-out`,
 `third`, `fourth`, `fifth`, `sixth`, `seventh`, `eighth`, `ninth`, `tenth`, `eleventh`, `twelfth`, `thirteenth`, `fourteenth`, `fifteenth`, `sixteenth`, `seventeenth`, `eighteenth`, `nineteenth`, `twentieth`, `twenty-first`, `twenty-second`, `twenty-third`, `twenty-fourth`, `twenty-fifth`, `twenty-sixth`, `twenty-seventh`, `twenty-eighth`, `twenty-ninth`, `thirtieth`, `thirty-first`, `thirty-second`, `thirty-third`, `thirty-fourth`, `thirty-fifth`, `thirty-sixth`, `thirty-seventh`, `thirty-eighth`, `thirty-ninth`, `fortieth`, `forty-first`, `forty-second`, `forty-third`, `forty-fourth`, `forty-fifth`, `forty-sixth`, `forty-seventh`, `forty-eighth`, `forty-ninth`, `fiftieth`, `fifty-first`, `fifty-second`, `fifty-third`, `fifty-fourth`, `fifty-fifth`, `fifty-sixth`, `fifty-seventh` or `fifty-eighth`.
 
 `node tests/benchmark.js` is the fixed benchmark: 100 text questions in real exam wording, written on 2026-12-19 from the
@@ -568,6 +574,29 @@ text itself ("the acceleration" when both the tangential and the total one fit).
 - two parallel plates set the plate geometry, and a bead or particle is a point mass;
 - Danish words next to a value are also read in English ("Gnidningskoefficienten er 0,47" fills the coefficient of
   friction).
+
+**Two situation models for statement lists** (after round thirteen; the unanswered exam-style statement lists were sorted
+by set-up, and the two largest groups that nothing read got a model of their own, built from the physics, not from the
+questions):
+- *Objects compared* (`compareFacts`): two or three objects in one set-up, such as helium and argon (or nitrogen) in equal
+  rigid containers, or a solid cylinder, a hollow cylinder and a solid sphere rolling down the same incline. Each object is
+  the same set-up with a few boxes changed (molar mass, degrees of freedom, shape factor I/(MR²)), so the scaling solver
+  gives every quantity of one object as a factor of the other's, using the tools' own equations. It reads claims such as
+  "greater for helium", "the two gases have the same pressure", "pA = pB", "Eint,A > Eint,B" (with "container A holds …"
+  labels), "reaches the bottom first/last", "all three reach the bottom at the same time", and "the largest fraction of its
+  kinetic energy is rotational". Claims joined by ", and" are all checked, "it" and "the hollow one" are resolved, and a
+  qualifier in the claim must be in the box's name ("translational kinetic energy" is not the total). The best-ranked tool
+  that can judge a claim decides it. Values given in the text count for every object, and two different values of one kind
+  ("1.0 mol of helium and 2.0 mol of argon") turn the model off. The rolling tool got translational and rotational kinetic
+  energy boxes.
+- *Heat engine* (`engineFacts`): the heats, work and temperatures are read by their words (absorbs/takes from the hot,
+  rejects/exhausts to the cold, delivers work) and completed with Q_h = W + Q_c. It judges "violates the first/second law",
+  the efficiency (also "75 % of the Carnot efficiency", "greater than the Carnot efficiency"), work and heats, the entropy
+  change of the universe, of each reservoir and of the working substance (zero per cycle), and what a reversible engine would
+  deliver. Per-second powers are not compared with per-cycle energies, and a true claim with "because …" is left open.
+On every exam-style question where they apply: 72 of 72 options judged right (objects) and 83 of 83 (engines). The exam-style
+sets went from 1210 to 1225 right, none wrong; real exams and the figure set are unchanged, and the hold-out benchmarks give
+58/4 and 30/3 (29/3 before).
 
 **Generated scaling statements.** `node tools/sgen.js` writes "what happens to y when x is doubled" questions from the same
 formulas (no AI): one input changes by 2, ½, 3 or 4 with the others kept the same, and the true factor comes from the formula

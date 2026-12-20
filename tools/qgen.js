@@ -4,7 +4,8 @@
    given as words ("the mass is 2.0 kg") or as symbols ("m = 2.0 kg"), in English and Danish, and with 6-8 options
    (the right value and typical mistakes: ×2, ½, √2, ×10, a power of ten in the unit, °C for K). Every question has a
    known answer, so a miss shows where reading or tool finding breaks, without any AI.
-   Usage: node tools/qgen.js [-v] [--n 4] [--ch kin,force] [--only missing|wrong] [--save file.json] [--cov coverage.json] [--app=other.html] */
+   Runs on 4 processes (tools/par.js); -j 1 for one.
+   Usage: node tools/qgen.js [-j N] [-v] [--n 4] [--ch kin,force] [--only missing|wrong] [--save file.json] [--cov coverage.json] [--app=other.html] */
 "use strict";
 const fs = require("fs");
 const args = process.argv.slice(2), V = args.includes("-v");
@@ -123,7 +124,7 @@ const FORMS = [
   { lang: "en", sym: false, ctx: true }, { lang: "en", sym: false, ctx: false },
   { lang: "en", sym: true, ctx: false }, { lang: "da", sym: false, ctx: false }
 ];
-const rows = [], byCh = {}, byForm = {}, why = {};
+const rows = [], byCh = {}, byForm = {}, why = {}, P = require("./par")(__filename); let qi = 0;
 FORMULAS.forEach((f, fi) => {
   if(CHS && !CHS.includes(f.ch)) return;
   const tool = covTool[f.eq] || null; if(cov && !tool) return;   /* only formulas some tool computes */
@@ -131,6 +132,7 @@ FORMULAS.forEach((f, fi) => {
   for(let n = 0; n < NPER; n++){
     const form = FORMS[n % FORMS.length], rng = rngOf(7919 * fi + 104729 * n + 17);
     const q = makeQ(f, c, rng, form); if(!q) continue;
+    const i = qi++; if(!P.take(i)) continue;
     let a = {}; try { a = app.answerOf(q.text, "single"); } catch(e){ a = { why: "error " + e.message }; }
     const st = a.pick ? (a.pick.join("") === q.key ? "right" : "wrong") : "none";
     /* where it broke: is the tool that computes the formula among the first five found? */
@@ -141,19 +143,22 @@ FORMULAS.forEach((f, fi) => {
       reason = st + (rank < 0 ? ": tool not in top 5" : rank === 0 ? ": tool on top" : ": tool rank " + (rank + 1));
       q.hits = hits.join(" ");
     }
-    why[reason] = (why[reason] || 0) + 1;
     const fk = form.lang + (form.sym ? " symbols" : " words") + (form.ctx ? " + situation" : "");
-    byForm[fk] = byForm[fk] || [0, 0, 0]; byForm[fk][st === "right" ? 0 : st === "wrong" ? 1 : 2]++;
-    byCh[f.ch] = byCh[f.ch] || [0, 0, 0]; byCh[f.ch][st === "right" ? 0 : st === "wrong" ? 1 : 2]++;
-    rows.push({ ch: f.ch, name: f.name, eq: f.eq, tool, form: fk, text: q.text, key: q.key, got: a.pick ? a.pick.join("") : null, st, reason, hits: q.hits || "", why: a.why || "" });
+    rows.push({ i, ch: f.ch, name: f.name, eq: f.eq, tool, form: fk, text: q.text, key: q.key, got: a.pick ? a.pick.join("") : null, st, reason, hits: q.hits || "", why: a.why || "" });
   }
 });
-const only = arg("--only", "");
-if(V) rows.forEach(r => { if(only === "missing" && r.st !== "none" || only === "wrong" && r.st !== "wrong" || !only && r.st === "right") return;
-  console.log("\n" + r.st.toUpperCase() + " [" + r.ch + "] " + r.name + "  (" + r.eq + ", tool " + r.tool + ")  " + r.form + "  " + r.reason + "  top: " + r.hits + "  " + r.why + "\n" + r.text.replace(/\n/g, " | ")); });
-console.log("\nBy chapter:"); Object.keys(byCh).forEach(k => console.log("  " + k.padEnd(8), "right " + byCh[k][0], "wrong " + byCh[k][1], "none " + byCh[k][2]));
-console.log("By form:"); Object.keys(byForm).forEach(k => console.log("  " + k.padEnd(28), "right " + byForm[k][0], "wrong " + byForm[k][1], "none " + byForm[k][2]));
-console.log("Misses by cause:"); Object.keys(why).filter(k => k !== "right").sort((a, b) => why[b] - why[a]).forEach(k => console.log("  " + k.padEnd(30), why[k]));
-const R = rows.filter(r => r.st === "right").length, Wr = rows.filter(r => r.st === "wrong").length;
-console.log(`Generated questions: ${R} right, ${Wr} wrong, ${rows.length - R - Wr} not answered (of ${rows.length}).`);
-const sv = arg("--save", ""); if(sv) fs.writeFileSync(sv, JSON.stringify(rows, null, 1));
+function finish(rows){
+  rows.forEach(r => { const st = r.st; why[r.reason] = (why[r.reason] || 0) + 1;
+    byForm[r.form] = byForm[r.form] || [0, 0, 0]; byForm[r.form][st === "right" ? 0 : st === "wrong" ? 1 : 2]++;
+    byCh[r.ch] = byCh[r.ch] || [0, 0, 0]; byCh[r.ch][st === "right" ? 0 : st === "wrong" ? 1 : 2]++; });
+  const only = arg("--only", "");
+  if(V) rows.forEach(r => { if(only === "missing" && r.st !== "none" || only === "wrong" && r.st !== "wrong" || !only && r.st === "right") return;
+    console.log("\n" + r.st.toUpperCase() + " [" + r.ch + "] " + r.name + "  (" + r.eq + ", tool " + r.tool + ")  " + r.form + "  " + r.reason + "  top: " + r.hits + "  " + r.why + "\n" + r.text.replace(/\n/g, " | ")); });
+  console.log("\nBy chapter:"); Object.keys(byCh).forEach(k => console.log("  " + k.padEnd(8), "right " + byCh[k][0], "wrong " + byCh[k][1], "none " + byCh[k][2]));
+  console.log("By form:"); Object.keys(byForm).forEach(k => console.log("  " + k.padEnd(28), "right " + byForm[k][0], "wrong " + byForm[k][1], "none " + byForm[k][2]));
+  console.log("Misses by cause:"); Object.keys(why).filter(k => k !== "right").sort((a, b) => why[b] - why[a]).forEach(k => console.log("  " + k.padEnd(30), why[k]));
+  const R = rows.filter(r => r.st === "right").length, Wr = rows.filter(r => r.st === "wrong").length;
+  console.log(`Generated questions: ${R} right, ${Wr} wrong, ${rows.length - R - Wr} not answered (of ${rows.length}).`);
+  const sv = arg("--save", ""); if(sv) fs.writeFileSync(sv, JSON.stringify(rows, null, 1));
+}
+if(P.worker) P.send(rows); else P.gather(rows).then(finish);
