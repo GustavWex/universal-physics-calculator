@@ -324,7 +324,7 @@ in the original order, the same output as one process). `-j 1` runs them in one 
 instead of 12, sgen about a third of the time. `node tests/esq.js` prints one line per exam-style question (right, wrong or
 not answered, and the tool or rule used), to diff two versions question by question.
 
-`node tests/exam_style.js` runs 1484 more questions in the exam's own mix, in sixty-three batches: numbers,
+`node tests/exam_style.js` runs 1758 more questions in the exam's own mix, in seventy-four batches: numbers,
 options with symbols, statements, several correct answers, Danish, uncertainties, and questions that
 need their figure (these count as handled when the app says so and does not guess). Each batch after
 the first was written after the earlier ones were tuned and run once blind, to see how the fixes carry
@@ -618,6 +618,37 @@ incline tool reads a rope angle on a level floor, and the rule base reads sign l
 free expansion worded with a removed partition and a vacuum, a resistor heating a rigid container, reasons after
 "because" and ", so". exam_style 1275 → 1301 right, 0 wrong; benchmark 60/4 → 63/3 (never tuned on).
 
+
+**Sets sixty-five and sixty-six** (2026-12-20). 25 thermodynamics and 25 mechanics questions inside the syllabus, in real
+exam wording, each checked by an independent solver. Blind: 10 right, 2 wrong and 13 right, 1 wrong. General fixes:
+the COP share is worked out from stated powers when no COP is given; step chains grade two option groups by their own
+symbol ("W = …", "ΔU = 0"), allow an unnamed gas when every step is isothermal, read "from 2.0 L to 6.0 L" and "until the
+pressure is 2p₀", and judge statements naming "in step 1", "after step 2" or "over the two steps"; ratio symbols such as
+"Kf/Ki = 3.0" are read; the rule base splits "does no work, its temperature …" at the comma, reads "the decrease of its
+internal energy" as −ΔU, and compares an adiabatic process with an isothermal one to the same volume (pressure,
+temperature, work). After: 14 right, 0 wrong in each set; exam_style 1330 of 1559 right, 0 wrong; real exams
+unchanged question by question; benchmarks 63/3 and 31/3.
+**Sets sixty-seven to seventy-four** (2026-12-20). Two rounds of four sets, each written by an independent writer and
+checked by an independent solver (one question set aside): mechanics, electricity and magnetism, whole exams, a hold-out,
+mechanics statement lists, heat and E&M statement lists, a Danish-only exam and a second hold-out. Blind on the code
+before each round: 10/3 wrong, 13/2, 14/1, hold-out 8/2 (unchanged by the fixes to the other three); then 0/0, 2/2,
+14/2, hold-out 12/3 (also unchanged). General fixes: a diameter put into a radius box is halved; an angle "with the
+ground" is turned into one "from the vertical" when the box asks for that; "moving west/left" is a negative velocity in
+the momentum tools; the drag tool steps aside when air resistance is neglected; tools without friction lose rank when a
+friction coefficient is given; numbers written as powers of ten ("4.186·10³") are written out for the worked set-ups
+(and the text as written is tried when that answers nothing); a data line after the question no longer hides the
+question; heat flowing "from the gas to the reservoir" is a direction; the constant-pressure/volume gas recipe and the
+ice-to-water recipe read Danish; lifting with an efficiency (useful and used power); kinetic energy lost when two bodies
+stick; option labels in words ("Kinetic energy lost: 2.94 J") form a group; statement lists with a plain sentence or
+with "if … would" sentences are not number-matched; friction sentences are not number-checked when both static and
+kinetic coefficients are given; a "because" sentence whose claim is false is false; a body going round a curve is not in
+equilibrium; the Bernoulli tool knows hoses and nozzles; the two-tool chain stops after 10 s. Found by two bug-hunting
+runs (9,468 rewritten questions, no crashes): the chain search and the option root check could take 15–25 s.
+After: exam_style 1416 of 1758 right, 0 wrong (the new sets 13, 15, 16, 10, 0, 3, 16, 14); real exams and figures
+unchanged question by question; benchmarks 64/5 and 32/2 (two new benchmark wrongs come from chance tool matches: a
+conical pendulum and the buoyancy tool matching a number by coincidence). The mechanics statement lists (set 71) are
+still all unanswered: their sentences mix several quantities, conditions ("after 1.0 s", "at half the height") and
+reasons.
 **Magnetism and induction statement models** (2026-12-20, in-syllabus topics only). Per claim, inside `clauseFacts`:
 a rod on rails or a loop moving out of a field (emf, current, force, power, heat, opposes the motion, ∝ speed, external force
 needed), a magnet falling through a copper tube, one long straight wire (field ∝ 1/r, circles, force on a moving charge,
