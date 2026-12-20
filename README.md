@@ -606,6 +606,18 @@ benchmark 11 off of 100, benchmark 2 4 of 50. exam_style right answers: in 1000 
 125, all with 0 wrong. The generated sets had no syllabus list, so the writers filled in with textbook topics the course
 skips; from now on only in- and exam-status questions count when choosing what to build next.
 
+**Ideal gas step chains** (`gasChain`, 2026-12-20). An ideal gas taken through named steps (constant volume, constant
+pressure, isothermal, adiabatic), in a row or as a cycle that closes "back to A": the targets are read from each step
+("to half its volume", "until the pressure has halved", "to C (300 K)", "until its temperature is again T₀"), every state
+is worked out, and W, Q, ΔU and ΔS per step. The question line picks the whole chain ("net", "in one cycle", "in the two
+steps"), one step ("during the cooling", "the adiabatic step", "the second step"), the efficiency W/Q_in, or the time a
+heater of given power needs. Symbol questions (p₀, V₀, T₀ or p₁, V₁, T₁) are worked with n = R = 1 and the formula options
+evaluated; statement lists about one step are judged claim by claim ("the work done by the gas is pV", "the rms speed
+increases by a factor √2"). Also: a ramp-then-table-edge recipe (rolling or sliding, then a horizontal launch), the
+incline tool reads a rope angle on a level floor, and the rule base reads sign lists ("Q = 0, ΔEint < 0, ΔSgas = 0"),
+free expansion worded with a removed partition and a vacuum, a resistor heating a rigid container, reasons after
+"because" and ", so". exam_style 1275 → 1301 right, 0 wrong; benchmark 60/4 → 63/3 (never tuned on).
+
 **Magnetism and induction statement models** (2026-12-20, in-syllabus topics only). Per claim, inside `clauseFacts`:
 a rod on rails or a loop moving out of a field (emf, current, force, power, heat, opposes the motion, ∝ speed, external force
 needed), a magnet falling through a copper tube, one long straight wire (field ∝ 1/r, circles, force on a moving charge,

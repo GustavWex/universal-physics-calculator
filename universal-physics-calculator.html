@@ -5316,6 +5316,11 @@ function autoFill(t, qty, text, want){
   var nrm = t.vars.filter(function(v){ return v.kind === "angle" && /normal/i.test(v.name); })[0];
   if(nrm && fills[nrm.k] && fills[nrm.k].q){ var pm = /(plane|face|surface|planen|fladen)( of the (coil|loop|ring|frame|wire loop))?[^.]{0,40}?(makes?|is at|forms?|danner)[^.]{0,20}?angle[^.]{0,20}?(\d+(?:[.,]\d+)?)\s*(°|deg)[^.]{0,30}?(with|to) (the )?(magnetic |uniform )?(field|direction of the field|feltet)/i.exec(text);
     if(pm && Math.abs(parseFloat(pm[5].replace(",", ".")) - fills[nrm.k].q.v) < 1e-9) fills[nrm.k] = {q:fills[nrm.k].q, si:Math.PI / 2 - fills[nrm.k].si}; }
+  /* a block pulled at an angle on a level floor: the angle is the rope's, the slope is 0; "a force of 60 N" pulls, it is not the normal force */
+  if(t.id === "fi" && /\b(horizontal|level|flat) (floor|surface|ground|road|table|track|ice|snow|plane)|on (the )?(ice|snow|floor|ground)\b|vandret (gulv|underlag|flade|vej|bord)|på (isen|sneen|gulvet)|\b(sled|sledge|kælk(en)?)\b[^?]*(above|over) (the )?(horizontal|vandret)/i.test(text) && !/\b(incline|slope|ramp|hill|skråplan|bakke|hældning)\b/i.test(text)){
+    if(fills.th && fills.th.q && !(fills.phi && fills.phi.q) && /(above|over|below|under) (the )?horizontal|med vandret|over vandret|with the horizontal/i.test(text)){ fills.phi = fills.th; if(/below|under vandret/i.test(text)) fills.phi = {q:fills.th.q, si:-fills.th.si}; fills.th = {q:null, si:0, def:true}; }
+    if(fills.N && fills.N.q && !(fills.F && fills.F.q) && !/normal/i.test(String(text).slice(Math.max(0, fills.N.q.pos - 40), fills.N.q.pos))){ fills.F = fills.N; delete fills.N; }
+  }
   /* the quantity the question asks for must stay empty, even if it has a default */
   var ask = askedVar(t, text) || askedByWords(t, text, want, fills);
   /* a fall to the ground: the time and speed asked for are the ones at the ground */
@@ -6305,6 +6310,191 @@ function sxNumExpr(text){
 }
 /* an option's value in SI if its unit measures this kind, else NaN */
 function qKindSI(q, kind){ var d = q && q.u ? dimsOf(q) : null; if(!d || KDIM[kind] && !dimEq(d, KDIM[kind])) return NaN; return toSI(q.v, q.u, kind); }
+/* ---- Ideal gas process chains (see the gasChain recipe) ---- */
+var GC_FRAC = {half:0.5, third:1/3, quarter:0.25, fourth:0.25, fifth:0.2, sixth:1/6, eighth:0.125, tenth:0.1};
+function gcProc(t){
+  var k = [];
+  if(/constant volume|isochoric(ally)?|fixed volume|konstant volumen|isokor/i.test(t)) k.push("V");
+  if(/constant pressure|isobaric(ally)?|fixed pressure|konstant tryk|isobar/i.test(t)) k.push("p");
+  if(/isothermal(ly)?|constant temperature|konstant temperatur|isoterm/i.test(t)) k.push("T");
+  if(/adiabatic(ally)?|adiabatisk|no heat (is )?exchanged|thermally insulated/i.test(t)) k.push("A");
+  return k.length === 1 ? k[0] : null;
+}
+/* the target of one step, relative to the state before it (s) and the first state (s0) */
+function gcTarget(t, s, s0, syms){
+  var o = {}, m;
+  var nT = function(x, u){ return /°C|℃/.test(u) ? x + 273.15 : x; };
+  if(/back to (the |its )?(initial|original|starting|first) (state|point)|back to (state |point )?a\b|returns? (the gas )?to (its |the )?(initial|original|starting) state|tilbage til (start|begyndelses)/i.test(t)) return {back:true};
+  /* volume */
+  if((m = /(?:to|until)\s+(?:(one|a)\s+)?(half|third|quarter|fourth|fifth|sixth|eighth|tenth)\s+(?:of\s+)?(?:its|the)\s+(?:initial |original )?volume/i.exec(t))) o.V = s.V * GC_FRAC[m[2].toLowerCase()];
+  else if(/volume (is |has )?(been )?doubled|doubl\w* (its|the) volume|volume doubles/i.test(t)) o.V = s.V * 2;
+  else if(/volume (is |has )?(been )?tripled|tripl\w* (its|the) volume|volume triples/i.test(t)) o.V = s.V * 3;
+  else if(/volume (is |has )?(been )?halved|halv\w* (its|the) volume|volume halves/i.test(t)) o.V = s.V / 2;
+  else if((m = /volume (?:of |is |becomes |has become )?(\d+(?:\.\d+)?)\s*·?\s*V\s*[0₀1₁]?(?![A-Za-z0-9])|to (?:a )?(?:volume )?(\d+(?:\.\d+)?)\s*·?\s*V\s*[0₀1₁]?(?![A-Za-z0-9])/i.exec(t)) && syms) o.V = s0.V * +(m[1] || m[2]);
+  else if((m = /(?:to|until)[^.,]*?(\d+(?:\.\d+)?)\s*(L|liter|litre|m³|m\^3|dm³|cm³)\b/i.exec(t))){ var f = /^(L|liter|litre|dm³)$/i.test(m[2]) ? 1e-3 : /cm³/.test(m[2]) ? 1e-6 : 1; o.V = +m[1] * f; }
+  /* pressure */
+  if((m = /pressure (?:is |has )?(?:been )?(doubled|halved|tripled)|(doubl|halv|tripl)\w* (?:its |the )?pressure/i.exec(t))){ var w = (m[1] || m[2]).toLowerCase(); o.p = s.p * (/^doubl/.test(w) ? 2 : /^halv/.test(w) ? 0.5 : 3); }
+  /* temperature */
+  var Ts = []; var rx = /(-?\d+(?:\.\d+)?)\s*(K|°C|℃)(?![a-zA-Z])/g; while((m = rx.exec(t))) Ts.push(nT(+m[1], m[2]));
+  if(/temperature (?:has |is )?(?:been )?doubled|doubl\w* (?:its |the )?(?:absolute )?temperature/i.test(t)) o.T = s.T * 2;
+  else if(/temperature (?:has |is )?(?:been )?halved/i.test(t)) o.T = s.T / 2;
+  else if(/(?:again|back to|returns? to|once more)[^.,]*?\bT\s*[0₀1₁](?![A-Za-z0-9])|temperature is (?:again )?T\s*[0₀1₁](?![A-Za-z0-9])|to (?:the )?temperature T\s*[0₀1₁](?![A-Za-z0-9])|\bT\s*[0₀1₁](?![A-Za-z0-9])[^.,]*again/i.test(t) && syms) o.T = s0.T;
+  else if(/(original|initial|starting) temperature/i.test(t) && /(back|again|return)/i.test(t)) o.T = s0.T;
+  else if(Ts.length) o.T = Ts[Ts.length - 1];
+  return o;
+}
+function gcNext(proc, s, tg, s0, g, nR){
+  var st = {p:s.p, V:s.V, T:s.T}, PV = function(){ st.T = st.p * st.V / nR; }, TV = function(){ st.p = nR * st.T / st.V; }, TP = function(){ st.V = nR * st.T / st.p; };
+  if(tg.back){ if(proc === "V"){ if(Math.abs(s.V - s0.V) > 1e-6 * s0.V) return null; } else if(proc === "p"){ if(Math.abs(s.p - s0.p) > 1e-6 * s0.p) return null; } else if(proc === "T"){ if(Math.abs(s.T - s0.T) > 1e-6 * s0.T) return null; }
+    else if(proc === "A"){ if(Math.abs(s.T * Math.pow(s.V, g - 1) - s0.T * Math.pow(s0.V, g - 1)) > 1e-4 * s0.T * Math.pow(s0.V, g - 1)) return null; }
+    return {p:s0.p, V:s0.V, T:s0.T}; }
+  var keys = Object.keys(tg); if(keys.length !== 1){ if(keys.length > 1 && proc !== "A"){ /* the step's own quantity cannot be its target */ keys = keys.filter(function(k){ return k !== proc; }); } if(keys.length !== 1) return null; }
+  var k = keys[0], x = tg[k]; if(!(x > 0) || k === proc) return null;
+  if(proc === "V"){ if(k === "T"){ st.T = x; TV(); } else if(k === "p"){ st.p = x; PV(); } else return null; }
+  else if(proc === "p"){ if(k === "T"){ st.T = x; TP(); } else if(k === "V"){ st.V = x; PV(); } else return null; }
+  else if(proc === "T"){ if(k === "V"){ st.V = x; TV(); } else if(k === "p"){ st.p = x; TP(); } else return null; }
+  else if(proc === "A"){ var K = s.T * Math.pow(s.V, g - 1);
+    if(k === "V"){ st.V = x; st.T = K / Math.pow(x, g - 1); TV(); } else if(k === "T"){ st.T = x; st.V = Math.pow(K / x, 1 / (g - 1)); TV(); } else if(k === "p"){ st.p = x; var Kp = s.p * Math.pow(s.V, g); st.V = Math.pow(Kp / x, 1 / g); PV(); } else return null; }
+  return st;
+}
+/* one statement about the whole chain of gas steps: true / false / null (not read) */
+function gcClaim(t, X, syms){
+  var l = t.toLowerCase().replace(/−/g, "-");
+  if(/don.?t know|ved ikke/.test(l)) return false;
+  if(/\b(if|would|than it would|compared with|instead|than (a|an|the) (slow|isothermal|reversible))\b/.test(l) || /\b(step|process) (1|2|3|one|two|three)\b|first step|second step|from [a-d] to [a-d]/.test(l)) return null;
+  var near = function(x, w){ return Math.abs(x - w) <= 0.02 * Math.abs(w) + 1e-9 * (syms ? 1 : 0) + (w === 0 ? 1e-9 : 0); };
+  /* a value at the end of the claim: number with unit, or an expression in p, V, n, R, T */
+  var valOf = function(kind){
+    var m = /^.*(?:\bis|\bby|\bof|\bequals|=|\bamounts to|\ber)\s+([-+]?\s*[^,;]+?)\s*\.?$/.exec(t.replace(/−/g, "-")); if(!m) return undefined;
+    var r = m[1].trim(); if(/^(zero|nul|0)$/i.test(r)) return 0;
+    if(syms){ var e = r.replace(/([TpVn])\s*[0₀1₁]/g, "$1").replace(/·|×|⋅/g, "*"); if(!/^[-+]?[\d\s()\/*.+\-nRTpV]+$/.test(e) || !/[nRTpV]/.test(e)) return undefined; var v = mgEval(e.replace(/^\+/, ""), {n:1, R:1, T:1, p:1, V:1}); return v === null ? undefined : v; }
+    var q = extractQty(r)[0]; if(!q || !q.u) return undefined; var x = toSI(q.v, q.u, kind); return isFinite(x) ? x : undefined; };
+  var dir = function(x){ if(/\b(unchanged|constant|stays the same|does not change|is the same|uændret)\b/.test(l)) return Math.abs(x) < 1e-9 * (Math.abs(X.scale) + 1); if(/\b(increases|increased|rises|goes up|vokser|stiger|øges)\b/.test(l) && !/\bby\b/.test(l)) return x > 1e-9 * Math.abs(X.scale); if(/\b(decreases|decreased|falls|drops|goes down|falder|aftager)\b/.test(l) && !/\bby\b/.test(l)) return x < -1e-9 * Math.abs(X.scale); return null; };
+  /* the first law written out */
+  if(/heat[^.]*equals?[^.]*(change in internal energy|internal energy change)[^.]*plus[^.]*work done by the gas/.test(l)) return true;
+  if(/heat (added|absorbed|supplied)[^.]*(is )?equal to the work done by the gas|heat[^.]*equals the work done by the gas/.test(l)) return near(X.Q, X.W);
+  if(/heat[^.]*equal to the (change in )?internal energy/.test(l)) return near(X.Q, X.dU);
+  if(/\binternal energy|indre energi/.test(l)){ var u = valOf("energy"); if(u !== undefined){ if(/decreases by|falls by|drops by/.test(l)) u = -u; return near(X.dU, u); } var d = dir(X.dU); return d; }
+  if(/\bentropy|entropi/.test(l)){ var sv = valOf("entropy"); if(sv !== undefined){ if(/decreases by/.test(l)) sv = -sv; return near(X.dS, sv); } return dir(X.dS); }
+  if(/\bheat|varme/.test(l)){
+    var neg = /(removed|released|rejected|given off|leaves|from the gas|afgiver|afgivet)/.test(l), qv = valOf("energy");
+    if(qv !== undefined) return near(neg ? -X.Q : X.Q, qv);
+    if(/\bpositive\b/.test(l)) return neg ? X.Q < 0 : X.Q > 0; if(/\bnegative\b/.test(l)) return neg ? X.Q > 0 : X.Q < 0; if(/\bzero\b|\bno heat\b/.test(l)) return Math.abs(X.Q) < 1e-9 * (Math.abs(X.scale) + 1);
+    return null; }
+  if(/\bwork\b|arbejde/.test(l)){
+    var on = /\bon the gas|på gassen/.test(l), w = on ? -X.W : X.W, wv = valOf("energy");
+    if(/the gas does\s+([-+]?[\d.]+)/.test(l)){ var q2 = extractQty(t.replace(/^[^\d-]*/, ""))[0]; if(q2 && q2.u) return near(w, toSI(q2.v, q2.u, "energy")); }
+    if(wv !== undefined) return near(w, wv);
+    if(/\bpositive\b/.test(l)) return w > 0; if(/\bnegative\b/.test(l)) return w < 0; if(/\bzero\b|\bno work\b/.test(l)) return Math.abs(w) < 1e-9 * (Math.abs(X.scale) + 1);
+    return null; }
+  if(/\b(absolute )?temperature|temperatur/.test(l)){
+    var r = X.T1 / X.T0;
+    var tm2 = /\bt\s*=\s*(\d+(?:\.\d+)?)?\s*·?\s*t\s*[0₀1₁]?\s*\.?$/.exec(l); if(tm2) return Math.abs(r - (tm2[1] ? +tm2[1] : 1)) < 1e-6;
+    if(/\bdoubles|is doubled|twice\b/.test(l)) return Math.abs(r - 2) < 1e-6; if(/\bhalved|halves\b/.test(l)) return Math.abs(r - 0.5) < 1e-6; if(/\btriples\b/.test(l)) return Math.abs(r - 3) < 1e-6;
+    return dir(X.T1 - X.T0); }
+  if(/\brms speed|root.mean.square|average speed of the (molecules|atoms)|mean speed/.test(l)){ var rr = Math.sqrt(X.T1 / X.T0);
+    if(/factor (of )?(√|sqrt\s*)\(?2\)?|by √2|√2 times/.test(l)) return Math.abs(rr - Math.SQRT2) < 1e-6; if(/\bdoubles|is doubled|twice\b/.test(l)) return Math.abs(rr - 2) < 1e-6; if(/\bhalved|halves\b/.test(l)) return Math.abs(rr - 0.5) < 1e-6;
+    return dir(X.T1 - X.T0); }
+  if(/\b(average|mean) (translational )?kinetic energy (of|per) (the )?molecule/.test(l)) return dir(X.T1 - X.T0);
+  if(/\bpressure|tryk/.test(l) && !/\bthan\b/.test(l)){ if(/\bdoubles|is doubled\b/.test(l)) return Math.abs(X.p1 / X.p0 - 2) < 1e-6; if(/\bhalved|halves\b/.test(l)) return Math.abs(X.p1 / X.p0 - 0.5) < 1e-6; return dir(X.p1 - X.p0); }
+  if(/\bthe gas (is compressed|expands|is expanded)\b/.test(l) && !/\b(and|but)\b/.test(l)) return /compressed/.test(l) ? X.V1 < X.V0 : X.V1 > X.V0;
+  return null;
+}
+function gasChain(c){
+  var stem = c.stem.replace(/(\d)\.(\d)/g, "$1\u0002$2"), ai = stem.lastIndexOf(c.ask.replace(/(\d)\.(\d)/g, "$1\u0002$2"));
+  var s = (ai > 0 ? stem.slice(0, ai) : stem), a = c.ask; s = s.replace(/\u0002/g, ".");
+  if(!/ideal gas|idealgas|monatomic|diatomic|en-?atomig|to-?atomig|\bgas\b|\bgassen\b/i.test(s)) return null;
+  if(/\b(two|both|each of the|to) (gases|containers|beholdere)|mixed|blandes|piston[^.]*spring|leak|valve|hole|slowly let out|pumped/i.test(s)) return null;
+  /* heat capacity */
+  var f = null, m;
+  if((m = /C_?\s*[vV]\s*=\s*\(?\s*(\d)\s*\/\s*2\s*\)?\s*·?\s*R|C_?\s*[vV]\s*=\s*(\d)\s*R\s*\/\s*2/.exec(s))) f = +(m[1] || m[2]);
+  else if((m = /γ\s*=\s*(\d\.\d+)/.exec(s))) f = Math.round(2 / (+m[1] - 1));
+  else if(/monatomic|monoatomic|en-?atomig|\bhelium\b|\bargon\b|\bneon\b/i.test(s)) f = 3;
+  else if(/diatomic|to-?atomig|nitrogen|oxygen|\bN₂|\bO₂|\bN2\b|\bO2\b|\bair\b/i.test(s)) f = /vibration[^.]*(active|included|also)|(active|including)[^.]*vibration/i.test(s) && !/no vibration|vibration[^.]*not/i.test(s) ? 7 : 5;
+  if(!f) return null; var g = (f + 2) / f;
+  /* the steps: clauses with exactly one process word */
+  var parts = s.split(/(?:[.;]\s+|,\s*(?=(?:and\s+)?(?:then|finally|next|after that|afterwards|first|lastly)\b)|\bthen\b|\band finally\b|\bfinally\b|\bafter that\b|(?=\bfrom [A-D]\b)|\bderefter\b|\bdernæst\b|\btil sidst\b)/i);
+  var stepsTxt = parts.filter(function(p){ return gcProc(p); }); if(!stepsTxt.length || stepsTxt.length > 5) return null;
+  if(parts.some(function(p){ return /\b(heated|cooled|compressed|expands?|expanded|opvarmes|afkøles)\b/i.test(p) && !gcProc(p) && !/^\s*(a|an|the|\d)/i.test(p) && !/cycle/i.test(p); })) return null;
+  /* the first state */
+  var first = s.slice(0, s.indexOf(stepsTxt[0]) > -1 ? s.indexOf(stepsTxt[0]) : s.length);
+  var n = null, T0 = null, p0 = null, V0 = null, rxn = /(\d+(?:\.\d+)?)\s*(mol|kmol)\b/i.exec(s); if(rxn) n = +rxn[1] * (/kmol/i.test(rxn[2]) ? 1000 : 1);
+  var nTf = function(x, u){ return /°C|℃/.test(u) ? x + 273.15 : x; };
+  var tm = /(-?\d+(?:\.\d+)?)\s*(K|°C|℃)(?![a-zA-Z])/.exec(first) || /(?:^|\s)(?:from|at)\s+(?:[A-D]\s*\(\s*)?(-?\d+(?:\.\d+)?)\s*(K|°C|℃)(?![a-zA-Z])/i.exec(stepsTxt[0]); if(tm) T0 = nTf(+tm[1], tm[2]);
+  var pm = /(\d+(?:\.\d+)?)\s*(?:[×x·]\s*10\^?([⁰¹²³⁴⁵⁶⁷⁸⁹⁻\-]*\d*))?\s*(kPa|MPa|Pa|atm|bar)\b/.exec(first);
+  if(pm){ var e = pm[2] ? +pm[2].replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, function(ch){ return "0123456789-".charAt("⁰¹²³⁴⁵⁶⁷⁸⁹⁻".indexOf(ch)); }) : 0; p0 = +pm[1] * Math.pow(10, e) * ({kPa:1e3, MPa:1e6, Pa:1, atm:101325, bar:1e5})[pm[3]]; }
+  var vm = /(\d+(?:\.\d+)?)\s*(L|liters?|litres?|m³|dm³)\b/.exec(first); if(vm) V0 = +vm[1] * (/^(L|lit|dm)/i.test(vm[2]) ? 1e-3 : 1);
+  /* one step with its temperatures in the question line: "How long does it take to heat the gas from 300 K to 450 K?" */
+  var askT = null, atm = /from\s+(-?\d+(?:\.\d+)?)\s*(K|°C|℃)\s+to\s+(-?\d+(?:\.\d+)?)\s*(K|°C|℃)/i.exec(a);
+  if(atm && stepsTxt.length === 1 && !T0 && !Object.keys(gcTarget(stepsTxt[0], {p:1, V:1, T:1}, {p:1, V:1, T:1}, false)).length){ T0 = nTf(+atm[1], atm[2]); askT = nTf(+atm[3], atm[4]); }
+  var syms = !(n && T0); var R = 8.314;
+  if(syms){ if(n || T0 || p0 || V0) return null; n = 1; R = 1; T0 = 1; p0 = 1; V0 = 1; }
+  else { if(!p0 && !V0) p0 = 1e5; if(p0 && V0 && Math.abs(p0 * V0 - n * R * T0) > 0.03 * p0 * V0) return null; if(!V0) V0 = n * R * T0 / p0; if(!p0) p0 = n * R * T0 / V0; }
+  var nR = n * R, Cv = f / 2 * R, s0 = {p:p0, V:V0, T:T0}, st = s0, steps = [];
+  for(var i = 0; i < stepsTxt.length; i++){
+    var tx = stepsTxt[i], proc = gcProc(tx);
+    /* the first state named inside the first step ("at 300 K is compressed", "From A (300 K) it expands") is not its target */
+    if(i === 0) tx = tx.replace(/(?:from|at)\s+(?:[A-D]\s*\(\s*)?-?\d+(?:\.\d+)?\s*(K|°C|℃)(?![a-zA-Z])\s*\)?/i, " ");
+    var tg = askT !== null && i === 0 ? {T:askT} : gcTarget(tx, st, s0, syms);
+    if(!Object.keys(tg).length && i === stepsTxt.length - 1 && /cycle|kredsproces|kreds/i.test(s)) tg = {back:true};
+    var nx = gcNext(proc, st, tg, s0, g, nR); if(!nx || !isFinite(nx.p) || !isFinite(nx.V) || !isFinite(nx.T)) return null;
+    var dU = n * Cv * (nx.T - st.T), W = proc === "V" ? 0 : proc === "p" ? st.p * (nx.V - st.V) : proc === "T" ? nR * st.T * Math.log(nx.V / st.V) : -dU;
+    var Q = proc === "A" ? 0 : dU + W, dS = proc === "A" ? 0 : n * Cv * Math.log(nx.T / st.T) + nR * Math.log(nx.V / st.V);
+    steps.push({proc:proc, from:st, to:nx, W:W, Q:Q, dU:dU, dS:dS, txt:tx}); st = nx;
+  }
+  var cyc = /cycle|kredsproces/i.test(s + " " + a), closed = Math.abs(st.T - T0) < 1e-6 * T0 && Math.abs(st.V - V0) < 1e-6 * V0;
+  if(cyc && !closed) return null;
+  var sum = function(k){ return steps.reduce(function(acc, x){ return acc + x[k]; }, 0); };
+  var Qin = steps.reduce(function(acc, x){ return acc + Math.max(0, x.Q); }, 0), Qout = steps.reduce(function(acc, x){ return acc + Math.min(0, x.Q); }, 0);
+  /* a statement list about the whole chain: every option must be judged */
+  if(/which (of the following )?(statements?|are|is) (are |is )?(correct|true)|select all|hvilke[^?]*(korrekte|rigtige|sande)|which statement/i.test(a) && steps.length <= 2){
+    if(steps.length === 2 && !/(in|during) (the )?(two|both|whole|entire)|in total|overall/i.test(a + " " + s)) return null;
+    var X = {W:sum("W"), Q:sum("Q"), dU:sum("dU"), dS:sum("dS"), T0:T0, T1:st.T, p0:p0, p1:st.p, V0:V0, V1:st.V}; X.scale = Math.abs(X.W) + Math.abs(X.Q) + Math.abs(X.dU);
+    var sg = c.opts.map(function(o){ var v = null; try { v = gcClaim(o.text.trim(), X, syms); } catch(err){ v = null; } return {o:o, conf:v === null ? null : v ? 0.9 : 0}; });
+    if(sg.some(function(r){ return r.conf === null; }) || !sg.some(function(r){ return r.conf > 0.5; })) return null;
+    return {grades:sg, how:"ideal gas, Cv = " + f + "R/2; " + steps.map(function(x){ return ({V:"constant V", p:"constant p", T:"isothermal", A:"adiabatic"})[x.proc] + ": W = " + +x.W.toPrecision(4) + ", Q = " + +x.Q.toPrecision(4) + ", ΔU = " + +x.dU.toPrecision(4); }).join("; ") + "; every statement checked against these"};
+  }
+  /* which step(s) the ask means */
+  var pick = null, al = a.toLowerCase();
+  var one = function(fn){ var l = steps.filter(fn); return l.length === 1 ? l[0] : null; };
+  var ord = /\b(first|second|third|fourth|last|final)\b (step|process|part)/.exec(al);
+  if(ord){ pick = ({first:steps[0], second:steps[1], third:steps[2], fourth:steps[3], last:steps[steps.length - 1], final:steps[steps.length - 1]})[ord[1]] || null; if(!pick) return null; }
+  else if(/during the (cooling|heating|compression|expansion)|in the (cooling|heating|compression|expansion)/.test(al)){ var w = /(cooling|heating|compression|expansion)/.exec(al)[1];
+    pick = one(function(x){ return w === "cooling" ? x.to.T < x.from.T - 1e-9 : w === "heating" ? x.to.T > x.from.T + 1e-9 : w === "compression" ? x.to.V < x.from.V - 1e-9 : x.to.V > x.from.V + 1e-9; }); if(!pick) return null; }
+  else if(/(adiabatic|isothermal|isobaric|isochoric|constant[- ]volume|constant[- ]pressure) (step|process|part|compression|expansion)/.test(al)){ var pk = /adiabatic/.test(al) ? "A" : /isothermal/.test(al) ? "T" : /isobaric|constant[- ]pressure/.test(al) ? "p" : "V"; pick = one(function(x){ return x.proc === pk; }); if(!pick) return null; }
+  var whole = /\bnet\b|\btotal\b|(one|the|a|each|per|whole|such a?) cycle|in the (two|three|four|both) (steps|processes)|all (the )?steps|whole process|overall|altogether|in total|i alt|samlet|netto/.test(al);
+  if(!pick && !whole && steps.length > 1 && !/efficien|virkningsgrad|cop\b/.test(al)) return null;
+  var pickV = function(k){ return pick ? pick[k] : sum(k); };
+  /* what is asked */
+  var vals = {}, how = steps.map(function(x, i){ return (i + 1) + ") " + ({V:"constant V", p:"constant p", T:"isothermal", A:"adiabatic"})[x.proc] + ": T " + +x.from.T.toPrecision(4) + " → " + +x.to.T.toPrecision(4) + ", W = " + +x.W.toPrecision(4) + ", Q = " + +x.Q.toPrecision(4); }).join("; ");
+  vals.W = /\bon the gas|på gassen|done on it/i.test(a) ? -pickV("W") : pickV("W"); vals.Q = pickV("Q"); vals.dU = pickV("dU"); vals.dS = pickV("dS");
+  if(/absorbed|taken in|supplied|added|optaget|tilført/.test(al) && cyc && !pick) vals.Q = Qin;
+  if(/(rejected|released|given off|afgivet)/.test(al) && cyc && !pick) vals.Q = -Qout;
+  vals.e = cyc && Qin > 0 ? sum("W") / Qin : null;
+  var P = /(\d+(?:\.\d+)?)\s*(kW|W)\b(?!\s*\/)/.exec(s);
+  if(P && /how long|time|tid\b|hvor længe/.test(al) && !syms) vals.t = sum("Q") / (+P[1] * (P[2] === "kW" ? 1000 : 1));
+  var askK = /efficien|virkningsgrad|\bη\b|\be\s*=/.test(al) ? "e" : vals.t !== undefined && /how long|time|tid\b|hvor længe/.test(al) ? "t" : /entropy|entropi|Δ\s*S/.test(a) ? "dS" : /internal energy|indre energi|Δ\s*U|ΔE_?int/.test(a) ? "dU" : /\bwork\b|arbejde|\bW\b/.test(a) ? "W" : /\bheat\b|varme|\bQ\b/.test(a) ? "Q" : null;
+  if(!askK || vals[askK] === null || vals[askK] === undefined) return null;
+  var want = vals[askK], signed = c.opts.some(function(o){ return /(^|[\s=(])[-−]\s*\d|=\s*[-−]/.test(o.text); }) || /[-−]\s*[a-zA-Z0-9(]/.test(c.opts.map(function(o){ return o.text.replace(/^[^=]*=/, ""); }).join(" "));
+  var unitKind = {W:"energy", Q:"energy", dU:"energy", dS:"entropy", t:"time"}[askK];
+  var grades = c.opts.map(function(o){
+    var tx = o.text.trim(); if(/don.?t know|ved ikke/i.test(tx)) return {o:o, conf:0};
+    if(syms && askK !== "e"){ var rhs = tx.replace(/^[^=]*=\s*/, "").replace(/([TpVn])\s*[0₀]/g, "$1").replace(/−/g, "-").replace(/^\+/, "");
+      if(/^0(\.0+)?$/.test(rhs.trim())) return {o:o, conf:Math.abs(want) < 1e-9 ? 0.9 : 0};
+      var vv = mgEval(rhs, {n:1, R:1, T:1, p:1, V:1}); if(vv === null) return {o:o, conf:null};
+      if(askK === "e") return {o:o, conf:Math.abs(vv - want) <= 2e-3 * Math.abs(want) ? 0.9 : 0};
+      return {o:o, conf:Math.abs((signed ? vv : Math.abs(vv)) - (signed ? want : Math.abs(want))) <= 2e-3 * Math.abs(want) + 1e-12 ? 0.9 : 0}; }
+    var q = o.q || extractQty(tx)[0]; if(!q || !isFinite(q.v)) return {o:o, conf:null};
+    var x;
+    if(askK === "e"){ x = q.u === "%" ? q.v / 100 : (!q.u ? (q.v > 1 ? q.v / 100 : q.v) : NaN); if(!isFinite(x)) return {o:o, conf:null}; }
+    else { if(!q.u) return {o:o, conf:null}; x = toSI(q.v, q.u, unitKind); if(!isFinite(x)) return {o:o, conf:null}; var dq = dimsOf(q); if(dq && KDIM[unitKind] && !dimEq(dq, KDIM[unitKind])) return {o:o, conf:null}; }
+    var w2 = signed ? want : Math.abs(want); if(!signed) x = Math.abs(x);
+    return {o:o, conf:Math.abs(x - w2) <= 0.02 * Math.abs(w2) + 1e-12 ? 0.92 : 0};
+  });
+  if(grades.filter(function(r){ return r.conf > 0.5; }).length !== 1) return null;
+  if(grades.some(function(r){ return r.conf === null && !/don.?t know/i.test(r.o.text); })) return null;
+  return {grades:grades, how:"ideal gas, Cv = " + f + "R/2, steps worked one by one: " + how + (askK === "e" ? "; e = W_net/Q_in = " + +(vals.e * 100).toPrecision(3) + " %" : "")};
+}
 function gradeKinds(opts, pairs){
   return opts.map(function(o){ var q = o.q; if(!q || !isFinite(q.v) || !q.u) return {o:o, conf:null}; var hit = null;
     var dq = dimsOf(q);
@@ -8330,6 +8520,9 @@ var RECIPES = [
   }},
   /* n mol of an ideal gas heated or cooled at constant pressure or constant volume between two temperatures:
      Q = n·Cp·ΔT or n·Cv·ΔT, ΔU = n·Cv·ΔT, W = n·R·ΔT (constant pressure) */
+  /* an ideal gas taken through named steps (constant volume / pressure / temperature, adiabatic), maybe closing a cycle:
+     every state is worked out, then W, Q, ΔU and ΔS per step; the ask picks the whole chain, one step or the efficiency */
+  {id:"gasChain", test:/(constant|fixed) (pressure|volume|temperature)|isobaric|isochoric|isothermal|adiabatic|isobar|isokor|isoterm|adiabatisk/i, run:function(c){ return gasChain(c); }},
   {id:"gasHeatStep", test:/(constant|fixed|unchanged) (pressure|volume)|isobaric|isochoric|konstant (tryk|volumen)|isobar|isokor/i, run:function(c){
     var s = c.stem.slice(0, c.stem.lastIndexOf(c.ask)), a = c.ask;
     var isoP = /(constant|fixed|unchanged) pressure|isobaric|konstant tryk|isobar/i.test(s), isoV = /(constant|fixed|unchanged) volume|isochoric|konstant volumen|isokor/i.test(s);
@@ -12528,6 +12721,28 @@ var RECIPES = [
     return {values:[v], kind:"speed", how:"mgh = ½mv² (the string or track does no work): v = √(2gh) = " + sciHTML(v, 3) + " m/s"};
   }},
   /* launched horizontally: a horizontal distance X, a drop Y, a speed v (symbols in the text) */
+  /* down a ramp (rolling or sliding without friction), then off a table edge horizontally: v = √(2gh/(1 + k)), x = v·√(2H/g) */
+  {id:"rollOffEdge", test:/(rolls?|rolling|slides?|sliding|triller|glider)[^?]*(off|leaves|over) (the )?(edge|table|kanten|bordet)|(edge|kanten)[^?]*(rolls?|slides?|leaves|triller)/i, run:function(c){
+    if(c.sx) return null; var s = c.stem.slice(0, c.stem.lastIndexOf(c.ask)), a = c.ask, sd = s.replace(/(\d)\.(\d)/g, "$1,$2");
+    if(!/ramp|slope|incline|track|skråplan|rampe|bane/i.test(s) || !/(table|edge|bord|kant)/i.test(s) || !/from rest|fra hvile|starts at rest|released/i.test(s)) return null;
+    if(/friction(?! ?less)|μ|rough|ru\b|air resistance|spring|fjeder|collid|stød/i.test(s.replace(/without (slipping|sliding)|uden at glide/gi, "")) && !/frictionless|no friction|without friction|friktionsfri/i.test(s)) return null;
+    var k = null;
+    if(/rolls?|rolling|triller/i.test(s)){ k = /hollow (sphere|ball)|spherical shell|thin.walled (sphere|ball)|hul kugle/i.test(s) ? 2/3 : /solid (sphere|ball)|uniform (ball|sphere)|solid uniform (ball|sphere)|massiv kugle|\b(ball|sphere|marble|kugle)\b/i.test(s) && !/hollow|hul/i.test(s) ? 0.4 : /hoop|ring|thin.walled (cylinder|pipe|tube)|hollow cylinder|pipe|rør/i.test(s) ? 1 : /solid cylinder|uniform cylinder|disc|disk|massiv cylinder|skive|\bcylinder\b/i.test(s) ? 0.5 : null; }
+    else if(/frictionless|no friction|without friction|friktionsfri/i.test(s)) k = 0;
+    if(k === null) return null;
+    var L = qWith(c.qty, /^(m|cm|mm)$/).filter(function(q){ return q.pos < s.length; }); if(L.length !== 2) return null;
+    var lab = function(q){ var b = sd.slice(Math.max(0, q.pos - 70), q.pos + 40).toLowerCase(); return b; };
+    var hRamp = null, hTab = null;
+    L.forEach(function(q){ var b = sd.slice(Math.max(0, q.pos - 80), q.pos).toLowerCase(), aft = sd.slice(q.pos, q.pos + 50).toLowerCase();
+      if(/(table|bord)[^.]*$/.test(b) || /^[^.]*(above the floor|over gulvet|high table|above the ground)/.test(aft)) hTab = q; else if(/(ramp|drops?|lowers?|height|falls?|rampe|højde|top)[^.]*$/.test(b) || /^[^.]*(along the ramp|down the ramp|lower|below the start)/.test(aft)) hRamp = q; });
+    if(!hRamp || !hTab || hRamp === hTab) return null;
+    var g = c.g, h1 = qSI(hRamp, "len"), H = qSI(hTab, "len"), v = Math.sqrt(2 * g * h1 / (1 + k)), tf = Math.sqrt(2 * H / g), x = v * tf;
+    var how = "down the ramp: mgh = ½mv²(1 + k) with k = " + (k === 0 ? "0 (sliding)" : +k.toFixed(3)) + ", v = √(2gh/(1 + k)) = " + +v.toFixed(3) + " m/s; off the edge: t = √(2H/g) = " + +tf.toFixed(3) + " s";
+    if(/how far|horizontal distance|distance from the (table )?edge|lands?\b|hvor langt|vandrette afstand/i.test(a)) return {values:[x], kind:"len", how:how + ", x = v·t = " + +x.toFixed(3) + " m"};
+    if(/time|how long|tid\b/i.test(a)) return {values:[tf], kind:"time", how:how};
+    if(/(speed|velocity|fart)[^?]*(leaves|edge|kanten)|(leaves|edge)[^?]*(speed|velocity|fart)/i.test(a)) return {values:[v], kind:"speed", how:how};
+    return null;
+  }},
   {id:"horiz", test:/(horizontally|vandret)|\boff (a|the|an) (horizontal |flat |level )?(ledge|edge|cliff|table|roof|ramp|platform|bench|shelf|balcony|wall)|ud over (en |et |kanten)/i, run:function(c){
     if(!/(launch|shot|shoots|thrown|fired|kick|skydes|skyder|kastes|sendes|sparkes|(rolls?|rides?|drives?|runs?|jumps?|skates?|slides?|skis?|cycles?|goes|leaves?|flies) off|leaves (a|the)|triller ud over|kører ud over|løber ud over|hopper ud over)/i.test(c.stem)) return null;
     /* "12 m horizontally from the launch point" on a path from the ground to its highest point is not a horizontal throw */
@@ -13109,11 +13324,14 @@ function rbTr(up){ return up ? "inc" : "dec"; }
 function rbGasDir(s, upRx, downRx){ var u = upRx.test(s), d = downRx.test(s); return u && !d ? true : d && !u ? false : null; }
 var RB_EXPAND = /expan|udvid|ekspan|increases? (its )?volume/i, RB_COMPRESS = /compress|sammenpres|komprim|decreases? (its )?volume/i;
 var RB_HEAT = /\bheated\b|\bwarmed\b|\bwarms( up)?\b|heats up|gets warmer|left in the sun|opvarm|varmes op|bliver varm|heat is (added|supplied)|temperature (is )?(increased|raised)|tilføres varme/i, RB_COOL = /\bcooled\b|cools( down)?|gets colder|afkøl|køles|heat is (removed|extracted)|temperature (is )?(decreased|lowered)/i;
-var RB_GAS = /\bgas|\bair\b|helium|nitrogen|oxygen|argon|hydrogen|\bluft|\bilt\b|kvælstof|brint/i;
+var RB_GAS = /\bgas|idealgas|gassen|\bair\b|helium|nitrogen|oxygen|argon|hydrogen|\bluft|\bilt\b|kvælstof|brint/i;
 var RB_SIT2 = [
-  {id:"free expansion", name:"a gas expanding freely into vacuum", test:function(s){ return /free(ly)? expan|expands? freely|into (a |the )?vacuum|vakuum|fri ekspansion|udvider sig frit/i.test(s); },
-    facts:function(){ return {heat:{flow:"none", zero:true}, work:{by:"none", zero:true}, dU:{zero:true}, U:{trend:"const"}, temp:{trend:"const"}, pressure:{trend:"dec"}, volume:{trend:"inc"}, ent:{trend:"inc"}, entU:{trend:"inc"}}; }},
-  {id:"isothermal", name:"an isothermal process of an ideal gas", test:function(s){ return /isotherm|isoterm|constant temperature|temperature (?:of the (?:gas|air|system|helium|nitrogen|oxygen) )?(is |being )?(kept|held|remains|stays) (constant|the same|fixed)|fixed temperature|konstant temperatur|temperaturen holdes konstant/i.test(s) && RB_GAS.test(s) && (RB_EXPAND.test(s) || RB_COMPRESS.test(s)); },
+  /* a resistor or heater inside a rigid container: no work, the gas is heated by it */
+  {id:"resistor in rigid container", name:"a gas in a rigid container heated by a resistor inside it", test:function(s){ return /\b(resistor|heating element|heater|heating coil|glødetråd|varmelegeme|modstand)\b/i.test(s) && /\b(rigid|closed|sealed|fixed volume|stiv|lukket|fast)\b/i.test(s) && RB_GAS.test(s) && !/piston|stempel|expand|compress|udvid/i.test(s) && !/(system|together)[^.]*(gas and (the )?resistor|resistor and (the )?gas)/i.test(s); },
+    facts:function(){ return {work:{by:"none", zero:true}, heat:{flow:"in", zero:false}, dU:{sign:1, zero:false}, U:{trend:"inc"}, temp:{trend:"inc"}, pressure:{trend:"inc"}, volume:{trend:"const"}, ent:{trend:"inc"}, ke:{trend:"inc"}}; }},
+  {id:"free expansion", name:"a gas expanding freely into vacuum", test:function(s){ return /free(ly)? expan|expands? freely|into (a |the )?vacuum|vakuum|fri ekspansion|udvider sig frit/i.test(s) || /(partition|membrane|wall|valve|divider|skillevæg|membran|ventil)[^.]*(removed|punctured|breaks|bursts|ruptures|opened|pulled out|fjernes|brister|åbnes|punkteres)|(removed|punctured|opened|fjerner|åbner)[^.]*(partition|membrane|valve|skillevæg|membran|ventil)/i.test(s) && /\bvacuum|evacuated|\bempty\b|lufttom|\btom\b|vakuum/i.test(s); },
+    facts:function(){ return {heat:{flow:"none", zero:true}, work:{by:"none", zero:true}, dU:{zero:true}, U:{trend:"const"}, temp:{trend:"const"}, pressure:{trend:"dec"}, volume:{trend:"inc"}, ent:{trend:"inc"}, entU:{trend:"inc"}, rev:{acts:false}}; }},
+  {id:"isothermal", name:"an isothermal process of an ideal gas", test:function(s){ return /(thermal contact|in contact) with[^.]*(large )?(heat )?(reservoir|bath)[\s\S]*(slowly|temperature (stays|remains|is kept) (equal|the same|constant))|temperature (stays|remains|is kept) (equal to|at) (that of )?the (reservoir|surroundings|bath)/i.test(s) || /isotherm|isoterm|constant temperature|temperature (?:of the (?:gas|air|system|helium|nitrogen|oxygen) )?(is |being )?(kept|held|remains|stays) (constant|the same|fixed)|fixed temperature|konstant temperatur|temperaturen holdes konstant/i.test(s) && RB_GAS.test(s) && (RB_EXPAND.test(s) || RB_COMPRESS.test(s)); },
     facts:function(s){ var e = rbGasDir(s, RB_EXPAND, RB_COMPRESS); if(e === null) return null;
       var f = {temp:{trend:"const"}, U:{trend:"const"}, dU:{zero:true}, ke:{trend:"const"}, heat:{flow:e ? "in" : "out", zero:false}, work:{by:e ? "by" : "on", zero:false}, pressure:{trend:rbTr(!e)}, volume:{trend:rbTr(e)}, ent:{trend:rbTr(e)}};
       if(/slow|reversib|quasi|langsomt/i.test(s)) f.entU = {trend:"const"};
@@ -13263,7 +13481,7 @@ var RB_SIT = [
    "Both X and Y are zero" and "X is zero and Y is g downward" are read part by part. */
 function rbParts(text){
   var t = text.replace(/\bboth\b|\bbåde\b/gi, " ");
-  var parts = t.split(/,?\s+\b(?:and|but|while|og|men|mens)\b\s+/i);
+  var parts = t.split(/,?\s+\b(?:and|but|while|og|men|mens)\b\s+|,\s+(?:so|thus|therefore|hence|and so|så|derfor)\s+/i);
   if(parts.length < 2) return null;
   var withQ = parts.filter(function(p){ return RB_QTY.some(function(Q){ return Q[1].test(p); }); });
   if(withQ.length < 2) return null;
@@ -13281,7 +13499,30 @@ function rbRead(text){
   /* "U falls, because the pressure rises": the claim is the part before the reason. A false claim makes the statement
      false; a true one says nothing about whether the reason is right, so it is not judged */
   var why = /,?\s+\b(because|since|as a result of|due to|fordi|eftersom|på grund af|da)\b\s+/i.exec(text);
-  if(why && why.index > 8){ var r0 = rbRead(text.slice(0, why.index)); if(r0) r0.because = true; return r0; }
+  if(why && why.index > 8){ var r0 = rbRead(text.slice(0, why.index)); if(r0){ r0.because = true; var rw = rbRead(text.slice(why.index + why[0].length)); if(rw && !rw.because) r0.why = rw; } return r0; }
+  /* "the gas releases heat to the reservoir, equal in size to the work done on the gas" */
+  var eqw = /,\s*(equal|the same) (in size |in magnitude )?(to|as) the work done (on|by) the gas\s*\.?$/i.exec(text);
+  if(eqw){ var r2 = rbRead(text.slice(0, eqw.index)); if(!r2) return null; return {all:[r2, {q:"U", c:"const", neg:false}]}; }
+  /* "the process is reversible" */
+  if(/^\s*the (process|expansion|compression) is (ir)?reversible\s*\.?$|^\s*processen er (ir)?reversibel/i.test(text)) return {q:"rev", c:/\b(ir)reversib/i.test(text) ? "zero" : "acts", neg:false};
+  /* signs written as symbols, in a list: "Q = 0, ΔEint < 0, ΔSgas = 0", "Q = 0, gassen udfører arbejde, ΔU < 0, og temperaturen falder" */
+  if(/(^|[\s,])(Q|W|Δ\s*U|Δ\s*E_?\s*int|Δ\s*S\s*_?\s*(?:gas|univ\w*|surr\w*|total)?|Δ\s*T)\s*[=<>]\s*0(?![\d.,]\d)/.test(text)){
+    var sp = text.replace(/\.\s*$/, "").split(/\s*,\s*(?:and\s+|og\s+)?|\s+(?:and|og)\s+/i), outS = [];
+    for(var si = 0; si < sp.length; si++){
+      var pt = sp[si].trim(); if(!pt) continue;
+      var sm = /^(Q|W|Δ\s*U|Δ\s*E_?\s*int|Δ\s*S\s*_?\s*(gas|univ\w*|surr\w*|total)?|Δ\s*T)\s*([=<>])\s*0$/.exec(pt);
+      if(sm){ var sy = sm[1].replace(/\s/g, ""), op = sm[3];
+        if(sy === "Q") outS.push({q:"heat", c:op === "=" ? "zero" : op === ">" ? "in" : "out", neg:false});
+        else if(sy === "W") outS.push({q:"work", c:op === "=" ? "zero" : op === ">" ? "by" : "on", neg:false});
+        else if(/^Δ(U|E)/.test(sy)) outS.push({q:"U", c:op === "=" ? "const" : op === ">" ? "inc" : "dec", neg:false});
+        else if(/^ΔT/.test(sy)) outS.push({q:"temp", c:op === "=" ? "const" : op === ">" ? "inc" : "dec", neg:false});
+        else if(/^ΔS/.test(sy)) outS.push({q:/univ|total|surr/i.test(sy) ? "entU" : "ent", c:op === "=" ? "const" : op === ">" ? "inc" : "dec", neg:false});
+        if(/surr/i.test(sy)) return null;
+        continue; }
+      var r1 = rbRead1(pt); if(!r1) return null; outS.push(r1);
+    }
+    return outS.length ? {all:outS} : null;
+  }
   /* a statement that names a value or a formula ("W = 2 p1V1", "the heat 3/2 p1V1") is for the calculation, not for these rules */
   var bare = text.replace(/v\s*=\s*[±+−-]?\s*r\s*·?\s*ω|=\s*0\b|=\s*mg\b/gi, " ");
   if(/=/.test(bare) || /\d\s*\/\s*\d|\b[a-zA-Zα-ω][0-9₀-₉]\b|[a-zA-Z][0-9₀-₉][A-Z]/.test(bare)) return null;
@@ -13353,8 +13594,10 @@ function rbRead3(t){
   return null;
 }
 function rbJudge(r, F){
-  if(r.because){ var r1 = {}; for(var k in r) if(k !== "because") r1[k] = r[k]; var v1 = rbJudge(r1, F); return v1 === false ? false : null; }
-  if(r.all){ var vs = r.all.map(function(p){ return rbJudge(p, F); }); return vs.indexOf(null) > -1 ? null : vs.every(function(v){ return v; }); }
+  if(r.because){ var r1 = {}; for(var k in r) if(k !== "because" && k !== "why") r1[k] = r[k]; var v1 = rbJudge(r1, F); if(v1 === false) return false;
+    /* a true claim with a reason the rules can read: the reason must hold too ("U increases because the gas does work on the resistor") */
+    if(v1 === true && r.why){ var vw = rbJudge(r.why, F); return vw === null ? null : vw; } return null; }
+  if(r.all){ var vs = r.all.map(function(p){ return rbJudge(p, F); }); if(vs.indexOf(false) > -1) return false; return vs.indexOf(null) > -1 ? null : true; }
   var base = r.q === "force" ? "net" : r.q, key = base + (r.qual || ""), f = F[key];
   /* "inside the tank" changes nothing unless the facts differ inside (a conductor) */
   if(!f && r.qual === "_in") f = F[base];
@@ -13389,7 +13632,13 @@ var RB_NAMES2 = {ind:"induced current/emf", flux:"magnetic flux", mforce:"magnet
 var RB_NAMES = {speed:"speed", vel:"velocity", vvert:"vertical velocity", vhor:"horizontal velocity", acc:"acceleration", net:"net force", fric:"friction", normal:"normal force", tension:"tension", omega:"angular speed", angacc:"angular acceleration", ke:"kinetic energy", pe:"potential energy", mech:"mechanical energy", mom:"momentum", rolling:"v = rω (rolling)"};
 /* "ΔU equals the work done by the gas": two quantities compared, judged by ΔU = Q − W_by, not as one quantity's trend */
 function rbFirstLaw(t, F){
-  t = t.toLowerCase(); if(!F || !/(internal energy|δu|indre energi)/.test(t) || !/(equal|equals|is the same as|= |lig med)/.test(t)) return null;
+  t = t.toLowerCase();
+  /* "the work done by the gas equals the heat added to it": true only when ΔU = 0 */
+  if(F && /\bwork\b|arbejde/.test(t) && /\bheat\b|varme/.test(t) && /(equal|equals|is the same as|lig med)/.test(t) && !/(internal energy|δu|indre energi)/.test(t) && !/(minus|plus|sum|difference)/.test(t)){
+    var Uc = F.U && F.U.trend ? F.U.trend === "const" : F.dU && F.dU.zero !== undefined ? F.dU.zero : null;
+    if(Uc === null) return null; var bothZ = F.heat && F.heat.zero && F.work && F.work.zero;
+    return Uc || !!bothZ; }
+  if(!F || !/(internal energy|δu|indre energi)/.test(t) || !/(equal|equals|is the same as|= |lig med)/.test(t)) return null;
   var Qz = F.heat && F.heat.zero, Wz = F.work && F.work.zero; if(Qz === undefined || Wz === undefined) return null;
   var neg = /minus|negative|−|-\s*w/.test(t);
   if(/heat|varme/.test(t) && !/work|arbejde/.test(t)) return /(added|absorbed|supplied|tilført)/.test(t) || !/(released|given off|afgivet)/.test(t) ? !!Wz && !neg : null;
@@ -13402,12 +13651,16 @@ function rbFirstLaw(t, F){
 var RB_HYPO = /^\s*(if|when|hvis|når)\b[^,]{0,80}?\b(doubl\w*|halv\w*|tripl\w*|quadrupl\w*|four times|three times|twice|fordobl\w*|halver\w*|tredobl\w*|firedobl\w*)|^\s*(doubling|halving|tripling|quadrupling)\b/i;
 function ruleBase(stem, opts){
   var s = sxNorm ? sxNorm(stem) : stem, sit = null;
+  /* "three different processes: one isobaric, one isothermal and one adiabatic": no one situation fits */
+  var famN = [/isobar|constant pressure|konstant tryk/i, /isochor|isokor|constant volume|konstant volumen/i, /isotherm|isoterm|constant temperature|konstant temperatur/i, /adiabat/i].filter(function(rx){ return rx.test(s); }).length;
+  if(famN >= 2 && /\b(different|alternative|separate|three|four) (\w+ )?(processes|ways|routes|paths)|\bone (is )?(isobaric|isothermal|adiabatic|isochoric)\w*[^.]*\bone (is )?(isobaric|isothermal|adiabatic|isochoric)|in each (of the )?(process|case)|tre (forskellige )?processer|forskellige processer/i.test(s)) return null;
   var all = RB_SIT2.concat(RB_SIT);
   for(var i = 0; i < all.length; i++) if(all[i].test(s)){ var F = all[i].facts(s); if(F){ sit = all[i]; break; } }
   if(!sit) return null;
   var n = 0, grades = opts.map(function(o){
     /* "If the height is halved, the speed …": a change to the set-up, not this situation; left to the scaling check */
     if(RB_HYPO.test(o.text || "")) return {o:o, conf:null};
+    if(/^\s*(don.?t know|do not know|ved ikke)\s*\.?\s*$/i.test(o.text || "")) return {o:o, conf:0, note:"never an answer"};
     var fl = rbFirstLaw(o.text || "", F);
     if(fl !== null){ n++; return {o:o, conf:fl ? 1 : 0, note:"first law: ΔU = Q − W(by the gas)"}; }
     var r = rbRead(o.text || ""), v = r ? rbJudge(r, F) : null;
