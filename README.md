@@ -593,6 +593,16 @@ electricity and magnetism 22 % (only on the exams from 2024 on), thermodynamics 
 typed in). The largest gaps are figure questions: picking an arrow or force (11 % of the weight, none from text), values in a
 figure, and statement lists about a drawn set-up. The "Which arrow is it" picker in the describe panel now covers the arrow and force questions.
 
+**Syllabus tags** (`node tools/syllabus.js [--esq results.txt] [--list in|exam|off|?]`). Every test question is tagged by
+topic from its words and given a status: *in* the course's reading (spring: Vol. 1 ch. 3–11, units, uncertainty,
+experiments; fall: Vol. 2 ch. 1–4, Vol. 1 ch. 13, Vol. 2 ch. 5, 7, 9, 10.1, 11, 12.1–12.4, 12.6–12.7, 13.1–13.4 and
+generators, from the reading guide), *exam* (not in the reading but asked on a past exam: oscillations and pendulums,
+fluids), or *off* (neither: capacitors, resistor and bulb networks, RC, Gauss and conductors, inductance and transformers,
+waves). The real exams come out 140 in, 7 exam, 0 off. exam_style: 1200 in, 154 exam, 125 off (capacitors 63, networks 57);
+benchmark 11 off of 100, benchmark 2 4 of 50. exam_style right answers: in 1000 of 1200 (83 %), exam 122 of 154, off 100 of
+125, all with 0 wrong. The generated sets had no syllabus list, so the writers filled in with textbook topics the course
+skips; from now on only in- and exam-status questions count when choosing what to build next.
+
 **Three electricity models for statement lists** (2026-12-20; the unanswered exam-style E&M statement lists were sorted by
 set-up, and the three largest groups got a model each, built from the physics):
 - *Capacitors* (`capFacts`): a plate capacitor changed with the battery still connected (V stays) or disconnected (Q stays):
