@@ -114,10 +114,13 @@ double-click it.
   and pastes question 2 with its heading, which must use the saved question 1; all 13 pass. Run it in the page with
   `eval(await (await fetch("tests/workflow.browser.js")).text()); await runWorkflow()`. `tests/boxes.browser.js` checks that the
   boxes update: for every tool it fills boxes with random numbers until the rest are found, changes an input, types over a
-  found box and empties an input, and checks each time that every found box shows what the tool's own equations give (no box
+  found box, empties an input and empties every box that holds a default (a second layer of thickness 0, an angle of
+90°: what was found must still be found), and checks each time that every found box shows what the tool's own equations give (no box
   left with an old number). Hand-built tools must change their worked answer when an input changes. Run it with
-  `eval(await (await fetch("tests/boxes.browser.js")).text()); (await runBoxes()).summary`: today all 119 tools and the 5
-  hand-built tools it can check update correctly. It found that the air-resistance tool's k box never showed its value,
+  `eval(await (await fetch("tests/boxes.browser.js")).text()); (await runBoxes()).summary`: today all 132 tools and the 5
+  hand-built tools it can check update correctly. The default-box step came from a real case: the conduction tool gave no
+  heat flow for one layer once the second layer's boxes were emptied (the two magnetic-force tools had the same fault with
+  the angle box); an emptied default is now put back when that finds more boxes. It found that the air-resistance tool's k box never showed its value,
   because the figure description panel used the same element names; the panel now has its own. `node tests/rules.js` checks 91 such questions in new words. 40 of them were written blind, before the
   rules were tuned to them.
 - **Worked situations and statement questions.** Two-step questions the single tools do not reach
@@ -602,6 +605,20 @@ waves). The real exams come out 140 in, 7 exam, 0 off. exam_style: 1200 in, 154 
 benchmark 11 off of 100, benchmark 2 4 of 50. exam_style right answers: in 1000 of 1200 (83 %), exam 122 of 154, off 100 of
 125, all with 0 wrong. The generated sets had no syllabus list, so the writers filled in with textbook topics the course
 skips; from now on only in- and exam-status questions count when choosing what to build next.
+
+**Magnetism and induction statement models** (2026-12-20, in-syllabus topics only). Per claim, inside `clauseFacts`:
+a rod on rails or a loop moving out of a field (emf, current, force, power, heat, opposes the motion, ∝ speed, external force
+needed), a magnet falling through a copper tube, one long straight wire (field ∝ 1/r, circles, force on a moving charge,
+numbers), the force on a wire at an angle, the torque on a current loop (NIAB sin θ, also without numbers), a coil in
+B₀ sin ωt, a field changing at a steady rate, two ions accelerated through the same voltage (r ∝ √m); the Lenz, parallel
+wire and circular-motion models were widened (zero-field point between two wires, current ratios, F/L formula options,
+helix at an angle to the field, proton–electron pairs, formula options for r, T, K, f, ω checked with numbers). The claim
+splitter keeps "both X and Y" and "if A is doubled and B is halved" together, splits "clockwise while entering and
+counter-clockwise while leaving" into one claim per phase, and carries a leading "If …," condition into every claim.
+Unanswered in-syllabus magnetism in exam_style went from 31 to 7. A blind hold-out of 25 new magnetism questions (one writer,
+one independent key checker, 24 of 25 keys agreed, the last settled by hand) gave 10 right, 0 wrong blind; the version before
+these models also gives 10, so the models built on the dev questions carried over nothing new. After fixing it gives 25 of
+25 and is saved as exam_style set E64.
 
 **Three electricity models for statement lists** (2026-12-20; the unanswered exam-style E&M statement lists were sorted by
 set-up, and the three largest groups got a model each, built from the physics):

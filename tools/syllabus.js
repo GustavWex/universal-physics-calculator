@@ -33,7 +33,7 @@ const T = [
   ["in", "gravitation", /gravit|orbit|satellite|satellit|planet|kepler|escape (speed|velocity)|undvigelses|\bG\s*=|the moon|månen|the earth's (mass|radius)/i],
   ["in", "charges and fields", /charge|ladning|coulomb|electric field|elektrisk felt|field lines|feltlinjer|potential|spænding|voltage|electron|proton|\bion\b|dipole/i],
   ["in", "current and resistance", /current|strøm|resist|modstand|ohm|\bemf\b|electromotive|battery|batteri|terminal voltage|internal resistance|drift|resistivity|resistivitet|light bulb|heating element|watt/i],
-  ["in", "magnetic forces and sources", /magnetic|magnetfelt|\bB\s*=|tesla|\bmT\b|\bT\b(?= )|solenoid|spole|wire|ledning|biot|ampère|cyclotron|velocity selector|hall|right.hand/i],
+  ["in", "magnetic forces and sources", /magnetic|magnetfelt|magnet\b|\bB\s*=|tesla|\d\s*m?T\b(?![\w\/])|solenoid|biot|ampère|cyclotron|velocity selector|hall (effect|voltage)|right.hand|\bμ[0₀]|(?:straight|parallel|current.carrying|long) (?:wires?|conductors?)/i],
   ["in", "induction", /induc|induktion|faraday|lenz|flux|fluks|emf|generator|motional|rod (slides|moves)|rails|skinner/i]
 ];
 function tag(text){

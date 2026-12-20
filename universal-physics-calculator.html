@@ -1320,6 +1320,14 @@ function computeTool(t, edited){
   var res;
   try { res = propagate(t, r.known); }
   catch(err){ w.innerHTML = "<div class='warn'>Error: " + esc(err.message) + "</div>"; return; }
+  /* a box with a default (one layer: L₂ = 0, k₂ = 1; θ = 90°) that was emptied and is not worked out either:
+     put its default back if that lets more boxes be found */
+  var defBack = t.vars.filter(function(v){ return v.def !== undefined && r.known[v.k] === undefined && !res.steps.some(function(s){ return s.n === v.k; }); });
+  if(defBack.length){
+    var k2 = {}; for(var kk in r.known) k2[kk] = r.known[kk]; defBack.forEach(function(v){ k2[v.k] = v.def; });
+    var res2 = null; try { res2 = propagate(t, k2); } catch(err){ res2 = null; }
+    if(res2 && !res2.warns.length && !res2.fails.length && res2.steps.length > res.steps.length){ res = res2; defBack.forEach(function(v){ setConstField(t, v); }); }
+  }
   var html = "";
   var lastSys = "";
   res.steps.forEach(function(s){
@@ -2621,7 +2629,7 @@ TOOLDEF({id:"mB1", tab:"mag", name:"Magnetic field of a long straight wire",
 
 TOOLDEF({id:"mF2", tab:"mag", name:"Force between two parallel wires",
   lead:"F/L = μ₀I₁I₂/(2πd). Currents in the same direction attract, opposite directions repel.",
-  v:[["F","Force","force"],["L","Length","len",{def:1}],["I1","Current 1","current"],["I2","Current 2","current"],["d","Separation","len",{al:["r"]}],["FL","Force per length","forcelen",{d:"F/L"}]],
+  v:[["F","Force","force"],["L","Length","len",{def:1}],["I1","Current 1","current"],["I2","Current 2","current"],["d","Separation","len",{al:["r"]}],["FL","Force per length","forcelen",{d:"F/L",al:["F/L"]}]],
   eq:["F = mu0*I1*I2*L/(2*pi*d)","FL = F/L"],
   kw:"force between parallel wires, two parallel conductors, attract, repel, force per length",
   da:"kraft mellem parallelle ledninger, to parallelle ledere, tiltrækker, frastøder, kraft per længde",
@@ -4957,6 +4965,8 @@ function extractQty(text){
     var below = /^\s*(\S+\s+)?(below|lower|down|nedenfor|lavere|længere nede|nede|under)/i.test(s.slice(endU, endU + 30));
     var onGas = /(work|arbejde)[^.]{0,25}(done on|udført på|on the gas|på gassen)/i.test(s.slice(Math.max(0, st - 20), endU + 40));
     if(v === 0 && !/^(°C|°F|K)$/.test(ut) && /surface|overflade|vandoverflade/i.test(s.slice(Math.max(0, st - 60), st))) continue;
+    /* "F/L = 9.4e-6 N/m": the symbol is the ratio F/L, not L */
+    if(m[1] && /[A-Za-z]\s*\/\s*$/.test(s.slice(Math.max(0, m.index - 4), m.index)) && !/[A-Za-z0-9]/.test(s.charAt(s.slice(0, m.index).search(/[A-Za-z]\s*\/\s*$/) - 1))) m[1] = s.slice(0, m.index).match(/([A-Za-z])\s*\/\s*$/)[1] + "/" + m[1];
     out.push({sym:m[1] || "", v:v, unc:unc, u:ut, p:u, p2:alt, txt:(m[1] ? m[1] + " = " : "") + m[2] + (m[4] || "") + (ut ? " " + ut : "") + (mult > 1 ? " × " + mult + " (each)" : "") + (half ? " × ½ (halfway)" : ""),
       bare:bare, below:below, onGas:onGas, pos:st, single:mult > 1 ? single : undefined, pre:s.slice(Math.max(0, st - 12), st), ctx:normText(ctxCut(s.slice(Math.max(0, st - 80), st)) + " " + aft + label),
       near:normText(ctxCut(s.slice(Math.max(0, st - 28), st)) + " " + aft.slice(0, 16))});
@@ -5165,7 +5175,9 @@ function autoFill(t, qty, text, want){
   for(var pi in picks){ var set = t.picks[pi].opts[picks[pi]][1] || {}; for(var pk in set) pickSet[pk] = 1; }
   /* a constant restated in the text, "(R = 8.314 J/(mol K))": it is not data for a box */
   var CONSTV = {R:8.314, G:6.674e-11, kB:1.381e-23, NA:6.022e23, e:1.602e-19, c:2.998e8};
-  qty.forEach(function(q){ var cv = CONSTV[q.sym]; if(cv && Math.abs(q.v / cv - 1) < 0.03 && !t.vmap[q.sym]) q._used = true; });
+  /* "an ion with charge e = 1.602e-19 C": there e is the particle's charge, data for the charge box */
+  var chargeE = /\b(charge|ladning(en)?)\s+(of\s+|på\s+)?\+?e\s*=/i.test(text);
+  qty.forEach(function(q){ var cv = CONSTV[q.sym]; if(cv && Math.abs(q.v / cv - 1) < 0.03 && !t.vmap[q.sym] && !(q.sym === "e" && chargeE && t.vars.some(function(v){ return v.kind === "charge"; }))) q._used = true; });
   qty.forEach(function(q, i){
     if(!q.sym || q._used) return;
     if(q.v === 0 && q.u && dimEq(dimsOf(q) || [], KDIM.time) && /t\s*>\s*0|later|senere|after|efter/i.test(text)) return;
@@ -7751,6 +7763,8 @@ var RECIPES = [
   {id:"wireHover", test:/wire|rod|ledning|leder|stang/i, run:function(c){
     var s = c.stem, a = c.ask; if(!/current|strøm/i.test(a) || !/(hover|float|held up|levitat|net force is zero|balance|svæve|svæver|ligevægt)/i.test(s + " " + a) || !/magnetic field|magnetfelt/i.test(s)) return null;
     if(/incline|slope|ramp|skråplan|spring|fjeder|string|thread|snor/i.test(s)) return null;
+    /* options with compass directions ask for the current's direction too: wireLevitate grades both */
+    if(c.opts.some(function(o){ return /\b(east|west|north|south)\b/i.test(o.text || "") && (o.text || "").length < 60; })) return null;
     var m = qWith(c.qty, /^(kg|g)$/), L = qWith(c.qty, /^(m|cm)$/), B = qWith(c.qty, /^(T|mT)$/), th = qWith(c.qty, /^(°|deg)$/), ml = qWith(c.qty, /^(kg\/m|g\/m|g\/cm)$/);
     if(B.length !== 1 || th.length > 1) return null;
     var sn = th.length === 1 ? Math.sin(qSI(th[0], "angle")) : 1;
@@ -8672,11 +8686,24 @@ var RECIPES = [
     return g.some(function(x){ return x.conf > 0.5; }) ? {grades:g, how:"eV = ½mv²: v = " + sciHTML(v, 3) + " m/s; constant force, so t = 2d/v = " + sciHTML(t, 3) + " s; a = eV/(md)"} : null;
   }},
   /* a horizontal wire held up by the magnetic force: BIL = mg; the current's direction makes I×B point up */
+  /* a velocity selector (v = E/B) followed by a region with only B: r = mv/(qB) */
+  {id:"selectorCircle", test:/velocity selector|hastighedsfilter|undeflected|not deflected|uafbøjet/i, run:function(c){
+    var s = c.stem, E = c.qty.filter(function(q){ return q.u; }).map(function(q){ return qKindSI(q, "efield"); }).filter(isFinite), B = qWith(c.qty, /^(T|mT)$/).map(function(q){ return qSI(q, "bfield"); });
+    if(E.length !== 1 || B.length < 1 || B.length > 2) return null;
+    var v = E[0] / B[0], mu = /(\d+(?:\.\d+)?)\s*u\b/.exec(s), m = mu ? +mu[1] * 1.6605e-27 : /proton/i.test(s) ? 1.673e-27 : /electron/i.test(s) ? 9.109e-31 : null;
+    var zq = /doubly|2e\b|\+2e/i.test(s) ? 2 : 1, B2 = B[B.length - 1], r = m ? m * v / (zq * 1.602e-19 * B2) : null;
+    var g = gradeKinds(c.opts, [["speed", v]].concat(r ? [["len", r]] : []));
+    return g.some(function(x){ return x.conf > 0.5; }) ? {grades:g, how:"undeflected: qE = qvB, v = E/B = " + sciHTML(v, 3) + " m/s" + (r ? "; then r = mv/(qB) = " + sciHTML(r, 3) + " m" : "")} : null;
+  }},
   {id:"wireLevitate", test:/(wire|rod|leder|stang)[\s\S]*(balance|zero|float|svæv|levitat|holds? (it )?up|tension[^.]*zero)/i, run:function(c){
-    var m = qWith(c.qty, /^(kg|g)$/), L = qWith(c.qty, /^(m|cm)$/), B = qWith(c.qty, /^(T|mT)$/); if(m.length !== 1 || L.length !== 1 || B.length !== 1) return null;
-    var I = qSI(m[0], "mass") * c.g / (qSI(B[0], "bfield") * qSI(L[0], "len")), s = c.stem.toLowerCase();
+    var m = qWith(c.qty, /^(kg|g)$/), L = qWith(c.qty, /^(m|cm)$/), B = qWith(c.qty, /^(T|mT)$/), ml = qWith(c.qty, /^(kg\/m|g\/m|g\/cm)$/), I;
+    if(B.length !== 1) return null;
+    if(m.length === 1 && L.length === 1) I = qSI(m[0], "mass") * c.g / (qSI(B[0], "bfield") * qSI(L[0], "len"));
+    else if(ml.length === 1 && !m.length){ var lam = ml[0].u === "kg/m" ? ml[0].v : ml[0].u === "g/m" ? ml[0].v / 1000 : ml[0].v / 10; I = lam * c.g / qSI(B[0], "bfield"); }
+    else return null;
+    var s = c.stem.toLowerCase();
     var V = {east:[1, 0, 0], west:[-1, 0, 0], north:[0, 1, 0], south:[0, -1, 0], up:[0, 0, 1], down:[0, 0, -1]};
-    var bd = /field[^.]*(?:points?|directed|towards?|pointing)\s+(?:the\s+)?(?:towards?\s+)?(?:the\s+)?(north|south|east|west|up|down)/.exec(s), ax = /(east|north)\s*[–-]\s*(west|south)/.exec(s);
+    var bd = /field(?:[^.]|\.\d)*?(?:points?|directed|towards?|pointing)\s+(?:the\s+)?(?:towards?\s+)?(?:the\s+)?(north|south|east|west|up|down)/.exec(s), ax = /(east|north)\s*[–-]\s*(west|south)/.exec(s);
     var dirOk = null;
     if(bd && ax){ var b = V[bd[1]], cr = function(u, w){ return [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; };
       dirOk = {}; [ax[1], ax[2]].forEach(function(d){ dirOk[d] = cr(V[d], b)[2] > 0.5; }); }
@@ -13890,6 +13917,15 @@ var GEN_FACTS = [
       var ccw = (outP && leave) || (inP && enter); return /counter|anti/.test(m[1]) === ccw; }, /field/],
   [/no current is induced because the field is uniform/, function(s, m, full){ return /(pulled|moves?|moving|leaves?|leaving|enters?|entering) (out of|into)|out of the field region|leaving the field/.test(full) ? false : null; }],
   [/(external )?force is needed to keep the (speed|velocity) constant/, true, /(pulled|moves?|moving|leav|enter)\w*[^.]*(field|felt)/],
+  /* solenoids and the long straight wire */
+  [/inside a (long )?solenoid[^.]*(approximately |nearly |almost )?uniform|(approximately |nearly )?uniform (magnetic )?field inside (a|the) (long )?solenoid/, true],
+  [/field inside (a|the) (long )?solenoid[^.]*(larger|increases|stronger|smaller|decreases|weaker)[^.]*radius/, false],
+  [/(doubling|doubles?) the number of turns per (metre|meter|unit length)[^.]*doubles the (magnetic )?field/, true],
+  [/solenoid with (\d+) turns per (metre|meter)[^.]*?carrying (\d+(?:\.\d+)?) a\b[^.]*?field of (about |approximately )?(\d+(?:\.\d+)?)\s*(mt|μt|µt|t)\b/, function(s, m){ var B = 4e-7 * Math.PI * +m[1] * +m[3], c = +m[5] * ({mt:1e-3, "μt":1e-6, "µt":1e-6, t:1}[m[6]]); return Math.abs(c - B) <= 0.05 * B; }],
+  [/field of a (long )?straight wire[^.]*proportional to 1\s*\/\s*r(²|\^2|2)/, false],
+  [/field of a (long )?straight wire[^.]*proportional to 1\s*\/\s*r\b/, true],
+  [/field lines (around|of|near) a (long )?straight wire[^.]*radial/, false],
+  [/field lines (around|of|near) a (long )?straight wire[^.]*(circles|concentric|circular)/, true],
   [/induced emf[^.]*(does not depend on|is independent of)[^.]*speed/, false, /(pulled|moves?|moving)/],
   /* a coil rotating in a field: emf = NBAω sin ωt */
   [/peak[^.]*emf[^.]*(is|=|equals)\s*n\s*b\s*a\s*ω|maximum[^.]*emf[^.]*(is|=)\s*n\s*b\s*a\s*ω/, true, /rotat|generator|spins/],
@@ -13912,7 +13948,7 @@ var GEN_FACTS = [
 function gfClean(t){
   return " " + t.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, " ")
     .replace(/\b(if|when|where|while|provided( that)?|as long as|with|in the absence of|given that) (there is |there are |there's )?(no|zero) [^,.;]*?(?=(,|;|\.|$| the | then | is | are ))/g, " ")
-    .replace(/\b(no|without|neglect(ing|ed)?|ignor(e|ing|ed)) (air resistance|friction|external forces?|losses|drag)/g, " ")
+    .replace(/\b(no|without|neglect(ing|ed)?|ignor(e|ing|ed)) (air resistance|friction|external forces?|losses|drag)(?! (is|are) (needed|required|necessary))/g, " ")
     .replace(/\s+/g, " ").trim() + " ";
 }
 var GF_NEG = /\b(not|never|no|cannot|can't|isn't|doesn't|don't|won't|aren't|neither)\b/;
@@ -13949,7 +13985,7 @@ function genFactJudge(stem, text){
 }
 function genFacts(stem, opts){
   if(opts.length < 2) return null;
-  var grades = opts.map(function(o){ var v = genFactJudge(stem, o.text || ""); return {o:o, conf:v === null ? null : v ? 1 : 0}; });
+  var grades = opts.map(function(o){ if(/^\s*((i\s+)?(don[’'`]?t|do not) know|ved ikke)\b/i.test(o.text || "")) return {o:o, conf:0}; var v = genFactJudge(stem, o.text || ""); return {o:o, conf:v === null ? null : v ? 1 : 0}; });
   return grades.every(function(g){ return g.conf !== null; }) && grades.some(function(g){ return g.conf === 1; }) ? {grades:grades, how:"general physics facts"} : null;
 }
 
@@ -13990,7 +14026,7 @@ function solveFacts(stem, opts){
 }
 
 /* ---- 6. Does the question need its figure (or table, or the previous question)? ---- */
-var FIG_RX = /(see|shown in|in|on) the (figure|diagram|graph|sketch|drawing|picture|plot)|\bgraf(en)? (viser|nedenfor|herunder)|\bthe graph (shows|below)|\bfigur(e|en|er|erne)?\b|outlined below|graphs? below|(diagram|graph|plot) (below|above|to the right|shows)|shaded area|skraverede|marked with|markeret med|curves? \((i|1)\)|kurve|(as|is) (shown|sketched|drawn|illustrated)|shown (below|above|to the right|in)|sketched below|below is|nedenfor (ses|er|vises)|(som )?vist (på|i|nedenfor|herunder|til)|som det ses|skitse|tegning|(?<!(m\/s|km\/h|moves|moving|travels|travelling|directed|pointing|points|positive|is|and|or|left|venstre|mod|bevæger sig) )to the right|(?<!(m\/s|km\/h|bevæger sig|mod|og|eller) )til højre(?! om)|displayed|viste|forces shown|in the plot|pv-diagram(met)? (shows|viser)|the pv-diagram|in a\)|vist i a\)/i;
+var FIG_RX = /(see|shown in|in|on) the (figure|diagram|graph|sketch|drawing|picture|plot)|\bgraf(en)? (viser|nedenfor|herunder)|\bthe graph (shows|below)|\bfigur(e|en|er|erne)?\b|outlined below|graphs? below|(diagram|graph|plot) (below|above|to the right|shows)|shaded area|skraverede|marked with|markeret med|curves? \((i|1)\)|kurve|(as|is) (shown|sketched|drawn|illustrated)|shown (below|above|to the right|in)|sketched below|below is|nedenfor (ses|er|vises)|(som )?vist (på|i|nedenfor|herunder|til)|som det ses|skitse|tegning|(?<!(m\/s|km\/h|moves|moving|travels|travelling|directed|pointing|points|positive|is|and|or|left|venstre|mod|bevæger sig|v|speed|velocity|slides|sliding|pulled|pushed|accelerates|accelerating|drifts|rolls|rolling) )to the right|(?<!(m\/s|km\/h|bevæger sig|mod|og|eller) )til højre(?! om)|displayed|viste|forces shown|in the plot|pv-diagram(met)? (shows|viser)|the pv-diagram|in a\)|vist i a\)/i;
 function needsFigure(stem, opts){
   var s = stem, why = null, kind = "figure";
   var prevAt = s.search(/previous (task|question|problem|exercise)|forrige opgave|foregående opgave/i);
@@ -14201,12 +14237,26 @@ function clSplit(text){
   var t = String(text || "").replace(/\s+/g, " ").trim().replace(/[.]\s*$/, "");
   var because = null, bm = /,?\s+\b(because|since|fordi|eftersom)\b\s+|,\s+(?:as|da)\s+(?=the |it |its |there |no |a |an |det |den |feltet |magnet)/i.exec(t);
   if(bm && bm.index > 8){ because = t.slice(bm.index + bm[0].length); t = t.slice(0, bm.index); }
+  t = t.replace(/\b(both|begge)\b([^,;]{1,40}?)\s+(and|og)\s+/gi, function(m0, a, b, c){ return a + b + " \u0001" + c + " "; });
   var parts = t.split(/,\s*(?:and|but|og|men)\s+|;\s*|\s+(?:and|but|og|men)\s+(?=(?:the|its|it|both|there|no|a|an|his|her|this|that|they|each|den|det|de|strømmen|ringen|feltet|increases|decreases|grows|is|has|would|will|stays|remains|er|bliver)\b)/i).map(function(x){ return x.trim(); }).filter(Boolean);
+  parts = parts.map(function(p){ return p.replace(/ \u0001/g, " "); });
+  /* "if the current is doubled and the length is halved": the second change belongs to the same condition */
+  for(var pi = parts.length - 1; pi > 0; pi--){
+    if(/\b(if|when|hvis)\b/i.test(parts[pi - 1]) && /^(the |its |den |det )?[\wæøå ]{1,30}? (is|are|were|was|er|bliver) (doubled|halved|tripled|quadrupled|reversed|increased|decreased|removed|fordoblet|halveret)\b\.?$/i.test(parts[pi])){ parts[pi - 1] += " and " + parts[pi]; parts.splice(pi, 1); }
+  }
+  /* "clockwise while entering and counter-clockwise while leaving": one claim per phase */
+  parts = [].concat.apply([], parts.map(function(p){
+    var m = /^(.*?\b(?:enter\w*|approach\w*|indtrængning|leav\w*|exit\w*|udtrængning)\b.*?)(?:,\s*)?\s+(?:and|og)\s+(.*\b(?:enter\w*|approach\w*|indtrængning|leav\w*|exit\w*|udtrængning)\b.*)$/i.exec(p);
+    return m && clPhase(m[1]) && clPhase(m[2]) && clPhase(m[1]) !== clPhase(m[2]) ? [m[1], m[2]] : [p];
+  }));
   return {parts:parts, because:because};
 }
 /* the phase a statement talks about: while approaching / entering (flux rising), leaving, fully inside */
 function clPhase(text){
-  if(/entirely inside|completely inside|fully inside|wholly inside|helt inde|helt inden for/i.test(text)) return "none";
+  if(/entirely inside|completely inside|fully inside|wholly inside|helt inde|helt inden for|(whole|entire) (loop|coil|ring|frame)[^.,]*\b(is |lies )?(inside|within|in the (magnetic )?(field|region))/i.test(text)) return "none";
+  /* wholly out of the field again: nothing changes, no current */
+  if(/(completely|entirely|fully|wholly|helt) (outside|out of|clear of|ude af|uden for)|(has|have) (left|exited)[^.,]*\b(completely|entirely|fully)|(left|exited) the (magnetic )?(field|region) (completely|entirely)|no longer (in|inside) the (magnetic )?(field|region)|helt ude/i.test(text)) return "none";
+  if(/part of the (loop|coil|ring|frame)[^.,]*(still )?(in|inside) the (magnetic )?(field|region)/i.test(text)) return null;
   if(/\b(leav\w*|exit\w*|mov\w* away|has passed|below the ring|after passing|udtrængning|forlader|fjerne)/i.test(text)) return "out";
   if(/\b(approach\w*|enter\w*|mov\w* (towards|toward|into)|push\w* (towards|toward)|falls? towards|above the ring|indtrængning|nærmer)/i.test(text)) return "in";
   return null;
@@ -14219,7 +14269,8 @@ function lenzModel(stem){
   /* the viewer */
   if(/(seen|viewed|looking|looked at|set) from above|fra oven|ovenfra/i.test(s)) m.viewer = "up";
   else if(/(seen|viewed|looking) from below|nedefra/i.test(s)) m.viewer = "down";
-  else if(/from the side where the magnet is|from the magnet'?s side/i.test(s)) m.viewer = "magnet";
+  else if(/from the side where the magnet is|from the magnet'?s side|from the side of the magnet|from the side where the magnet comes from|from the magnet side/i.test(s)) m.viewer = "magnet";
+  else if(/field points? (towards?|away from) (an|the) (observer|viewer)/i.test(s)){ m.viewer = "front"; }
   else if(/plane of (the |this )?(page|paper)|papirets plan|into the (page|paper)|out of the (page|paper)|ind i papir|mod læseren|ud af papir/i.test(s)) m.viewer = "front";
   /* the field direction relative to the viewer: +1 toward the viewer */
   var inPage = /into the (page|paper)|ind i papir|væk fra læseren/i.test(s), outPage = /out of the (page|paper)|mod læseren|ud af papir/i.test(s);
@@ -14241,7 +14292,8 @@ function lenzModel(stem){
     if(m.viewer === "up" && (ccwS || cwS)) m.sB = ccwS ? 1 : -1;
     if(/current[^.]*(increas|øges|stiger)/i.test(s)) m.change = "in"; else if(/current[^.]*(decreas|aftager|falder|mindskes|switched off|slukkes)/i.test(s)) m.change = "out";
   } else {
-    if(m.viewer === "front" || !m.viewer && (inPage || outPage)){ m.viewer = "front"; if(inPage) m.sB = -1; else if(outPage) m.sB = 1; }
+    if(m.viewer === "front" || !m.viewer && (inPage || outPage)){ m.viewer = "front"; if(inPage) m.sB = -1; else if(outPage) m.sB = 1;
+      if(m.sB === null){ var obs = /field points? (towards?|away from) (an|the) (observer|viewer)/i.exec(s); if(obs) m.sB = /away/i.test(obs[1]) ? -1 : 1; } }
     else if(m.viewer === "up"){ if(upF) m.sB = 1; else if(downF) m.sB = -1; }
     else if(!m.viewer && (upF || downF) && /table|horizontal|vandret|bord/i.test(s)){ m.viewer = "up?"; }
     if(/(field|magnitude|strength|felt)[^.]*(decreas|falls|reduced|aftager|mindskes|to zero|steadily decreas)/i.test(s)) m.change = "out";
@@ -14252,7 +14304,7 @@ function lenzModel(stem){
     else if(/right-hand\) edge|leading \(right|to the right|mod højre/i.test(s)) m.motion = "right";
     else if(/to the left|mod venstre/i.test(s)) m.motion = "left";
     else if(/\b(mov\w*|pulled)\b[^.]*\bup(ward)?s?\b/i.test(s)) m.motion = "up";
-    m.region = /region|område|area|line|edge|kant/i.test(s) && /field/i.test(s) && /(no field|zero outside|nul uden|outside the field|field-free|feltfri)/i.test(s) || /enter|indtræng|leaving|udtræng/i.test(s);
+    m.region = /region|område|area|line|edge|kant/i.test(s) && /field|felt/i.test(s) && /(no field|zero outside|nul uden|outside the field|field-free|feltfri)/i.test(s) || /enter|indtræng|leaving|udtræng/i.test(s);
   }
   return m.sB !== null || m.change || m.magnet || m.solenoid ? m : null;
 }
@@ -14271,6 +14323,8 @@ function lenzClause(m, c, phase, stem){
     if(/constant speed|konstant fart/i.test(txt) && m.magnet) return false;
     if(ch === "none") return true; if(ch) return false; return null; }
   if(/zero at first|initially zero|is zero at the start|starts? (at|from) zero/i.test(txt)) return m.rate && ch && ch !== "none" ? false : null;
+  /* "(the current) is zero when the ring is fully inside" */
+  if(/\b(er nul|is zero|vanishes|forsvinder)\b/i.test(txt) && !/clockwise|uret/i.test(txt) && phase) return phase === "none";
   if(/counter-?clockwise|anti-?clockwise|mod uret/i.test(txt) || /\bclockwise\b|med uret/i.test(txt)){
     var cl = /counter-?clockwise|anti-?clockwise|mod uret/i.test(txt) ? "ccw" : "cw";
     /* "clockwise during entering and counter-clockwise during leaving": the two phases */
@@ -14311,9 +14365,21 @@ function lenzClause(m, c, phase, stem){
   if(/accelerates downward with an acceleration greater than g/i.test(txt)) return false;
   /* energy and Faraday */
   if(/mechanical energy[^.]*(is )?conserved/i.test(txt)) return m.falling || m.magnet ? false : null;
-  if(/dissipated|thermal energy|heat in the ring|as heat|varme/i.test(txt) && /ring|loop|heat|thermal/i.test(txt)) return true;
+  if(/dissipated|thermal energy|heat in the ring|as heat|varme/i.test(txt) && /ring|loop|heat|thermal/i.test(txt)){
+    /* heat is made while the flux changes; a claim that compares or sizes it is left to others */
+    if(/equal|same as|greater|larger|smaller|less than|twice|half|times|depend|independent|proportional|\d/i.test(txt)) return null;
+    var negH = /\b(no|not|never|ingen|ikke)\b/i.test(txt);
+    if(ch === "none") return negH; if(ch === "in" || ch === "out") return !negH; return null; }
   if(/emf is larger if the magnet is moved faster|larger if[^.]*faster/i.test(txt)) return true;
-  if(/does not depend on how fast|independent of how fast/i.test(txt)) return false;
+  if(/does not depend on how fast|independent of how fast|independent of the speed|(does not|doesn't) depend on the speed/i.test(txt)) return false;
+  if(/(stops|comes to rest|becomes zero|vanishes|is zero)[^.]*when the magnet (stops|comes to rest|is at rest)/i.test(txt)) return true;
+  if(/(pulled|moved|taken) (away|back)|withdrawn|removed/i.test(txt) && /opposite direction|reverses|changes direction|modsat retning/i.test(txt)) return true;
+  if(/(does not|doesn't) depend on (v|the speed)\b|independent of (v|the speed)\b/i.test(txt)) return false;
+  if(/external force/i.test(txt) && /(needed|required|necessary)/i.test(txt) && m.region && phase){ var noF = /\bno external force|not needed|isn't needed|is not required/i.test(txt); return (phase !== "none") !== noF; }
+  if(/(net )?(magnetic )?force/i.test(txt) && m.region && phase){
+    if(/in the direction of (the )?motion|along the (direction of )?motion|in the direction of (its )?velocity/i.test(txt)) return false;
+    if(/against the (direction of )?motion|opposite (to )?the (direction of )?motion|opposes the motion/i.test(txt)) return phase !== "none";
+  }
   if(/current does not depend on the resistance/i.test(txt)) return false;
   if(/resistance[^.]*doubled[^.]*emf doubles/i.test(txt)) return false;
   if(/flux[^.]*(decreases|increases|is constant)/i.test(txt) && ch && ch !== "none"){ var fl = /decreases/i.test(txt) ? "out" : /increases/i.test(txt) ? "in" : "none"; return fl === ch; }
@@ -14321,62 +14387,425 @@ function lenzClause(m, c, phase, stem){
 }
 /* two long parallel wires */
 function wiresModel(stem){
-  if(!/(two|2|to) (long,? )?(straight,? )?(long,? )?(parallel )?(wires|conductors|ledere|ledninger)/i.test(stem) || !/parallel|parallelle/i.test(stem)) return null;
+  if(!/(two|2|to) (long,? )?(thin,? )?(straight,? )?(long,? )?(thin,? )?(parallel )?(wires|conductors|ledere|ledninger)/i.test(stem) || !/parallel|parallelle/i.test(stem)) return null;
   var same = /same direction|samme retning/i.test(stem), opp = /opposite direction|modsat(te)? retning/i.test(stem);
-  return same || opp ? {attract:same} : null;
+  if(!same && !opp) return null;
+  var V = mgVals(stem), M = {attract:same};
+  /* "the current in wire 1 is twice as large as the current in wire 2", "one carries I and the other 2I" */
+  var rr = /current in (wire|conductor) (\w+) is (twice|three times|half) (as large as )?the current in (wire|conductor) (\w+)/i.exec(stem);
+  if(rr){ M.ratio = {}; M.ratio[rr[2]] = /twice/.test(rr[3]) ? 2 : /three/.test(rr[3]) ? 3 : 0.5; M.ratio[rr[6]] = 1; }
+  var sy = /\bcurrent (of )?I\b[^.]*\b(\d)\s*I\b/.exec(stem); if(sy) M.sym = +sy[2];
+  /* "from the 12 A conductor" repeats a current already given */
+  if(V.I.length > 2){ var uI = V.I.filter(function(x, i){ return V.I.indexOf(x) === i; }); if(uI.length === 2) V.I = uI; }
+  if(V.I.length === 2 && V.L.length >= 1){ M.I = V.I; M.d = V.L[0]; M.fl = 2e-7 * V.I[0] * V.I[1] / M.d;
+    /* "at what distance from the 12 A conductor is the total field zero" */
+    if(/(field|felt)[^?]*\b(zero|nul)\b|\b(zero|nul)\b[^?]*(field|felt)/i.test(stem)){
+      var a = Math.min(V.I[0], V.I[1]), b = Math.max(V.I[0], V.I[1]), x = same ? a * M.d / (a + b) : a * M.d / (b - a);
+      var from = /from the (\d+(?:\.\d+)?)\s*A (conductor|wire)|from the (?:wire|conductor) (?:carrying|with) (?:the current )?(\d+(?:\.\d+)?)\s*A/i.exec(stem); if(from && !from[1]) from[1] = from[3];
+      if(from){ var fI = +from[1]; M.zero = Math.abs(fI - a) < 1e-9 ? x : same ? M.d - x : x + M.d; } }
+  }
+  return M;
 }
 function wiresClause(m, c){
   var t = c.toLowerCase(), att = m.attract;
+  if(m.zero !== undefined && /^\s*[\d.,]+\s*(cm|mm|m)\s*$/.test(c)){ var q0 = extractQty(c)[0]; if(q0){ var x0 = qKindSI(q0, "len"); if(isFinite(x0)) return Math.abs(x0 - m.zero) <= 0.03 * m.zero; } }
+  if(m.fl !== undefined && /N\s*\/\s*m/.test(c)){
+    var cf = mgCondFactors(t), f = Object.keys(cf).length ? mgPow(cf, {d:-1, I:1}) : 1; if(f === null) return null;
+    var nv = mgNumClaim(c.replace(/^[^,]*\b(if|when)\b[^,]*,/i, " "), {forcelen:m.fl * f}); if(nv !== null) return nv; }
   if(/increases with (the )?(distance|separation)|stronger (the )?further apart/i.test(t)) return false;
-  if(/if (one|either) (of the )?currents? is reversed|if one current is reversed/i.test(t)) att = !att;
+  if(/if (one|either) (of the )?currents? is reversed|if one current is reversed|if the (current|direction of the current) in (wire|conductor) \w+ is reversed|if (the )?(current|direction) (in|of) one (of the )?(wires|conductors) is reversed/i.test(t)) att = !att;
+  /* "the field from wire 1 at wire 2 is twice the field from wire 2 at wire 1": B ∝ I */
+  var fw = /field (from|of|due to) (wire|conductor) (\w+)[^.]*?(twice as large as|twice|half as large as|half|the same as|equal to|as large as|three times)[^.]*?field (from|of|due to) (wire|conductor) (\w+)/i.exec(t);
+  if(fw){ if(!m.ratio) return null; var ra = m.ratio[fw[3]] , rb = m.ratio[fw[7]]; if(!ra || !rb) return null; var fc = /twice/.test(fw[4]) ? 2 : /half/.test(fw[4]) ? 0.5 : /three/.test(fw[4]) ? 3 : 1; return Math.abs(ra / rb - fc) < 1e-6; }
+  if(/midway|halfway|midt (imellem|mellem)/i.test(t) && /(net |total )?(magnetic )?field[^.]*(is )?zero|zero[^.]*field/i.test(t)){ if(!m.attract) return false; return m.ratio ? Math.abs(m.ratio[Object.keys(m.ratio)[0]] / m.ratio[Object.keys(m.ratio)[1]] - 1) < 1e-6 : m.I ? Math.abs(m.I[0] - m.I[1]) < 1e-9 : null; }
+  var fmx = /F\s*\/\s*L\s*=\s*(.+)$/.exec(c);
+  if(fmx && m.sym){ var fv0 = mgEval(fmx[1], {I:1.3, d:0.7}); if(fv0 === null) return null; return Math.abs(fv0 - 2e-7 * m.sym * 1.3 * 1.3 / 0.7) < 1e-9 * fv0; }
+  var cfw = mgCondFactors(t);
+  if(Object.keys(cfw).length && /force/i.test(t) && !/\d/.test(c.replace(/\b(wire|conductor) \d\b/g, ""))){ var clw = mgClaimFactor(t); if(clw !== null){ var fw2 = mgPow(cfw, {d:-1, I:1}); if(fw2 !== null) return Math.abs(fw2 - clw) < 1e-6; } }
   if(/attract|tiltrækker/i.test(t)) return att;
   if(/repel|frastøder/i.test(t)) return !att;
   if(/keeps its size|same (size|magnitude)/i.test(t) && /reversed/i.test(t)) return true;
   if(/(equal|the same|same) (in )?magnitudes?|equal in magnitude|are equal|lige store|have equal magnitude/i.test(t) && /force/i.test(t)) return true;
-  if(/(three|two|\d) times (larger|bigger|greater)|twice as large|is larger than (on|the force on)|force on[^.]*larger/i.test(t)) return false;
+  if(/force/i.test(t) && /(three|two|\d) times (larger|bigger|greater)|twice as large|is larger than (on|the force on)|force on[^.]*larger/i.test(t)) return false;
   if(/no force|cancel/i.test(t)) return false;
   return null;
 }
 /* a charge circling in a magnetic field: how r, T and the kinetic energy scale */
 function circModel(stem){
-  if(!/magnetic field|magnetfelt/i.test(stem) || !/circle|circular|cirkel|perpendicular|vinkelret/i.test(stem) || !/charge|proton|electron|ion|particle|partikel|ladning/i.test(stem)) return null;
+  var angM = /(\d+(?:\.\d+)?)\s*°[^.]{0,40}(field|B\b)|angle of (\d+(?:\.\d+)?)\s*°/i.exec(stem), ang = angM ? +(angM[1] || angM[3]) : null;
+  /* a charge moving in a field, with only the magnetic force acting: the general facts hold whatever the angle */
+  var anyDir = /(proton|electron|elektron|ion|charged particle|ladet partikel)\b[^.]*\b(moves?|enters?|travels?|bevæger)[^.]*magnetic field|magnetfelt/i.test(stem) && /no other forces?|only the magnetic force|ingen andre kræfter|kun den magnetiske kraft/i.test(stem);
+  if(!/magnetic field|magnetfelt/i.test(stem) || !(/circle|circular|cirkel|perpendicular|vinkelret/i.test(stem) || ang !== null && ang > 0 && ang < 90 || anyDir) || !/charge|proton|electron|ion|particle|partikel|ladning/i.test(stem)) return null;
+  if(/electric field|elektrisk felt|velocity selector|hastighedsfilter|plates|plader/i.test(stem)) return null;
   var f = {v:1, B:1, m:1, q:1};
   var fac = function(w){ return /twice|double|doubled|two times|2 times|fordobl/i.test(w) ? 2 : /three times|tripled|tredobl/i.test(w) ? 3 : /half|halved|halveret/i.test(w) ? 0.5 : /four times|quadrupled/i.test(w) ? 4 : null; };
   var mv = /(twice|double|three times|half|four times)[^.]{0,12}\b(the )?(speed|velocity)|(speed|velocity)[^.]{0,20}\b(is |was )?(doubled|halved|tripled)/i.exec(stem); if(mv) f.v = fac(mv[0]) || 1;
   var mb = /(field|field strength|feltet)[^.]{0,25}\b(is |was )?(then )?(doubled|halved|tripled|fordobles)/i.exec(stem); if(mb) f.B = fac(mb[0]) || 1;
-  return f.v !== 1 || f.B !== 1 ? f : {v:1, B:1, m:1, q:1, plain:true, stem:stem};
+  if(f.v !== 1 || f.B !== 1) return f;
+  var pair = /proton/i.test(stem) && /electron|elektron/i.test(stem) && /same (speed|velocity)|samme (fart|hastighed)/i.test(stem);
+  return {v:1, B:1, m:1, q:1, plain:true, stem:stem, anyDir:anyDir && !/circle|circular|cirkel|perpendicular|vinkelret/i.test(stem), helix:ang !== null && ang > 0 && ang < 90 && !/perpendicular|vinkelret/i.test(stem), pair:pair};
+}
+/* an expression in single-letter symbols ("2πm/(qB)", "μ₀I²/(2πd)") evaluated with numbers for the symbols */
+function mgEval(expr, V){
+  var e = String(expr).replace(/\s*\.\s*$/, "").replace(/μ\s*[0₀]/g, "U").replace(/B\s*[0₀]/g, "B").replace(/\|([a-z])\|/g, "$1").replace(/π|pi/g, " P ").replace(/²/g, "^2").replace(/³/g, "^3").replace(/√\s*\(/g, "S(").replace(/√\s*([A-Za-z0-9])/g, "S($1)").replace(/·|×|⋅/g, "*").replace(/\s+/g, "");
+  if(/[^A-Za-zω0-9.+\-*\/^()]/.test(e)) return null;
+  var toks = e.match(/\d+(?:\.\d+)?|[A-Za-zω]|[+\-*\/^()]/g) || [], js = [], prevF = false;
+  for(var i = 0; i < toks.length; i++){
+    var k = toks[i], isF = /^[\dA-Za-zω(]/.test(k);
+    if(isF && prevF) js.push("*");
+    if(/^[A-Za-zω]$/.test(k)){ if(k === "P") js.push("Math.PI"); else if(k === "S") js.push("Math.sqrt"); else if(k === "U" && V.U === undefined) js.push("(" + 4e-7 * Math.PI + ")"); else if(V[k] !== undefined) js.push("(" + V[k] + ")"); else return null; }
+    else js.push(k === "^" ? "**" : k);
+    prevF = /^[\dA-Za-zω)]/.test(k) && k !== "S";
+  }
+  var val; try { val = Function("return " + js.join(""))(); } catch(err){ return null; }
+  return isFinite(val) ? val : null;
+}
+/* "r = mv/(qB)", "K = q²B²r²/(2m)" in a statement: checked with numbers for a charge circling in a field */
+function circFormula(t){
+  var mm = /(?:^|[\s,(])([rTKFfω])\s*=\s*([^,;]+?)\s*\.?\s*$/.exec(t); if(!mm) return null;
+  var V = {m:1.7, v:2.3, q:0.9, B:1.3}; V.r = V.m * V.v / (V.q * V.B); V.T = 2 * Math.PI * V.m / (V.q * V.B); V.f = 1 / V.T; V["ω"] = V.q * V.B / V.m; V.K = 0.5 * V.m * V.v * V.v; V.F = V.q * V.v * V.B;
+  var e = mm[2].replace(/\|([a-z])\|/g, "$1").replace(/π|pi/g, " P ").replace(/²/g, "^2").replace(/³/g, "^3").replace(/√\s*\(/g, "S(").replace(/√\s*([A-Za-z0-9])/g, "S($1)").replace(/·|×|⋅/g, "*").replace(/\s+/g, "");
+  if(/[^A-Za-zω0-9.+\-*\/^()]/.test(e)) return null;
+  var toks = e.match(/\d+(?:\.\d+)?|[A-Za-zω]|[+\-*\/^()]/g) || [], js = [], prevF = false;
+  for(var i = 0; i < toks.length; i++){
+    var k = toks[i], isF = /^[\dA-Za-zω(]/.test(k);
+    if(isF && prevF) js.push("*");
+    if(/^[A-Za-zω]$/.test(k)){ if(k === "P") js.push("Math.PI"); else if(k === "S") js.push("Math.sqrt"); else if(V[k] !== undefined) js.push("(" + V[k] + ")"); else return null; }
+    else js.push(k === "^" ? "**" : k);
+    prevF = /^[\dA-Za-zω)]/.test(k) && k !== "S";
+    if(k === "S") prevF = false;
+  }
+  var val; try { val = Function("return " + js.join(""))(); } catch(err){ return null; }
+  if(!isFinite(val)) return null;
+  return Math.abs(val - V[mm[1]]) <= 1e-6 * Math.abs(V[mm[1]]);
 }
 function circClause(f, c){
   var t = c.toLowerCase(), g = {v:f.v, B:f.B, m:f.m, q:f.q};
-  var cond = /if (v|the speed|the velocity) is (doubled|halved)|(doubling|halving) the speed/i.exec(t); if(cond && !cond[2]) cond[2] = /doubling/i.test(cond[3]) ? "doubled" : "halved"; if(cond) g = {v:/doubled/.test(cond[2]) ? 2 : 0.5, B:1, m:1, q:1};
-  var condB = /if the (magnetic )?field is (doubled|halved)|(doubling|halving) the (magnetic )?field/i.exec(t); if(condB && !condB[2]) condB[2] = /doubling/i.test(condB[3]) ? "doubled" : "halved"; if(condB) g = {v:1, B:/doubled/.test(condB[2]) ? 2 : 0.5, m:1, q:1};
+  var cond = /if (v|the speed|the velocity)(?: of the \w+)? is (doubled|halved)|(doubling|halving) the speed/i.exec(t); if(cond && !cond[2]) cond[2] = /doubling/i.test(cond[3]) ? "doubled" : "halved"; if(cond) g = {v:/doubled/.test(cond[2]) ? 2 : 0.5, B:1, m:1, q:1};
+  var condB = /if the (magnetic )?field(?: strength)? is (doubled|halved)|(doubling|halving) the (magnetic )?field/i.exec(t); if(condB && !condB[2]) condB[2] = /doubling/i.test(condB[3]) ? "doubled" : "halved"; if(condB) g = {v:1, B:/doubled/.test(condB[2]) ? 2 : 0.5, m:1, q:1};
   if(f.plain && !cond && !condB){
     if(/period[^.]*(does not|doesn.t) depend on the speed|period[^.]*independent of the speed/i.test(t)) return true;
     if(/period[^.]*depends on the speed|period of revolution depends on/i.test(t)) return false;
     if(/(speed|kinetic energy)[^.]*(stays|is|remains) constant|(speed|kinetic energy)[^.]*(unchanged|does not change)/i.test(t)) return true;
     if(/(speed|kinetic energy)[^.]*(increases|decreases)/i.test(t)) return false;
+    if(/(increases|decreases|changes) the (speed|kinetic energy)|speeds? (it |them |the \w+ )?up\b/i.test(t)) return false;
     if(/magnetic force does no work|does not do work/i.test(t)) return true;
     if(/magnetic force does (positive |negative )?work/i.test(t)) return false;
     if(/force[^.]*parallel to (its |the )?velocity/i.test(t)) return false;
     if(/force[^.]*perpendicular to (its |the )?velocity/i.test(t)) return true;
-    if(/path is a circle in (a|the) plane perpendicular to the field/i.test(t)) return true;
+    var fv = circFormula(c); if(fv !== null) return fv;
+    if(/velocity[^.]*parallel to (the field|b\b|the magnetic field)[^.]*(force|it)[^.]*(is zero|vanishes|no )|parallel to (the field|b)[^.]*no (magnetic )?force/i.test(t)) return true;
+    if(/path[^.]*\balways a circle|always moves? (in|on) a circle/i.test(t)) return false;
+    if(/parallel to the (magnetic )?field[^.]*straight line|straight line[^.]*parallel to the (magnetic )?field/i.test(t)) return true;
+    if(/parabola/i.test(t)) return false;
+    if(f.helix){
+      if(/straight line/i.test(t)) return false;
+      if(/path is a circle/i.test(t)) return false;
+      if(/component (along|parallel to) the field[^.]*(decreases|increases|changes)/i.test(t)) return false;
+      if(/(speeds up|accelerates|gains speed)[^.]*because|component along its velocity/i.test(t)) return false;
+      if(/helix/i.test(t) && !/(speeds up|decreases|increases|accelerat)/i.test(t)) return /axis[^.]*perpendicular to the field/i.test(t) ? false : true;
+    } else if(/path is a circle in (a|the) plane perpendicular to the field/i.test(t) && !f.anyDir) return true;
+    if(f.pair){
+      if(/same radius/i.test(t)) return false;
+      if(/same (sense|direction of rotation|way)|circulate in the same/i.test(t)) return false;
+      if(/opposite (senses|directions|ways)/i.test(t)) return true;
+      var pFirst = t.search(/proton/), eFirst = t.search(/electron/), who = pFirst < 0 ? "e" : eFirst < 0 ? "p" : pFirst < eFirst ? "p" : "e";
+      if(/(larger|bigger|greater) radius|circle with the larger radius/i.test(t)) return who === "p";
+      if(/(smaller) radius/i.test(t)) return who === "e";
+      if(/(larger|higher|greater) (angular )?frequency/i.test(t)) return who === "e";
+      if(/shorter period/i.test(t)) return who === "e";
+      if(/longer period/i.test(t)) return who === "p";
+    }
     if(/electron with the same speed[^.]*(larger|bigger) radius/i.test(t)) return /proton/i.test(t + " " + (f.stem || "")) ? false : null;
     return null; }
   var claim = function(rx){ var mm = rx.exec(t); if(!mm) return null; var w = mm[0];
     if(/same|unchanged|does not change|stays|equal/i.test(w)) return 1; if(/four times/i.test(w)) return 4; if(/twice|doubles|doubled|two times|2 times/i.test(w)) return 2; if(/half|halved/i.test(w)) return 0.5; if(/three times|triples/i.test(w)) return 3; return null; };
   var r = g.m * g.v / (g.q * g.B), T = g.m / (g.q * g.B), K = g.m * g.v * g.v;
-  var cr = claim(/(radius|circle)[^,;]*?(same|unchanged|does not change|four times|twice|doubles|doubled|half|halved|three times)|(same|four times the|twice the|half the|twice) radius|circle of the same radius/i);
-  var ct = claim(/period[^,;]*?(same|unchanged|does not change|twice|doubles|doubled|half|halved)|(same|twice the|half the) period|both protons have the same period|its period is (half|twice) as long/i);
+  var cr = claim(/(radius|circle)[^,;]*?(same|unchanged|does not change|four times|twice|doubles|doubled|half|halved|three times)|(same|four times the|twice the|half the|twice|doubles the|halves the|leaves the) radius|circle of the same radius/i);
+  if(cr === null && /halves the radius/i.test(t)) cr = 0.5;
+  var ct = claim(/period[^,;]*?(same|unchanged|does not change|twice|doubles|doubled|half|halved)|(same|twice the|half the|doubles the|leaves the) period|both protons have the same period|its period is (half|twice) as long/i);
   var ck = claim(/kinetic energy[^,;]*?(same|unchanged|doubles|doubled|half|halved|four times)/i);
   var vs = [];
   if(cr !== null) vs.push(Math.abs(cr - r) < 1e-6); if(ct !== null) vs.push(Math.abs(ct - T) < 1e-6); if(ck !== null) vs.push(Math.abs(ck - K) < 1e-6);
   if(!vs.length) return null; return vs.every(Boolean);
 }
+/* ---- More magnetism set-ups for statement lists: a rod on rails or a loop leaving a field, a magnet falling in a
+   metal tube, one long straight wire, the force on a wire at an angle, the torque on a current loop, and the emf of a
+   coil in a field B₀ sin ωt. Each model reads the set-up once; mgClause judges one claim (true, false or null). ---- */
+function mgVals(stem){
+  var q = extractQty(stem).filter(function(x){ return x.u; }), pick = function(kind){ return q.map(function(x){ return qKindSI(x, kind); }).filter(isFinite); };
+  return {B:pick("bfield"), L:pick("len"), v:pick("speed"), R:pick("res"), I:pick("current"), A:pick("area"), ang:pick("angle"), N:(/\bN\s*=\s*(\d+)|(\d+)\s*(turns|vindinger|windings|loops)/i.exec(stem) || []).slice(1, 3).filter(Boolean).map(Number)};
+}
+/* numbers in a claim against the model's values by kind: every number must match one */
+function mgNumClaim(c, vals){
+  var qs = extractQty(c).filter(function(x){ return x.u; }); if(!qs.length) return null;
+  var ok = true, any = false;
+  for(var i = 0; i < qs.length; i++){
+    var x = qs[i], hit = false, judged = false;
+    for(var k in vals){ if(vals[k] === undefined || vals[k] === null || !isFinite(vals[k])) continue; var si = qKindSI(x, k); if(!isFinite(si)) continue;
+      judged = true; if(Math.abs(Math.abs(si) - Math.abs(vals[k])) <= 0.04 * Math.max(Math.abs(vals[k]), 1e-300)) hit = true; }
+    if(!judged && /A\s*[·.*]?\s*m(²|\^2|2)/.test(x.u) && vals.dipole !== undefined){ judged = true; hit = Math.abs(x.v - vals.dipole) <= 0.04 * vals.dipole; }
+    if(!judged) return null; any = true; if(!hit) ok = false;
+  }
+  return any ? ok : null;
+}
+/* "would double if the field were doubled": the factor a claim states and the one the law gives */
+function mgFactor(t){ for(var i = 0; i < EM_FACT.length; i++) if(EM_FACT[i][0].test(t)) return EM_FACT[i][1]; return EM_SAME.test(t) ? 1 : null; }
+function mgCondFactors(t){
+  var f = {}, rx = /(?:if|when|hvis)?\s*(?:the\s+)?(magnetic field|field|speed|velocity|resistance|current|length|number of turns|radius|frequency|angular frequency|distance|separation)(?: (?:of|from|between) the \w+)?\s+(?:is |were |was )?(doubled|halved|tripled|quadrupled)|(doubling|halving|tripling) the (magnetic field|field|speed|velocity|resistance|current|length|number of turns|radius|frequency|angular frequency|distance|separation)/gi, m;
+  var map = {"magnetic field":"B", field:"B", speed:"v", velocity:"v", resistance:"R", current:"I", length:"L", "number of turns":"N", radius:"r", frequency:"w", "angular frequency":"w", distance:"d", separation:"d"};
+  var fac = function(w){ return /doubl/i.test(w) ? 2 : /halv/i.test(w) ? 0.5 : /tripl/i.test(w) ? 3 : 4; };
+  /* only the condition ("if the field is doubled", "doubling the speed") holds changes; "per unit length is quadrupled" is the claim */
+  var src = ((/^\s*(if|when|hvis)\b[^,]*/i.exec(t) || /\b(if|when|hvis)\b[\s\S]*$/i.exec(t) || [""])[0] + " " + (t.match(/(doubling|halving|tripling) the [a-z ]+/gi) || []).join(" ")).replace(/(twice|two times) as (large|long|big|great)/gi, "doubled").replace(/half as (large|long|big)/gi, "halved");
+  while((m = rx.exec(src))){ var key = map[(m[1] || m[4]).toLowerCase()], w = m[2] || m[3]; if(key) f[key] = fac(w); }
+  return f;
+}
+/* the claim's own factor, after the condition words are taken out */
+function mgClaimFactor(t){
+  var s = /^\s*(if|when|hvis)\b/i.test(t) ? t.replace(/^[^,]*,/, " ") : t.replace(/\b(if|when|hvis)\b[\s\S]*$/i, " ");
+  s = s.replace(/(doubling|halving|tripling) the [a-z ]+?(?= (doubles|halves|leaves|triples|quadruples|makes|gives|increases|decreases)\b)/gi, " ");
+  return mgFactor(s);
+}
+function mgPow(f, pw){ var r = 1; for(var k in f){ if(pw[k] === undefined) return null; r *= Math.pow(f[k], pw[k]); } return r; }
+
+function motModel(stem){
+  var stem0 = stem; stem = stem.replace(/(\d)\.(\d)/g, "$1,$2");
+  if(!/magnetic field|magnetfelt/i.test(stem)) return null;
+  var rails = /(rod|bar|stang|stav)[^.]*(rails|skinner)/i.test(stem), loop = /(loop|ring|frame|sløjfe)[^.]*(pulled|moved|moves|trækkes|bevæges)[^.]*(out of|into|ud af|ind i)/i.test(stem);
+  if(!rails && !loop) return null;
+  if(/falls|falling|slides? down|vertical rails|lodrette|incline|skråplan/i.test(stem) && !/constant speed|konstant fart/i.test(stem)) return null;
+  var V = mgVals(stem0), M = {rails:rails, loop:loop};
+  if(V.B.length === 1 && V.v.length === 1 && V.L.length >= 1){
+    var L = V.L[V.L.length === 1 || !loop ? 0 : 0]; M.emf = V.B[0] * L * V.v[0];
+    if(V.R.length === 1){ M.I = M.emf / V.R[0]; M.F = V.B[0] * M.I * L; M.P = M.F * V.v[0]; }
+  }
+  return M;
+}
+function motClause(M, c){
+  var t = c.toLowerCase();
+  var cf = mgCondFactors(t), keys = Object.keys(cf);
+  if(keys.length){
+    var cl = mgClaimFactor(t); if(cl === null) return null;
+    var pw = /emf|spænding|voltage/.test(t) ? {B:1, v:1, L:1, R:0} : /current|strøm/.test(t) ? {B:1, v:1, L:1, R:-1} : /power|rate|effekt/.test(t) ? {B:2, v:2, L:2, R:-1} : /force|kraft/.test(t) ? {B:2, v:1, L:2, R:-1} : null;
+    if(!pw) return null; var f = mgPow(cf, pw); return f === null ? null : Math.abs(f - cl) < 1e-6;
+  }
+  var parts = [];
+  var num = mgNumClaim(c, {volt:M.emf, current:M.I, force:M.F, power:M.P});
+  if(/\d/.test(c)){ if(num === null) return null; parts.push(num); }
+  if(/force/.test(t)){
+    if(/oppos\w*|against (the|its) (motion|velocity)|opposite (to )?(the |its )?(velocity|motion|direction of motion)|brak/.test(t) && !/external/.test(t)) parts.push(true);
+    else if(/(in|along) (the )?(same )?direction (of|as) (its |the )?(motion|velocity)|along (its|the) (velocity|motion)|points in the direction of (its |the )?motion|directed along its velocity/.test(t) && !/external/.test(t)) parts.push(false);
+  }
+  if(/proportional to the speed|proportional to v\b/.test(t)) parts.push(true);
+  if(/(does not|doesn't) depend on the speed|independent of the speed/.test(t)) parts.push(false);
+  if(/no (external )?force is needed|(external )?force is not needed|needs no (external )?force|no force is required/.test(t)) parts.push(false);
+  else if(/external force[^.]*(is |are )?(needed|required|necessary)|must be (pulled|pushed)|is needed to (maintain|keep)/.test(t)) parts.push(true);
+  if(/dissipated|as heat|thermal energy|converted (in)?to heat|heats? the/.test(t)) parts.push(true);
+  if(!parts.length) return null;
+  return parts.every(Boolean);
+}
+function tubeModel(stem){
+  var stem0 = stem; stem = stem.replace(/(\d)\.(\d)/g, "$1,$2");
+  if(!/magnet/i.test(stem) || !/(tube|pipe|rør)/i.test(stem) || !/(fall|dropped|drop|falder|tabes)/i.test(stem)) return null;
+  if(/plastic|glass|plast|non-?conduct|insulat/i.test(stem)) return null;
+  return {};
+}
+function tubeClause(M, c){
+  var t = c.toLowerCase();
+  if(/plastic|glass|plast|non-?conduct|insulat/.test(t)) return /same|samme/.test(t) ? false : null;
+  if(/(less|smaller|lower) than g/.test(t)) return true;
+  if(/(larger|greater|bigger) than g/.test(t)) return false;
+  /* at terminal speed the kinetic energy is constant: the potential energy lost becomes heat */
+  if(/kinetic energy[^.]*(converted|turned|transformed)/.test(t)) return /terminal|constant speed/.test(t) ? false : null;
+  if(/potential energy[^.]*(converted|turned|transformed)[^.]*(thermal|heat)/.test(t)) return true;
+  if(/accelerates at first|initially accelerates|speeds up at first/.test(t)) return true;
+  if(/(always )?circulates? in the same direction|same direction (all the time|throughout)/.test(t) && /current/.test(t)) return false;
+  if(/comes to rest|stops (inside|in) the tube|stays at rest/.test(t)) return false;
+  if(/terminal (speed|velocity)/.test(t) && /(lower|less|smaller) than/.test(t)) return true;
+  if(/eddy currents?[^.]*(induced|flow|are set up)|currents? (are |is )?induced in the (wall|tube|pipe)/.test(t)) return true;
+  if(/mechanical energy[^.]*converted[^.]*(thermal|heat)|(thermal energy|heat)[^.]*from[^.]*mechanical/.test(t)) return true;
+  if(/force[^.]*(induced currents?|eddy)[^.]*points? up|force[^.]*points? upwards?[^.]*(moves|falls) down/.test(t)) return true;
+  if(/force[^.]*(does not|doesn't) depend on the speed|independent of the speed/.test(t)) return false;
+  if(/(pull|push)\w* the magnet down/.test(t)) return false;
+  if(/acceleration (equal to |of )?g\b|with (the )?acceleration g\b|falls? freely|free fall|frit fald/.test(t)) return false;
+  if(/(does not|doesn't) depend on the (electrical )?conductivity|independent of the conductivity/.test(t)) return false;
+  if(/terminal (speed|velocity)|constant (final |terminal )?speed|reaches a constant|approaches a constant/.test(t)){ if(/thermal|heat|rate/.test(t) && /(equals?|lig med|mgv)/.test(t)) return true; return true; }
+  if(/oppos\w* (the )?(motion|fall)|slows? (the magnet|it) down|brak\w*|upward force on the magnet/.test(t)) return true;
+  if(/push\w* the magnet down|downward force on the magnet|accelerat\w* the magnet down/.test(t)) return false;
+  if(/mechanical energy[^.]*(is )?conserved/.test(t)) return /not conserved|is not/.test(t);
+  if(/no (induced )?(emf|current)|net flux[^.]*zero/.test(t)) return false;
+  if(/kinetic energy (keeps|continues to) increas/.test(t)) return false;
+  if(/proportional to the acceleration/.test(t)) return false;
+  if(/(tube|pipe|rør)[^.]*(is |gets |becomes )?(heated|warm)|heats up|thermal energy[^.]*(produced|generated)|heat is (produced|generated)|rate of heating/.test(t)) return true;
+  return null;
+}
+function wire1Model(stem){
+  var stem0 = stem; stem = stem.replace(/(\d)\.(\d)/g, "$1,$2");
+  var V0 = mgVals(stem0), N0 = {};
+  if(V0.I.length === 1 && V0.L.length === 1){ N0.bfield = 2e-7 * V0.I[0] / V0.L[0];
+    var qv = extractQty(stem0).filter(function(x){ return x.u; }).map(function(x){ return qKindSI(x, "charge"); }).filter(isFinite), qq = qv.length ? qv[0] : /electron|proton/i.test(stem0) ? 1.602e-19 : null;
+    if(V0.v.length === 1 && qq) N0.force = Math.abs(qq) * V0.v[0] * N0.bfield; }
+  if(!/\b(a|one|en) (long,? )?(thin,? )?(straight,? )?(long,? )?(wire|conductor|leder|ledning)\b[^.]*(carries|current|strøm)/i.test(stem)) return null;
+  if(/(two|2|to|three|four) (long,? )?(straight,? )?(parallel )?(wires|conductors)|loop|ring|rod|rails|coil|solenoid|sløjfe|spole|magnetic field of [\d.]+|uniform magnetic field|homogeneous/i.test(stem)) return null;
+  return {nums:N0};
+}
+function wire1Clause(M, c){
+  var t = c.toLowerCase();
+  if(/\d/.test(c) && M.nums && (M.nums.bfield || M.nums.force) && !/doubled|halved|tripled/.test(t)){ var nv = mgNumClaim(c, M.nums); if(nv !== null) return nv; }
+  var cf = mgCondFactors(t);
+  if(cf.d && /field/.test(t)){ var cl = mgClaimFactor(t); if(cl === null){ if(/one.quarter|a quarter/.test(t)) cl = 0.25; else return null; } return Math.abs(cl - 1 / cf.d) < 1e-6; }
+  if(/proportional to 1\s*\/\s*r(?![²2^])|inversely proportional to (the )?distance(?! squared)/.test(t)) return true;
+  if(/1\s*\/\s*r(²|\^2|2)|inverse.square|proportional to 1\/r\^2|distance squared/.test(t)) return false;
+  if(/field lines/.test(t)){ if(/circle|concentric|circular/.test(t)) return true; if(/straight|parallel to the wire|radial|point (away|toward)/.test(t)) return false; }
+  if(/at rest/.test(t) && /charge|particle|proton|electron/.test(t)){ if(/no (magnetic )?force/.test(t)) return true; if(/(experiences|feels) a (magnetic )?force/.test(t)) return false; }
+  if(/material/.test(t) && /depend/.test(t)) return /(does not|doesn't|independent)/.test(t);
+  if(/right.hand rule/.test(t) && /circle|around/.test(t)) return true;
+  var mv = /(proton|electron|positive|negative)[^.]*moving parallel to the current[^.]*(same|opposite)/.exec(t);
+  if(mv){ var pos = /proton|positive/.test(mv[1]), same = mv[2] === "same", toward = pos === same;
+    if(/towards? the wire|attracted/.test(t)) return toward; if(/away from the wire|repelled/.test(t)) return !toward; }
+  return null;
+}
+function wforceModel(stem){
+  var stem0 = stem; stem = stem.replace(/(\d)\.(\d)/g, "$1,$2");
+  if(!/(wire|conductor|leder|ledning)/i.test(stem) || !/magnetic field|magnetfelt/i.test(stem) || !/current|strøm|\d\s*A\b/i.test(stem)) return null;
+  if(/(two|2|to) (long,? )?(straight,? )?(parallel )?(wires|conductors)|loop|ring|rails|coil|sløjfe|spole|hang|hung|balance|tension/i.test(stem)) return null;
+  var m = /(\d+(?:\.\d+)?)\s*°[^.]{0,40}(field|direction)|angle of (\d+(?:\.\d+)?)\s*°/i.exec(stem0); if(!m) return null;
+  return {th:(+(m[1] || m[3])) * Math.PI / 180};
+}
+function wforceClause(M, c){
+  var t = c.toLowerCase();
+  var ang = /angle is (changed|increased|decreased) to (\d+(?:\.\d+)?)\s*°|at (an angle of )?(\d+(?:\.\d+)?)\s*° (to|with) the field instead/.exec(t);
+  if(ang && /force/.test(t)){ var a2 = +(ang[2] || ang[4]) * Math.PI / 180, f = Math.sin(a2) / Math.sin(M.th), cl = mgClaimFactor(t.replace(ang[0], " ")); return cl === null ? null : Math.abs(cl - f) < 0.02; }
+  var cf = mgCondFactors(t); if(Object.keys(cf).length && /force/.test(t)){ var cl2 = mgClaimFactor(t); if(cl2 === null) return null; var f2 = mgPow(cf, {I:1, L:1, B:1}); return f2 === null ? null : Math.abs(cl2 - f2) < 1e-6; }
+  if(/\d/.test(c)) return null;
+  if(/zero/.test(t) && /parallel (to )?(the )?field|along the field/.test(t)) return true;
+  if(/zero/.test(t) && /perpendicular (to )?(the )?field/.test(t)) return false;
+  if(/(largest|greatest|maximum)/.test(t) && /perpendicular/.test(t)) return true;
+  if(/force/.test(t) && /(directed )?along the wire|parallel to the wire/.test(t)) return false;
+  if(/force/.test(t) && /perpendicular to both/.test(t)) return true;
+  if(/force/.test(t) && /(directed )?along the field|parallel to the field/.test(t)) return false;
+  return null;
+}
+function coilModel(stem){
+  var stem0 = stem; stem = stem.replace(/(\d)\.(\d)/g, "$1,$2");
+  if(!/(coil|loop|spole|sløjfe|vinding)/i.test(stem) || !/magnetic field|magnetfelt/i.test(stem) || !/carries|current|strøm/i.test(stem) || /B\s*\(\s*t\s*\)|induc|changes|varies|rotat\w* (with|at) (a )?constant|generator/i.test(stem)) return null;
+  var V = mgVals(stem0);
+  if(!V.B.length && !V.I.length) return /(rigid|a|the) (current.carrying )?(loop|coil)[^.]*(placed|lies|is) in a uniform magnetic field/i.test(stem) ? {plain:true} : null;
+  if(V.B.length !== 1 || V.I.length !== 1) return null;
+  var N = V.N.length ? V.N[0] : /single|one turn|én vinding/i.test(stem) ? 1 : null; if(!N) return null;
+  var A = V.A.length === 1 ? V.A[0] : V.L.length === 2 && /rectang|square|sides/i.test(stem) ? V.L[0] * V.L[1] : V.L.length === 1 && /square/i.test(stem) ? V.L[0] * V.L[0] : V.L.length === 1 && /radius|circular/i.test(stem) ? Math.PI * V.L[0] * V.L[0] : null; if(A === null) return null;
+  var th = null;
+  if(/plane[^.]*parallel to the field|parallel to the (magnetic )?field[^.]*plane/i.test(stem)) th = Math.PI / 2;
+  else if(/plane[^.]*perpendicular to the field/i.test(stem)) th = 0;
+  else { var a = /plane[^.]*?(\d+(?:,\d+)?)\s*°[^.]*field/i.exec(stem); if(a) a[1] = a[1].replace(",", "."); if(a) th = (90 - +a[1]) * Math.PI / 180; var b = /normal[^.]*?(\d+(?:,\d+)?)\s*°/i.exec(stem); if(b) th = +b[1].replace(",", ".") * Math.PI / 180; }
+  if(th === null) return null;
+  var mu = N * V.I[0] * A; return {mu:mu, B:V.B[0], th:th, tau:mu * V.B[0] * Math.sin(th)};
+}
+function coilClause(M, c){
+  var t = c.toLowerCase();
+  if(M.plain){
+    if(/net (magnetic )?force[^.]*non-?zero/.test(t)) return false;
+    if(/net (magnetic )?force[^.]*(is )?zero|no net force/.test(t)) return true;
+    if(/torque[^.]*(largest|maximum|greatest)[^.]*plane[^.]*parallel/.test(t)) return true;
+    if(/torque[^.]*(largest|maximum|greatest)[^.]*plane[^.]*perpendicular/.test(t)) return false;
+    if(/torque[^.]*zero[^.]*normal[^.]*(parallel|antiparallel)/.test(t)) return true;
+    if(/torque[^.]*zero[^.]*plane[^.]*parallel/.test(t)) return false;
+    var cf = mgCondFactors(t); if(Object.keys(cf).length && /torque/.test(t)){ var cl = mgClaimFactor(t); var f = mgPow(cf, {I:1, B:1, N:1}); return cl === null || f === null ? null : Math.abs(cl - f) < 1e-6; }
+    if(/magnetic moment[^.]*(lies )?in the plane/.test(t)) return false;
+    if(/magnetic moment[^.]*perpendicular to the plane/.test(t)) return true;
+    if(/rotate[^.]*(moment|normal)[^.]*(opposite|antiparallel)/.test(t)) return false;
+    if(/rotate[^.]*(moment|normal)[^.]*(along|parallel|align)/.test(t)) return true;
+    return null;
+  }
+  var alt = /if the plane[^,]*?(\d+(?:\.\d+)?)\s*°[^,]*field/.exec(t), tau = M.tau;
+  if(alt){ tau = M.mu * M.B * Math.sin((90 - +alt[1]) * Math.PI / 180); t = t.replace(alt[0], " "); }
+  if(/would be zero if the plane[^.]*perpendicular/.test(t)) return true;
+  if(/would be zero if the plane[^.]*parallel/.test(t)) return false;
+  if(/\d/.test(t)){ return mgNumClaim(alt ? c.replace(/(\d+(?:\.\d+)?)\s*°/, " ") : c, {torque:tau, dipole:M.mu}); }
+  if(/net (magnetic )?force[^.]*zero|no net force/.test(t)) return true;
+  if(/torque[^.]*(is )?zero/.test(t)) return Math.abs(tau) < 1e-12;
+  if(/(normal|magnetic moment|dipole moment)[^.]*(align|parallel)[^.]*field|rotate[^.]*so that[^.]*(normal|moment)[^.]*(align|parallel|along)/.test(t)) return true;
+  if(/(maximum|largest)[^.]*torque|torque[^.]*(maximum|largest)/.test(t)) return Math.abs(Math.sin(M.th)) > 0.999;
+  return null;
+}
+function specModel(stem){
+  var ms = []; var rx = /(\w+) with (?:a )?mass (?:of )?(\d+(?:\.\d+)?)\s*u\b/gi, m; while((m = rx.exec(stem))) ms.push([m[1], +m[2]]);
+  if(ms.length !== 2 || !/same potential difference|same voltage|samme spænding/i.test(stem) || !/magnetic field|magnetfelt/i.test(stem)) return null;
+  if(!/singly|same charge|samme ladning|\+e\b/i.test(stem)) return null;
+  return {a:ms[0], b:ms[1]};
+}
+function specClause(M, c){
+  var t = c, who = function(){ var ia = t.search(new RegExp("\\b" + M.a[0] + "\\b")), ib = t.search(new RegExp("\\b" + M.b[0] + "\\b")); return ia < 0 && ib < 0 ? null : ib < 0 || ia >= 0 && ia < ib ? M.a : M.b; };
+  var other = function(x){ return x === M.a ? M.b : M.a; };
+  if(/same kinetic energy/i.test(t)) return true;
+  if(/same (speed|velocity)/i.test(t)) return false;
+  if(/same radius/i.test(t)) return false;
+  if(/same period/i.test(t)) return false;
+  var rr = /r_?([A-Za-z]\w*)\s*\/\s*r_?([A-Za-z]\w*)\s*=\s*(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/.exec(t);
+  if(rr){ var mA = rr[1] === M.a[0] ? M.a[1] : rr[1] === M.b[0] ? M.b[1] : null, mB = rr[2] === M.a[0] ? M.a[1] : rr[2] === M.b[0] ? M.b[1] : null; if(!mA || !mB) return null; return Math.abs(Math.sqrt(mA / mB) - +rr[3] / +rr[4]) < 1e-3; }
+  var w = who(); if(!w) return null; var heavier = w[1] > other(w)[1];
+  if(/(higher|greater|larger) speed|moves faster|is faster/i.test(t)) return !heavier;
+  if(/(lower|smaller) speed|slower/i.test(t)) return heavier;
+  if(/larger radius|bigger radius|larger circle/i.test(t)) return heavier;
+  if(/smaller radius/i.test(t)) return !heavier;
+  if(/more time|longer time|longer period|takes longer/i.test(t)) return heavier;
+  if(/less time|shorter (time|period)/i.test(t)) return !heavier;
+  return null;
+}
+function rampModel(stem){
+  var s = stem.replace(/(\d)\.(\d)/g, "$1,$2");
+  if(!/(loop|coil|ring|sløjfe|spole)/i.test(s) || !/magnetic field|magnetfelt/i.test(s)) return null;
+  var rate = null, m1 = /B\s*\(\s*t\s*\)\s*=\s*[\d.,]+\s*T\s*[-−+]\s*\(?\s*([\d.,]+)\s*T\s*\/\s*s\s*\)?\s*[·*]?\s*t/i.exec(stem), m2 = /(?:rate of|at a (?:constant |steady )?rate of|changes? (?:by|at))\s*([\d.,]+)\s*(m?)T\s*\/\s*s/i.exec(stem);
+  if(m1) rate = +m1[1].replace(",", "."); else if(m2) rate = +m2[1].replace(",", ".") * (m2[2] ? 1e-3 : 1); if(rate === null) return null;
+  var V = mgVals(stem), N = V.N.length ? V.N[0] : 1, A = V.A.length === 1 ? V.A[0] : /radius/i.test(stem) && V.L.length === 1 ? Math.PI * V.L[0] * V.L[0] : /square|side/i.test(stem) && V.L.length === 1 ? V.L[0] * V.L[0] : null;
+  if(A === null) return null;
+  var M = {emf:N * A * rate}; if(V.R.length === 1) M.I = M.emf / V.R[0]; return M;
+}
+function rampClause(M, c){
+  var t = c.toLowerCase();
+  var cf = mgCondFactors(t); if(Object.keys(cf).length && /emf|current/.test(t)){ var cl = mgClaimFactor(t); if(cl === null) return null; var f = mgPow(cf, /current/.test(t) ? {r:2, N:1, R:-1, L:2} : {r:2, N:1, R:0, L:2}); return f === null ? null : Math.abs(cl - f) < 1e-6; }
+  if(/clockwise|uret|direction/.test(t)) return null;
+  if(/\d/.test(c)) return mgNumClaim(c, {volt:M.emf, current:M.I});
+  if(/emf|current/.test(t)){
+    if(/(decreases|increases) linearly|grows with time|changes with time|decreases with time|increases with time/.test(t)) return false;
+    if(/constant|does not change|stays the same/.test(t)) return true;
+    if(/zero (at the moment|when) (when )?b (passes through|is) zero/.test(t)) return false;
+  }
+  return null;
+}
+function coilEmfModel(stem){
+  if(!/B\s*\(\s*t\s*\)\s*=\s*B\s*[0₀]?\s*(sin|cos)\s*\(?\s*ω\s*t|sinusoid/i.test(stem) || !/coil|loop|ring|spole|sløjfe/i.test(stem)) return null;
+  return {fn:/cos/i.test(stem) ? "cos" : "sin", area:/area|areal/i.test(stem) && !/radius/i.test(stem)};
+}
+function coilEmfClause(M, c){
+  var t = c.toLowerCase();
+  var mx = /maximum (value of the )?emf is (.+)$|emf has the (maximum|amplitude) (.+)$|amplitude of the emf is (.+)$/.exec(c);
+  if(mx){ var ex = mx[2] || mx[4] || mx[5], V = {N:3, r:0.7, B:1.3, ω:2.1, A:0.9}, truth = V.N * (M.area ? V.A : Math.PI * V.r * V.r) * V.B * V.ω;
+    var e = ex.replace(/\s*\.\s*$/, "").replace(/B\s*[0₀]/g, "B").replace(/ε\s*[0₀]?\s*=\s*/g, "").replace(/π/g, " P ").replace(/²/g, "^2").replace(/·|×|⋅/g, "*").replace(/\s+/g, "");
+    if(/[^A-Za-zω0-9.+\-*\/^()]/.test(e)) return null;
+    var toks = e.match(/\d+(?:\.\d+)?|[A-Za-zω]|[+\-*\/^()]/g) || [], js = [], prevF = false;
+    for(var i = 0; i < toks.length; i++){ var k = toks[i], isF = /^[\dA-Za-zω(]/.test(k); if(isF && prevF) js.push("*");
+      if(/^[A-Za-zω]$/.test(k)){ if(k === "P") js.push("Math.PI"); else if(V[k] !== undefined) js.push("(" + V[k] + ")"); else return null; } else js.push(k === "^" ? "**" : k);
+      prevF = /^[\dA-Za-zω)]/.test(k); }
+    var val; try { val = Function("return " + js.join(""))(); } catch(err){ return null; }
+    return isFinite(val) ? Math.abs(val - truth) < 1e-6 * truth : null; }
+  var cf = mgCondFactors(t);
+  if(Object.keys(cf).length && /emf/.test(t)){ var cl = mgClaimFactor(t); if(cl === null) return null; var f = mgPow(cf, {w:1, r:2, N:1, B:1}); return f === null ? null : Math.abs(cl - f) < 1e-6; }
+  var bZero = /when b (is|equals) zero|b is zero|b = 0/.test(t), bMax = /b (has its |is at its |is )?(maximum|max|largest|greatest)|b is maximal/.test(t);
+  if(/emf/.test(t) && (bZero || bMax)){
+    if(/(largest|maximum|greatest|maximal)/.test(t.replace(/b (has its |is at its |is )?(maximum|max|largest|greatest)/, " "))) return bZero;
+    if(/(zero|vanishes)/.test(t.replace(/b (is|equals) zero|b is zero|b = 0/, " "))) return bMax;
+  }
+  if(/in phase with/.test(t)) return false;
+  if(/90\s*°|quarter (of a )?period|out of phase/.test(t) && /phase/.test(t)) return true;
+  return null;
+}
 function clauseFacts(stem, opts, qty, hits, raw){
   var lz = lenzModel(stem), wr = wiresModel(stem), cm = circModel(stem);
+  var mg = [[motModel(stem), motClause], [tubeModel(stem), tubeClause], [wire1Model(stem), wire1Clause], [wforceModel(stem), wforceClause], [coilModel(stem), coilClause], [coilEmfModel(stem), coilEmfClause], [rampModel(stem), rampClause], [specModel(stem), specClause]].filter(function(x){ return x[0]; });
   /* "seen from above" written in the options, not in the set-up */
   if(lz && (!lz.viewer || lz.viewer === "up?" || lz.sB === null) && opts.some(function(o){ return /seen from above|from above|set ovenfra/i.test(o.text || ""); })){ var lz2 = lenzModel(stem + " Seen from above."); if(lz2 && lz2.sB !== null) lz = lz2; }
-  if(!lz && !wr && !cm) return null;
+  if(!lz && !wr && !cm && !mg.length) return null;
   var s = sxNorm ? sxNorm(stem) : stem, sit = null, F = null;
   RB_SIT2.concat(RB_SIT).some(function(x){ if(!x.test(s)) return false; try { F = x.facts(s); } catch(e){ F = null; } if(F){ sit = x; return true; } return false; });
   var ns = null; try { NS_CACHE.key = null; ns = numSentGrades(stem, opts, qty, hits || []); } catch(e){ ns = null; }
@@ -14387,9 +14816,11 @@ function clauseFacts(stem, opts, qty, hits, raw){
     if(lz){ v = lenzClause(lz, c, phase, stem); if(v !== null){ byModel++; return v; } }
     if(wr){ v = wiresClause(wr, c); if(v !== null){ byModel++; return v; } }
     if(cm){ v = circClause(cm, c); if(v !== null){ byModel++; return v; } }
+    for(var mi = 0; mi < mg.length; mi++){ v = mg[mi][1](mg[mi][0], c); if(v !== null){ byModel++; return v; } }
     if(/\d/.test(c)) return null;
     /* a direction or a comparison the models could not settle is not left to the general rules */
-    if(/clockwise|med uret|mod uret|attract|repel|tiltræk|frastød|radius|period/i.test(c) && (lz || wr || cm)) return null;
+    if(/clockwise|med uret|mod uret|attract|repel|tiltræk|frastød|radius|period/i.test(c) && (lz || wr || cm || mg.length)) return null;
+    if(/torque|emf|force/i.test(c) && mg.length) return null;
     if(F){ try { var r = rbRead(c), rv = r ? rbJudge(r, F) : null; if(rv !== null) return rv; } catch(e){} }
     try { var gv = genFactJudge(stem, c); if(gv !== null) return gv; } catch(e){}
     return null;
@@ -14397,7 +14828,9 @@ function clauseFacts(stem, opts, qty, hits, raw){
   var grades = opts.map(function(o){
     if(dk(o)) return {o:o, conf:0};
     if(ns && ns[o.label]) return {o:o, conf:ns[o.label].ok ? 0.95 : 0};
-    var sp = clSplit(o.text), phase = clPhase(o.text), vs = sp.parts.map(function(c){ return judge1(c, phase); });
+    /* "If one current is reversed, X but Y": the condition holds for every claim */
+    var cond = /^\s*(if|hvis)\b[^,.]{3,80},/i.exec(o.text || "");
+    var sp = clSplit(o.text), phase = clPhase(o.text), vs = sp.parts.map(function(c){ return judge1(cond && c.indexOf(cond[0].trim()) < 0 && c.indexOf(cond[0].trim().slice(0, 12)) < 0 ? cond[0].trim() + " " + c : c, sp.parts.length > 1 && clPhase(c) ? clPhase(c) : phase); });
     if(vs.some(function(v){ return v === false; })) return {o:o, conf:0};
     if(vs.some(function(v){ return v === null; })) return {o:o, conf:null};
     /* a true claim with a reason: the reason must hold too */
@@ -15316,6 +15749,9 @@ function mixedSentences(stem, opts, qty, hits, res){
   var dk = function(o){ return /^\s*((i\s+)?(don[’'`]?t|do not) know|ved ikke)\b/i.test(o.text || ""); };
   var base = {}; if(res && res.grades) res.grades.forEach(function(g){ if(g.conf !== null) base[g.o.label] = g.conf; });
   var rb = null; try { rb = ruleBase(stem, opts); } catch(e){ rb = null; }
+  /* the situation models (Lenz, parallel wires, particle in B) judge the plain claims before the general rules */
+  var cf = null; try { cf = clauseFacts(stem, opts, qty, hits, true); } catch(e){ cf = null; }
+  if(cf && cf.byModel && cf.grades) cf.grades.forEach(function(g){ if(g.conf !== null && base[g.o.label] === undefined) base[g.o.label] = g.conf; });
   if(rb && rb.grades) rb.grades.forEach(function(g){ if(g.conf !== null && base[g.o.label] === undefined) base[g.o.label] = g.conf; });
   var grades = opts.map(function(o){
     if(dk(o)) return {o:o, conf:0};

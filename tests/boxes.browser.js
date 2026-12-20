@@ -80,6 +80,15 @@ async function runBoxes(opt){
     }
     if(!done){ rep.skipped.push(t.id); clearTool(t); continue; }
     var problems = [], autos = t.vars.filter(function(v){ return B[v.k].classList.contains("auto"); }).map(function(v){ return v.k; });
+    /* 1b. empty a box that holds a default (one layer: L₂ = 0; θ = 90°): what was found must still be found */
+    var defs = t.vars.filter(function(v){ return v.def !== undefined && B[v.k].dataset.cst === "1" && !B[v.k].classList.contains("auto"); });
+    for(var di = 0; di < defs.length; di++){
+      var dv = defs[di], keep = B[dv.k].value;
+      type(B[dv.k], ""); await tick();
+      var lost = autos.filter(function(k){ return k !== dv.k && B[k].value.trim() === ""; });
+      if(lost.length) problems.push("after emptying the default box " + dv.k + ", " + lost.join(", ") + " no longer found");
+      type(B[dv.k], keep); setConstField(t, dv); computeTool(t, null); await tick();
+    }
     /* 2. change an input */
     var u0 = users[0], snap = {}; autos.forEach(function(k){ snap[k] = B[k].value; });
     type(B[u0], String(+(num(B[u0].value) * 1.25).toPrecision(3))); await tick();

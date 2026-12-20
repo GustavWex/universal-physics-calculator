@@ -10967,11 +10967,251 @@ G) The torque would be zero if the plane of the coil were perpendicular to the f
 H) If the plane of the coil made an angle of 30° with the field, the torque would be 0.050 N·m.
 I) Don't know`, ["A","B","E","F","G"]],
 ];
-module.exports = { X, Y, Z, W, V, U, T7, S8, S9, B10, E11, F12, G13, H14, I15, J16, K17, L18, M19, N20, O21, P22, Q23, R24, S25, T26, U27, V28, W29, X30, Y31, Z32, A33, B34, C35, D36, E37, F38, G39, H40, I41, J42, K43, L44, M45, N46, O47, P48, Q49, R50, S51, T52, U53, V54, W55, X56, Y57, Z58, A59, B60, C61, D62, E63 };
+/* Sixty-fourth set (2026-12-20): 25 magnetism and induction questions inside the syllabus, real exam wording; blind 10 right, 0 wrong */
+const E64 = [
+  ["num", "single", `A proton starts from rest and is accelerated through a potential difference of 2000 V. It then enters a region with a uniform magnetic field of 0.050 T perpendicular to its velocity. The mass of the proton is 1.673×10⁻²⁷ kg and its charge is 1.602×10⁻¹⁹ C.
+What is the radius of the circular path of the proton?
+A) r = 3.2 cm
+B) r = 6.5 cm
+C) r = 9.1 cm
+D) r = 12.9 cm
+E) r = 18.3 cm
+F) r = 25.9 cm
+G) r = 36.6 cm
+H) Don't know`, ["D"]],
+  ["stat", "multiple", `A charged particle moves in a region with a uniform magnetic field. At one moment its velocity is perpendicular to the field.
+Which of the following statements are correct?
+A) The magnetic force does no work on the particle.
+B) The kinetic energy of the particle increases as it moves around its circle.
+C) The period of the circular motion does not depend on the speed of the particle (non-relativistic).
+D) If the speed is doubled, the period of the circular motion is doubled.
+E) If the speed is doubled, the radius of the circular path is doubled.
+F) The magnetic force is parallel to the velocity of the particle.
+G) If the velocity had been parallel to the field, the particle would have moved in a straight line.
+H) If the field strength is doubled, the radius of the circular path is doubled.
+I) Don't know`, ["A","C","E","G"]],
+  ["num", "multiple", `In a velocity selector, ions pass through a region with a uniform electric field of 3.0×10⁴ V/m and a perpendicular uniform magnetic field of 0.15 T. The fields are also perpendicular to the velocity of the ions. Ions that are not deflected leave the selector and enter a second region where only the magnetic field of 0.15 T is present, perpendicular to their velocity. The ions have charge +e = 1.602×10⁻¹⁹ C and mass 40 u, where 1 u = 1.66×10⁻²⁷ kg.
+What is the speed of the ions that pass undeflected through the selector, and what is the radius of their circular path in the second region?
+A) v = 5.0×10⁻⁶ m/s
+B) v = 4.5×10³ m/s
+C) v = 1.0×10⁵ m/s
+D) v = 2.0×10⁵ m/s
+E) v = 4.0×10⁵ m/s
+F) r = 0.28 m
+G) r = 0.55 m
+H) r = 1.1 m
+I) Don't know`, ["D","G"]],
+  ["num", "multiple", `A straight copper wire lies horizontally in the east–west direction. It has a mass per unit length of 0.012 kg/m. A uniform horizontal magnetic field of 0.060 T points towards the north. Use g = 9.82 m/s².
+What current is needed to make the wire float freely in the air, and in which direction must the current flow?
+A) I = 0.20 A
+B) I = 0.98 A
+C) I = 1.96 A
+D) I = 3.93 A
+E) I = 19.6 A
+F) The current flows towards the east
+G) The current flows towards the west
+H) Don't know`, ["C","F"]],
+  ["num", "single", `A rectangular coil has 50 turns and the sides 4.0 cm and 6.0 cm. It carries a current of 0.80 A and is placed in a uniform magnetic field of 0.30 T. The normal to the plane of the coil makes an angle of 30° with the field.
+What is the magnitude of the torque on the coil?
+A) τ = 0.29 mN·m
+B) τ = 7.2 mN·m
+C) τ = 14.4 mN·m
+D) τ = 24.9 mN·m
+E) τ = 28.8 mN·m
+F) τ = 57.6 mN·m
+G) Don't know`, ["C"]],
+  ["stat", "multiple", `A rigid current-carrying loop is placed in a uniform magnetic field.
+Which of the following statements are correct?
+A) The net force on the loop is zero.
+B) The torque on the loop is largest when the plane of the loop is parallel to the field.
+C) The torque on the loop is zero when the normal to the loop is parallel or antiparallel to the field.
+D) If the current is doubled, the torque at a fixed orientation is doubled.
+E) The magnetic moment of the loop lies in the plane of the loop.
+F) The torque tends to rotate the loop until its magnetic moment points opposite to the field.
+G) The net force on the loop is non-zero because the forces on opposite sides are in different directions.
+H) Don't know`, ["A","B","C","D"]],
+  ["num", "single", `Two long straight parallel wires are 10.0 cm apart in vacuum. They carry currents of 5.0 A and 8.0 A in the same direction.
+At what distance from the wire carrying 5.0 A, on the line between the wires, is the total magnetic field zero?
+A) 1.9 cm
+B) 3.8 cm
+C) 5.0 cm
+D) 6.2 cm
+E) 7.7 cm
+F) Don't know`, ["B"]],
+  ["sym", "multiple", `Two long straight parallel wires are a distance d apart. One carries a current I and the other a current 2I in the opposite direction.
+What is the magnitude of the force per unit length between the wires, and how do the wires interact?
+A) F/L = μ₀I²/(2πd)
+B) F/L = μ₀I²/(πd)
+C) F/L = 2μ₀I²/(πd)
+D) F/L = 3μ₀I²/(2πd)
+E) The wires attract each other
+F) The wires repel each other
+G) Don't know`, ["B","F"]],
+  ["num", "single", `A long solenoid has a length of 0.50 m and 400 turns. It carries a current of 3.0 A.
+What is the magnitude of the magnetic field at the centre of the solenoid?
+A) B = 0.30 mT
+B) B = 1.5 mT
+C) B = 3.0 mT
+D) B = 6.0 mT
+E) B = 9.5 mT
+F) Don't know`, ["C"]],
+  ["num", "single", `A circular coil of 20 turns has a radius of 5.0 cm and carries a current of 2.0 A.
+What is the magnitude of the magnetic field at the centre of the coil?
+A) B = 0.025 mT
+B) B = 0.25 mT
+C) B = 0.50 mT
+D) B = 1.0 mT
+E) B = 1.6 mT
+F) B = 3.2 mT`, ["C"]],
+  ["num", "multiple", `A circular loop of radius 8.0 cm and resistance 0.50 Ω lies in a uniform magnetic field perpendicular to the plane of the loop. The field increases uniformly from 0.20 T to 0.80 T in 0.30 s.
+What are the induced emf and the induced current in the loop?
+A) ε = 10 mV
+B) ε = 20 mV
+C) ε = 40 mV
+D) ε = 80 mV
+E) I = 20 mA
+F) I = 80 mA
+G) I = 0.16 A
+H) Don't know`, ["C","F"]],
+  ["num", "multiple", `A metal rod of length 0.30 m slides with the constant speed 4.0 m/s along two horizontal conducting rails. The rails are connected at one end by a resistor of 2.0 Ω, and the rod stays perpendicular to the rails. A uniform vertical magnetic field of 0.50 T is present. The resistance of the rod and the rails can be ignored.
+What is the induced emf, and what is the magnitude of the force needed to keep the rod moving at constant speed?
+A) ε = 0.15 V
+B) ε = 0.60 V
+C) ε = 1.2 V
+D) F = 0.023 N
+E) F = 0.045 N
+F) F = 0.090 N
+G) F = 0.15 N
+H) Don't know`, ["B","E"]],
+  ["stat", "multiple", `A bar magnet is pushed with its north pole first towards a fixed copper ring. The axis of the magnet coincides with the axis of the ring. The ring is observed from the side where the magnet comes from.
+Which of the following statements are correct while the magnet approaches?
+A) The induced current in the ring is counter-clockwise.
+B) The ring is repelled by the magnet.
+C) The induced current is zero because the magnet does not touch the ring.
+D) The induced current is larger if the magnet is moved faster.
+E) If the magnet is pulled away again, the induced current has the opposite direction.
+F) The magnetic field of the induced current at the centre of the ring points in the same direction as the field of the magnet.
+G) The ring is attracted by the magnet.
+H) Don't know`, ["A","B","D","E"]],
+  ["stat", "multiple", `A square conducting loop moves with constant speed v to the right in the plane of the paper. It enters a region where the uniform magnetic field points into the paper, moves completely inside this region and then leaves it on the other side. The region is wider than the loop. Clockwise and counter-clockwise refer to the view of the paper.
+Which of the following statements are correct?
+A) While the loop is entering the field region, the induced current is counter-clockwise.
+B) While the loop is completely inside the field region, there is no induced current.
+C) While the loop is leaving the field region, the induced current is clockwise.
+D) While the loop is entering, the net magnetic force on the loop points in the direction of motion.
+E) While the loop is entering, an external force is needed to keep the speed constant.
+F) While the loop is completely inside the field region, the net magnetic force on it points against the motion.
+G) The magnitude of the induced current while the loop enters does not depend on v.
+H) Don't know`, ["A","B","C","E"]],
+  ["sym", "single", `A particle of mass m and charge q enters a uniform magnetic field B with the speed v. The velocity makes an angle θ with the direction of the field. The particle then moves along a helix.
+What is the pitch p of the helix, i.e. the distance travelled along the field direction during one revolution?
+A) p = 2πmv sinθ/(qB)
+B) p = 2πmv cosθ/(qB)
+C) p = πmv cosθ/(qB)
+D) p = mv cosθ/(qB)
+E) p = 2πmv/(qB)
+F) p = 2πqBv cosθ/m
+G) Don't know`, ["B"]],
+  ["num", "single", `A generator has a coil with 200 turns and area 0.020 m². The coil rotates at 1500 revolutions per minute about an axis perpendicular to a uniform magnetic field of 0.15 T.
+What is the maximum emf induced in the coil?
+A) ε = 0.60 V
+B) ε = 15.0 V
+C) ε = 47.1 V
+D) ε = 94.2 V
+E) ε = 188 V
+F) ε = 900 V`, ["D"]],
+  ["stat", "multiple", `Two singly charged ions, X with mass 16 u and Y with mass 25 u, start from rest and are accelerated through the same potential difference. They then enter the same uniform magnetic field perpendicular to their velocities and move along circular paths.
+Which of the following statements are correct?
+A) The two ions have the same kinetic energy when they enter the field.
+B) The ion X has the higher speed.
+C) The ion X moves along the circle with the larger radius.
+D) The ratio of the radii is r_Y/r_X = 25/16.
+E) The ratio of the radii is r_Y/r_X = 5/4.
+F) The two ions have the same period of revolution.
+G) The ion Y needs more time for half a circle.
+H) Don't know`, ["A","B","E","G"]],
+  ["num", "multiple", `A long straight wire carries a current of 25 A. An electron moves with the speed 3.0×10⁶ m/s parallel to the wire at a distance of 4.0 cm from it. The charge of the electron is 1.602×10⁻¹⁹ C.
+What is the magnetic field from the wire at the position of the electron, and what is the magnitude of the magnetic force on the electron?
+A) B = 63 μT
+B) B = 125 μT
+C) B = 393 μT
+D) B = 786 μT
+E) F = 3.0×10⁻¹⁷ N
+F) F = 6.0×10⁻¹⁷ N
+G) F = 1.9×10⁻¹⁶ N
+H) F = 3.8×10⁻¹⁶ N
+I) Don't know`, ["B","F"]],
+  ["num", "multiple", `A circular loop of radius 5.0 cm and resistance 0.20 Ω lies in a uniform magnetic field that is perpendicular to the plane of the loop. The field points towards an observer who looks at the loop, and its magnitude decreases as B(t) = 0.50 T − (0.20 T/s)·t.
+Which of the following statements are correct?
+A) The magnitude of the induced emf is 1.6 mV.
+B) The induced current is 7.9 mA.
+C) The induced current is 31 mA.
+D) The induced current is clockwise as seen by the observer.
+E) The induced emf decreases linearly with time.
+F) The induced emf would be four times larger if the radius were twice as large.
+G) The induced emf is zero at the moment when B passes through zero.
+H) Don't know`, ["A","B","F"]],
+  ["num", "single", `A metal rod of length 0.80 m rotates with the frequency 5.0 Hz about one of its ends. The rod lies in a plane perpendicular to a uniform magnetic field of 0.30 T.
+What is the emf between the two ends of the rod?
+A) ε = 0.48 V
+B) ε = 1.5 V
+C) ε = 3.0 V
+D) ε = 3.8 V
+E) ε = 6.0 V
+F) Don't know`, ["C"]],
+  ["stat", "multiple", `Two long straight parallel wires, 1 and 2, carry currents in the same direction. The current in wire 1 is twice as large as the current in wire 2.
+Which of the following statements are correct?
+A) The wires attract each other.
+B) The force from wire 1 on wire 2 is twice as large in magnitude as the force from wire 2 on wire 1.
+C) The magnetic field from wire 1 at the position of wire 2 is twice as large as the field from wire 2 at the position of wire 1.
+D) The magnetic forces on the two wires have equal magnitudes.
+E) If the current in wire 2 is reversed, the wires repel each other.
+F) At a point midway between the wires the net magnetic field is zero.
+G) If the distance between the wires is halved, the force per unit length is quadrupled.
+H) Don't know`, ["A","C","D","E"]],
+  ["num", "single", `An electron moves in a circle in a uniform magnetic field of 0.020 T perpendicular to its velocity. The mass of the electron is 9.109×10⁻³¹ kg and its charge magnitude is 1.602×10⁻¹⁹ C.
+What is the time for one revolution of the electron?
+A) T = 0.28 ns
+B) T = 0.89 ns
+C) T = 1.79 ns
+D) T = 3.57 ns
+E) T = 11.2 ns
+F) Don't know`, ["C"]],
+  ["stat", "multiple", `Which of the following statements about magnetic fields from currents are correct?
+A) Inside a long solenoid, far from its ends, the magnetic field is approximately uniform.
+B) The field inside a long solenoid becomes larger if the radius of the solenoid is increased, with the same number of turns per metre and the same current.
+C) Doubling the number of turns per metre of a long solenoid doubles the field inside it, at the same current.
+D) A long solenoid with 1000 turns per metre carrying 2.0 A has a field of about 2.5 mT inside.
+E) The magnetic field of a long straight wire is proportional to 1/r², where r is the distance from the wire.
+F) The magnetic field lines around a long straight wire are circles centred on the wire.
+G) The magnetic field lines around a long straight wire point radially outwards from the wire.
+H) Don't know`, ["A","C","D","F"]],
+  ["stat", "multiple", `A strong magnet is dropped through a long vertical copper tube. The tube is not magnetic.
+Which of the following statements are correct?
+A) The magnet reaches a terminal speed that is lower than the speed of free fall.
+B) Eddy currents are induced in the wall of the tube.
+C) Part of the mechanical energy of the magnet is converted to thermal energy in the tube.
+D) The magnet falls with the acceleration g because copper is not magnetic.
+E) The force on the magnet from the induced currents points upwards while the magnet moves down.
+F) The force on the magnet from the induced currents does not depend on the speed of the magnet.
+G) The induced currents pull the magnet downwards.
+H) Don't know`, ["A","B","C","E"]],
+  ["sym", "single", `A metal rod of mass m and length L slides without friction down two long vertical conducting rails. The rails are connected at the top by a resistor R, and the rod stays horizontal. A uniform horizontal magnetic field B is perpendicular to the plane of the rails. The resistance of the rod and the rails can be ignored, and g is the gravitational acceleration.
+What is the terminal speed of the rod?
+A) v = mgR/(BL)
+B) v = mgR/(B²L²)
+C) v = mgR/(2B²L²)
+D) v = mgR/(B²L)
+E) v = mg/(B²L²R)
+F) v = B²L²/(mgR)
+G) Don't know`, ["B"]],
+];
+
+module.exports = { X, Y, Z, W, V, U, T7, S8, S9, B10, E11, F12, G13, H14, I15, J16, K17, L18, M19, N20, O21, P22, Q23, R24, S25, T26, U27, V28, W29, X30, Y31, Z32, A33, B34, C35, D36, E37, F38, G39, H40, I41, J42, K43, L44, M45, N46, O47, P48, Q49, R50, S51, T52, U53, V54, W55, X56, Y57, Z58, A59, B60, C61, D62, E63, E64 };
 if(require.main === module){
   const v = process.argv.includes("-v"), only = process.argv.find(a => a === "first" || a === "hold-out" || a === "third" || a === "fourth" || a === "fifth" || a === "sixth" || a === "seventh" || a === "eighth" || a === "ninth" || a === "tenth" || a === "eleventh" || a === "twelfth" || a === "thirteenth" || a === "fourteenth" || a === "fifteenth" || a === "sixteenth" || a === "seventeenth" || a === "eighteenth" || a === "nineteenth" || a === "twentieth" || a === "twenty-first" || a === "twenty-second" || a === "twenty-third" || a === "twenty-fourth" || a === "twenty-fifth" || a === "twenty-sixth" || a === "twenty-seventh" || a === "twenty-eighth" || a === "twenty-ninth" || a === "thirtieth" || a === "thirty-first" || a === "thirty-second" || a === "thirty-third" || a === "thirty-fourth" || a === "thirty-fifth" || a === "thirty-sixth" || a === "thirty-seventh" || a === "thirty-eighth" || a === "thirty-ninth" || a === "fortieth" || a === "forty-first" || a === "forty-second" || a === "forty-third" || a === "forty-fourth" || a === "forty-fifth" || a === "forty-sixth" || a === "forty-seventh" || a === "forty-eighth" || a === "forty-ninth" || a === "fiftieth" || a === "fifty-first" || a === "fifty-second" || a === "fifty-third" || a === "fifty-fourth" || a === "fifty-fifth" || a === "fifty-sixth" || a === "fifty-seventh" || a === "fifty-eighth" || a === "fifty-ninth" || a === "sixtieth" || a === "sixty-first" || a === "sixty-second" || a === "sixty-third");
   let wrong = 0, h = 0, n = 0, sj = 0; const parts = [], P = require("../tools/par")(__filename);
-  for(const [set, name, key] of [[X, "Exam-style set", "first"], [Y, "Hold-out set", "hold-out"], [Z, "Third set", "third"], [W, "Fourth set", "fourth"], [V, "Fifth set", "fifth"], [U, "Sixth set", "sixth"], [T7, "Seventh set", "seventh"], [S8, "Eighth set", "eighth"], [S9, "Ninth set", "ninth"], [B10, "Tenth set", "tenth"], [E11, "Eleventh set", "eleventh"], [F12, "Twelfth set", "twelfth"], [G13, "Thirteenth set", "thirteenth"], [H14, "Fourteenth set", "fourteenth"], [I15, "Fifteenth set", "fifteenth"], [J16, "Sixteenth set", "sixteenth"], [K17, "Seventeenth set", "seventeenth"], [L18, "Eighteenth set (hold-out)", "eighteenth"], [M19, "Nineteenth set", "nineteenth"], [N20, "Twentieth set", "twentieth"], [O21, "Twenty-first set", "twenty-first"], [P22, "Twenty-second set (hold-out)", "twenty-second"], [Q23, "Twenty-third set", "twenty-third"], [R24, "Twenty-fourth set", "twenty-fourth"], [S25, "Twenty-fifth set", "twenty-fifth"], [T26, "Twenty-sixth set (hold-out)", "twenty-sixth"], [U27, "Twenty-seventh set", "twenty-seventh"], [V28, "Twenty-eighth set", "twenty-eighth"], [W29, "Twenty-ninth set", "twenty-ninth"], [X30, "Thirtieth set (hold-out)", "thirtieth"], [Y31, "Thirty-first set", "thirty-first"], [Z32, "Thirty-second set", "thirty-second"], [A33, "Thirty-third set", "thirty-third"], [B34, "Thirty-fourth set (hold-out)", "thirty-fourth"], [C35, "Thirty-fifth set", "thirty-fifth"], [D36, "Thirty-sixth set", "thirty-sixth"], [E37, "Thirty-seventh set", "thirty-seventh"], [F38, "Thirty-eighth set (hold-out)", "thirty-eighth"], [G39, "Thirty-ninth set", "thirty-ninth"], [H40, "Fortieth set", "fortieth"], [I41, "Forty-first set", "forty-first"], [J42, "Forty-second set (hold-out)", "forty-second"], [K43, "Forty-third set", "forty-third"], [L44, "Forty-fourth set", "forty-fourth"], [M45, "Forty-fifth set", "forty-fifth"], [N46, "Forty-sixth set (hold-out)", "forty-sixth"], [O47, "Forty-seventh set", "forty-seventh"], [P48, "Forty-eighth set", "forty-eighth"], [Q49, "Forty-ninth set", "forty-ninth"], [R50, "Fiftieth set (hold-out)", "fiftieth"], [S51, "Fifty-first set", "fifty-first"], [T52, "Fifty-second set (hold-out)", "fifty-second"], [U53, "Fifty-third set", "fifty-third"], [V54, "Fifty-fourth set (hold-out)", "fifty-fourth"], [W55, "Fifty-fifth set", "fifty-fifth"], [X56, "Fifty-sixth set", "fifty-sixth"], [Y57, "Fifty-seventh set", "fifty-seventh"], [Z58, "Fifty-eighth set (hold-out)", "fifty-eighth"], [A59, "Fifty-ninth set", "fifty-ninth"], [B60, "Sixtieth set", "sixtieth"], [C61, "Sixty-first set", "sixty-first"], [D62, "Sixty-second set (hold-out)", "sixty-second"], [E63, "Sixty-third set (hold-out)", "sixty-third"]]){
+  for(const [set, name, key] of [[X, "Exam-style set", "first"], [Y, "Hold-out set", "hold-out"], [Z, "Third set", "third"], [W, "Fourth set", "fourth"], [V, "Fifth set", "fifth"], [U, "Sixth set", "sixth"], [T7, "Seventh set", "seventh"], [S8, "Eighth set", "eighth"], [S9, "Ninth set", "ninth"], [B10, "Tenth set", "tenth"], [E11, "Eleventh set", "eleventh"], [F12, "Twelfth set", "twelfth"], [G13, "Thirteenth set", "thirteenth"], [H14, "Fourteenth set", "fourteenth"], [I15, "Fifteenth set", "fifteenth"], [J16, "Sixteenth set", "sixteenth"], [K17, "Seventeenth set", "seventeenth"], [L18, "Eighteenth set (hold-out)", "eighteenth"], [M19, "Nineteenth set", "nineteenth"], [N20, "Twentieth set", "twentieth"], [O21, "Twenty-first set", "twenty-first"], [P22, "Twenty-second set (hold-out)", "twenty-second"], [Q23, "Twenty-third set", "twenty-third"], [R24, "Twenty-fourth set", "twenty-fourth"], [S25, "Twenty-fifth set", "twenty-fifth"], [T26, "Twenty-sixth set (hold-out)", "twenty-sixth"], [U27, "Twenty-seventh set", "twenty-seventh"], [V28, "Twenty-eighth set", "twenty-eighth"], [W29, "Twenty-ninth set", "twenty-ninth"], [X30, "Thirtieth set (hold-out)", "thirtieth"], [Y31, "Thirty-first set", "thirty-first"], [Z32, "Thirty-second set", "thirty-second"], [A33, "Thirty-third set", "thirty-third"], [B34, "Thirty-fourth set (hold-out)", "thirty-fourth"], [C35, "Thirty-fifth set", "thirty-fifth"], [D36, "Thirty-sixth set", "thirty-sixth"], [E37, "Thirty-seventh set", "thirty-seventh"], [F38, "Thirty-eighth set (hold-out)", "thirty-eighth"], [G39, "Thirty-ninth set", "thirty-ninth"], [H40, "Fortieth set", "fortieth"], [I41, "Forty-first set", "forty-first"], [J42, "Forty-second set (hold-out)", "forty-second"], [K43, "Forty-third set", "forty-third"], [L44, "Forty-fourth set", "forty-fourth"], [M45, "Forty-fifth set", "forty-fifth"], [N46, "Forty-sixth set (hold-out)", "forty-sixth"], [O47, "Forty-seventh set", "forty-seventh"], [P48, "Forty-eighth set", "forty-eighth"], [Q49, "Forty-ninth set", "forty-ninth"], [R50, "Fiftieth set (hold-out)", "fiftieth"], [S51, "Fifty-first set", "fifty-first"], [T52, "Fifty-second set (hold-out)", "fifty-second"], [U53, "Fifty-third set", "fifty-third"], [V54, "Fifty-fourth set (hold-out)", "fifty-fourth"], [W55, "Fifty-fifth set", "fifty-fifth"], [X56, "Fifty-sixth set", "fifty-sixth"], [Y57, "Fifty-seventh set", "fifty-seventh"], [Z58, "Fifty-eighth set (hold-out)", "fifty-eighth"], [A59, "Fifty-ninth set", "fifty-ninth"], [B60, "Sixtieth set", "sixtieth"], [C61, "Sixty-first set", "sixty-first"], [D62, "Sixty-second set (hold-out)", "sixty-second"], [E63, "Sixty-third set (hold-out)", "sixty-third"], [E64, "Sixty-fourth set (hold-out)", "sixty-fourth"]]){
     const j = sj++;
     if(only && only !== key) continue;
     if(!P.take(j)) continue;
