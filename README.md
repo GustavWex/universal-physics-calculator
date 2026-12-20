@@ -666,6 +666,9 @@ A fourth run (sentence order) led to: a question asked first ("What power …? A
 set-up, since every reader expects the set-up first (47 of 49 such rewrites now right); "becomes"/"reaches" marks the later
 state and "heated to" the final temperature wherever the sentence stands; the rolling-body recipe finds the shape in any
 sentence; a room or lab temperature in a question with no heat in it is not a given.
+Options written loosely are read as plain values: "r ≈ 0.64 m", "x = about 1.0 m", "12 cm approximately", "1.0 m (to
+3 s.f.)", "1.50e1 m/s" (of 166 such rewrites that had broken, 32 wrong became 9, mostly hunter artefacts). Options with a
+close wrong value (±4 %, ±8 %) never changed an answer in about 2,000 runs.
 
 **Magnetism and induction statement models** (2026-12-20, in-syllabus topics only). Per claim, inside `clauseFacts`:
 a rod on rails or a loop moving out of a field (emf, current, force, power, heat, opposes the motion, ∝ speed, external force
