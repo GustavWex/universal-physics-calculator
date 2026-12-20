@@ -3647,7 +3647,131 @@ function setGraphFeed(txt){
    two x–t curves, free-body pairs, field lines, orbits, a spring held at both ends). */
 var FD_DIRS = ["", "up", "up-right", "right", "down-right", "down", "down-left", "left", "up-left",
   "up along the incline", "down along the incline", "perpendicular to the incline (away from it)", "into the incline"];
+/* ---- "Which arrow?": the figure questions that ask for an arrow or a set of forces, worked out from a few clicks.
+   Directions are angles in degrees (y up). Modes: acc (acceleration of a body on its path), dv (average acceleration from
+   v₁ to v₂), does (what each acceleration does to the motion), fbd (forces in a free-body diagram), coll (velocity after
+   a collision). The answer is the option arrow (or arrows) that matches; slope directions follow the incline. */
+var PK_DEG = {"up":90, "up-right":45, "right":0, "down-right":315, "down":270, "down-left":225, "left":180, "up-left":135};
+var PK_LAYOUTS = [["ucw", "A up, then clockwise"], ["rccw", "A right, then counter-clockwise"], ["uccw", "A up, then counter-clockwise"], ["rcw", "A right, then clockwise"]];
+function pkLayout(id){ var cw = ["up", "up-right", "right", "down-right", "down", "down-left", "left", "up-left"], st = /^u/.test(id) ? 0 : 2, o = {};
+  for(var i = 0; i < 8; i++){ var j = /ccw$/.test(id) ? (st - i + 16) % 8 : (st + i) % 8; o["ABCDEFGH"[i]] = cw[j]; } return o; }
+/* a direction word (compass or along the incline) as an angle; the incline rises to the right or left at th degrees */
+function pkAng(dir, slope){
+  if(PK_DEG[dir] !== undefined) return PK_DEG[dir];
+  if(!slope) return null;
+  var th = slope.th, r = slope.rise !== "left", up = r ? th : 180 - th;
+  if(dir === "up along the incline") return up;
+  if(dir === "down along the incline") return (up + 180) % 360;
+  if(dir === "perpendicular to the incline (away from it)") return (up + 90) % 360;
+  if(dir === "into the incline") return (up + 270) % 360;
+  return null;
+}
+function pkVec(a, s){ var r = a * Math.PI / 180; return [Math.cos(r) * (s || 1), Math.sin(r) * (s || 1)]; }
+function pkDeg(v){ return (Math.atan2(v[1], v[0]) * 180 / Math.PI + 360) % 360; }
+function pkDiff(a, b){ var d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); }
+function pkName(a){ var best = null; for(var k in PK_DEG) if(best === null || pkDiff(a, PK_DEG[k]) < pkDiff(a, PK_DEG[best])) best = k; return pkDiff(a, PK_DEG[best]) < 3 ? best : Math.round(a) + "° from right (near " + best + ")"; }
+/* the work for one mode: {dirs:[{a, name}], why} or {err} */
+function pkSolve(d){
+  d = d || {}; var slope = {th:+(d.th || 20), rise:d.rise || "right"}, A = function(x){ return pkAng(x, slope); };
+  if(d.mode === "acc"){
+    var v = A(d.v); if(v === null) return {err:"Pick the direction of the velocity."};
+    var parts = [], why = [];
+    if(d.sp === "up"){ parts.push(pkVec(v)); why.push("speeding up gives a part along v"); }
+    if(d.sp === "down"){ parts.push(pkVec(v + 180)); why.push("slowing down (braking) gives a part against v"); }
+    if(d.turn === "left" || d.turn === "right"){ parts.push(pkVec(v + (d.turn === "left" ? 90 : -90))); why.push("turning " + d.turn + " gives a part toward the centre, to the " + d.turn + " of v"); }
+    if(!parts.length) return {zero:true, why:"constant speed in a straight line: no acceleration"};
+    var s = parts.reduce(function(p, q){ return [p[0] + q[0], p[1] + q[1]]; }, [0, 0]);
+    return {dirs:[{a:pkDeg(s), name:"acceleration"}], why:why.join("; ") + (parts.length > 1 ? " (taken equally large: with hard braking it turns toward −v, in a tight turn toward the centre)" : "")};
+  }
+  if(d.mode === "dv"){
+    var a1 = A(d.v1), a2 = A(d.v2); if(a1 === null || a2 === null) return {err:"Pick the directions of v₁ and v₂."};
+    var s1 = +(d.s1 || 1) || 1, s2 = +(d.s2 || 1) || 1, p = pkVec(a1, s1), q = pkVec(a2, s2), dv = [q[0] - p[0], q[1] - p[1]];
+    if(Math.hypot(dv[0], dv[1]) < 1e-9) return {zero:true, why:"v₂ = v₁: no average acceleration"};
+    return {dirs:[{a:pkDeg(dv), name:"average acceleration"}], why:"the average acceleration points along Δv = v₂ − v₁"};
+  }
+  if(d.mode === "coll"){
+    var mA = +(d.mA || 1) || 1, mB = +(d.mB || 1) || 1, va = A(d.va), vb = A(d.vb), va2 = A(d.va2);
+    if(va === null || va2 === null) return {err:"Pick the directions of A before and after (and of B before, if it moves)."};
+    var P = pkVec(va, +(d.sa || 1) || 1), Q = vb === null ? [0, 0] : pkVec(vb, +(d.sb || 1) || 1), R = pkVec(va2, +(d.sa2 || 1) || 1);
+    var vB2 = [(mA * P[0] + mB * Q[0] - mA * R[0]) / mB, (mA * P[1] + mB * Q[1] - mA * R[1]) / mB];
+    if(Math.hypot(vB2[0], vB2[1]) < 1e-9) return {zero:true, why:"B ends at rest"};
+    return {dirs:[{a:pkDeg(vB2), name:"velocity of B after"}], why:"momentum is conserved: m_B v_B' = m_A v_A + m_B v_B − m_A v_A'", size:Math.hypot(vB2[0], vB2[1])};
+  }
+  if(d.mode === "fbd"){
+    var f = [{a:270, name:"gravity (weight)"}], surf = d.surf || "incline", up = null, mv = d.mv || "";
+    if(surf !== "none"){
+      var n = surf === "level" ? 90 : A("perpendicular to the incline (away from it)"); f.push({a:n, name:"normal force from the surface"});
+      up = surf === "level" ? null : A("up along the incline");
+      if(d.rough){
+        var fr = null;
+        if(surf === "level"){ if(/right/.test(mv)) fr = 180; if(/left/.test(mv)) fr = 0; }
+        else { if(/up/.test(mv)) fr = (up + 180) % 360; if(/down/.test(mv)) fr = up; }
+        if(fr !== null) f.push({a:fr, name:"friction" + (/rest/.test(mv) ? " (static, against the way it would slide)" : " (against the motion)")});
+      }
+    }
+    [d.p1, d.p2].forEach(function(p, i){ var a = A(p); if(a !== null) f.push({a:a, name:i ? "second pull or push" : "the pull or push (rope, hand, F)"}); });
+    if(d.efield && d.charge){ var e = A(d.efield); if(e !== null) f.push({a:d.charge === "-" ? (e + 180) % 360 : e, name:"electric force qE"}); }
+    return {dirs:f, why:"only forces from things touching the box, plus gravity" + (d.efield && d.charge ? " and the field" : "") + "; no separate \"net force\", \"ma\" or velocity arrow", all:true};
+  }
+  if(d.mode === "does"){
+    var vv = A(d.v); if(vv === null) return {err:"Pick the direction of the velocity."};
+    return {does:true, v:vv};
+  }
+  return {err:"Pick what the question asks for."};
+}
+/* which option letters match */
+function pkMatch(d){
+  var r = pkSolve(d), slope = {th:+(d.th || 20), rise:d.rise || "right"}, L = fdLetters(d.letters), R = d.rows || {};
+  if(r.err || r.zero) return r;
+  var opt = L.map(function(k){ return {k:k, a:pkAng(R[k], slope)}; }).filter(function(o){ return o.a !== null; });
+  if(!opt.length) return Object.assign(r, {err:"Give the direction of each lettered arrow in the figure (or pick a layout)."});
+  if(r.does){
+    var cls = opt.map(function(o){ var c = Math.cos((o.a - r.v) * Math.PI / 180), s = Math.sin((o.a - r.v) * Math.PI / 180);
+      return {k:o.k, faster:c > 1e-6, slower:c < -1e-6, turns:Math.abs(s) > 1e-6}; });
+    var ask = d.ask || "turns", pick = cls.filter(function(c){ return ask === "turns" ? c.turns : ask === "faster" ? c.faster : ask === "slower" ? c.slower : !c.turns; });
+    return {letters:pick.map(function(c){ return c.k; }), why:"an acceleration along v changes the speed; a part across v turns the motion. " + cls.map(function(c){ return c.k + ": " + [c.faster ? "speeds up" : c.slower ? "slows down" : "", c.turns ? "turns" : "goes straight"].filter(Boolean).join(" and "); }).join("; ")};
+  }
+  var letters = [], miss = [];
+  r.dirs.forEach(function(t){
+    var best = null; opt.forEach(function(o){ if(!best || pkDiff(o.a, t.a) < pkDiff(best.a, t.a)) best = o; });
+    var tol = r.all ? 6 : 22.5;
+    if(best && pkDiff(best.a, t.a) <= tol){ if(letters.indexOf(best.k) < 0) letters.push(best.k); t.k = best.k; } else miss.push(t);
+  });
+  letters.sort();
+  return Object.assign(r, {letters:letters, miss:miss});
+}
+function pkText(d){
+  var m = pkMatch(d);
+  if(m.err || !m.letters || !m.letters.length) return "";
+  var parts = m.dirs ? m.dirs.map(function(t){ return t.name + " " + pkName(t.a) + (t.k ? " = " + t.k : " (no arrow drawn)"); }).join(", ") : m.why;
+  return "Answer from the figure: " + m.letters.join(", ") + ". (" + parts + (m.dirs ? "; " + m.why : "") + ")";
+}
+/* what the question text already tells the picker: the mode, braking or speeding up, the surface, friction, the motion */
+function pkGuess(stem){
+  var s = String(stem || ""), d = {}, ol = s.match(/^\s*([A-L])\)\s*\1\s*$/gm);
+  if(ol && ol.length >= 3) d.letters = ol.map(function(x){ return x.trim()[0]; }).join("");
+  if(/free.body|force diagram|kraftdiagram|forces?[^.?]{0,40}\b(included|medtages)/i.test(s) && !/pulley|trisse/i.test(s)) d.mode = "fbd";
+  else if(/average acceleration|gennemsnitlige? acceleration|v\s*[_⃗]?\s*[12₁₂][^.]{0,80}v\s*[_⃗]?\s*[12₁₂]/i.test(s) && /acceleration/i.test(s)) d.mode = "dv";
+  else if(/collid|collision|kollision|støder sammen|after the (impact|collision)|efter stødet/i.test(s)) d.mode = "coll";
+  else if(/(which|what|hvilke)\s+situation\w*|i hvilke situationer/i.test(s) && /acceleration/i.test(s)) d.mode = "does";
+  else if(/acceleration/i.test(s)) d.mode = "acc";
+  if(d.mode === "does") d.ask = /speed\w* up|faster|hurtigere/i.test(s) ? "faster" : /slow\w* down|langsommere/i.test(s) ? "slower" : /straight|ligeud/i.test(s) && !/turn|drej/i.test(s) ? "straight" : "turns";
+  if(d.mode === "acc"){
+    if(/brak|brems|slows? down|decelerat|sætter farten ned/i.test(s)) d.sp = "down";
+    else if(/speeds? up|speeding up|accelerator|gas pedal|speeder op|øger farten/i.test(s)) d.sp = "up";
+    else if(/constant speed|konstant fart/i.test(s)) d.sp = "same";
+  }
+  if(d.mode === "fbd"){
+    d.surf = /inclin|slop|ramp|skrå/i.test(s) ? "incline" : /hang|hænger|in the air|i luften|thrown|kastet|falls?\b/i.test(s) ? "none" : "level";
+    d.rough = /rough|friction(?!less)|\bru\b|gnidning(?!sfri)/i.test(s) && !/smooth|frictionless|glat|gnidningsfri/i.test(s);
+    if(/(accelerat\w*|slid\w*|mov\w*|glid\w*)\s+(down|ned)|down the (incline|slope|ramp)|ned ad/i.test(s)) d.mv = "down";
+    else if(/pulled up|pushed up|up the (incline|slope|ramp)|(moves?|slides?)\s+up|op ad/i.test(s)) d.mv = "up";
+    if(d.surf === "incline" && !/horizontal|vandret/i.test(s) && /pulled up|trækkes op|parallel/i.test(s)) d.p1 = "up along the incline";
+  }
+  return d;
+}
 var FDKINDS = [
+  ["pick", "Which arrow is it: acceleration, forces in a free-body diagram, velocity after a collision"],
   ["arrows", "Arrows or vectors labelled A, B, C … (directions)"],
   ["steps", "Option graphs made of flat levels (step graphs)"],
   ["deriv", "Which graph is the slope (derivative) of the given graph"],
@@ -3663,6 +3787,7 @@ function figDescText(kind, d){
   d = d || {};
   var R = d.rows || {}, L = fdLetters(d.letters), num = function(x){ var v = parseFloat(String(x).replace(/[−–]/g, "-").replace(",", ".")); return isNaN(v) ? null : v; };
   var list = function(x){ return String(x || "").replace(/[−–]/g, "-").split(/[,;\s]+/).map(num).filter(function(v){ return v !== null; }); };
+  if(kind === "pick") return pkText(d);
   if(kind === "arrows"){ var a = L.filter(function(k){ return R[k]; }).map(function(k){ return k + " " + (R[k] === "up" ? "straight up" : R[k] === "down" ? "straight down" : R[k] === "right" ? "horizontal right" : R[k] === "left" ? "horizontal left" : R[k]); });
     return a.length ? "Arrows: " + a.join(", ") + "." : ""; }
   if(kind === "steps"){ var q = d.q || "a", st = L.filter(function(k){ return list(R[k]).length > 1; }).map(function(k){ return k + " is " + list(R[k]).join(", then "); });
@@ -3707,6 +3832,26 @@ function fdForm(kind, d){
   var R = d.rows || {}, letters = "<input type='hidden' id='fdp_letters' value='" + esc(L.join("")) + "'>", h = "";
   var row = function(k, label, inner){ return "<div class='conv-cell'><label>" + label + (L.length > 1 ? " <button type='button' class='fdx' data-fdx='" + k + "' title='Remove " + k + "' aria-label='Remove " + k + "'>×</button>" : "") + "</label>" + inner + "</div>"; };
   var more = function(noun){ return L.length < 26 ? "<div class='conv-cell' style='align-self:end'><button type='button' class='tbtn' data-fdadd='1'>+ Add another " + noun + "</button></div>" : ""; };
+  if(kind === "pick"){
+    if(d.mode === undefined){ var qe = document.getElementById("qText"); d = Object.assign(pkGuess(qe ? qe.value : ""), d); L = fdLetters(d.letters || "A"); letters = "<input type='hidden' id='fdp_letters' value='" + esc(L.join("")) + "'>"; }
+    var cmp = FD_DIRS.slice(0, 9), all = FD_DIRS, mode = d.mode || "acc", len = function(id, v){ return inp(id, v || "", "length (blank = 1)"); };
+    var lay = d.lay || (mode === "fbd" ? "own" : "ucw");
+    h = cell("The question asks for", sel("fdp_pm", [["acc", "the acceleration of a moving body (braking, speeding up, turning)"], ["dv", "the average acceleration from v₁ to v₂"], ["does", "which accelerations make it turn, speed up or slow down"], ["fbd", "the forces in a free-body diagram"], ["coll", "the velocity of a body after a collision"]], mode));
+    if(mode === "acc") h += cell("The velocity points", sel("fdp_v", cmp, d.v || "")) + cell("Its speed", sel("fdp_sp", [["", "—"], ["up", "increases (speeding up)"], ["down", "decreases (braking)"], ["same", "stays the same"]], d.sp || "")) +
+      cell("Its path", sel("fdp_tn", [["", "straight"], ["left", "curves to the left (seen along v)"], ["right", "curves to the right (seen along v)"]], d.turn || ""));
+    if(mode === "dv") h += cell("v₁ points", sel("fdp_v1", cmp, d.v1 || "") + len("fdp_s1", d.s1)) + cell("v₂ points", sel("fdp_v2", cmp, d.v2 || "") + len("fdp_s2", d.s2));
+    if(mode === "does") h += cell("The velocity v points", sel("fdp_v", cmp, d.v || "")) + cell("Which ones", sel("fdp_ask", [["turns", "the body turns"], ["faster", "it speeds up"], ["slower", "it slows down"], ["straight", "it goes straight"]], d.ask || "turns"));
+    if(mode === "coll") h += cell("Masses of A and B (blank = equal)", inp("fdp_mA", d.mA || "", "m_A") + inp("fdp_mB", d.mB || "", "m_B")) +
+      cell("A before points", sel("fdp_va", cmp, d.va || "") + len("fdp_sa", d.sa)) + cell("B before points (— = at rest)", sel("fdp_vb", cmp, d.vb || "") + len("fdp_sb", d.sb)) + cell("A after points", sel("fdp_va2", cmp, d.va2 || "") + len("fdp_sa2", d.sa2));
+    if(mode === "fbd"){ var sf = d.surf || "incline";
+      h += cell("The body is", sel("fdp_surf", [["incline", "on an incline"], ["level", "on a level surface"], ["none", "not touching anything (hanging from it, or in the air)"]], sf));
+      if(sf === "incline") h += cell("The incline rises to the", sel("fdp_rise", [["right", "right"], ["left", "left"]], d.rise || "right") + inp("fdp_th", d.th || "", "angle ° (blank = 20)"));
+      if(sf !== "none") h += "<div class='conv-cell' style='align-self:end'><label class='prchk'><input type='checkbox' id='fdp_rough'" + (d.rough ? " checked" : "") + "> rough (friction)</label></div>" +
+        cell("It moves or slides", sel("fdp_mv", sf === "incline" ? [["", "— (at rest, or not said)"], ["up", "up the incline"], ["down", "down the incline"]] : [["", "— (at rest, or not said)"], ["right", "to the right"], ["left", "to the left"]], d.mv || ""));
+      h += cell("Pulled or pushed (rope, hand, F)", sel("fdp_p1", all, d.p1 || "") + sel("fdp_p2", all, d.p2 || "")); }
+    h += cell("The lettered arrows", sel("fdp_lay", [["ucw", "8 arrows: A up, then clockwise"], ["rccw", "8 arrows: A right, then counter-clockwise"], ["uccw", "8 arrows: A up, then counter-clockwise"], ["rcw", "8 arrows: A right, then clockwise"], ["own", "I give each arrow"]], lay));
+    if(lay === "own") h += letters + L.map(function(k){ return row(k, "Arrow " + k + " points", sel("fdp_r_" + k, mode === "fbd" ? all : cmp, R[k] || "")); }).join("") + more("arrow");
+  }
   if(kind === "arrows") h = letters + L.map(function(k){ return row(k, "Arrow " + k + " points", sel("fdp_r_" + k, FD_DIRS, R[k] || "")); }).join("") + more("arrow");
   if(kind === "steps") h = letters + cell("The graphs show", sel("fdp_q", [["a", "acceleration a"], ["v", "velocity v"], ["F", "force F"], ["x", "position x"]], d.q || "a")) +
     L.map(function(k){ return row(k, "Graph " + k + ": its levels from left to right", inp("fdp_r_" + k, R[k] || "", "e.g. -2, -1")); }).join("") + more("graph");
@@ -3734,6 +3879,8 @@ function fdRead(kind){
   var v = function(id){ var e = document.getElementById(id); return e ? (e.type === "checkbox" ? e.checked : e.value) : undefined; };
   var d = {letters:v("fdp_letters"), rows:{}}, L = fdLetters(d.letters);
   if(kind === "arrows") L.forEach(function(k){ d.rows[k] = v("fdp_r_" + k) || ""; });
+  if(kind === "pick"){ ["mode:fdp_pm", "v:fdp_v", "sp:fdp_sp", "turn:fdp_tn", "v1:fdp_v1", "s1:fdp_s1", "v2:fdp_v2", "s2:fdp_s2", "ask:fdp_ask", "mA:fdp_mA", "mB:fdp_mB", "va:fdp_va", "sa:fdp_sa", "vb:fdp_vb", "sb:fdp_sb", "va2:fdp_va2", "sa2:fdp_sa2", "surf:fdp_surf", "rise:fdp_rise", "th:fdp_th", "rough:fdp_rough", "mv:fdp_mv", "p1:fdp_p1", "p2:fdp_p2", "lay:fdp_lay"].forEach(function(p){ var q = p.split(":"), x = v(q[1]); if(x !== undefined) d[q[0]] = x; });
+    if(d.lay && d.lay !== "own"){ d.rows = pkLayout(d.lay); d.letters = "ABCDEFGH"; } else L.forEach(function(k){ d.rows[k] = v("fdp_r_" + k) || ""; }); }
   if(kind === "steps"){ d.q = v("fdp_q"); L.forEach(function(k){ d.rows[k] = v("fdp_r_" + k) || ""; }); }
   if(kind === "deriv"){ d.g = v("fdp_g"); d.tp = v("fdp_tp"); L.forEach(function(k){ d.rows[k] = {s:v("fdp_s_" + k), z:v("fdp_z_" + k) || ""}; }); }
   if(kind === "twoxt"){ d.start = v("fdp_start"); d.cross = v("fdp_cross"); d.turn = v("fdp_turn"); d.slope = v("fdp_slope"); }
@@ -3748,6 +3895,7 @@ function fdRead(kind){
 function fdGuess(stem){
   var s = String(stem || "");
   if(/field lines|feltlinjer/i.test(s)) return "field";
+  if(pkGuess(s).mode && /figure|figur|shown|vist|arrows?|pile|vectors?|vektor|directions?|retning/i.test(s) && /\b(which|what|hvilke?n?)\b/i.test(s) && (/^\s*[A-H]\)\s*[A-H]\s*$/m.test(s) || /arrows?|pile|vectors?|vektor/i.test(s))) return "pick";
   if(/free.body|kraftdiagram/i.test(s) && /pulley|trisse/i.test(s)) return "fbd";
   if(/orbit|bane/i.test(s) && /ellip/i.test(s)) return "orbit";
   if(/spring|fjeder/i.test(s) && /\bA\b[^.]*\bB\b[^.]*(each end|both ends|hver sin ende)|hold each end|holder i hver/i.test(s)) return "spring";
@@ -3798,7 +3946,7 @@ CUSTOM({id:"figdesc", tab:"home", name:"Describe the figure (arrows, option grap
   init:function(){
     var kind = "arrows", keep = {};
     var show = function(){ var txt = figDescText(kind, keep[kind] = fdRead(kind)), on = $("fdp_use") ? $("fdp_use").checked : true;
-      $("fdp_res").innerHTML = txt ? "<div class='rh'>Added to your question</div>“" + esc(txt) + "”<div><label class='prchk'><input type='checkbox' id='fdp_use'" + (on ? " checked" : "") + "> use it with the question</label> <button type='button' class='tbtn pri' data-figdone='fdp_use'>✓ Done: show the answer</button></div>" : "<div class='hint'>Fill in what the figure shows; the sentences appear here.</div>";
+      $("fdp_res").innerHTML = txt ? "<div class='rh'>Added to your question</div>“" + esc(txt) + "”<div><label class='prchk'><input type='checkbox' id='fdp_use'" + (on ? " checked" : "") + "> use it with the question</label> <button type='button' class='tbtn pri' data-figdone='fdp_use'>✓ Done: show the answer</button></div>" : (kind === "pick" ? "<div class='hint'>" + esc(pkMatch(keep.pick).err || (pkMatch(keep.pick).zero ? pkMatch(keep.pick).why : "No lettered arrow matches: check the arrows.")) + "</div>" : "<div class='hint'>Fill in what the figure shows; the sentences appear here.</div>");
       setDescFeed(on ? txt : null); };
     var build = function(){ $("fdp_form").innerHTML = fdForm(kind, keep[kind] || {}); show(); };
     $("fdp_k").addEventListener("change", function(){ kind = $("fdp_k").value; build(); });
@@ -3810,7 +3958,7 @@ CUSTOM({id:"figdesc", tab:"home", name:"Describe the figure (arrows, option grap
       if(a){ d.letters = L.join("") + String.fromCharCode(65 + L.length); }
       else { var i = L.indexOf(x.getAttribute("data-fdx")), rows = {}; L.slice(0, -1).forEach(function(k, j){ rows[k] = d.rows[j < i ? k : L[j + 1]]; }); d.rows = rows; d.letters = L.slice(0, -1).join(""); }
       keep[kind] = d; build(); if(a){ var last = $("fdp_form").querySelectorAll("select, input[type=text]"); var el = Array.prototype.filter.call(last, function(e){ return /^fdp_(r|s|hu)_/.test(e.id); }).pop(); if(el) el.focus(); } });
-    $("fdp_form").addEventListener("change", show);
+    $("fdp_form").addEventListener("change", function(ev){ if(kind === "pick" && /^fdp_(pm|lay|surf)$/.test(ev.target.id)){ keep[kind] = fdRead(kind); if(ev.target.id === "fdp_pm") delete keep[kind].lay; build(); } else show(); });
     $("fdp_res").addEventListener("change", function(ev){ if(ev.target.id === "fdp_use") show(); });
     build();
     FIG_STATE.figdesc = {
@@ -14927,6 +15075,10 @@ function solveExtra(stem, opts, qty, hits){
 }
 function solveExtra1(stem, opts, qty, hits){
   if(!opts.length) return null;
+  /* the picker in the describe panel worked the answer out from the figure: its letters are the answer */
+  var pkA = /Answer from the figure: ([A-L](?:, [A-L])*)\./.exec(stem);
+  if(pkA){ var pkL = pkA[1].split(", "), pkG = opts.map(function(o){ var l = optLetter(o, opts) || o.label; return {o:o, conf:/know|ved ikke/i.test(o.text || "") ? 0 : pkL.indexOf(l) >= 0 ? 1 : 0}; });
+    if(pkG.some(function(g){ return g.conf === 1; })) return {grades:pkG, method:"rule", id:"figpick", how:"worked out from the figure in the describe panel"}; }
   var sl = sentenceList(opts), noVals = false;
   if(sl){ var sg = null; try { sg = sentenceGrade(opts, sl, hits, qty, stem); } catch(e){ sg = null; }
     if(sg && sg.grades) return {grades:sg.grades, how:sg.how, method:"rule", id:"sentences"};

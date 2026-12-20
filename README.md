@@ -92,7 +92,8 @@ double-click it.
     light or sound passing into another medium.
 
   `node tests/figreader.js` answers the 15 real exam questions with a graph (v–t, a–t, heating curve, p–V, T–S, B–t)
-  from what the graph reader writes after the points are clicked and named: all 15 right. `node tests/figdescribe.js`
+  from what the graph reader writes after the points are clicked and named: all 15 right. `node tests/figpick.js` gives
+  the "Which arrow is it" picker the clicks for the 7 real arrow and free-body questions: all 7 right. `node tests/figdescribe.js`
   runs 282 questions through the "Describe the figure" pickers: 9 real exam questions, 18 new ones of the same
   kinds (other directions, signs and letters) and eleven sets of 10–25 written from outside the project with other
   wording and option styles (`tests/figset3.js` … `figset13.js`); all 282 right. Sets 3–7: before the rules were
@@ -211,6 +212,15 @@ double-click it.
   up to the answer. A figure read or drawn before the question is pasted into an empty box is kept.
   The orbit picker asks where the body moves fastest (longest velocity arrow, or dots farthest apart at equal time
   steps) and, optionally, slowest; either one is enough for statements about the near and far ends.
+  - **Which arrow is it** (first in the list, and opened by itself when the question asks for an arrow or the
+    forces of a free-body diagram): the physics is worked out from a few clicks and the matching lettered arrow is
+    the answer. The question text fills what it can (braking, rough or smooth, sliding down, pulled up the incline),
+    and the arrows can be one of the usual 8-arrow layouts or given one by one (one row per option letter).
+    It answers: the acceleration of a body that brakes, speeds up and/or turns (a part against or along v plus a part
+    toward the centre); the average acceleration from v₁ to v₂ (along Δv); which accelerations make a body turn,
+    speed up or slow down; the forces in a free-body diagram (gravity, normal force, friction against the motion,
+    the pulls); and the velocity of a body after a collision (momentum). On the 7 real exam questions of these kinds
+    it gives the key every time (`node tests/figpick.js`).
   - Arrows or vectors labelled A, B, C … (eight directions, or up/down along an incline and across it).
   - Option graphs made of flat levels: a block on a rough surface that turns back, with friction flipping
     (the acceleration keeps the pull's sign and is smaller after the turn).
@@ -574,6 +584,14 @@ text itself ("the acceleration" when both the tangential and the total one fit).
 - two parallel plates set the plate geometry, and a bead or particle is a point mass;
 - Danish words next to a value are also read in English ("Gnidningskoefficienten er 0,47" fills the coefficient of
   friction).
+
+**Real exam map.** `node tools/exam_map.js` labels every real exam question by topic and form (hand labels in
+`tools/exam_map_labels.js`), weights each exam by recency (half-life 2 years, `--half`), and sets it next to the app's result
+from text alone and with the figure typed in (`--md file` writes the tables). In the weighted exam, mechanics is about 45 %,
+electricity and magnetism 22 % (only on the exams from 2024 on), thermodynamics about 20 % and measurement 9 %. The app answers
+78 % of the weighted text-only questions from the text and 25 % of the figure questions (100 % and 97 % with the figure
+typed in). The largest gaps are figure questions: picking an arrow or force (11 % of the weight, none from text), values in a
+figure, and statement lists about a drawn set-up. The "Which arrow is it" picker in the describe panel now covers the arrow and force questions.
 
 **Two situation models for statement lists** (after round thirteen; the unanswered exam-style statement lists were sorted
 by set-up, and the two largest groups that nothing read got a model of their own, built from the physics, not from the
