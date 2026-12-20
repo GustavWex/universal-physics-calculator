@@ -10711,11 +10711,267 @@ F) √(g/L)
 G) g/v
 H) vL/g`, ["A","B","C"]],
 ];
-module.exports = { X, Y, Z, W, V, U, T7, S8, S9, B10, E11, F12, G13, H14, I15, J16, K17, L18, M19, N20, O21, P22, Q23, R24, S25, T26, U27, V28, W29, X30, Y31, Z32, A33, B34, C35, D36, E37, F38, G39, H40, I41, J42, K43, L44, M45, N46, O47, P48, Q49, R50, S51, T52, U53, V54, W55, X56, Y57, Z58, A59, B60, C61, D62 };
+/* Sixty-third set (hold-out, 2026-12-20): 25 electricity and magnetism statement questions in real exam wording, written blind after the capacitor, bulb and point charge models (keys checked independently, 25 of 25 agreed). Blind 1 right, 1 wrong; after the fixes 5 right, 0 wrong. */
+const E63 = [
+  ["num", "multiple", `Two point charges, +3.0 nC and −3.0 nC, are placed 20 cm apart in vacuum. The point M lies midway between them.
+Which statements are correct?
+A) The electric potential at M is zero.
+B) The electric field at M is zero.
+C) The electric field at M points toward the negative charge.
+D) The electric field at M points toward the positive charge.
+E) The magnitude of the electric field at M is 2.7×10³ N/C.
+F) The magnitude of the electric field at M is 5.4×10³ N/C.
+G) Bringing a positive test charge from infinity to M requires positive work.
+H) Don't know`, ["A","C","F"]],
+  ["stat", "multiple", `A parallel-plate capacitor with vacuum between the plates is charged by a battery, and the battery is then disconnected. Afterwards the plates are pulled apart until the separation is twice as large.
+Which statements are correct?
+A) The charge on the plates is unchanged.
+B) The capacitance is doubled.
+C) The voltage across the plates is doubled.
+D) The electric field between the plates is halved.
+E) The electric field between the plates is unchanged.
+F) The stored energy is doubled.
+G) The stored energy is halved.
+H) The stored energy is unchanged.`, ["A","C","E","F"]],
+  ["stat", "single", `Two identical light bulbs, A and B, are connected in series to an ideal battery. A thick wire is then connected directly across bulb B. Assume the resistance of each bulb is constant.
+Which statement is correct?
+A) Bulb A becomes dimmer and bulb B goes out.
+B) Bulb A becomes brighter and bulb B goes out.
+C) Both bulbs become brighter.
+D) Both bulbs are unchanged.
+E) Bulb A goes out and bulb B stays lit.
+F) The current drawn from the battery is halved.
+G) The current drawn from the battery is unchanged.
+H) Both bulbs go out.
+I) Don't know`, ["B"]],
+  ["stat", "multiple", `A proton and an electron enter the same region with a uniform magnetic field with the same speed, perpendicular to the field. Neglect gravity and the interaction between the particles.
+Which statements are correct?
+A) Both particles move on circles with the same radius.
+B) The proton moves on the circle with the larger radius.
+C) The electron circulates with the larger angular frequency.
+D) Both particles circulate in the same sense.
+E) The particles circulate in opposite senses.
+F) The magnetic force increases the speed of both particles.
+G) The kinetic energy of each particle stays constant.
+H) The proton has the shorter period of revolution.`, ["B","C","E","G"]],
+  ["num", "multiple", `A straight wire of length 5.0 cm carries a current of 3.0 A in a uniform magnetic field of 0.40 T. The wire makes an angle of 30° with the field direction.
+Which statements are correct?
+A) The magnetic force on the wire has the magnitude 30 mN.
+B) The magnetic force on the wire has the magnitude 60 mN.
+C) The magnetic force on the wire has the magnitude 52 mN.
+D) The magnetic force is zero if the wire is parallel to the field.
+E) The magnetic force is directed along the wire.
+F) The magnetic force is perpendicular to both the wire and the field.
+G) The magnitude of the force doubles if the angle is changed to 60°.
+H) The force is unchanged if the current is doubled and the length is halved.
+I) Don't know`, ["A","D","F","H"]],
+  ["stat", "multiple", `A strong cylindrical magnet is dropped from rest into a long vertical copper pipe. The magnet does not touch the pipe wall.
+Which of the following are true?
+A) Eddy currents in the pipe exert a force on the magnet that opposes its motion.
+B) The magnet falls with the acceleration g all the way down.
+C) The magnet eventually reaches a constant terminal speed.
+D) At terminal speed the net force on the magnet is zero.
+E) At terminal speed the loss of gravitational potential energy is converted into thermal energy in the pipe.
+F) The magnet would fall in exactly the same way in a plastic pipe.
+G) The pipe becomes permanently magnetized.`, ["A","C","D","E"]],
+  ["num", "single", `A copper wire has the resistance 2.0 Ω. The wire is drawn out uniformly to three times its original length. The volume of the copper and its resistivity are unchanged.
+Which statement is correct?
+A) The resistance of the wire is now 0.22 Ω.
+B) The resistance of the wire is now 0.67 Ω.
+C) The resistance of the wire is now 2.0 Ω.
+D) The resistance of the wire is now 6.0 Ω.
+E) The resistance of the wire is now 18 Ω.
+F) The resistance of the wire is now 54 Ω.
+G) The resistivity of the copper has increased ninefold.
+H) Don't know`, ["E"]],
+  ["num", "multiple", `A battery with the emf 12 V and the internal resistance 1.0 Ω is connected to an external resistor of 5.0 Ω.
+Which statements are correct?
+A) The current in the circuit is 2.0 A.
+B) The current in the circuit is 2.4 A.
+C) The terminal voltage of the battery is 12 V.
+D) The terminal voltage of the battery is 10 V.
+E) The power dissipated in the external resistor is 20 W.
+F) The power dissipated in the internal resistance is 4.0 W.
+G) The power dissipated in the external resistor is 29 W.
+H) The battery delivers a total of 20 W.`, ["A","D","E","F"]],
+  ["stat", "multiple", `Two equal positive point charges are held at rest a distance d apart in vacuum and are then released at the same time. Nothing else acts on them.
+Which statements are correct?
+A) The total momentum of the two charges stays zero.
+B) The electric potential energy of the system decreases as they move apart.
+C) The acceleration of each charge is constant.
+D) The total mechanical energy of the system increases as they move apart.
+E) If the charges have different masses, the lighter one ends up with the greater speed.
+F) If the charges have different masses, both end up with the same kinetic energy.
+G) The force on one charge has the same magnitude as the force on the other.
+H) The charges reach a maximum speed at a finite separation and then slow down.
+I) Don't know`, ["A","B","E","G"]],
+  ["num", "multiple", `A 2.0 μF capacitor and an 8.0 μF capacitor are connected in series to a 50 V source.
+Which statements are correct?
+A) The equivalent capacitance is 10 μF.
+B) The equivalent capacitance is 1.6 μF.
+C) Each capacitor carries the charge 80 μC.
+D) The voltage across the 2.0 μF capacitor is 10 V.
+E) The voltage across the 2.0 μF capacitor is 40 V.
+F) The charge on the 8.0 μF capacitor is 320 μC.
+G) The total energy stored is 2.0 mJ.
+H) More energy is stored in the 8.0 μF capacitor than in the 2.0 μF capacitor.`, ["B","C","E","G"]],
+  ["num", "multiple", `A horizontal metal rod of length 0.50 m slides with the constant speed 4.0 m/s along two horizontal conducting rails in a uniform vertical magnetic field of 0.30 T. The rails are connected at one end, and the total resistance of the closed circuit is 0.60 Ω. Friction can be ignored.
+Which statements are correct?
+A) The induced emf is 0.60 V.
+B) The induced emf is 1.2 V.
+C) The induced current is 1.0 A.
+D) The magnetic force on the rod is 0.15 N and opposes the motion.
+E) The magnetic force on the rod is 0.15 N and points in the direction of motion.
+F) An external force doing work at the rate 0.60 W is needed to maintain the speed.
+G) No external force is needed because the speed is constant.
+H) The external force needed would double if the magnetic field were doubled.
+I) Don't know`, ["A","C","D","F"]],
+  ["num", "single", `A long solenoid has 800 turns per metre and carries a current of 2.5 A. Use μ₀ = 4π×10⁻⁷ T·m/A.
+Which statement is correct?
+A) The magnetic field inside the solenoid is 2.5 mT.
+B) The magnetic field inside the solenoid is 5.0 mT.
+C) The magnetic field inside the solenoid is strongest near the ends and weakest in the middle.
+D) The magnetic field outside the solenoid is as strong as the field inside.
+E) Halving the number of turns per metre while doubling the current doubles the field.
+F) Stretching the solenoid to twice its length with the same number of turns doubles the field.`, ["A"]],
+  ["stat", "multiple", `A point charge +Q is placed at the centre of a hollow, electrically neutral, conducting spherical shell with inner radius a and outer radius b.
+Which statements are correct?
+A) The inner surface of the shell carries the charge −Q.
+B) The outer surface of the shell carries the charge +Q.
+C) The electric field inside the conducting material of the shell is zero.
+D) The inner surface of the shell carries the charge +Q.
+E) The electric field outside the shell is zero.
+F) The electric field between the point charge and the inner surface is zero.
+G) The shell has the net charge +Q.
+H) Don't know`, ["A","B","C"]],
+  ["num", "single", `A long straight wire carries the current 12 A. Use μ₀ = 4π×10⁻⁷ T·m/A.
+Which statement is correct about the magnetic field at the distance 3.0 cm from the wire?
+A) The magnitude of the field is 8.0×10⁻⁵ T.
+B) The magnitude of the field is 1.6×10⁻⁴ T.
+C) The field lines are straight lines parallel to the wire.
+D) The magnitude of the field at 6.0 cm from the wire is 2.0×10⁻⁵ T.
+E) A second parallel wire with current in the same direction is repelled by the first wire.
+F) A second parallel wire with current in the opposite direction is attracted to the first wire.
+G) The field is directed along the wire.
+H) Don't know`, ["A"]],
+  ["num", "multiple", `A 2.0 μF capacitor, initially uncharged, is connected in series with a 500 kΩ resistor to an ideal 6.0 V battery at t = 0.
+Which statements are correct?
+A) The time constant of the circuit is 1.0 s.
+B) The time constant of the circuit is 1.0 ms.
+C) The current immediately after the connection is 12 μA.
+D) The current immediately after the connection is zero.
+E) The final charge on the capacitor is 12 μC.
+F) After one time constant the voltage across the capacitor is 6.0 V.
+G) After one time constant the voltage across the capacitor is 3.8 V.
+H) The current increases with time while the capacitor charges.`, ["A","C","E","G"]],
+  ["stat", "multiple", `The north pole of a bar magnet is pushed toward a circular conducting ring. The axis of the magnet is perpendicular to the plane of the ring and passes through its centre. The ring is looked at from the side where the magnet is.
+Which statements are correct?
+A) The ring is attracted by the magnet.
+B) The ring is repelled by the magnet.
+C) The induced current in the ring is counter-clockwise.
+D) The induced current in the ring is clockwise.
+E) No current is induced because the magnet does not touch the ring.
+F) The induced current stops when the magnet stops moving.
+G) The magnitude of the induced current is independent of the speed of the magnet.
+H) The work done in pushing the magnet is converted into thermal energy in the ring.
+I) Don't know`, ["B","C","F","H"]],
+  ["num", "multiple", `Three resistors of 6.0 Ω, 12 Ω and 4.0 Ω are connected in parallel to an ideal 12 V battery.
+Which statements are correct?
+A) The equivalent resistance is 22 Ω.
+B) The equivalent resistance is 2.0 Ω.
+C) The current in the 4.0 Ω resistor is 3.0 A.
+D) The same current flows through all three resistors.
+E) The voltage across each resistor is 12 V.
+F) The 6.0 Ω resistor dissipates the most power.
+G) The total power dissipated is 72 W.
+H) If the 12 Ω resistor is removed, the current in the other two resistors is unchanged.
+I) Don't know`, ["B","C","E","G","H"]],
+  ["num", "multiple", `An electron is released from rest at the negative plate of a parallel-plate arrangement. The plates are 2.0 cm apart in vacuum, and the voltage between them is 400 V. Use e = 1.602×10⁻¹⁹ C and me = 9.11×10⁻³¹ kg.
+Which statements are correct?
+A) The electric field between the plates is 2.0×10⁴ V/m.
+B) The electric field between the plates is 200 V/m.
+C) The electron gains the kinetic energy 400 eV when it reaches the positive plate.
+D) The electron gains the kinetic energy 800 eV when it reaches the positive plate.
+E) The electron reaches the positive plate with the speed 8.4×10⁶ m/s.
+F) The electron reaches the positive plate with the speed 1.2×10⁷ m/s.
+G) The electron moves toward lower electric potential.
+H) The acceleration of the electron is constant while it crosses the gap.`, ["A","C","F","H"]],
+  ["sym", "multiple", `A particle with mass m and charge q enters a region with a uniform magnetic field B with the speed v perpendicular to the field. Only the magnetic force acts on the particle.
+Which statements are correct?
+A) The radius of the circular path is r = mv/(qB).
+B) The radius of the circular path is r = qB/(mv).
+C) The radius of the path doubles if the speed is doubled.
+D) The period of revolution is T = 2πm/(qB).
+E) The period of revolution doubles if the speed is doubled.
+F) The magnitude of the magnetic force is F = qvB².
+G) The kinetic energy can be written K = q²B²r²/(2m).
+H) Don't know`, ["A","C","D","G"]],
+  ["sym", "multiple", `A parallel-plate capacitor has plate area A and plate separation d. It is connected to a battery with the voltage V and kept connected. A dielectric with relative permittivity κ is then inserted so that it fills the gap completely.
+Which statements are correct?
+A) The capacitance is C = κε₀A/d.
+B) The capacitance is C = ε₀A/(κd).
+C) The charge on the plates is Q = κε₀AV/d.
+D) The electric field between the plates is E = V/(κd).
+E) The electric field between the plates is E = V/d.
+F) The stored energy is U = κε₀AV²/(2d).
+G) The stored energy is U = κε₀AV²/d.
+H) The stored energy is U = ε₀AV²/(2κd).`, ["A","C","E","F"]],
+  ["sym", "multiple", `A flat circular coil with N turns and radius r lies perpendicular to a uniform magnetic field B(t) = B₀ sin(ωt). The magnitude of the induced emf is ε(t).
+Which of the following are true?
+A) The maximum value of the emf is Nπr²B₀ω.
+B) The maximum value of the emf is 2πrNB₀ω.
+C) The emf is largest at the times when B is zero.
+D) The emf is zero at the times when B has its maximum value.
+E) The emf is largest at the times when B has its maximum value.
+F) Doubling the frequency doubles the maximum emf.
+G) Doubling the radius doubles the maximum emf.
+H) Doubling the number of turns leaves the maximum emf unchanged.
+I) Don't know`, ["A","C","D","F"]],
+  ["sym", "multiple", `Two positive point charges, each with the charge q, are placed on the x-axis at x = −a and x = +a in vacuum. The point P lies on the y-axis at (0, y) with y > 0. Let k = 1/(4πε₀).
+Which statements are correct?
+A) The electric potential at the origin is 2kq/a.
+B) The electric potential at the origin is zero.
+C) The electric field at the origin is zero.
+D) The magnitude of the electric field at the origin is 2kq/a².
+E) The magnitude of the electric field at P is 2kqy/(a² + y²)^(3/2).
+F) The magnitude of the electric field at P is 2kq/(a² + y²).
+G) The electric field at P has no x-component.`, ["A","C","E","G"]],
+  ["stat", "multiple", `An isolated solid conductor of irregular shape carries the net charge Q and is in electrostatic equilibrium.
+Which statements are correct?
+A) All the excess charge lies on the surface of the conductor.
+B) The electric field inside the conducting material is zero.
+C) The whole conductor is at the same electric potential.
+D) The electric field at the surface is parallel to the surface.
+E) The surface charge density is the same everywhere on the surface.
+F) The surface charge density is greatest where the surface is most sharply curved.
+G) Charges inside the material keep moving to maintain the equilibrium.
+H) Don't know`, ["A","B","C","F"]],
+  ["num", "single", `A point charge of 3.0 μC is moved by the electric field from point A, where the potential is 200 V, to point B, where the potential is 50 V.
+Which statement is correct?
+A) The electric potential energy of the charge decreases by 450 μJ.
+B) The electric potential energy of the charge increases by 450 μJ.
+C) The electric potential energy of the charge decreases by 750 μJ.
+D) The work done by the electric field is −450 μJ.
+E) The charge gains the kinetic energy 750 μJ if only the electric force acts on it.
+F) The charge has moved toward a region of higher potential.
+G) The work done by the field depends on the path taken between A and B.`, ["A"]],
+  ["num", "multiple", `A flat coil with N = 50 turns and the area 0.020 m² carries the current 0.40 A. It is placed in a uniform magnetic field of 0.25 T with the plane of the coil parallel to the field.
+Which statements are correct?
+A) The magnetic moment of the coil is 0.40 A·m².
+B) The torque on the coil is 0.10 N·m.
+C) The torque on the coil is zero.
+D) The torque on the coil is 2.0×10⁻³ N·m.
+E) The net force on the coil is zero.
+F) The torque tends to rotate the coil so that its normal vector aligns with the field.
+G) The torque would be zero if the plane of the coil were perpendicular to the field.
+H) If the plane of the coil made an angle of 30° with the field, the torque would be 0.050 N·m.
+I) Don't know`, ["A","B","E","F","G"]],
+];
+module.exports = { X, Y, Z, W, V, U, T7, S8, S9, B10, E11, F12, G13, H14, I15, J16, K17, L18, M19, N20, O21, P22, Q23, R24, S25, T26, U27, V28, W29, X30, Y31, Z32, A33, B34, C35, D36, E37, F38, G39, H40, I41, J42, K43, L44, M45, N46, O47, P48, Q49, R50, S51, T52, U53, V54, W55, X56, Y57, Z58, A59, B60, C61, D62, E63 };
 if(require.main === module){
-  const v = process.argv.includes("-v"), only = process.argv.find(a => a === "first" || a === "hold-out" || a === "third" || a === "fourth" || a === "fifth" || a === "sixth" || a === "seventh" || a === "eighth" || a === "ninth" || a === "tenth" || a === "eleventh" || a === "twelfth" || a === "thirteenth" || a === "fourteenth" || a === "fifteenth" || a === "sixteenth" || a === "seventeenth" || a === "eighteenth" || a === "nineteenth" || a === "twentieth" || a === "twenty-first" || a === "twenty-second" || a === "twenty-third" || a === "twenty-fourth" || a === "twenty-fifth" || a === "twenty-sixth" || a === "twenty-seventh" || a === "twenty-eighth" || a === "twenty-ninth" || a === "thirtieth" || a === "thirty-first" || a === "thirty-second" || a === "thirty-third" || a === "thirty-fourth" || a === "thirty-fifth" || a === "thirty-sixth" || a === "thirty-seventh" || a === "thirty-eighth" || a === "thirty-ninth" || a === "fortieth" || a === "forty-first" || a === "forty-second" || a === "forty-third" || a === "forty-fourth" || a === "forty-fifth" || a === "forty-sixth" || a === "forty-seventh" || a === "forty-eighth" || a === "forty-ninth" || a === "fiftieth" || a === "fifty-first" || a === "fifty-second" || a === "fifty-third" || a === "fifty-fourth" || a === "fifty-fifth" || a === "fifty-sixth" || a === "fifty-seventh" || a === "fifty-eighth" || a === "fifty-ninth" || a === "sixtieth" || a === "sixty-first" || a === "sixty-second");
+  const v = process.argv.includes("-v"), only = process.argv.find(a => a === "first" || a === "hold-out" || a === "third" || a === "fourth" || a === "fifth" || a === "sixth" || a === "seventh" || a === "eighth" || a === "ninth" || a === "tenth" || a === "eleventh" || a === "twelfth" || a === "thirteenth" || a === "fourteenth" || a === "fifteenth" || a === "sixteenth" || a === "seventeenth" || a === "eighteenth" || a === "nineteenth" || a === "twentieth" || a === "twenty-first" || a === "twenty-second" || a === "twenty-third" || a === "twenty-fourth" || a === "twenty-fifth" || a === "twenty-sixth" || a === "twenty-seventh" || a === "twenty-eighth" || a === "twenty-ninth" || a === "thirtieth" || a === "thirty-first" || a === "thirty-second" || a === "thirty-third" || a === "thirty-fourth" || a === "thirty-fifth" || a === "thirty-sixth" || a === "thirty-seventh" || a === "thirty-eighth" || a === "thirty-ninth" || a === "fortieth" || a === "forty-first" || a === "forty-second" || a === "forty-third" || a === "forty-fourth" || a === "forty-fifth" || a === "forty-sixth" || a === "forty-seventh" || a === "forty-eighth" || a === "forty-ninth" || a === "fiftieth" || a === "fifty-first" || a === "fifty-second" || a === "fifty-third" || a === "fifty-fourth" || a === "fifty-fifth" || a === "fifty-sixth" || a === "fifty-seventh" || a === "fifty-eighth" || a === "fifty-ninth" || a === "sixtieth" || a === "sixty-first" || a === "sixty-second" || a === "sixty-third");
   let wrong = 0, h = 0, n = 0, sj = 0; const parts = [], P = require("../tools/par")(__filename);
-  for(const [set, name, key] of [[X, "Exam-style set", "first"], [Y, "Hold-out set", "hold-out"], [Z, "Third set", "third"], [W, "Fourth set", "fourth"], [V, "Fifth set", "fifth"], [U, "Sixth set", "sixth"], [T7, "Seventh set", "seventh"], [S8, "Eighth set", "eighth"], [S9, "Ninth set", "ninth"], [B10, "Tenth set", "tenth"], [E11, "Eleventh set", "eleventh"], [F12, "Twelfth set", "twelfth"], [G13, "Thirteenth set", "thirteenth"], [H14, "Fourteenth set", "fourteenth"], [I15, "Fifteenth set", "fifteenth"], [J16, "Sixteenth set", "sixteenth"], [K17, "Seventeenth set", "seventeenth"], [L18, "Eighteenth set (hold-out)", "eighteenth"], [M19, "Nineteenth set", "nineteenth"], [N20, "Twentieth set", "twentieth"], [O21, "Twenty-first set", "twenty-first"], [P22, "Twenty-second set (hold-out)", "twenty-second"], [Q23, "Twenty-third set", "twenty-third"], [R24, "Twenty-fourth set", "twenty-fourth"], [S25, "Twenty-fifth set", "twenty-fifth"], [T26, "Twenty-sixth set (hold-out)", "twenty-sixth"], [U27, "Twenty-seventh set", "twenty-seventh"], [V28, "Twenty-eighth set", "twenty-eighth"], [W29, "Twenty-ninth set", "twenty-ninth"], [X30, "Thirtieth set (hold-out)", "thirtieth"], [Y31, "Thirty-first set", "thirty-first"], [Z32, "Thirty-second set", "thirty-second"], [A33, "Thirty-third set", "thirty-third"], [B34, "Thirty-fourth set (hold-out)", "thirty-fourth"], [C35, "Thirty-fifth set", "thirty-fifth"], [D36, "Thirty-sixth set", "thirty-sixth"], [E37, "Thirty-seventh set", "thirty-seventh"], [F38, "Thirty-eighth set (hold-out)", "thirty-eighth"], [G39, "Thirty-ninth set", "thirty-ninth"], [H40, "Fortieth set", "fortieth"], [I41, "Forty-first set", "forty-first"], [J42, "Forty-second set (hold-out)", "forty-second"], [K43, "Forty-third set", "forty-third"], [L44, "Forty-fourth set", "forty-fourth"], [M45, "Forty-fifth set", "forty-fifth"], [N46, "Forty-sixth set (hold-out)", "forty-sixth"], [O47, "Forty-seventh set", "forty-seventh"], [P48, "Forty-eighth set", "forty-eighth"], [Q49, "Forty-ninth set", "forty-ninth"], [R50, "Fiftieth set (hold-out)", "fiftieth"], [S51, "Fifty-first set", "fifty-first"], [T52, "Fifty-second set (hold-out)", "fifty-second"], [U53, "Fifty-third set", "fifty-third"], [V54, "Fifty-fourth set (hold-out)", "fifty-fourth"], [W55, "Fifty-fifth set", "fifty-fifth"], [X56, "Fifty-sixth set", "fifty-sixth"], [Y57, "Fifty-seventh set", "fifty-seventh"], [Z58, "Fifty-eighth set (hold-out)", "fifty-eighth"], [A59, "Fifty-ninth set", "fifty-ninth"], [B60, "Sixtieth set", "sixtieth"], [C61, "Sixty-first set", "sixty-first"], [D62, "Sixty-second set (hold-out)", "sixty-second"]]){
+  for(const [set, name, key] of [[X, "Exam-style set", "first"], [Y, "Hold-out set", "hold-out"], [Z, "Third set", "third"], [W, "Fourth set", "fourth"], [V, "Fifth set", "fifth"], [U, "Sixth set", "sixth"], [T7, "Seventh set", "seventh"], [S8, "Eighth set", "eighth"], [S9, "Ninth set", "ninth"], [B10, "Tenth set", "tenth"], [E11, "Eleventh set", "eleventh"], [F12, "Twelfth set", "twelfth"], [G13, "Thirteenth set", "thirteenth"], [H14, "Fourteenth set", "fourteenth"], [I15, "Fifteenth set", "fifteenth"], [J16, "Sixteenth set", "sixteenth"], [K17, "Seventeenth set", "seventeenth"], [L18, "Eighteenth set (hold-out)", "eighteenth"], [M19, "Nineteenth set", "nineteenth"], [N20, "Twentieth set", "twentieth"], [O21, "Twenty-first set", "twenty-first"], [P22, "Twenty-second set (hold-out)", "twenty-second"], [Q23, "Twenty-third set", "twenty-third"], [R24, "Twenty-fourth set", "twenty-fourth"], [S25, "Twenty-fifth set", "twenty-fifth"], [T26, "Twenty-sixth set (hold-out)", "twenty-sixth"], [U27, "Twenty-seventh set", "twenty-seventh"], [V28, "Twenty-eighth set", "twenty-eighth"], [W29, "Twenty-ninth set", "twenty-ninth"], [X30, "Thirtieth set (hold-out)", "thirtieth"], [Y31, "Thirty-first set", "thirty-first"], [Z32, "Thirty-second set", "thirty-second"], [A33, "Thirty-third set", "thirty-third"], [B34, "Thirty-fourth set (hold-out)", "thirty-fourth"], [C35, "Thirty-fifth set", "thirty-fifth"], [D36, "Thirty-sixth set", "thirty-sixth"], [E37, "Thirty-seventh set", "thirty-seventh"], [F38, "Thirty-eighth set (hold-out)", "thirty-eighth"], [G39, "Thirty-ninth set", "thirty-ninth"], [H40, "Fortieth set", "fortieth"], [I41, "Forty-first set", "forty-first"], [J42, "Forty-second set (hold-out)", "forty-second"], [K43, "Forty-third set", "forty-third"], [L44, "Forty-fourth set", "forty-fourth"], [M45, "Forty-fifth set", "forty-fifth"], [N46, "Forty-sixth set (hold-out)", "forty-sixth"], [O47, "Forty-seventh set", "forty-seventh"], [P48, "Forty-eighth set", "forty-eighth"], [Q49, "Forty-ninth set", "forty-ninth"], [R50, "Fiftieth set (hold-out)", "fiftieth"], [S51, "Fifty-first set", "fifty-first"], [T52, "Fifty-second set (hold-out)", "fifty-second"], [U53, "Fifty-third set", "fifty-third"], [V54, "Fifty-fourth set (hold-out)", "fifty-fourth"], [W55, "Fifty-fifth set", "fifty-fifth"], [X56, "Fifty-sixth set", "fifty-sixth"], [Y57, "Fifty-seventh set", "fifty-seventh"], [Z58, "Fifty-eighth set (hold-out)", "fifty-eighth"], [A59, "Fifty-ninth set", "fifty-ninth"], [B60, "Sixtieth set", "sixtieth"], [C61, "Sixty-first set", "sixty-first"], [D62, "Sixty-second set (hold-out)", "sixty-second"], [E63, "Sixty-third set (hold-out)", "sixty-third"]]){
     const j = sj++;
     if(only && only !== key) continue;
     if(!P.take(j)) continue;

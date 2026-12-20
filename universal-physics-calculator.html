@@ -14179,7 +14179,7 @@ function numSentGrades(stem, opts, qty, hits){
     var vd = {}, byBox = {};
     labels.forEach(function(L){ var p = parts[L], v = numSentBox(r.t, r.vals, p); if(!v || r.given[v.k]) return;
       var rawTxt = p.q.raw || ((p.q.txt || "").match(/\d[\d.,]*(?:\s*[×x]\s*10\S*)?/) || [p.q.v])[0];
-      var ov = siOf(p.q, v), tol = Math.max(optTol(rawTxt, Math.abs(ov)), 0.02);
+      var ov = siOf(p.q, v), tol = Math.min(Math.max(optTol(rawTxt, Math.abs(ov)), 0.02), 0.06);
       var ok = r.vals[v.k].some(function(x){ return Math.abs(Math.abs(ov) - Math.abs(x)) <= tol * Math.max(Math.abs(x), 1e-300); });
       vd[L] = {ok:ok, box:v.k, name:v.name, tool:r.t.name}; (byBox[v.k] = byBox[v.k] || []).push(ok); });
     var ks = Object.keys(vd); if(ks.length < 2 || !ks.some(function(L){ return vd[L].ok; })) return;
@@ -14805,6 +14805,380 @@ function engineClause(o, M){
   if(because && v) return null;   /* a true claim with a reason: the reason is not checked */
   return v;
 }
+/* ---- Capacitor statement model: a plate capacitor changed with the battery connected or disconnected (gap, dielectric,
+   plate area), or two capacitors in series or parallel on a battery. Each claim ("the charge stays 2.12 nC", "the voltage
+   halves", "the stored energy increases from 12.7 nJ to 38.2 nJ", "the voltage across the 4.0 μF capacitor is 18 V") is
+   checked against the state before and after. A claim with a part the model cannot read is left unjudged. */
+var EM_PRE = {"p":1e-12, "n":1e-9, "μ":1e-6, "µ":1e-6, "u":1e-6, "m":1e-3, "":1, "k":1e3, "M":1e6};
+/* numbers with an electric unit in a piece of text: [{v (SI), d (F, V, C, J, Vm, m, m2), i}] */
+function emNums(s){
+  var out = [], rx = /(-?\d+(?:[.,]\d+)?(?:\s*[×x·*]\s*10\s*(?:\^\s*)?[-−⁻]?[\d⁰¹²³⁴⁵⁶⁷⁸⁹]+)?)\s*(p|n|μ|µ|u|m|k|M|c)?(F|V\/m|N\/C|V|C|J|m²|m\^2|m2|m)(?![\/A-Za-zΩ])/g, m;
+  var sup = {"⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁻":"-"};
+  while((m = rx.exec(s))){
+    var t = m[1].replace(",", ".").replace(/[−⁻]/g, "-").replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, function(c){ return sup[c]; }), v;
+    var e = /^(-?[\d.]+)\s*[×x·*]\s*10\s*\^?\s*(-?\d+)$/.exec(t); v = e ? +e[1] * Math.pow(10, +e[2]) : +t;
+    var u = m[3], pre = m[2] || "";
+    if(/^m/.test(u) && pre === "m" && u === "m"){ v *= 1e-3; u = "m"; }
+    else if(u === "m" || /^m/.test(u)){ if(pre === "m") v *= 1e-3; else if(pre === "c") v *= u === "m" ? 1e-2 : 1e-4; else if(pre === "μ" || pre === "µ" || pre === "u") v *= 1e-6; else if(pre === "k") v *= 1e3; else if(pre === "n") v *= 1e-9; }
+    else if(pre === "c") continue; else v *= EM_PRE[pre];
+    if(u === "m²" || u === "m^2" || u === "m2") u = "m2";
+    out.push({v:v, d:u === "N/C" ? "Vm" : u === "V/m" ? "Vm" : u, i:m.index, end:m.index + m[0].length});
+  }
+  return out;
+}
+var EM_FACT = [[/\b(doubles?|doubled|fordobles|fordobler|twice as (large|big|great|much)|two times (larger|as large|bigger))\b/i, 2], [/\b(halves|halved|halveres|half as (large|big|much)|reduced to half)\b/i, 0.5],
+  [/\b(triples?|tripled|tredobles|three times (larger|as large|as big|bigger|greater))\b/i, 3], [/\b(one.third|a third|en tredjedel)\b/i, 1 / 3],
+  [/\b(quadruples?|quadrupled|firedobles|four times (larger|as large|bigger))\b/i, 4], [/\b(one.quarter|a quarter|a fourth|en fjerdedel)\b/i, 0.25]];
+var EM_SAME = /\b(unchanged|stays? the same|remains? the same|is the same|does not change|doesn'?t change|uændret|forbliver|constant)\b/i;
+var EM_UP = /\b(increases?|increased|rises?|grows?|larger|greater|bigger|øges|stiger|vokser|bliver større)\b/i, EM_DN = /\b(decreases?|decreased|drops?|falls?|smaller|lower|reduced|mindskes|falder|aftager|bliver mindre)\b/i;
+/* which quantity a clause is about */
+function emQty(c){
+  if(/\bwork\b|\barbejde\b/i.test(c)) return "W";
+  if(/capacitance|kapacitet/i.test(c)) return "C";
+  if(/\bcharge\b|\bcharges\b|ladning/i.test(c) && !/charged\b/i.test(c.replace(/\bcharge[sd]?\s+(on|of|på)\b/i, "charge on"))) return "Q";
+  if(/\bcharge (on|of)\b|ladningen på|\bcarries a charge\b/i.test(c)) return "Q";
+  if(/energy|energi/i.test(c)) return "U";
+  if(/field|felt/i.test(c)) return "E";
+  if(/voltage|potential difference|spænding|potentialforskel/i.test(c)) return "V";
+  var sy = /(?:^|\s)(Q|V|U|C|E)\s+(is|are|stays?|remains?|increases?|decreases?|doubles?|halves?|rises?|drops?|falls?|er|=|bliver)\b/.exec(c);
+  return sy ? sy[1] : null;
+}
+var EM_DIM = {C:"F", Q:"C", V:"V", U:"J", W:"J", E:"Vm"};
+function emNear(a, b){ return Math.abs(a - b) <= 0.03 * Math.max(Math.abs(a), Math.abs(b)) + 1e-30; }
+/* one clause against the before/after values: true, false or null */
+function emClause(c, M){
+  var q = emQty(c); if(!q) return null;
+  if(/\bforce\b(?![^.]*\bwork\b)|kraft(?!en udfører)/i.test(c) && q !== "W") return null;
+  var b = M.b[q], a = M.a[q], r = M.r[q];
+  if(r === undefined || typeof r === "string" || r === null && q !== "W") return null;
+  var ns = emNums(c).filter(function(n){ return n.d === EM_DIM[q]; });
+  if(ns.length){
+    if(a === null || a === undefined) return null;
+    if(ns.length >= 2 && /\bfrom\b|\bfra\b/i.test(c)){ if(b === null || b === undefined) return null; return emNear(ns[0].v, b) && emNear(ns[1].v, a); }
+    if(ns.length > 1) return null;
+    var x = ns[0].v, dir = EM_UP.test(c) ? 1 : EM_DN.test(c) ? -1 : 0;
+    if(/\b(stays?|remains?|still|forbliver|uændret)\b/i.test(c)) return emNear(x, a) && emNear(a, b);
+    var ok = emNear(x, /\b(was|initially|before|først)\b/i.test(c) ? b : a);
+    if(ok && dir && (dir > 0) !== (r > 1)) return false;
+    return ok;
+  }
+  if(r === null) return null;
+  for(var i = 0; i < EM_FACT.length; i++) if(EM_FACT[i][0].test(c)) return emNear(r, EM_FACT[i][1]);
+  if(/\b(\d+(?:[.,]\d+)?)\s*times (larger|as large|bigger|greater|smaller)\b/i.test(c)){ var f = +RegExp.$1.replace(",", "."); return emNear(r, /smaller/i.test(RegExp.$2) ? 1 / f : f); }
+  if(EM_SAME.test(c)) return emNear(r, 1);
+  if(EM_UP.test(c)) return r > 1.001;
+  if(EM_DN.test(c)) return r < 0.999;
+  return null;
+}
+/* a statement: its clauses must all be judged */
+function emJudge(t, fn){
+  if(/=\s*[A-Za-zΔ]/.test(t) && !/\d/.test(t)) return null;
+  var cl = String(t).replace(/\.\s*$/, "").split(/\s*(?:,\s*and\b|;|,|\band\b|\bog\b|\bmens\b|\bwhile\b|\bbut\b)\s*/i).filter(function(x){ return x.trim().length > 2; });
+  if(!cl.length) return null;
+  var last = null, res = true;
+  for(var i = 0; i < cl.length; i++){
+    var c = cl[i]; if(!emQty(c) && last) c = last + " " + c;
+    var v = fn(c); if(v === null) return null; if(!v) res = false; last = (/^\s*(the\s+)?(\w+\s+){0,3}/i.exec(c) || [""])[0];
+  }
+  return res;
+}
+function capModel(stem){
+  var s = String(stem);
+  if(!/capacitor|kondensator/i.test(s)) return null;
+  /* two capacitors on a battery */
+  var two = /\b(two|to)\s+capacitors?|kondensatorer/i.test(s) || /capacitor\b(?:[^.]|\.\d)*\band\b(?:[^.]|\.\d)*capacitor/i.test(s);
+  var nums = emNums(s), Cs = nums.filter(function(n){ return n.d === "F"; }), Vs = nums.filter(function(n){ return n.d === "V"; });
+  if(two && Cs.length === 2){
+    var ser = /\bseries\b|\bserie/i.test(s), par = /\bparallel/i.test(s); if(ser === par || Vs.length !== 1) return null;
+    var c1 = Cs[0].v, c2 = Cs[1].v, V = Vs[0].v, Ce = ser ? c1 * c2 / (c1 + c2) : c1 + c2, Q = Ce * V;
+    var parts = [c1, c2].map(function(c){ var q = ser ? Q : c * V, v = q / c; return {C:c, Q:q, V:v, U:0.5 * c * v * v}; });
+    return {kind:"pair", parts:parts, tot:{C:Ce, Q:Q, V:V, U:0.5 * Ce * V * V}, ser:ser};
+  }
+  if(two || Cs.length > 1) return null;
+  /* one capacitor, changed */
+  var dis = /disconnect|is removed|removed from|afbrud|afbryd|frakobl|isolated/i.test(s) && !/without disconnect|uden at afbryde|still connected|remains connected|stays connected/i.test(s);
+  var con = /without disconnect|uden at afbryde|still connected|remains connected|stays connected|while (it is |still )?connected|kept connected|forbliver tilsluttet/i.test(s);
+  if(dis === con) return null;
+  var fd = 1, fk = 1, fA = 1, ch = 0;
+  var dsen = /[^.]*(separation|distance|afstand|gap|pulled apart|pushed together|moved apart|moved closer)[^.]*\./ig, sm, dtxt = "";
+  var ss = s.split(/(?<=[.!?])\s+/), after = ss.filter(function(x){ return /\b(then|afterwards|is now|are now|now|derefter|nu|is doubled|is halved|fordobles|halveres|pulled|pushed|slid|inserted|skubbes|trækkes)\b/i.test(x); });
+  after.forEach(function(x){
+    if(!/dielectric|dielektri/i.test(x) && /separation|distance|afstand|gap|pulled apart|moved apart|pushed (closer|together)|moved closer/i.test(x)){
+      var ds = emNums(x).filter(function(n){ return n.d === "m"; }), d0 = nums.filter(function(n){ return n.d === "m" && x.indexOf(s.slice(n.i, n.end)) < 0; });
+      if(ds.length === 1 && d0.length === 1) fd = ds[0].v / d0[0].v;
+      else { var f = null; EM_FACT.forEach(function(F){ if(f === null && F[0].test(x)) f = F[1]; }); if(f === null) return; fd = f; }
+      ch++; }
+    if(/dielectric|dielektri/i.test(x) || /relative permittivity|dielectric constant/i.test(x)){
+      if(/thickness|half|partly|partially|halvdel|tykkelse|d\s*\/\s*2/i.test(x)) { ch = -99; return; }
+      var km = /(?:relative permittivity|dielectric constant|κ|kappa|ε_?r|εr|permittivitet)\s*(?:of|=|er|is)?\s*(\d+(?:[.,]\d+)?)/i.exec(x) || /(?:relative permittivity|dielectric constant)\s*(?:of|=|is)?\s*(\d+(?:[.,]\d+)?)/i.exec(s);
+      fk = km ? +km[1].replace(",", ".") : "k"; ch++; }
+    if(/plate area|areal/i.test(x) && /double|halve|fordobl|halver|tripl/i.test(x)){ var g = null; EM_FACT.forEach(function(F){ if(g === null && F[0].test(x)) g = F[1]; }); if(g !== null){ fA = g; ch++; } }
+  });
+  if(ch !== 1) return null;
+  if(fk === "k") fk = 3; /* κ > 1 unknown: any κ > 1 gives the same directions; factor claims with κ are not read */
+  var kUnknown = !/(?:relative permittivity|dielectric constant|κ|kappa)\s*(?:of|=|is)?\s*\d/i.test(s) && fk !== 1;
+  /* numbers before the change: C, V (battery), Q, d, A */
+  var pre = ss.filter(function(x){ return after.indexOf(x) < 0; }).join(" "), pn = emNums(pre);
+  pn = nums;
+  var gv = function(d){ var x = pn.filter(function(n){ return n.d === d; }); return x.length === 1 || d === "m" && x.length ? x[0].v : null; };
+  var C0 = gv("F"), V0 = gv("V"), Q0 = gv("C"), d0 = gv("m"), A0 = gv("m2"), e0 = 8.854e-12;
+  if(C0 === null && d0 !== null && A0 !== null) C0 = e0 * A0 / d0;
+  if(V0 === null && Q0 !== null && C0 !== null) V0 = Q0 / C0;
+  var abs = C0 !== null && V0 !== null, c0 = abs ? C0 : 1, v0 = abs ? V0 : 1, dd = d0 || 1;
+  var fc = fk * fA / fd, b = {C:c0, V:v0, Q:c0 * v0, U:0.5 * c0 * v0 * v0, E:v0 / dd}, a = {C:c0 * fc};
+  if(con){ a.V = v0; a.Q = a.C * v0; } else { a.Q = b.Q; a.V = a.Q / a.C; }
+  a.U = 0.5 * a.C * a.V * a.V; a.E = a.V / (dd * fd) * (fk !== 1 && !con ? 1 : 1);
+  /* with a dielectric filling the gap, E = V/d still holds for the voltage across it */
+  var r = {}; ["C", "V", "Q", "U", "E"].forEach(function(k){ r[k] = a[k] / b[k]; });
+  if(fd !== 1){ b.W = 0; a.W = con ? -(a.U - b.U) : a.U - b.U; r.W = null; }
+  if(!d0) { b.E = abs ? b.E : b.E; if(abs){ b.E = null; a.E = null; } }
+  if(!abs){ ["C", "V", "Q", "U", "E", "W"].forEach(function(k){ if(k in b) b[k] = null; if(k in a) a[k] = null; }); }
+  if(kUnknown) ["C", "V", "Q", "U", "E"].forEach(function(k){ if(!emNear(r[k], 1)) r[k] = r[k] > 1 ? "up" : "down"; });
+  return {kind:"one", b:b, a:a, r:r, con:con, kUnknown:kUnknown};
+}
+/* a claim about the pair: which capacitor (by its value, "each", or the total) and the quantity */
+function capPairClause(c, M){
+  var q = emQty(c); if(!q || q === "W" || q === "E") return null;
+  var ns = emNums(c), id = ns.filter(function(n){ return n.d === "F"; }), val = ns.filter(function(n){ return n.d === EM_DIM[q]; });
+  if(id.length === 2 && /\bthan\b|\bend\b|\bas (much|large)\b|\bsame\b|\bequal\b/i.test(c) && q !== "C"){ var pa = M.parts.filter(function(pp){ return emNear(pp.C, id[0].v); }), pb = M.parts.filter(function(pp){ return emNear(pp.C, id[1].v); });
+    if(pa.length !== 1 || pb.length !== 1 || pa[0] === pb[0]) return null; var xa = pa[0][q], xb = pb[0][q];
+    if(/\b(more|larger|greater|higher|bigger|mere|større)\b/i.test(c)) return xa > xb * 1.001; if(/\b(less|smaller|lower|mindre)\b/i.test(c)) return xa < xb * 0.999; if(/\bsame\b|\bequal\b|\bas much\b|\bsamme\b/i.test(c)) return emNear(xa, xb); return null; }
+  if(q === "C"){ if(!/equivalent|total|combined|samlede|ækvivalent/i.test(c) || val.length !== 1) return null; return emNear(val[0].v, M.tot.C); }
+  if(val.length !== 1) return null;
+  var x = val[0].v;
+  if(/\beach\b|\bboth\b|\bhver\b|\bbegge\b/i.test(c)) return M.parts.every(function(p){ return emNear(p[q], x); });
+  if(/\btotal\b|\bcombined\b|\bin all\b|\bsamlede\b|\btogether\b|\bthe two capacitors\b/i.test(c) && !id.length) return emNear(M.tot[q], x);
+  if(id.length !== 1) return null;
+  var p = M.parts.filter(function(pp){ return emNear(pp.C, id[0].v); });
+  return p.length === 1 ? emNear(p[0][q], x) : null;
+}
+function capFacts(stem, opts){
+  var M = capModel(stem); if(!M) return null;
+  var n = 0, grades = opts.map(function(o){
+    var t = o.text || "", v = null;
+    if(/know|ved ikke/i.test(t)) return {o:o, conf:0};
+    try {
+      if(M.kind === "pair") v = emJudge(t, function(c){ return capPairClause(c, M); });
+      else v = emJudge(t, function(c){ var w = emClause(c, M); if(w === null && typeof M.r[emQty(c)] === "string"){ var q = emQty(c), d = M.r[q];
+        if(EM_SAME.test(c)) return false; if(EM_UP.test(c)) return d === "up"; if(EM_DN.test(c)) return d === "down"; } return w; });
+    } catch(e){ v = null; }
+    if(v !== null) n++; return {o:o, conf:v === null ? null : v ? 1 : 0}; });
+  if(n < 2) return null;
+  return {grades:grades, method:"rule", id:"capFacts", how:M.kind === "pair" ? (M.ser ? "series: the same charge Q = C<sub>eq</sub>V on both, V<sub>i</sub> = Q/C<sub>i</sub>" : "parallel: the same voltage on both, Q<sub>i</sub> = C<sub>i</sub>V") + ", U = ½CV²" :
+    (M.con ? "battery connected: V stays the same" : "battery disconnected: Q stays the same") + "; C = κε₀A/d, U = ½CV² = Q²/(2C), E = V/d"};
+}
+/* ---- Bulb circuit model: identical bulbs A, B, C (or bulbs marked "230 V, 60 W") wired in series and parallel across a
+   battery; a bulb unscrewed or short-circuited by a wire. Claims about brightness (power), current, voltage and power,
+   before and after the change, are checked against the solved circuit. ---- */
+function blTree(t, L){
+  var S = function(k){ return {op:"S", k:k}; }, P = function(k){ return {op:"P", k:k}; }, b = "(?:(?:bulbs?|pærer?|lamps?)\\s+)?";
+  var PAR = "(?:the\\s+)?(?:parallel\\s+(?:combination|connection|pair|arrangement)|parallelforbindelsen|parallelkoblingen)\\s+(?:of|af)\\s+";
+  var SER = "(?:the\\s+)?(?:series\\s+(?:combination|connection|pair)|serieforbindelsen|seriekoblingen)\\s+(?:of|af)\\s+";
+  var m;
+  if((m = new RegExp(b + "([A-E])\\s+(?:is|sidder|er)\\s+(?:connected\\s+|placed\\s+|koblet\\s+)?(?:in series|i serie)\\s+(?:with|med)\\s+" + PAR + b + "([A-E])\\s+(?:and|og)\\s+" + b + "([A-E])").exec(t))) return S([m[1], P([m[2], m[3]])]);
+  if((m = new RegExp(b + "([A-E])\\s+(?:and|og)\\s+" + b + "([A-E])\\s+(?:are|er)\\s+(?:connected\\s+|koblet\\s+)?(?:in parallel|parallelt|i parallel)[^.]*?(?:series|serie)\\s+(?:with|med)\\s+" + b + "([A-E])").exec(t))) return S([m[3], P([m[1], m[2]])]);
+  if((m = new RegExp(b + "([A-E])\\s+(?:is|sidder|er)\\s+(?:connected\\s+|placed\\s+|koblet\\s+)?(?:in parallel|parallelt)\\s+(?:with|med)\\s+" + SER + b + "([A-E])\\s+(?:and|og)\\s+" + b + "([A-E])").exec(t))) return P([m[1], S([m[2], m[3]])]);
+  if((m = new RegExp(b + "([A-E])\\s+(?:and|og)\\s+" + b + "([A-E])\\s+(?:are|er)\\s+(?:connected\\s+|koblet\\s+)?(?:in series|i serie)[^.]*?(?:parallel|parallelt)\\s+(?:with|med)\\s+" + b + "([A-E])").exec(t))) return P([m[3], S([m[1], m[2]])]);
+  var ser = /\bin series\b|\bi serie\b/i.test(t), par = /\bin parallel\b|\bparallelt\b|\bi parallel\b/i.test(t);
+  if(ser !== par) return ser ? S(L.slice()) : P(L.slice());
+  return null;
+}
+function blSolve(tree, R, V){
+  var eq = function(n){ if(typeof n === "string") return R[n]; var v = n.k.map(eq);
+    if(n.op === "S") return v.reduce(function(a, x){ return a + x; }, 0);
+    if(v.some(function(x){ return x === 0; })) return 0; var g = v.reduce(function(a, x){ return a + (x === Infinity ? 0 : 1 / x); }, 0); return g === 0 ? Infinity : 1 / g; };
+  var Re = eq(tree); if(Re === 0) return null;
+  var out = {};
+  var put = function(n, Vn, In){
+    if(typeof n === "string"){ var r = R[n]; out[n] = {V:Vn, I:In, P:r === Infinity || r === 0 ? 0 : Vn * In, R:r}; return; }
+    if(n.op === "S") n.k.forEach(function(k){ var e = eq(k); put(k, e === Infinity ? (In === 0 ? Vn : Vn) : In * e, In); });
+    else { var z = n.k.filter(function(k){ return eq(k) === 0; });
+      n.k.forEach(function(k){ var e = eq(k); put(k, Vn, z.length ? (e === 0 ? In / z.length : 0) : e === Infinity ? 0 : Vn / e); }); }
+  };
+  var I = Re === Infinity ? 0 : V / Re;
+  /* an open series branch: the whole voltage sits across the gap; the elements in it carry nothing */
+  put(tree, V, I);
+  for(var k in out) if(out[k].I === 0) out[k].P = 0;
+  return {el:out, I:I, P:V * I, Re:Re};
+}
+function bulbModel(stem){
+  var s = String(stem).replace(/\s+/g, " ");
+  if(!/\bbulbs?\b|\bpærer?\b|\blamps?\b|glødepære/i.test(s)) return null;
+  if(/internal resistance|indre modstand/i.test(s) && !/(no|without|negligible|zero) internal resistance|uden indre modstand/i.test(s)) return null;
+  if(/capacitor|kondensator|inductor|coil|spole/i.test(s)) return null;
+  var L = [], R = {}, V = 1, rated = [], m, rx = /(\d+(?:[.,]\d+)?)\s*V\s*(?:,|and|og|\/)?\s*(\d+(?:[.,]\d+)?)\s*W\b/g;
+  while((m = rx.exec(s))) rated.push([+m[1].replace(",", "."), +m[2].replace(",", ".")]);
+  if(rated.length >= 2){ rated.forEach(function(x){ var id = x[1] + "W"; if(R[id]) return; L.push(id); R[id] = x[0] * x[0] / x[1]; });
+    var sv = /(?:to|across|til)\s+(?:a|an|en|et)?\s*(\d+(?:[.,]\d+)?)\s*V\b(?!\s*,?\s*\d+(?:[.,]\d+)?\s*W)/i.exec(s.replace(rx, "")); if(!sv) return null; V = +sv[1].replace(",", ".");
+    if(L.length !== rated.length) return null; }
+  else {
+    var nm = /\b(?:bulbs?|pærer?|lamps?|glødepærer)\s*,?\s+([A-E](?:\s*,\s*[A-E])*\s*,?\s*(?:and|og)\s*[A-E])\b/i.exec(s); if(!nm) return null;
+    L = nm[1].match(/[A-E]/g); if(!/identical|identiske|ens\b|same|equal|ens pærer|same resistance/i.test(s)) return null;
+    L.forEach(function(k){ R[k] = 1; }); }
+  var ss = s.split(/(?<=[.!?])\s+/), setup = ss.filter(function(x){ return !/\b(now|then|afterwards|derefter|nu)\b/i.test(x) || !/unscrew|remov|burn|blow|taken out|løs|fjern|wire|ledning|short/i.test(x); }).join(" ");
+  var t0 = setup;
+  if(rated.length >= 2){ L.forEach(function(id){ t0 = t0; }); }
+  var tree = blTree(t0, L); if(!tree) return null;
+  /* every bulb must sit in the tree */
+  var inTree = JSON.stringify(tree); if(L.some(function(k){ return inTree.indexOf('"' + k + '"') < 0; })) return null;
+  var ch = blChange(ss.filter(function(x){ return setup.indexOf(x) < 0; }).join(" "), L);
+  var s0 = blSolve(tree, R, V); if(!s0) return null;
+  var s1 = s0; if(ch){ var R1 = Object.assign({}, R); R1[ch.id] = ch.open ? Infinity : 0; s1 = blSolve(tree, R1, V); if(!s1) return null; }
+  return {L:L, R:R, V:V, tree:tree, s0:s0, s1:s1, changed:!!ch, rated:rated.length >= 2};
+}
+function blChange(t, L){
+  var m = /(?:bulb\s+|pære\s+)?\b([A-E])\b[^.]{0,30}?\b(unscrewed|removed|burns? out|blows|taken out|skrues\s+(?:nu\s+)?løs|fjernes|brænder over)/i.exec(t) || /(?:unscrew|remove|take out)\s+(?:bulb\s+)?([A-E])\b/i.exec(t);
+  if(m && L.indexOf(m[1]) >= 0) return {id:m[1], open:true};
+  if((m = /(?:pære|bulb)\s+([A-E])\s+(?:skrues|is|er)\s+(?:nu\s+)?(?:løs|unscrewed|removed)/i.exec(t)) && L.indexOf(m[1]) >= 0) return {id:m[1], open:true};
+  m = /(?:wire|ledning)[^.]*?\b(?:across|over)\s+(?:bulb\s+|pære\s+)?([A-E])\b/i.exec(t) || /\b([A-E])\s+is\s+short.?circuited/i.exec(t);
+  if(m && L.indexOf(m[1]) >= 0) return {id:m[1], open:false};
+  return null;
+}
+/* the bulbs a clause is about */
+function blSubj(c, M){
+  if(M.rated){ var ids = []; var rx = /(\d+(?:[.,]\d+)?)\s*W\s+(?:bulb|pære|lamp)/gi, m; while((m = rx.exec(c))){ var id = +m[1].replace(",", ".") + "W"; if(M.L.indexOf(id) >= 0) ids.push(id); }
+    if(/\bboth\b|\bbegge\b/i.test(c) && !ids.length) return M.L.slice(); return ids; }
+  if(/\b(both|all|begge|alle)\s+(bulbs|pærer|lamps|three|tre)\b/i.test(c)) return M.L.slice();
+  var out = []; (c.match(/\b[A-E]\b/g) || []).forEach(function(x){ if(M.L.indexOf(x) >= 0 && out.indexOf(x) < 0) out.push(x); }); return out;
+}
+var BL_NUM = function(c, u){ var m = new RegExp("(\\d+(?:[.,]\\d+)?)\\s*(m|k)?" + u + "(?![A-Za-z])").exec(c); return m ? +m[1].replace(",", ".") * (m[2] === "m" ? 1e-3 : m[2] === "k" ? 1e3 : 1) : null; };
+function blNear(a, b){ return Math.abs(a - b) <= 0.03 * Math.max(Math.abs(a), Math.abs(b)) + 1e-12; }
+function blClause(c, M, s0, s1){
+  var su = blSubj(c, M), E0 = s0.el, E1 = s1.el;
+  var brighter = /\b(brighter|lysere|kraftigere|stærkere)\b/i, dimmer = /\b(dimmer|fainter|svagere|mindre kraftigt)\b/i;
+  /* static relations */
+  if(/\bthan\b|\bend\b/i.test(c) && su.length === 2 && !/\b(becomes?|gets?|bliver)\b/i.test(c)){
+    var x = E1[su[0]], y = E1[su[1]], k = /current|strøm/i.test(c) ? "I" : /voltage|potential difference|spænding/i.test(c) ? "V" : /resistance|modstand/i.test(c) ? "R" : "P";
+    if(/\b(larger|greater|more|higher|brighter|større|mere|lysere)\b/i.test(c)) return x[k] > y[k] * 1.001;
+    if(/\b(smaller|less|lower|dimmer|mindre|svagere)\b/i.test(c)) return x[k] < y[k] * 0.999;
+    return null; }
+  if(/equally bright|same brightness|as bright as|lige kraftigt|samme lysstyrke/i.test(c) && su.length >= 2 && !/\b(becomes?|gets?|bliver)\b(?! equally)/i.test(c)) return su.every(function(k){ return blNear(E1[k].P, E1[su[0]].P); });
+  if(/sum of the currents|summen af strømmene/i.test(c) && su.length === 3) return blNear(E1[su[0]].I, E1[su[1]].I + E1[su[2]].I);
+  if(/\bequals?\b|\bthe same as\b|\blig med\b/i.test(c) && su.length === 2){ var kk = /current|strøm/i.test(c) ? "I" : /voltage|potential difference|spænding/i.test(c) ? "V" : /power|effekt/i.test(c) ? "P" : null; if(!kk) return null; return blNear(E1[su[0]][kk], E1[su[1]][kk]); }
+  if(/(current|strøm)[^.]*\b(the same|equal|ens|samme)\b/i.test(c) && /\bboth\b|\ball\b|\bbegge\b/i.test(c)) return M.L.every(function(k){ return blNear(E1[k].I, E1[M.L[0]].I); });
+  /* numbers */
+  var w = BL_NUM(c, "W"), om = BL_NUM(c, "Ω"), a = BL_NUM(c, "A");
+  if(/\btotal\b|\bbattery\b|\bsupply\b|\bsamlede\b|\bbatteriet\b/i.test(c) && /power|effekt|dissipat/i.test(c)){
+    var lead = c.replace(/\b\d+(?:[.,]\d+)?\s*W\s+bulb/gi, "");
+    var wv = BL_NUM(lead, "W");
+    if(wv !== null){ if(/less than|under|below|mindre end/i.test(c)) return s1.P < wv; if(/more than|over|above|større end/i.test(c)) return s1.P > wv; return blNear(s1.P, wv); }
+    if(M.changed || s0 !== s1){ if(/increases?|rises?|stiger|øges/i.test(c)) return s1.P > s0.P * 1.001; if(/decreases?|drops?|falls?|falder|mindskes/i.test(c)) return s1.P < s0.P * 0.999; if(/unchanged|the same|uændret/i.test(c)) return blNear(s1.P, s0.P); }
+    return null; }
+  if(su.length === 1 && M.rated){
+    var rest = c.replace(/\b\d+(?:[.,]\d+)?\s*W\s+(?:bulb|pære|lamp)/i, "");
+    var w2 = BL_NUM(rest, "W"), om2 = BL_NUM(rest, "Ω");
+    if(/resistance|modstand/i.test(c) && om2 !== null) return Math.abs(E1[su[0]].R - om2) <= 0.05 * om2;
+    if(/dissipat|power|uses|effekt|afsætter/i.test(c) && w2 !== null) return blNear(E1[su[0]].P, w2);
+    if(/current|strøm/i.test(c) && BL_NUM(rest, "A") !== null) return blNear(E1[su[0]].I, BL_NUM(rest, "A"));
+  }
+  if(/current (?:drawn )?from the battery|battery current|total current|strømmen fra batteriet/i.test(c) && s0 !== s1){ var ir = s1.I / (s0.I || 1e-30), f0 = null; EM_FACT.forEach(function(F){ if(f0 === null && F[0].test(c)) f0 = F[1]; });
+    if(f0 !== null) return blNear(ir, f0); if(EM_SAME.test(c)) return blNear(ir, 1); if(EM_UP.test(c)) return ir > 1.001; if(EM_DN.test(c)) return ir < 0.999; return null; }
+  /* changes of brightness */
+  if(!su.length) return null;
+  var P0 = function(k){ return E0[k].P; }, P1 = function(k){ return E1[k].P; }, rel = function(k){ return P1(k) / (P0(k) || 1e-30); };
+  if(/\b(goes|go|gets|is) out\b|slukker|går ud|stops? (glowing|shining)|lyser ikke/i.test(c)) return su.every(function(k){ return P1(k) === 0 && P0(k) > 0; });
+  if(s0 === s1) return null;
+  if(brighter.test(c)) return su.every(function(k){ return P0(k) > 0 && rel(k) > 1.001; });
+  if(dimmer.test(c)) return su.every(function(k){ return P1(k) > 0 && rel(k) < 0.999; });
+  if(/unchanged|the same|stays?|remains?|as before|uændret|samme/i.test(c)) return su.every(function(k){ return blNear(P1(k), P0(k)); });
+  return null;
+}
+function bulbFacts(stem, opts){
+  var M = bulbModel(stem); if(!M) return null;
+  var n = 0, grades = opts.map(function(o){
+    var t = String(o.text || "").replace(/\.\s*$/, ""), v = null;
+    if(/know|ved ikke/i.test(t)) return {o:o, conf:0};
+    try {
+      var s0 = M.s0, s1 = M.s1, cond = /^\s*(?:if|hvis|when)\s+([^,]+),\s*(.*)$/i.exec(t);
+      if(cond){ var ch = blChange(cond[1], M.L); if(!ch) throw 0; var R1 = Object.assign({}, M.R); R1[ch.id] = ch.open ? Infinity : 0; s0 = M.s1; s1 = blSolve(M.tree, R1, M.V); if(!s1) throw 0; t = cond[2]; }
+      var cl = t.split(/\s*(?:;|,\s*(?:and\s+|og\s+)?|\s(?:and|og|but|men)\s)(?=(?:the\s+)?(?:bulb\s+|pære\s+)?(?:[A-E]\b|\d+(?:[.,]\d+)?\s*W\s+bulb)\s*(?!and\b|og\b))/i);
+      var VB = /\b(is|are|becomes?|gets?|goes|go|stays?|remains?|equals?|dissipates?|carries|has|have|uses|delivers?|bliver|er|går|lyser|slukker|forbliver)\b/i;
+      for(var j = cl.length - 1; j > 0; j--) if(!VB.test(cl[j]) || !VB.test(cl[j - 1])){ cl[j - 1] = cl[j - 1] + " and " + cl[j]; cl.splice(j, 1); }
+      v = true;
+      for(var i = 0; i < cl.length; i++){ var r = blClause(cl[i], M, s0, s1); if(r === null){ v = null; break; } if(!r) v = false; }
+    } catch(e){ v = null; }
+    if(v !== null) n++; return {o:o, conf:v === null ? null : v ? 1 : 0}; });
+  if(n < 2 || grades.some(function(g){ return g.conf === null; })) return null;
+  return {grades:grades, method:"rule", id:"bulbFacts", how:"brightness = power P = I²R; identical bulbs have the same R" + (M.rated ? "; a bulb marked V₀, P₀ has R = V₀²/P₀" : "") + (M.changed ? "; an unscrewed bulb carries no current, a wire across a bulb takes all of it" : "")};
+}
+/* ---- Point charge model: one charge, or two charges a distance d apart (numbers, or ±Q and d), with claims about the
+   field and potential at the midpoint, the pair's potential energy, the work on a test charge, and whether a charge
+   moved slightly from the midpoint is pushed back. Symbolic set-ups are worked with k = Q = d = 1. ---- */
+function pqModel(stem){
+  var s = String(stem).replace(/\s+/g, " ").replace(/[−–]/g, "-");
+  if(!/point charges?|\bcharges?\s+(?:of\s+)?[+-]|isolated (point )?charge|\bcharge [+-]/i.test(s)) return null;
+  if(/magnetic|conduct|shell|sphere|plate|capacitor|dielectric|rod|ring|line charge|wire/i.test(s)) return null;
+  var nums = emNums(s), qs = [], sym = false, m;
+  var rxq = /([+-])\s*(\d+(?:[.,]\d+)?)\s*(p|n|μ|µ|u|m)?C\b/g;
+  while((m = rxq.exec(s))) qs.push((m[1] === "-" ? -1 : 1) * +m[2].replace(",", ".") * EM_PRE[m[3] || ""]);
+  if(!qs.length){ var rs = /([+-])\s*(\d*)\s*Q\b/g; while((m = rs.exec(s))) qs.push((m[1] === "-" ? -1 : 1) * (m[2] ? +m[2] : 1)); sym = qs.length > 0; }
+  if(/\beach\b[^.]*?(?:charge|ladning)/i.test(s) && qs.length === 1) qs.push(qs[0]);
+  var one = /isolated|a single|en enkelt/i.test(s) && qs.length === 1;
+  if(!one && qs.length !== 2) return null;
+  var d = 1, k = 1;
+  if(!sym){ var ds = nums.filter(function(n){ return n.d === "m"; }); if(!one){ if(ds.length !== 1) return null; d = ds[0].v; }
+    var km = /k\s*=\s*([\d.,]+)\s*[×x·*]\s*10\s*\^?\s*([⁰¹²³⁴⁵⁶⁷⁸⁹\d]+)/.exec(s); k = km ? +km[1].replace(",", ".") * Math.pow(10, +km[2].replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, function(c){ return "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c); })) : 8.99e9; }
+  else if(!one && !/\bd\b/.test(s)) return null;
+  var ch = one ? [{q:qs[0], x:0, y:0}] : [{q:qs[0], x:0, y:0}, {q:qs[1], x:d, y:0}];
+  return {ch:ch, d:d, k:k, sym:sym, one:one, mid:{x:d / 2, y:0}};
+}
+function pqE(M, p){ var ex = 0, ey = 0; M.ch.forEach(function(c){ var dx = p.x - c.x, dy = p.y - c.y, r = Math.hypot(dx, dy); ex += M.k * c.q * dx / (r * r * r); ey += M.k * c.q * dy / (r * r * r); }); return [ex, ey]; }
+function pqV(M, p){ return M.ch.reduce(function(a, c){ return a + M.k * c.q / Math.hypot(p.x - c.x, p.y - c.y); }, 0); }
+/* a symbolic value like 4kQ/d, kQ²/d, 2kQ/d²: its number with k = Q = d = 1 */
+function pqSymVal(c){ var m = /(-)?\s*(\d+(?:[.,]\d+)?)?\s*k\s*Q\s*(²|\^2)?\s*\/\s*d\s*(²|\^2)?/.exec(c); if(m) return (m[1] ? -1 : 1) * (m[2] ? +m[2].replace(",", ".") : 1);
+  if(/\bis zero\b|\b= ?0\b|\ber nul\b/i.test(c)) return 0; return null; }
+function pqClause(c, M, ctx){
+  var at = M.mid, Ep = pqE(M, at), Em = Math.hypot(Ep[0], Ep[1]), Vp = pqV(M, at), tiny = 1e-9 * (Math.abs(M.k * M.ch[0].q) / (M.d * M.d));
+  var big = function(x){ return Math.abs(x) > tiny; }, near = function(a, b){ return Math.abs(a - b) <= 0.03 * Math.max(Math.abs(a), Math.abs(b)) + tiny; };
+  var val = function(dim){ if(M.sym) return pqSymVal(c); var n = emNums(c).filter(function(x){ return x.d === dim; }); return n.length === 1 ? n[0].v : /\bis zero\b|\ber nul\b/i.test(c) ? 0 : null; };
+  if(M.one){
+    var f = null; EM_FACT.forEach(function(F){ if(f === null && F[0].test(c)) f = F[1]; }); if(f === null && /\bto a quarter\b|\bto one.quarter\b|til en fjerdedel/i.test(c)) f = 0.25;
+    if(/doubl\w* the distance|distance is doubled|fordobles afstanden/i.test(c)){ var what = /field/i.test(c.replace(/doubl\w* the distance/i, "")) ? 0.25 : /potential/i.test(c) ? 0.5 : null; if(what === null || f === null) return null;
+      var c2 = c.replace(/doubl\w* the distance( from Q)?|distance is doubled/i, ""); f = null; EM_FACT.forEach(function(F){ if(f === null && F[0].test(c2)) f = F[1]; }); if(f === null && /quarter|fjerdedel/i.test(c2)) f = 0.25; return f === null ? null : Math.abs(f - what) < 1e-9; }
+    var mv = /(positive|negative|positiv|negativ)\w*\s+test charge\s+(?:moves|is moved)\s+from (?:distance |a distance )?r to 2r/i.exec(c), Q = M.ch[0].q;
+    if(mv){ var qt = /neg/i.test(mv[1]) ? -1 : 1, W = qt * Q * (1 - 0.5), dU = -W;
+      if(/potential energy/i.test(c)){ if(/decreases?/i.test(c)) return dU < 0; if(/increases?/i.test(c)) return dU > 0; return null; }
+      if(/positive work/i.test(c)) return /field/i.test(c) ? W > 0 : null; if(/negative work/i.test(c)) return /field/i.test(c) ? W < 0 : null; if(/no work/i.test(c)) return false; return null; }
+    if(/circle|equipotential|cirkel/i.test(c) && /no work|zero work|intet arbejde/i.test(c)) return true;
+    if(/potential is (negative|positive)/i.test(c) && /all distances|everywhere|overalt/i.test(c)) return (/negative/i.test(c) ? -1 : 1) * Q > 0;
+    return null;
+  }
+  if(/perpendicular bisector|midtnormal/i.test(c) && /field/i.test(c) && /zero|nul/i.test(c) && /every point|everywhere|all points|alle punkter/i.test(c)){ var e2 = pqE(M, {x:M.d / 2, y:M.d}); return !big(Math.hypot(e2[0], e2[1])) && !big(Em); }
+  var disp = /(positive|negative)\s+(?:test\s+)?charge[^.]*?(?:displaced|moved)\s+slightly[^.]*?(along the line|perpendicular)/i.exec(c);
+  if(disp){ if(!/pushed back|returns?|back towards|restoring/i.test(c)) return null; var qt2 = /neg/i.test(disp[1]) ? -1 : 1, dd = 1e-3 * M.d, p2 = /along/i.test(disp[2]) ? {x:M.d / 2 + dd, y:0} : {x:M.d / 2, y:dd}, e3 = pqE(M, p2);
+    var fdot = qt2 * (/along/i.test(disp[2]) ? e3[0] : e3[1]); return fdot < -tiny * 1e-6; }
+  if(!/midpoint|midway|\bat M\b|halfway|centre|center|midtpunkt|midt mellem/i.test(c) && !ctx.midAll && !/potential energy|work/i.test(c)) return null;
+  if(/potential energy|potentiel energi/i.test(c) && /pair|system|two charges|the charges/i.test(c)){ var U = M.k * M.ch[0].q * M.ch[1].q / M.d;
+    if(/\bpositive\b/i.test(c)) return U > 0; if(/\bnegative\b/i.test(c) && !/-?\d/.test(c.replace(/negative charge/i, ""))) return U < 0; var uv = val("J"); return uv === null ? null : near(uv, U); }
+  if(/\bwork\b/i.test(c) && /infinity|uendelig/i.test(c)){ var qs = /negative/i.test(c) ? -1 : 1, Wn = /from infinity|fra uendelig/i.test(c) ? qs * Vp : qs * (0 - Vp);
+    if(/\bzero\b|\bno work\b/i.test(c)) return !big(Wn) ; if(/\bpositive\b/i.test(c)) return Wn > 0; if(/\bnegative\b/i.test(c)) return Wn < 0; return null; }
+  if(/potential(?! energy)|potentialet/i.test(c)){
+    if(/\bpositive\b/i.test(c)) return Vp > 0 && big(Vp); if(/\bnegative\b/i.test(c)) return Vp < 0 && big(Vp);
+    var vv = val("V"); return vv === null ? null : near(vv, Vp); }
+  if(/field|felt/i.test(c) || ctx.q === "E"){
+    var dir = /towards? the (negative|positive) charge|away from the (negative|positive) charge/i.exec(c);
+    var vv2 = M.sym ? pqSymVal(c) : val("Vm"), r = true, any = false;
+    if(/\bzero\b|\ber nul\b/i.test(c)){ any = true; r = r && !big(Em); }
+    else if(vv2 !== null){ any = true; r = r && near(vv2, Em); }
+    if(dir){ any = true; var neg = M.ch[0].q < 0 ? M.ch[0] : M.ch[1].q < 0 ? M.ch[1] : null, pos = M.ch[0].q > 0 ? M.ch[0] : M.ch[1].q > 0 ? M.ch[1] : null;
+      var tgt = /negative/i.test(dir[1] || dir[2]) ? neg : pos; if(!tgt || !big(Em)) r = false;
+      else { var tow = (tgt.x - at.x) * Ep[0] > 0; r = r && (dir[1] ? tow : !tow); } }
+    return any ? r : null; }
+  return null;
+}
+function pqFacts(stem, opts){
+  var M = pqModel(stem); if(!M) return null;
+  var midAll = /(point|punkt)[^.]*(midway|midpoint|halfway)|consider the (midpoint|point midway)/i.test(stem);
+  var n = 0, grades = opts.map(function(o){
+    var t = String(o.text || "").replace(/\.\s*$/, ""), v = null;
+    if(/know|ved ikke/i.test(t)) return {o:o, conf:0};
+    try { var parts = t.split(/,\s*(?=directed|pointing|and directed|rettet)|\s+and\s+(?=(?:it\s+)?(?:points|is directed))/i), ctx = {midAll:midAll}; v = true;
+      for(var i = 0; i < parts.length; i++){ var r = pqClause(i ? parts[0].replace(/\s+is\s+.*$/i, "") + " " + parts[i] : parts[i], M, ctx); if(r === null){ v = null; break; } if(!r) v = false; } }
+    catch(e){ v = null; }
+    if(v !== null) n++; return {o:o, conf:v === null ? null : v ? 1 : 0}; });
+  if(n < 2 || grades.some(function(g){ return g.conf === null; })) return null;
+  return {grades:grades, method:"rule", id:"pqFacts", how:"E = kq/r² from each charge, added as vectors; V = Σkq/r (a number, no direction); U = kq₁q₂/d; the field's work on q is q(V<sub>start</sub> − V<sub>end</sub>)"};
+}
 function engineFacts(stem, opts){
   var M = engineModel(stem); if(!M) return null;
   var n = 0, grades = opts.map(function(o){ var v = null; try { v = engineClause(o.text || "", M); } catch(e){ v = null; } if(v !== null) n++; return {o:o, conf:v === null ? null : v ? 1 : 0}; });
@@ -14967,7 +15341,7 @@ function numSentJudge(stem, o, qty, hits){
   runs.forEach(function(r){
     var v = numSentBox(r.t, r.vals, p); if(!v) return;
     var rawTxt = p.q.raw || ((p.q.txt || "").match(/\d[\d.,]*(?:\s*[×x]\s*10\S*)?/) || [p.q.v])[0];
-    var ov = siOf(p.q, v), tol = Math.max(optTol(rawTxt, Math.abs(ov)), 0.02);
+    var ov = siOf(p.q, v), tol = Math.min(Math.max(optTol(rawTxt, Math.abs(ov)), 0.02), 0.06);
     var ok = r.vals[v.k].some(function(x){ return Math.abs(Math.abs(ov) - Math.abs(x)) <= tol * Math.max(Math.abs(x), 1e-300); });
     verdicts.push({ok:ok, box:v.k, name:v.name, tool:r.t.name, given:!!r.given[v.k]});
   });
@@ -15011,7 +15385,7 @@ function sentenceGrade1(t, opts, parts, qty, stem){
     if(!p) return {unread:true, named:nNamed};
     var v = mapVar(p); if(!v) return {unread:true, named:nNamed};
     var rawTxt = p.q.raw || ((p.q.txt || "").match(/\d[\d.,]*(?:\s*[×x]\s*10\S*)?/) || [p.q.v])[0];
-    var ov = siOf(p.q, v), tol = optTol(rawTxt, Math.abs(ov));
+    var ov = siOf(p.q, v), tol = Math.min(optTol(rawTxt, Math.abs(ov)), 0.06);
     var ok = vals[v.k].some(function(r){ return Math.abs(ov - r) <= Math.max(tol, 0.02) * Math.max(Math.abs(r), 1e-300) || Math.abs(Math.abs(ov) - Math.abs(r)) <= Math.max(tol, 0.02) * Math.max(Math.abs(r), 1e-300); });
     (groups[p.subj] = groups[p.subj] || []).push({i:i, ok:ok});
   }
@@ -15127,6 +15501,27 @@ function solveExtra1(stem, opts, qty, hits){
       else { var eb = {}; ef.grades.forEach(function(g){ eb[g.o.label] = g; });
         var eagree = res.grades.every(function(g){ var h = eb[g.o.label]; return g.conf === null || !h || h.conf === null || (g.conf > 0.5) === (h.conf > 0.5); });
         if(eagree) res.grades = res.grades.map(function(g){ var h = eb[g.o.label]; return g.conf === null && h && h.conf !== null ? h : g; }); } } }
+  /* a capacitor changed with the battery connected or disconnected, or two capacitors on a battery */
+  if(!res || res.grades.some(function(g){ return g.conf === null; })){ var kf = null; try { kf = capFacts(stem, opts); } catch(err){ kf = null; }
+    if(kf && kf.grades.some(function(g){ return g.conf > 0.5; })){
+      if(!res) res = kf;
+      else { var kb = {}; kf.grades.forEach(function(g){ kb[g.o.label] = g; });
+        var kagree = res.grades.every(function(g){ var h = kb[g.o.label]; return g.conf === null || !h || h.conf === null || (g.conf > 0.5) === (h.conf > 0.5); });
+        if(kagree) res.grades = res.grades.map(function(g){ var h = kb[g.o.label]; return g.conf === null && h && h.conf !== null ? h : g; }); } } }
+  /* identical bulbs A, B, C (or bulbs marked V, W) across a battery; a bulb unscrewed or shorted */
+  if(!res || res.grades.some(function(g){ return g.conf === null; })){ var bf = null; try { bf = bulbFacts(stem, opts); } catch(err){ bf = null; }
+    if(bf && bf.grades.some(function(g){ return g.conf > 0.5; })){
+      if(!res) res = bf;
+      else { var bb = {}; bf.grades.forEach(function(g){ bb[g.o.label] = g; });
+        var bagree = res.grades.every(function(g){ var h = bb[g.o.label]; return g.conf === null || !h || h.conf === null || (g.conf > 0.5) === (h.conf > 0.5); });
+        if(bagree) res.grades = res.grades.map(function(g){ var h = bb[g.o.label]; return g.conf === null && h && h.conf !== null ? h : g; }); } } }
+  /* one point charge, or two a distance d apart: field, potential, energy and work claims */
+  if(!res || res.grades.some(function(g){ return g.conf === null; })){ var qf = null; try { qf = pqFacts(stem, opts); } catch(err){ qf = null; }
+    if(qf && qf.grades.some(function(g){ return g.conf > 0.5; })){
+      if(!res) res = qf;
+      else { var qb = {}; qf.grades.forEach(function(g){ qb[g.o.label] = g; });
+        var qagree = res.grades.every(function(g){ var h = qb[g.o.label]; return g.conf === null || !h || h.conf === null || (g.conf > 0.5) === (h.conf > 0.5); });
+        if(qagree) res.grades = res.grades.map(function(g){ var h = qb[g.o.label]; return g.conf === null && h && h.conf !== null ? h : g; }); } } }
   /* claims comparing two or three objects of one set-up (helium and argon, a solid and a hollow cylinder) */
   if(!res || res.grades.some(function(g){ return g.conf === null; })){ var cf = null; try { cf = compareFacts(stem, opts, hits); } catch(err){ cf = null; }
     if(cf && cf.grades.some(function(g){ return g.conf > 0.5; })){

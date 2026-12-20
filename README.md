@@ -321,7 +321,7 @@ in the original order, the same output as one process). `-j 1` runs them in one 
 instead of 12, sgen about a third of the time. `node tests/esq.js` prints one line per exam-style question (right, wrong or
 not answered, and the tool or rule used), to diff two versions question by question.
 
-`node tests/exam_style.js` runs 1459 more questions in the exam's own mix, in sixty-two batches: numbers,
+`node tests/exam_style.js` runs 1484 more questions in the exam's own mix, in sixty-three batches: numbers,
 options with symbols, statements, several correct answers, Danish, uncertainties, and questions that
 need their figure (these count as handled when the app says so and does not guess). Each batch after
 the first was written after the earlier ones were tuned and run once blind, to see how the fixes carry
@@ -501,7 +501,7 @@ chains; the chain solver now takes more of them (see below). After fixing: 13, 1
 above the surface" has r = R, "the moon Io orbits Jupiter" no longer fills in the Moon's mass, "the plane of the coil makes
 30° with the field" puts 60° in the normal's angle, the resistor tool gives the total power, and a box whose whole name is in
 the question line ("the torque") is the one asked for. The batches are fifty-nine to sixty-two.
-Today: 1225 of 1459 handled, none wrong. Run one batch with `first`, `hold-out`,
+Today: 1248 of 1484 handled, none wrong. Run one batch with `first`, `hold-out`,
 `third`, `fourth`, `fifth`, `sixth`, `seventh`, `eighth`, `ninth`, `tenth`, `eleventh`, `twelfth`, `thirteenth`, `fourteenth`, `fifteenth`, `sixteenth`, `seventeenth`, `eighteenth`, `nineteenth`, `twentieth`, `twenty-first`, `twenty-second`, `twenty-third`, `twenty-fourth`, `twenty-fifth`, `twenty-sixth`, `twenty-seventh`, `twenty-eighth`, `twenty-ninth`, `thirtieth`, `thirty-first`, `thirty-second`, `thirty-third`, `thirty-fourth`, `thirty-fifth`, `thirty-sixth`, `thirty-seventh`, `thirty-eighth`, `thirty-ninth`, `fortieth`, `forty-first`, `forty-second`, `forty-third`, `forty-fourth`, `forty-fifth`, `forty-sixth`, `forty-seventh`, `forty-eighth`, `forty-ninth`, `fiftieth`, `fifty-first`, `fifty-second`, `fifty-third`, `fifty-fourth`, `fifty-fifth`, `fifty-sixth`, `fifty-seventh` or `fifty-eighth`.
 
 `node tests/benchmark.js` is the fixed benchmark: 100 text questions in real exam wording, written on 2026-12-19 from the
@@ -592,6 +592,30 @@ electricity and magnetism 22 % (only on the exams from 2024 on), thermodynamics 
 78 % of the weighted text-only questions from the text and 25 % of the figure questions (100 % and 97 % with the figure
 typed in). The largest gaps are figure questions: picking an arrow or force (11 % of the weight, none from text), values in a
 figure, and statement lists about a drawn set-up. The "Which arrow is it" picker in the describe panel now covers the arrow and force questions.
+
+**Three electricity models for statement lists** (2026-12-20; the unanswered exam-style E&M statement lists were sorted by
+set-up, and the three largest groups got a model each, built from the physics):
+- *Capacitors* (`capFacts`): a plate capacitor changed with the battery still connected (V stays) or disconnected (Q stays):
+  the gap made larger or smaller, a dielectric filling the gap, the plate area changed. Claims about C, Q, V, E, U and the
+  work of the external force are checked as numbers ("stays 2.12 nC", "from 12.7 nJ to 38.2 nJ"), factors ("halves",
+  "three times as large") or directions. Two capacitors in series or parallel on a battery: the charge, voltage and energy
+  of each one (named by its capacitance), "each", the total and the equivalent capacitance, and which one stores more.
+- *Bulb circuits* (`bulbFacts`): identical bulbs A, B, C (or bulbs marked "230 V, 60 W") in series and parallel across an
+  ideal battery; a bulb unscrewed or short-circuited by a wire, in the set-up or in an option ("If bulb C is removed, …").
+  Brightness is the power; claims about brighter, dimmer, goes out, unchanged, equally bright, currents and voltages,
+  the total power and the battery current.
+- *Point charges* (`pqFacts`): one charge, or two charges a distance d apart (numbers, or ±Q and d with k = Q = d = 1 for
+  options like 4kQ/d): field size and direction and potential at the midpoint, the pair's potential energy, the work to
+  bring a test charge in from infinity or take it away, whether a charge moved slightly off the midpoint is pushed back,
+  and for one charge the field and potential when the distance doubles and the work as a test charge moves from r to 2r.
+- In statement lists, a number is now matched within 6 % at most: "20 W" was read as one significant figure, so 24 W passed.
+
+Results: exam_style 1225 → 1241 of 1459 right before the new set, none wrong; real exams and the figure set unchanged; the
+hold-out benchmarks unchanged (58/4, 31/3; benchmark 2 went 30 → 31 with the capacitor model). A blind set of 25 new
+E&M statement questions (keys checked independently, all agreed) gave 1 right and 1 wrong before any fix, and 5 right
+and 0 wrong after the reading fixes it showed (cm, "bulbs, A and B,", "8.0 μF" in the capacitor test, work from
+infinity, the 6 % limit). It is saved as exam_style set E63. Most of its questions are set-ups no model covers yet:
+charges and wires in magnetic fields, induction, conductors, RC circuits.
 
 **Two situation models for statement lists** (after round thirteen; the unanswered exam-style statement lists were sorted
 by set-up, and the two largest groups that nothing read got a model of their own, built from the physics, not from the
