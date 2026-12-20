@@ -662,6 +662,10 @@ a number sentence with "not" is left unjudged): negated statements judged the sa
 New: a statement list whose sentences each give one number ("The stone hits the ground after 3.0 s") is checked by the
 set-up's top tool, when that tool uses every given value. A guard that would let a tool answer only with its asked box
 was tried a third time and dropped (it lost two real exam answers).
+A fourth run (sentence order) led to: a question asked first ("What power …? A 24 V source …") is moved after the
+set-up, since every reader expects the set-up first (47 of 49 such rewrites now right); "becomes"/"reaches" marks the later
+state and "heated to" the final temperature wherever the sentence stands; the rolling-body recipe finds the shape in any
+sentence; a room or lab temperature in a question with no heat in it is not a given.
 
 **Magnetism and induction statement models** (2026-12-20, in-syllabus topics only). Per claim, inside `clauseFacts`:
 a rod on rails or a loop moving out of a field (emf, current, force, power, heat, opposes the motion, ∝ speed, external force

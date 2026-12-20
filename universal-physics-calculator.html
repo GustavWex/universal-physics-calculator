@@ -734,7 +734,26 @@ function cleanPaste(raw){
     else if(out.length && !isOpt && optRx.test(out[out.length - 1]) && l.length < 25 && !/[.?!]$/.test(out[out.length - 1])) out[out.length - 1] += " " + l;
     else out.push(l);
   });
-  return out.join("\n").replace(/\s+([,.;?])(?=\s|$)/g, "$1");
+  return qLast(out.join("\n").replace(/\s+([,.;?])(?=\s|$)/g, "$1"));
+}
+/* "What power is dissipated in the 12 Ω resistor? A 24 V source is connected to …": the question first, then the
+   set-up. Every reader expects the set-up first and the question last, so the question sentence is moved to the end. */
+function qLast(s){ return dropAmbient(qLast0(s)); }
+/* "The experiment is done in a lab at 20 °C." in a question with no heat in it: the room temperature is not a given */
+function dropAmbient(s){
+  var lines = String(s).split("\n"), k = lines.findIndex(function(l){ return /^\s*\(?[A-L][).:]\s+/.test(l); }); if(k < 0) k = lines.length;
+  var stem = lines.slice(0, k).join("\n"), rx = /(^|[.!?]\s+)([^.!?\d]*\b(lab|laboratory|room|surroundings|outside|outdoors|the air|the day|laboratorie|lokale|rummet|udenfor)\b[^.!?\d]*[-−]?\d+(?:[.,]\d+)?\s*(°C|℃|K)\b[^.!?\d]*\.)/i, m = rx.exec(stem);
+  if(!m) return s; var rest = stem.replace(m[2], " ");
+  if(/radiat|emissiv|stefan|heat|temperat|thermal|therm|gas\b|gases|warm|hot\b|cold|cool|melt|boil|freez|\bice\b|steam|entrop|engine|expan|°C|℃|kelvin|\d\s*K\b|varme|smelt|koge|\bis(en|et|terning)\b|\bdamp\b|udvid/i.test(rest + " " + lines.slice(k).join(" "))) return s;
+  return [rest.replace(/\s{2,}/g, " ").trim()].concat(lines.slice(k)).join("\n");
+}
+function qLast0(s){
+  var lines = String(s).split("\n"), k = lines.findIndex(function(l){ return /^\s*\(?[A-L][).:]\s+/.test(l); }); if(k < 0) k = lines.length;
+  var stem = lines.slice(0, k).join("\n"), m = /^\s*((?:[^.?!\n]|\.(?=\d))*\?)[ \t]*(?:\n[ \t]*)?([\s\S]+)$/.exec(stem);
+  if(!m || /\?/.test(m[2]) || m[1].split(/\s+/).length < 4) return s;
+  var rest = m[2].trim();
+  if(rest.split(/\s+/).length < 6 || !/\d/.test(rest) || /^(select|choose|mark|tick|take|use|assume|give|round|answer|there (is|are|may be)|more than one|note|hint|\(|vælg|angiv|brug|antag|svar)/i.test(rest)) return s;
+  return [rest.replace(/\s*\n\s*/g, " ").replace(/([^.!])$/, "$1.") + " " + m[1].trim()].concat(lines.slice(k)).join("\n");
 }
 
 /* ---- Math the PDF copy may have broken. A stacked fraction or a root arrives as words in a row ("√gL2 2h",
@@ -5275,6 +5294,8 @@ function autoFill(t, qty, text, want){
       free.forEach(function(v){
         var sc = ctxScore(v, qty[i].ctx || "", common) + ctxScore(v, qty[i].near || "", common);
         if(/\b(to|til)\s*$/i.test(pre) && /\b(end|final|after)\b/i.test(v.name)) sc += 1.5;
+        /* "the moment of inertia becomes 1.2 kg·m²", "it is heated to 450 K": a later state wherever the sentence stands */
+        if(/\b(becomes?|became|reaches|reached|bliver|blev)\s*$/i.test(pre)){ if(/\b(end|final|after|new)\b/i.test(v.name)) sc += 1.5; else if(/\b(start|initial|before)\b/i.test(v.name)) sc -= 1; }
         if(/\b(from|fra)\s*$/i.test(pre) && /\b(start|initial|before)\b/i.test(v.name)) sc += 1.5;
         if(own && own < free.length && KIND[v.kind].indexOf(qty[i].u) > -1) sc += 1.5;
         if(sc > 0) pairs.push([sc, i, v]);
@@ -8176,6 +8197,8 @@ var RECIPES = [
     if(!/rigid|sealed|closed|constant volume|stiv|lukket|fixed volume|konstant volumen|tank|bottle|flaske/i.test(s) || /piston|stempel|expand|udvid|compress|leak/i.test(s)) return null;
     var T = qUniq(qWith(c.qty, /^(K|°C|℃)$/), "T"), n = qUniq(qWith(c.qty, /^mol$/), "amount"), V = qUniq(qWith(c.qty, /^(m³|m\^3|m3|L|l|liter|litre|cm³|dm³)$/), "vol"), P = qUniq(qWith(c.qty, /^(Pa|kPa|MPa|bar|atm|hPa)$/), "pres");
     if(T.length !== 2) return null;
+    var finT = function(q){ return /\b(to|til|becomes?|reaches|bliver|until|final|new)\s*$/i.test(s.slice(Math.max(0, q.pos - 25), q.pos)); };
+    if(finT(T[0]) && !finT(T[1])) T = [T[1], T[0]];
     var T1 = qSI(T[0], "T"), T2 = qSI(T[1], "T");
     if(P.length === 1 && !n.length) return {values:[qSI(P[0], "pres") * T2 / T1], kind:"pres", how:"constant volume: p₂ = p₁T₂/T₁"};
     if(n.length === 1 && V.length === 1 && !P.length){ var p2 = qSI(n[0], "amount") * K.R * T2 / qSI(V[0], "vol"); return {values:[p2], kind:"pres", how:"p = nRT₂/V = " + sciHTML(p2, 3) + " Pa"}; }
@@ -10251,7 +10274,8 @@ var RECIPES = [
   /* a body rolling (without slipping) up a ramp from speed v: ½(1 + k)mv² = mgh */
   {id:"rollUp", test:/roll/i, run:function(c){
     var s = c.stem.toLowerCase(); if(!/without slipping|without sliding|uden at glide|rolls? up|ruller op/.test(s) || !/\bup\b|\bop\b/.test(s)) return null;
-    var k = gfK(s.split(/[.?]/)[0]); if(k === null) return null;
+    /* the body is named in the first sentence that names a shape (a leading "Consider the following…" names none) */
+    var k = null; s.split(/[.?](?!\d)/).some(function(x){ k = gfK(x); return k !== null; }); if(k === null) return null;
     var v = qWith(c.qty, /^(m\/s|km\/h)$/), L = qWith(c.qty, /^(m|cm)$/), th = qWith(c.qty, /^(°|deg|rad)$/), a = c.ask, g = c.g;
     if(v.length === 1 && /how high|height|højde|rise/i.test(a)){ var h = (1 + k) * Math.pow(qSI(v[0], "speed"), 2) / (2 * g); return {values:[h], kind:"len", how:"½(1 + " + +k.toFixed(3) + ")v² = gh, h = " + sciHTML(h, 3) + " m"}; }
     if(v.length === 1 && th.length === 1 && /how far|distance|along/i.test(a)){ var h2 = (1 + k) * Math.pow(qSI(v[0], "speed"), 2) / (2 * g), d = h2 / Math.sin(qSI(th[0], "angle")); return {values:[d], kind:"len", how:"h = (1 + k)v²/(2g) = " + sciHTML(h2, 3) + " m, d = h/sinθ"}; }
