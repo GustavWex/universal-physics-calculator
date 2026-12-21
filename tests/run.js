@@ -40,7 +40,7 @@ for(const ex of exams){
       res += " picked " + p.pick.join(",") + " key " + q.key.join(",") + " (" + p.tool + ", " + Math.round(100 * p.conf) + " %)";
     }
     if(KEY_DOUBT[ex.id + ":" + q.n]) res += "  [" + KEY_DOUBT[ex.id + ":" + q.n] + "]";
-    if(withApp){ let a; try { a = app.answerOf(text, q.type); } catch(e){ a = {}; } const ap = a.pick ? a.pick.join(",") : "-"; if(ap !== (p.pick ? p.pick.join(",") : "-")) res += "  [app: " + ap + (a.pick ? "" : ", " + (a.why || "").slice(0, 60)) + "]"; }
+    if(withApp){ let a; try { a = app.answerOf(text, q.type || app.examType({ text: app.canonText(app.cleanPaste(text)) })); } catch(e){ a = {}; } const ap = a.pick ? a.pick.join(",") : "-"; if(ap !== (p.pick ? p.pick.join(",") : "-")) res += "  [app: " + ap + (a.pick ? "" : ", " + (a.why || "").slice(0, 60)) + "]"; }
     rows.push("  Q" + String(q.n).padEnd(3) + res);
   }
   for(const k in tot) tot[k] += s[k];

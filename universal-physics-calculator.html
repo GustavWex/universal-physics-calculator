@@ -80,8 +80,8 @@
   sup,sub{font-size:.72em;line-height:0;position:relative}
   sup{top:-.42em;vertical-align:baseline} sub{bottom:-.25em;vertical-align:baseline}
   .sol-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px 14px}
-  .conv-cell label{display:block;font-size:11.5px;color:var(--ink-faint);margin-bottom:4px;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .conv-cell label{display:block;font-size:11.5px;color:var(--ink-faint);margin-bottom:4px;line-height:1.3}
+  .sol-grid .conv-cell{display:flex;flex-direction:column;justify-content:flex-end}
   .conv-cell label b{font-family:"SF Mono",Menlo,monospace;color:var(--ink);font-size:13px;margin-right:5px;font-weight:600}
   input[type=text],textarea{
     width:100%;min-width:0;padding:9px 10px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:14px;
@@ -100,6 +100,8 @@
   .worked{margin-top:12px;padding:11px 14px;background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:2px;
     font-size:13.5px;color:var(--accent-ink);overflow-x:auto}
   .worked:empty{display:none}
+  .workbox{margin:8px 0}.workbox .wline{font-family:"SF Mono",Menlo,monospace;font-size:13px;margin:3px 0}
+  .cbar.other span{background:var(--ink-faint);opacity:.5}
   .worked .st{margin:3px 0 7px;line-height:1.65}
   .worked .st:last-child{margin-bottom:2px}
   .worked .fx{font-family:"SF Mono",Menlo,monospace;font-size:13px;white-space:nowrap}
@@ -1167,6 +1169,24 @@ function tokens(src){
   }
   return out;
 }
+/* "How it was worked out": the equations from the read values to the asked box, with the numbers put in (SI units) */
+function workedSteps(t, af){
+  if(!t || t.custom || !af || !af.ask) return [];
+  var known = {}; for(var k in af.fills) if(af.fills[k] && isFinite(af.fills[k].si)) known[k] = af.fills[k].si;
+  var res = null; try { res = propagate(t, known); } catch(e){ return []; }
+  var vals = {}; for(var k1 in known) vals[k1] = known[k1]; res.steps.forEach(function(st){ if(vals[st.n] === undefined && isFinite(st.pick)) vals[st.n] = st.pick; });
+  var out = [], seen = {};
+  (function need(k){ if(seen[k] || known[k] !== undefined) return; seen[k] = 1;
+    var st = res.steps.filter(function(x){ return x.n === k; })[0]; if(!st || st.sys) return;
+    t.eqs[st.eq].vars.forEach(function(v){ if(v !== k) need(v); });
+    out.push({k:k, eq:t.eqs[st.eq].src, v:st.pick}); })(af.ask);
+  if(!out.length || out[out.length - 1].k !== af.ask) return [];
+  return out.map(function(o){ return prettyEq(o.eq, t, vals, o.k) + " &nbsp;→&nbsp; <b>" + t.vmap[o.k].d + " = " + fmtSI(t, o.k, o.v) + "</b>"; });
+}
+function workedBoxHTML(lines, note){
+  if(!lines.length && !note) return "";
+  return "<div class='hit workbox'><div class='ht'><b>How it was worked out</b></div>" + (note ? "<div class='hs'>" + note + "</div>" : "") + lines.map(function(l){ return "<div class='wline'>" + l + "</div>"; }).join("") + "</div>";
+}
 function prettyEq(src, t, vals, unk){
   var tk = tokens(src);
   function idHTML(id, nextIsPow){
@@ -1221,7 +1241,7 @@ function prettyEq(src, t, vals, unk){
 /* ---------- build a tool from its declarative spec ---------- */
 function TOOLDEF(spec){
   var t = {id:spec.id, tab:spec.tab, name:spec.name, lead:spec.lead || "", kw:spec.kw || "", da:spec.da || "",
-    hint:spec.hint || "", note:spec.note || null, picks:spec.picks || [], custom:false, filled:{}, prio:spec.prio || PRIO[spec.id] || 0, not:spec.not || null, need:spec.need || null, offIf:spec.offIf || null};
+    hint:spec.hint || "", note:spec.note || null, picks:spec.picks || [], custom:false, filled:{}, prio:spec.prio || PRIO[spec.id] || 0, not:spec.not || null, need:spec.need || null, offIf:spec.offIf || null, setIf:spec.setIf || null, askFix:spec.askFix || null};
   t.vars = spec.v.map(function(a){
     var o = a[3] || {};
     var v = {k:a[0], name:a[1], kind:a[2], d:o.d || autoDisp(a[0]), al:o.al || [], c:o.c, def:a[2] === "angle" && o.def !== undefined ? o.def * Math.PI / 180 : o.def,
@@ -1398,6 +1418,9 @@ function computeTool(t, edited){
   /* a temperature typed with the menu on K that is far too cold for the set-up was most likely meant in °C */
   t.vars.forEach(function(v){ if(v.kind !== "T" || blank(fid(t, v.k)) || $(fid(t, v.k)).dataset.cst === "1") return; var u0 = unitOf(t, v.k), x0 = num($(fid(t, v.k)).value);
     if(u0 === "K" && isFinite(x0) && x0 >= -60 && x0 < 120) html += "<div class='warn'>" + v.d + " = " + x0 + " K is very cold: if you meant " + x0 + " °C, pick °C in its unit menu or type “" + x0 + " °C”.</div>"; });
+  /* a distance from the centre typed smaller than the planet's radius: most likely the altitude went in the wrong box */
+  if(t.tab === "grav" && isFinite(r.known.R) && r.known.R > 0) t.vars.forEach(function(v){ if(!/^(r|r1|r2|rmax)$/.test(v.k) || blank(fid(t, v.k)) || !isFinite(r.known[v.k])) return;
+    if(r.known[v.k] < 0.999 * r.known.R) html += "<div class='warn'>" + v.d + " is below the surface (R = " + sciHTML(r.known.R, 3) + " m): r is measured from the centre. Did you mean the altitude? Put it in the height box, r = R + h.</div>"; });
   var lastSys = "";
   res.steps.forEach(function(s){
     var eq = t.eqs[s.eq], v = t.vmap[s.n];
@@ -2185,8 +2208,8 @@ TOOLDEF({id:"g2", tab:"grav", name:"Surface gravity, and a planet's radius or ma
 TOOLDEF({id:"g3", tab:"grav", name:"Circular orbit (and Kepler's third law)",
   lead:"Gravity gives the centripetal force: v = √(GM/r), T² = 4π²r³/(GM). r is measured from the centre: r = R + altitude.",
   picks:[{label:"Central body", opts:PLANETS}],
-  v:[["M","Central mass","mass"],["r","Orbit radius (radius of the circular orbit, from the centre)","len",{al:["a","d"]}],["v","Orbital speed","speed"],["T","Period","time"],
-     ["R","Radius of the central body","len"],["h","Altitude above the surface","len",{al:["alt"]}],["m","Satellite mass","mass"],
+  v:[["M","Central mass","mass"],["r","Orbit radius from the centre, r = R + h (radius of the circular orbit)","len",{al:["a","d"]}],["h","Altitude above the surface","len",{al:["alt"]}],["v","Orbital speed","speed"],["T","Period","time"],
+     ["R","Radius of the central body","len"],["m","Satellite mass","mass"],
      ["E","Total mechanical energy","energy"],["K","Kinetic energy","energy"]],
   eq:["v = sqrt(G*M/r)","T^2 = 4*pi^2*r^3/(G*M)","r = R + h","E = 0 - G*M*m/(2*r)","K = 0.5*m*v^2"],
   kw:"orbit, circular orbit, satellite, orbital period, orbital speed, kepler, distance from the planet to the star, geostationary, moon orbit, years, days, iss, space station, international space station",
@@ -2196,12 +2219,24 @@ TOOLDEF({id:"g3", tab:"grav", name:"Circular orbit (and Kepler's third law)",
 TOOLDEF({id:"g4", tab:"grav", name:"Escape speed and energy to reach a height",
   lead:"Escape: ½v² = GM/r. Launched upward with v₀ from the surface, the body reaches r<sub>max</sub> with ½v₀² − GM/R = −GM/r<sub>max</sub>.",
   picks:[{label:"Body", opts:PLANETS}],
-  v:[["M","Mass of the body","mass"],["R","Radius (launch distance from centre)","len",{al:["r"]}],["ve","Escape speed","speed",{d:"v<sub>esc</sub>"}],
+  v:[["M","Mass of the body","mass"],["R","R, launch distance from the centre (radius)","len",{al:["r"]}],["ve","Escape speed","speed",{d:"v<sub>esc</sub>"}],
      ["v0","Launch speed","speed"],["rmax","Highest distance from centre","len",{d:"r<sub>max</sub>"}],["hmax","Greatest height above the surface","len",{d:"h<sub>max</sub>",al:["h"]}]],
   eq:["ve = sqrt(2*G*M/R)","0.5*v0^2 - G*M/R = 0 - G*M/rmax","rmax = R + hmax"],
   kw:"escape velocity, escape speed, leave the planet, launched upward from the surface, launched straight up from the surface, fired straight up from the surface, how high, how high above the surface, rise above the surface, height above the surface, maximum distance, never returns",
   da:"undvigelseshastighed, flugthastighed, forlade planeten, skydes op fra overfladen, hvor højt",
   hint:"v_esc = √(2GM/R)"});
+
+TOOLDEF({id:"gE", tab:"grav", name:"Energy conservation in gravity (two distances)",
+  lead:"½v₁² − GM/r₁ = ½v₂² − GM/r₂, with r measured from the centre (r = R + h). Escape from r₁: ½v² = GM/r₁. Between several bodies use ΣGMᵢ/dᵢ (worked out on Home). A tangential start or impact: r·v is the same at those points (angular momentum).",
+  picks:[{label:"Body", opts:PLANETS}],
+  v:[["M","Mass of the planet or star","mass"],["R","Planet radius (surface)","len"],["r1","Start distance from the centre","len",{d:"r₁"}],["v1","Speed at r₁","speed",{d:"v₁"}],
+     ["r2","End distance from the centre","len",{d:"r₂"}],["v2","Speed at r₂","speed",{d:"v₂"}],["h1","Start height above the surface","len",{d:"h₁"}],["h2","End height above the surface","len",{d:"h₂"}],
+     ["ve1","Escape speed from r₁","speed",{d:"v<sub>esc</sub>(r₁)"}]],
+  eq:["0.5*v1^2 - G*M/r1 = 0.5*v2^2 - G*M/r2","r1 = R + h1","r2 = R + h2","ve1 = sqrt(2*G*M/r1)"],
+  kw:"speed at a distance from the centre, launched tangentially, elliptic orbit, speed at the farthest point, speed when it hits, how fast when it reaches, escape from a distance, smallest speed to escape, from the centre of the earth",
+  da:"fart i en afstand fra centrum, skudt tangentielt, elliptisk bane, fart når den rammer, undslippe fra en afstand, mindste fart for at undslippe",
+  hint:"½v₁² − GM/r₁ = ½v₂² − GM/r₂ (r from the centre)",
+  need:/(launch|fired|shot|projected|thrown|elliptic|ellips|escape|undslip|skydes|kastes|from the cent(re|er)|fra centrum|\d\s*R\b)/i});
 
 TOOLDEF({id:"g5", tab:"grav", name:"Energy needed to move a satellite between circular orbits",
   lead:"E = −GMm/(2r) in a circular orbit. From the ground (radius R, at rest, ignoring rotation) the start energy is −GMm/R.",
@@ -2430,6 +2465,11 @@ TOOLDEF({id:"ehe", tab:"eng", name:"Heat engine and Carnot efficiency",
      ["eC","Carnot efficiency","ratio",{d:"e<sub>C</sub>"}],["rc","Fraction of the maximum (Carnot) efficiency reached","ratio",{d:"e/e<sub>C</sub>"}],
      ["Ph","Heat input rate (from the hot side, boiler)","power",{d:"P<sub>h</sub>"}],["Pw","Power out","power",{d:"P<sub>W</sub>",al:["P"]}],["t","Time","time"],
      ["Pc","Heat rejected per second to the cold side or condenser (what it rejects or gives off)","power",{d:"P<sub>c</sub>"}]],
+  /* a refrigerator or heat pump with no engine in the text: the COP tool, not this one */
+  /* "heat per second", "at what rate": the power boxes */
+  askFix:function(k, text){ return perSecond(text) && ({Qh:"Ph", Qc:"Pc", W:"Pw"})[k] || null; },
+  not:/^(?![\s\S]*(engine|motor|power plant|kraftværk|varmemaskine|turbine))[\s\S]*(refrigerat|fridge|freezer|heat ?pump|air.?condition|køleskab|fryser|varmepumpe)/i,
+  setIf:[["rc", /(maximum|max\.?|largest|greatest|most|best)( possible| theoretical| theoretically possible| attainable)? (work|power output|work output|useful work|mechanical work)|\b(ideal|reversible) (heat )?engine|\bcarnot engine|(operates|works|runs|running) (as|like) a carnot|maksimal(t)? (muligt? )?arbejde|ideel varmemaskine|reversibel varmemaskine|carnotmaskine/i, 1, "e = e_C (maximum possible work: an ideal Carnot engine)", ["e", "W", "Pw", "Qc", "Pc"]]],
   eq:["W = Qh - Qc","e = W/Qh","eC = 1 - Tc/Th","rc = e/eC","e = Pw/Ph","W = Pw*t","Qh = Ph*t","Ph = Pw + Pc"],
   note:function(V){ return V.e !== undefined && V.eC !== undefined && V.e > V.eC + 1e-9 ? ["<span class='warn'>e is above the Carnot limit: impossible (violates the second law).</span>"] : ["No engine between T<sub>h</sub> and T<sub>c</sub> can beat e<sub>C</sub>. A device with e = 1 (all heat to work) is impossible."]; },
   kw:"heat engine, efficiency, carnot, maximum efficiency, theoretical maximum efficiency, power plant, between two reservoirs, hot reservoir, cold reservoir, work output",
@@ -2442,10 +2482,16 @@ TOOLDEF({id:"erf", tab:"eng", name:"Refrigerator and heat pump (COP)",
   v:[["Qh","Heat delivered to hot side","energy",{d:"Q<sub>h</sub>"}],["Qc","Heat taken from cold side","energy",{d:"Q<sub>c</sub>"}],["W","Work in","energy"],
      ["KR","COP as refrigerator","count",{d:"K<sub>R</sub>",al:["COP"]}],["KHP","COP as heat pump","count",{d:"K<sub>HP</sub>",al:["KP"]}],
      ["Th","Hot temperature","T",{d:"T<sub>h</sub>"}],["Tc","Cold temperature","T",{d:"T<sub>c</sub>"}],
-     ["KRC","Carnot Kᴿ","count",{d:"K<sub>R,C</sub>"}],["KHPC","Carnot Kᴴᴾ","count",{d:"K<sub>HP,C</sub>"}],["rc","Refrigerator Kᴿ / Carnot Kᴿ","ratio",{d:"K<sub>R</sub>/K<sub>R,C</sub>"}],["rh","Heat pump Kᴴᴾ / Carnot Kᴴᴾ","ratio",{d:"K<sub>HP</sub>/K<sub>HP,C</sub>"}],
+     ["KRC","Carnot Kᴿ = Tc/(Th − Tc)","count",{d:"K<sub>R,C</sub>"}],["KHPC","Carnot Kᴴᴾ = Th/(Th − Tc)","count",{d:"K<sub>HP,C</sub>"}],["rc","Refrigerator Kᴿ / Carnot Kᴿ","ratio",{d:"K<sub>R</sub>/K<sub>R,C</sub>"}],["rh","Heat pump Kᴴᴾ / Carnot Kᴴᴾ","ratio",{d:"K<sub>HP</sub>/K<sub>HP,C</sub>"}],
      ["Pw","Electric power","power",{d:"P<sub>W</sub>",al:["P"]}],["Pc","Cooling power","power",{d:"P<sub>c</sub>"}],["Ph","Heating power","power",{d:"P<sub>h</sub>"}],["t","Time","time"]],
   eq:["Qh = Qc + W","KR = Qc/W","KHP = Qh/W","KRC = Tc/(Th - Tc)","KHPC = Th/(Th - Tc)","rc = KR/KRC","rh = KHP/KHPC","KHP = KR + 1","KHPC = KRC + 1","Ph = Pc + Pw","KR = Pc/Pw","KHP = Ph/Pw","Qc = Pc*t","W = Pw*t"],
   nshow:5,
+  /* "COP" names the device in the question: a heat pump's COP is K_HP */
+  askFix:function(k, text){ var hp = /heat ?pump|varmepumpe/i.test(text) && !/refrigerat|fridge|freezer|air.?condition|køleskab|fryser/i.test(text);
+    var k2 = hp && ({KR:"KHP", KRC:"KHPC", rc:"rh"})[k] || k;
+    return perSecond(text) && ({Qh:"Ph", Qc:"Pc", W:"Pw"})[k2] || k2; },
+  setIf:[["rh", /\b(ideal|reversible|carnot)\s+(carnot\s+)?heat ?pump|\b(ideel|reversibel)\s+(carnot\s*)?varmepumpe|carnot.?varmepumpe/i, 1, "K_HP = Carnot K_HP (ideal heat pump)", ["KHP", "Pw", "W"]],
+         ["rc", /\b(ideal|reversible|carnot)\s+(carnot\s+)?(refrigerator|fridge|freezer)|\b(ideelt?|reversibelt?)\s+(carnot\s*)?(køleskab|fryser)|carnot.?køleskab/i, 1, "K_R = Carnot K_R (ideal refrigerator)", ["KR", "Pw", "W"]]],
   note:function(){ return ["K<sub>HP</sub> = K<sub>R</sub> + 1 for the same machine. A heat pump with COP 4.3 used as a refrigerator gives K<sub>R</sub> = 3.3."]; },
   kw:"refrigerator, freezer, heat pump, pumps heat, deliver heat, heat to the hot reservoir, extracted from the cold reservoir, electrical input power, coefficient of performance, cop, kr, carnot refrigerator, how efficient compared to a carnot, cooling power, heating power, compared to carnot",
   da:"køleskab, fryser, varmepumpe, effektfaktor, cop, carnot køleskab, hvor effektiv sammenlignet med carnot, køleeffekt, varmeeffekt",
@@ -5728,8 +5774,15 @@ function autoFill(t, qty, text, want){
     fills[b1.k] = {q:{v:1, u:u, txt:pc[0] + "₁ = 1 (only the ratio matters)", pos:m.index}, si:1 * (toSI(1, u, pc[1]) || 1)};
     fills[b2.k] = {q:{v:r2, u:u, txt:pc[0] + "₂ = " + r2 + " (" + pct + " % " + (up ? "larger" : "smaller") + ")", pos:m.index}, si:r2 * (toSI(1, u, pc[1]) || 1)};
   });
+  /* words that set a box ("maximum possible work": an ideal Carnot engine, e/e_C = 1); not when a box in r[4] is given */
+  (t.setIf || []).forEach(function(r){ var b = t.vmap[r[0]]; if(!b || fills[b.k] && fills[b.k].q) return; var m = r[1].exec(String(text)); if(!m) return;
+    if((r[4] || []).some(function(k){ return fills[k] && fills[k].q; })) return;
+    /* "55 % of that of an ideal Carnot heat pump", "half that of a Carnot engine": a comparison, not this device */
+    if(/(%|percent|procent|fraction|times|half|third|of that of|compared (to|with)|than (that of )?(an? )?|af (en|et) |end (en|et) )[^.?!]{0,30}$/i.test(String(text).slice(Math.max(0, m.index - 45), m.index))) return;
+    fills[b.k] = {q:{v:r[2], u:KIND[b.kind][0], txt:r[3], pos:m.index, set:1}, si:r[2] * (toSI(1, KIND[b.kind][0], b.kind) || 1)}; });
   /* the quantity the question asks for must stay empty, even if it has a default */
   var ask = askedVar(t, text) || askedByWords(t, text, want, fills);
+  if(ask && t.askFix) ask = t.askFix(ask, String(text)) || ask;
   /* a fall to the ground: the time and speed asked for are the ones at the ground */
   if(t.id === "kf" && (fellKF || /hits the ground|reaches the ground|rammer jorden|before it lands|lige før den rammer|(hits|reaches|lands in|lands on) the (water|sea|lake|river|floor)\b/i.test(text)) && !fills.y){ if(ask === "t") ask = "tg"; else if(ask === "v" || ask === "y0" && /speed|velocity|fart|hastighed/i.test(text)) ask = "vg";
     /* "the speed just before it hits the ground", read as no box: the question line says which */
@@ -5739,6 +5792,8 @@ function autoFill(t, qty, text, want){
   if(ask){ if(fills[ask] && fills[ask].q) {} else fills[ask] = null; }
   return {fills:fills, info:info, ask:ask, picks:picks};
 }
+/* the question sentence asks for a rate: "per second", "each second", "at what rate", "pr. sekund" */
+function perSecond(text){ var q = (String(text).replace(/(\d)\.(\d)/g, "$1,$2").match(/[^.?!\n]*\?[^\n]*/g) || [String(text)]).pop(); return /\b(per|each|every|a) second\b|\bper s\b|\bat what rate\b|\brate of\b|\bpr\.? sekund|\bi sekundet|\bhver sekund/i.test(q); }
 function askedVar(t, text){
   var sents = mathToAscii(String(text)).split(/(?<=[.?!])\s+/), q = null;
   for(var i = sents.length - 1; i >= 0; i--){ if(/\b(what|how|which|find|determine|calculate|hvad|hvor|hvilke|hvilken|bestem|beregn|find)\b/i.test(sents[i])){ q = sents[i]; break; } }
@@ -5751,6 +5806,7 @@ function askedVar(t, text){
     var m = matchSym(t, id, true);
     if(m) best = m.v.k;
   });
+  if(best && t.askFix) best = t.askFix(best, String(text)) || best;
   return best;
 }
 /* Danish quantity words in the question sentence, put into the English the box names use ("sluttemperaturen" ->
@@ -6017,6 +6073,9 @@ function scoreOptions(opts, hits, qty, stem){
     }
     return r0;
   }).concat([]).map(function(r){ r.tools = toolsUsed; return r; });
+  /* the asked box of the best tool that computed it: every option is also shown against this one value (display only) */
+  var askC = cands.filter(function(c){ return c.ask && c.k === c.ask && !c.alt; })[0];
+  if(askC) outS.forEach(function(r){ r.asked = askC; });
   /* "select all": an option the tools could not read at all (a sentence with no value in a unit) may be true too, so no answer */
   if(MULTI_ALL_RX.test(stem || "") && outS.some(function(r){ return r.conf >= 0.3; }) && outS.some(function(r){ return !r.best && !(r.o.q && r.o.q.u); }))
     return outS.map(function(r){ return {o:r.o, conf:null, tools:r.tools}; });
@@ -6030,19 +6089,27 @@ function optionsHTML(scored){
   if(!numeric.length) return html + "<div class='hs'>The options are statements, not numbers. Open the tool below and judge them from the working and the notes.</div></div>";
   var mx = Math.max.apply(null, numeric.map(function(r){ return r.conf; }));
   html += "<div class='hs'>Confidence = how closely each option matches a value the top tools compute from the question (allowing for the option's rounding), weighted by how sure the tool match is. Several high scores can mean a multiple-answer question.</div>";
+  var askR = numeric.filter(function(r){ return r.asked; })[0];
+  if(askR) html += "<div class='hs'><b>Computed for what is asked:</b> " + askR.asked.t.vmap[askR.asked.k].d + " = " + fmtSI(askR.asked.t, askR.asked.k, askR.asked.v) + " <span class='alt'>(" + esc(askR.asked.t.vmap[askR.asked.k].name) + ", " + esc(askR.asked.t.name) + ")</span></div>";
   html += "<table class='dt'><tr><th>Option</th><th>Says</th><th>Closest computed value</th><th style='width:32%'>Confidence</th></tr>" + scored.map(function(r){
     var o = r.o, b = r.best, pc = r.conf === null ? null : Math.round(100 * r.conf);
     var top = r.conf !== null && r.conf === mx && r.conf > 0.3;
+    /* the option against the asked value, and a note when its match is another box */
+    var aC = r.asked, aNote = "";
+    if(aC && r.worked === undefined){ var av = aC.t.vmap[aC.k], oq = o.q && (o.q.u ? qtyFits(o.q, av) : av.kind === "count" || av.kind === "ratio") ? (o.q.u ? siOf(o.q, av) : o.q.v) : null;
+      if(oq !== null && isFinite(oq) && !(b && b.c.t === aC.t && b.c.k === aC.k)){ var rel0 = Math.abs(oq - aC.v) / Math.max(Math.abs(aC.v), 1e-300); aNote += "<br><span class='alt'>vs asked " + av.d + ": " + (rel0 < 1e-9 ? "exact" : "off by " + sciHTML(100 * rel0, 2) + " %") + "</span>"; }
+      if(b && (b.c.t !== aC.t || b.c.k !== aC.k) && r.conf > 0.1) aNote += "<br><span class='warn'>= " + b.c.t.vmap[b.c.k].d + " (" + esc(b.c.t.vmap[b.c.k].name) + "), not what is asked</span>"; }
     var comp = r.worked !== undefined ? "worked out: " + (typeof r.worked === "number" ? sciHTML(r.worked, 3) : "") + " <span class='alt'>(worked answer above)</span>" : b ? b.c.t.vmap[b.c.k].d + " = " + fmtSI(b.c.t, b.c.k, b.c.v) + (b.c.alt ? " (other root)" : "") + (b.c.round ? " (" + b.c.round + ")" : "") + (b.note ? " <span class='warn'>(" + b.note + ")</span>" : "") +
       " <span class='alt'>" + (b.rel < 1e-9 ? "exact" : "off by " + sciHTML(100 * b.rel, 2) + " %") + "</span>" : (r.conf === null ? "<span class='alt'>no number</span>" : "<span class='alt'>nothing comparable</span>");
-    return "<tr" + (top ? " class='best'" : "") + "><td><b>" + o.label + "</b></td><td style='font-family:inherit'>" + esc(mathToAscii(o.text).slice(0, 60)) + "</td><td>" + comp + "</td><td>" +
-      (pc === null ? "\u2013" : "<div class='cbar'><span style='width:" + pc + "%'></span></div> " + pc + " %") + "</td></tr>";
+    return "<tr" + (top ? " class='best'" : "") + "><td><b>" + o.label + "</b></td><td style='font-family:inherit'>" + esc(mathToAscii(o.text).slice(0, 60)) + "</td><td>" + comp + aNote + "</td><td>" +
+      (pc === null ? "\u2013" : "<div class='cbar" + (/not what is asked/.test(aNote) ? " other" : "") + "'><span style='width:" + pc + "%'></span></div> " + pc + " %") + "</td></tr>";
   }).join("") + "</table>";
   var tops = numeric.filter(function(r){ return r.conf > 0.3 && Math.abs(r.conf - mx) < 1e-6; });
   if(tops.length > 1) html += "<div class='hint warn'>Options " + tops.map(function(r){ return "<b>" + r.o.label + "</b>"; }).join(" and ") + " give the same number. What tells them apart (a direction, a sign, a word) is not in the calculation: decide it from the figure or the text.</div>";
   var t = numeric[0].tools && numeric[0].tools[0];
   if(numeric.some(function(r){ return r.worked !== undefined; })) html += "<div class='hint'>Options marked <i>worked out</i> are scored from the worked answer above (the situation solved step by step), not from a single tool.</div>";
-  if(t) html += "<div class='hint'>Computed with " + numeric[0].tools.map(function(x){ return "<b>" + esc(x.name) + "</b>"; }).join(" and ") + ". If no option scores well, open the tool, check the filled boxes, and compare by hand.</div>";
+  var usedT = []; numeric.forEach(function(r){ var tt = r.best ? r.best.c.t : r.asked ? r.asked.t : null; if(tt && usedT.indexOf(tt) < 0) usedT.push(tt); });
+  if(t && usedT.length) html += "<div class='hint'>Computed with " + usedT.map(function(x){ return "<b>" + esc(x.name) + "</b>"; }).join(" and ") + ". If no option scores well, open the tool, check the filled boxes, and compare by hand.</div>";
   return html + "</div>";
 }
 /* ================================================================
@@ -6258,13 +6325,16 @@ function sxOptions(stem, opts){
   /* indexed symbols (v2, I1) count only when the question text uses them; in an option "v2" is v² */
   var syms = sxSymbols(stem), os = sxSymbols(opts.map(function(o){ return o.text.split("=").slice(-1)[0]; }).join("\n")), res = [];
   for(var k0 in os) if(k0.length === 1) syms[k0] = 1;
-  var real = opts.filter(function(o){ return !/^(don.?t know|do not know|ved ikke)/i.test(o.text.trim()); });
+  var real = opts.filter(function(o){ return !/^(don.?t know|do not know|ved ikke)/i.test(o.text.trim()); }), zeros = [];
   real.forEach(function(o){
     if(o.text.trim() === o.label) return;
     if(o.q && isFinite(o.q.v) && o.q.u && sxIsUnit(o.q.u) && /\d/.test(o.text.split("=").slice(-1)[0]) && !/[√∛]|\/\s*\(|\(\s*\d*\s*[A-Za-z]/.test(o.text.split("=").slice(-1)[0]) && !/[A-Za-zα-ω]/.test(o.text.split("=").slice(-1)[0].replace(o.q.u, "").replace(/×\s*10\^?/, ""))) return;
     var p = sxParseOption(o.text, syms);
     if(p && p.some(function(x){ return x.ids && x.ids.length; })) res.push({o:o, parts:p});
+    /* "ΔS = 0" among formula options is the formula 0 (a typical distractor), graded with the rest */
+    else if(/^\s*[A-Za-zΔΑ-ω][\w₀-₉,]*\s*=\s*0(\s*[A-Za-z/·²³⁻¹]*)?\s*$/.test(o.text)) zeros.push({o:o, parts:[{lhs:o.text.split("=")[0].trim(), cands:[function(){ return 0; }], ids:[]}]});
   });
+  if(res.length >= 2) res = res.concat(zeros);
   return res.length >= Math.max(2, real.length * 0.6) ? {list:res, syms:syms} : null;
 }
 /* a seeded random source, so the same question always gets the same test numbers */
@@ -12505,6 +12575,54 @@ var RECIPES = [
     return {truth:function(V){ return V.m * V.g * (Math.sin(V[th]) + sg * V[mu] * Math.cos(V[th])); }, names:["m", "g", th, mu], how:"along the slope: F " + (sg < 0 ? "+ f" : "− f") + " = mg sinθ with f = μN = μmg cosθ, so F = mg(sinθ " + (sg < 0 ? "−" : "+") + " μcosθ)"};
   }},
   /* symbolic: binary stars about their centre of mass, T = 2π√(d³/(G(M₁ + M₂))) */
+  /* energy conservation in gravity between two distances (½v² − GM/r constant), escape from r or from between two
+     bodies (½v² = Σ GMᵢ/dᵢ), and a straight-line pass at distance b that hits the surface tangentially (b·v₁ = R·v₂) */
+  {id:"gravEnergy", test:/(planet|earth|jorden|moon|månen|satellite|satellit|escape|undslip|orbit|bane|gravit|tyngde)/i, run:function(c){
+    var s = c.stem, a = String(c.ask || "").replace(/(\d)\.(\d)/g, "$1,$2").split(/[.?!]\s+(?=\S)/).pop(), G = K.G;
+    var kR = (function(){ var m = s.match(/(?:distance|afstand|line is|linjen er|at|på|passes|passerer)[^.?]{0,25}?\b(\d+(?:[.,]\d+)?|two|three|four|twice|to|tre|fire)\s*(?:times\s*)?R\b(?!\s*=)[^.?]{0,40}?(?:from|fra)\s+(?:the\s+)?(?:[A-Za-zæøå]+s\s+)?(?:cent(?:re|er)|midtpunkt|centrum)/i) || s.match(/\b(\d+(?:[.,]\d+)?)\s*R\b(?!\s*=)\s*(?:from|fra)\s+(?:the\s+)?(?:[A-Za-zæøå]+s\s+)?(?:cent(?:re|er)|centrum)/i);
+      var mo = s.match(/\b(\d+(?:[.,]\d+)?|two|three|four|to|tre|fire)\s*R\b[^.?]{0,40}?(?:from|fra)\s+(?:the\s+)?(?:launch|starting|start|affyrings)[^.?]{0,60}?(?:opposite|other|modsatte|anden)\s+side|(?:opposite|other|modsatte|anden)\s+side[^.?]{0,60}?\b(\d+(?:[.,]\d+)?|two|three|four)\s*R\b[^.?]{0,30}?(?:from|fra)\s+(?:the\s+)?(?:launch|starting|start)/i);
+      if(mo){ var x = mo[1] || mo[2], wo = {two:2, to:2, three:3, tre:3, four:4, fire:4}[x.toLowerCase()] || parseFloat(x.replace(",", ".")); return wo - 1; }
+      if(!m) return null; var w = {two:2, twice:2, to:2, three:3, tre:3, four:4, fire:4}[m[1].toLowerCase()]; return w || parseFloat(m[1].replace(",", ".")); })();
+    var line = /(straight line|in a straight line|lige linje|ret linje)/i.test(s) && /(hit|graz|strejf|rammer|touch)/i.test(s) && /tangent/i.test(s);
+    var esc = /(escape|to infinity|never return|undslip|uendelig)/i.test(a);
+    var two = /(between two|two planets|mellem to|to planeter)/i.test(s);
+    var launch = /(launch|fired|shot|thrown|projected|skydes|kastes|affyres)/i.test(s);
+    if(!(kR || two || line)) return null;
+    var sx = c.sx && c.sx.list && c.sx.list.length >= 2 ? c.sx : null;
+    if(sx){
+      var y = sx.syms, k1 = function(rx){ for(var k in y) if(rx.test(k)) return k; return null; }, gv = function(V){ return V.G; }, GN = ["G"]; /* option formulas read G from the test numbers too */
+      var Gk = true, Mk = y.M ? "M" : null, Rk = y.R ? "R" : null, v1 = k1(/^v_?(1|₁|0|₀)$/), M1 = k1(/^M_?(1|₁)$/), M2 = k1(/^M_?(2|₂)$/), d1 = k1(/^[dr]_?(1|₁)$/), d2 = k1(/^[dr]_?(2|₂)$/);
+      if(two && esc && Gk && M1 && M2 && d1 && d2) return {truth:function(V){ return Math.sqrt(2 * gv(V) * (V[M1] / V[d1] + V[M2] / V[d2])); }, names:GN.concat([M1, M2, d1, d2]), how:"to escape, ½v² − GM₁/d₁ − GM₂/d₂ = 0, so v = √(2G(M₁/d₁ + M₂/d₂))"};
+      if(!Gk || !Mk || !Rk || !kR) return null;
+      if(line && kR > 1){ var f1 = function(V){ return Math.sqrt(2 * gv(V) * V.M / (V.R * (kR * kR - 1))); };
+        if(/\bv_?(2|₂)(?![A-Za-z0-9])|hits|impact|rammer/i.test(a) && !/\bv_?(1|₁)(?![A-Za-z0-9])/.test(a)) return {truth:function(V){ return kR * f1(V); }, names:GN.concat(["M", "R"]), how:"angular momentum: " + kR + "R·v₁ = R·v₂; energy: ½v₁² = ½v₂² − GM/R"};
+        return {truth:f1, names:GN.concat(["M", "R"]), how:"angular momentum: " + kR + "R·v₁ = R·v₂, so v₂ = " + kR + "v₁; energy: ½v₁² = ½v₂² − GM/R gives v₁ = √(2GM/(R(" + kR + "² − 1)))"}; }
+      if(esc) return {truth:function(V){ return Math.sqrt(2 * gv(V) * V.M / (kR * V.R)); }, names:GN.concat(["M", "R"]), how:"escape from r = " + kR + "R: ½v² = GM/r, v = √(2GM/(" + kR + "R))"};
+      if(v1 && launch && /(speed|velocity|how fast|hvor hurtigt|fart|hastighed|v_?(2|₂))/i.test(a)) return {truth:function(V){ var w = V[v1] * V[v1] - 2 * gv(V) * V.M / V.R + 2 * gv(V) * V.M / (kR * V.R); return w > 0 ? Math.sqrt(w) : NaN; }, names:GN.concat(["M", "R", v1]),
+        derive:function(V){ V[v1] = Math.sqrt(2 * gv(V) * V.M / V.R) * (0.8 + 0.1 * V.M); }, how:"½v₁² − GM/R = ½v₂² − GM/(" + kR + "R)"};
+      return null;
+    }
+    /* numbers */
+    var Ms = c.qty.filter(function(q){ return q.u && /^(kg|t)$/.test(q.u) && qSI(q, "mass") > 1e19; }), Ls = qWith(c.qty, /^(m|km)$/), Vs = qWith(c.qty, /^(m\/s|km\/s|km\/h)$/);
+    if(two && esc){ if(Ms.length !== 2 || Ls.length !== 2) return null;
+      var ord = function(arr){ return arr.slice().sort(function(p, q){ return s.indexOf(p.txt) - s.indexOf(q.txt); }); }, mm = ord(Ms), ll = ord(Ls);
+      var sum = G * (qSI(mm[0], "mass") / qSI(ll[0], "len") + qSI(mm[1], "mass") / qSI(ll[1], "len"));
+      return {values:[Math.sqrt(2 * sum)], kind:"speed", how:"to escape, ½v² − GM₁/d₁ − GM₂/d₂ = 0: v = √(2G(M₁/d₁ + M₂/d₂))"}; }
+    if(two) return null;
+    var body = /\b(earth|jorden?s?)\b/i.test(s) ? PLANETS[1][1] : /\b(moon|månen?s?)\b/i.test(s) ? PLANETS[2][1] : /\b(mars)\b/i.test(s) ? PLANETS[4][1] : null;
+    var M = Ms.length === 1 ? qSI(Ms[0], "mass") : Ms.length === 0 && body ? body.M : null;
+    var R = Ls.length === 1 ? qSI(Ls[0], "len") : Ls.length === 0 && body ? body.R : null;
+    if(!M || !R || !kR || Ms.length > 1 || Ls.length > 1) return null;
+    if(line && kR > 1){ var w1 = Math.sqrt(2 * G * M / (R * (kR * kR - 1))), how = "angular momentum: " + kR + "R·v₁ = R·v₂, so v₂ = " + kR + "v₁; energy: ½v₁² = ½v₂² − GM/R: v₁ = " + +(w1 / 1000).toPrecision(3) + " km/s";
+      if(Vs.length) return null;
+      if(/\bv_?(2|₂)(?![A-Za-z0-9])|hits|impact|rammer|reaches/i.test(a) && !/\bv_?(1|₁)(?![A-Za-z0-9])|far from|langt fra/i.test(a)) return {values:[kR * w1], kind:"speed", how:how};
+      return {values:[w1], kind:"speed", how:how}; }
+    if(esc && !Vs.length && kR >= 1) return {values:[Math.sqrt(2 * G * M / (kR * R))], kind:"speed", how:"escape from r = " + kR + "R (from the centre): ½v² = GM/r, v = √(2GM/r)"};
+    if(launch && Vs.length === 1 && /(speed|velocity|how fast|hvor hurtigt|fart|hastighed)/i.test(a)){
+      var u = qSI(Vs[0], "speed"), w = u * u - 2 * G * M / R + 2 * G * M / (kR * R); if(!(w > 0)) return null;
+      return {values:[Math.sqrt(w)], kind:"speed", how:"½v₁² − GM/R = ½v₂² − GM/r₂ with r₂ = " + kR + "R: v₂ = √(v₁² − 2GM/R + 2GM/r₂)"}; }
+    return null;
+  }},
   {id:"binarySym", test:/binary|two stars|double star|dobbeltstjerne|centre of mass|center of mass/i, run:function(c){
     if(!c.sx || !/period|omløbstid/i.test(c.ask)) return null; var y = c.sx.syms, d = y.d ? "d" : y.r ? "r" : y.R ? "R" : y.L ? "L" : null;
     if(!d || !y.G || !y.M1 || !y.M2) return null;
@@ -15131,7 +15249,9 @@ function needsFigure(stem, opts){
   var prevAt = s.search(/previous (task|question|problem|exercise)|forrige opgave|foregående opgave/i);
   /* with the previous question pasted above it there is a set-up before the reference */
   if(prevAt >= 0 && s.slice(0, prevAt).split(/[.?!](\s|$)/).filter(function(x){ return x && x.trim().length > 15; }).length < 2) { why = "It uses data from the previous question: paste that one too."; kind = "previous"; }
-  var qty = extractQty(s).filter(function(q){ return q.u && !(q.v > 9.7 && q.v < 9.9 && /m\/s/.test(q.u)); });
+  /* a value with a unit, or a plain number stated as a value ("a coefficient of performance KP of 4.3", "efficiency is 0.35") */
+  var qty = extractQty(s).filter(function(q){ if(!q.u){ var at = typeof q.pos === "number" ? q.pos : s.indexOf(q.txt); return at > 0 && /(\bof|\bis|\bwas|=|equal to|\ber|\bpå|\blig med)\s*$/i.test(s.slice(Math.max(0, at - 14), at)); }
+    return !(q.v > 9.7 && q.v < 9.9 && /m\/s/.test(q.u)); });
   var numericOpts = opts.filter(function(o){ return o.q && isFinite(o.q.v); }).length >= Math.max(2, opts.length * 0.5);
   if(/measurement values|measured values|data below|table below|måleværdier|tabel(len)? nedenfor|følgende data|data:?\s*$/i.test(s) && !/\d[\d.,]*\s*[,;]\s*\d/.test(s.replace(/\d+(\.\d+)?\s*(m\/s²|m\/s2)/g, ""))) { why = why || "The measured data are in a table that did not come with the text: type them into the data tool."; kind = "table"; }
   var symOpts = null; try { symOpts = sxOptions(s, opts); } catch(err){}
@@ -17945,7 +18065,7 @@ function solveExtra1(stem, opts, qty, hits, sciDone){
     var r; try { r = R.run(c); } catch(err){ r = null; }
     if(!r) continue;
     /* g that the options do not write as a symbol is the number 9.82 in them */
-    if(r.truth && sx){ var fx0 = {}; if((r.names || []).indexOf("g") > -1 && !sx.syms.g) fx0.g = c.g; for(var fxk in r.fixed || {}) fx0[fxk] = r.fixed[fxk]; var g = sxGrade(sx, r.truth, r.names, fx0); if(g && g.some(function(x){ return x.conf > 0; })) res = {grades:g, how:r.how, method:"formula", id:R.id}; }
+    if(r.truth && sx){ var fx0 = {}; if((r.names || []).indexOf("g") > -1 && !sx.syms.g) fx0.g = c.g; for(var fxk in r.fixed || {}) fx0[fxk] = r.fixed[fxk]; var g = sxGrade(sx, r.truth, r.names, fx0, r.derive); if(g && g.some(function(x){ return x.conf > 0; })) res = {grades:g, how:r.how, method:"formula", id:R.id}; }
     else if(r.grades) res = {grades:r.grades, how:r.how, method:"rule", id:R.id};
     else if(r.values && !c.noValues){ var gr = sxMatchNumeric(opts, r, stem); gr = multiValueOpts(gr, r);
       /* the recipe knows the direction: an option naming the opposite one is out */
@@ -18369,7 +18489,16 @@ function readingSpans(stem, hits, qty){
   var top = hits[0] && !hits[0].t.custom ? hits[0].t : null, af = null;
   if(top){ try { af = autoFill(top, qty, canonText(stem)); } catch(e){ af = null; } }
   var cur = 0;
+  function qTip(q){ var k = null; if(af) for(var kk in af.fills){ if(af.fills[kk] && af.fills[kk].q === q) k = kk; }
+    return k ? "read as " + plainSym(top.vmap[k].d) + " (" + top.vmap[k].name.replace(/\s*\(.*$/, "") + ")" + (af.fills[k].guess ? ", a guess by order" : "") + " in " + top.name.replace(/\s*\(.*$/, "")
+      : q.bare ? "a number without a unit" : "a quantity the top tool does not use"; }
+  /* amounts in words ("One mole" = n = 1 mol): the words and the unit are marked together */
+  var WNa = {one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, en:1, et:1, to:2, tre:3, fire:4, fem:5, seks:6, syv:7, otte:8, ni:9, ti:10, "half a":0.5, "a half":0.5}, wUsed = [];
+  each(/\b(one|two|three|four|five|six|seven|eight|nine|ten|en|et|to|tre|fire|fem|seks|syv|otte|ni|ti|half a|a half)\s+(moles?|mol)\b/, function(m){
+    var q = qty.filter(function(x){ return x.u === "mol" && x.v === WNa[m[1]] && wUsed.indexOf(x) < 0; })[0]; if(q) wUsed.push(q);
+    add(m.index, m.index + m[0].length, "a-q", "read as n = " + WNa[m[1]] + " mol (amount of gas)" + (q ? ", " + qTip(q) : ""), disp.slice(m.index, m.index + m[0].length)); });
   qty.forEach(function(q){
+    if(wUsed.indexOf(q) > -1) return;
     var ns = (/-?\d+(?:[.,]\d+)?/.exec(q.txt.replace(/^[^=]*=\s*/, "")) || [""])[0]; if(!ns) return;
     var i = cur;
     while((i = low.indexOf(ns, i)) > -1){ if(!/[\d.]/.test(low.charAt(i - 1) || "") && !/\d/.test(low.charAt(i + ns.length) || "")) break; i += ns.length; }
@@ -18997,6 +19126,8 @@ function answerCard(hits, opts, qty, text){
 }
 function answerOf(full, type){
   var clean = canonText(cleanPaste(full)), sp = splitOptions(clean);
+  /* no type given: the one the Home page uses (so a call from a test gives the Home answer) */
+  if(type === undefined){ try { type = examType({text:clean}); } catch(e){ type = "auto"; } }
   var fig = null; try { fig = needsFigure(sp.stem, sp.opts); } catch(e){}
   if(!sp.opts.length) return {why:fig ? fig.why : "no options found", kind:fig ? fig.kind : "none"};
   var qty = extractQty(sp.stem), hits = rankText(sp.stem, qty).slice(0, 7);
@@ -19091,7 +19222,8 @@ function similarFor(stem, extra, hits){
     var common = 0, nx = Object.keys(x.tok).length || 1; for(var w in tk) if(x.tok[w]) common++;
     var cos = common / Math.sqrt(nk * nx), same = via && x.via === via, tool = top && (x.top === top || x.via === "t:" + top);
     return {x:x, cos:cos, same:same, tool:tool, sc:(same ? 2 : 0) + (tool ? 1 : 0) + cos + (x.w ? 0.15 : 0)};
-  }).filter(function(r){ r.twin = r.cos >= 0.7; return r.twin || r.same || (r.tool && r.cos > 0.04) || r.cos > 0.4; })
+  /* the same route or tool only counts with some shared topic words: a broad rule route ("physics rules") covers every topic, and an off-topic look-alike is worse than none */
+  }).filter(function(r){ r.twin = r.cos >= 0.7; return r.twin || (r.same || r.tool) && r.cos >= 0.12 || r.cos > 0.4; })
     .sort(function(a, b){ return (b.twin - a.twin) || b.sc - a.sc; }).slice(0, 3);
 }
 /* the question is a past exam question itself: say so apart from the worked answer, so the two are never mixed up */
@@ -19195,11 +19327,20 @@ function valReadList(){
     if(lit !== null){ if(off > -1 && v.substr(off + q.pos, lit.length) === lit) at = off + q.pos; else { var i = v.indexOf((q.pre || "") + lit); at = i > -1 ? i + (q.pre || "").length : v.indexOf(lit); } }
     var words = st.slice(Math.max(0, q.pos - 40), q.pos).replace(/^\S*\s/, "").replace(/[^A-Za-zÆØÅæøåα-ωΑ-Ω0-9_ ]+/g, " ").trim().split(/\s+/).filter(function(w){ return w && !VAL_STOP.test(w) && !/^\d/.test(w); });
     return {q:q, lit:lit, at:at, name:q.sym || words.slice(-1)[0] || ""};
-  }).filter(function(r){ return r.lit !== null && r.at > -1; });
+  }).filter(function(r){ return r.lit !== null && r.at > -1; }).concat(valWordAmounts(v, st, off));
+}
+/* amounts written in words ("One mole", "two moles", "half a mole", "to mol"): read as n, shown and edited as a number */
+function valWordAmounts(v, st, off){
+  var W = {one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, en:1, et:1, to:2, tre:3, fire:4, fem:5, seks:6, syv:7, otte:8, ni:9, ti:10, "half a":0.5, "a half":0.5, a:1};
+  var out = [], rx = /\b(one|two|three|four|five|six|seven|eight|nine|ten|en|et|to|tre|fire|fem|seks|syv|otte|ni|ti|half a|a half|a)\s+(moles?|mol)\b(?!\s*\/)/gi, m;
+  while((m = rx.exec(st))){ var w = m[1].toLowerCase(); if(w === "a" && !/^\s*of\b/i.test(st.slice(m.index + m[0].length))) continue;
+    var at = off > -1 ? off + m.index : v.indexOf(m[0]); if(at < 0) continue;
+    out.push({q:{v:W[w], u:"mol", txt:m[0], pos:m.index}, lit:m[0], at:at, name:"n", show:String(W[w]), addu:"mol"}); }
+  return out;
 }
 function valRowsHTML(){
   var rd = valReadList(), R = valSegs(), h = "<div class='vals' id='valRows'><div class='vals-h'>Values <span class='hint' style='font-weight:400'>(read from the question: change a number and press Enter; add the ones it misses)</span></div>";
-  h += rd.map(function(r, i){ return "<div class='vrow vread'><span class='vname'>" + esc(r.name) + "</span><input type='text' class='inp' data-vread='" + r.at + "' data-lit='" + esc(r.lit) + "' value='" + esc(r.lit) + "' spellcheck='false'><span class='vu'>" + esc(r.q.u || "") + (r.q.unc ? " <span class='hint'>± " + r.q.unc + "</span>" : "") + "</span><span class='vsrc'>read</span></div>"; }).join("");
+  h += rd.map(function(r, i){ return "<div class='vrow vread'><span class='vname'>" + esc(r.name) + "</span><input type='text' class='inp' data-vread='" + r.at + "' data-lit='" + esc(r.lit) + "'" + (r.addu ? " data-addu='" + esc(r.addu) + "'" : "") + " value='" + esc(r.show || r.lit) + "' spellcheck='false'><span class='vu'>" + esc(r.q.u || "") + (r.q.unc ? " <span class='hint'>± " + r.q.unc + "</span>" : "") + "</span><span class='vsrc'>read</span></div>"; }).join("");
   if(!rd.length && $("qText").value.trim()) h += "<div class='hint'>No values with units were read from the text.</div>";
   h += R.map(function(r, i){ return "<div class='vrow vadd' data-vi='" + i + "'><input type='text' class='inp vsym' data-vsym='" + i + "' value='" + esc(r[0]) + "' spellcheck='false' placeholder='symbol'><span class='veq'>=</span><input type='text' class='inp' data-vval='" + i + "' value='" + esc(r[1]) + "' spellcheck='false' placeholder='value and unit'><span class='vsrc'>added</span><button type='button' class='fdx' data-vx='" + i + "' title='remove'>×</button></div>"; }).join("");
   if(VAL_NEW) h += "<div class='vrow vadd' data-vi='new'><input type='text' class='inp vsym' data-vsym='new' value='" + esc(VAL_NEW[0]) + "' spellcheck='false' placeholder='symbol, e.g. m'><span class='veq'>=</span><input type='text' class='inp' data-vval='new' value='" + esc(VAL_NEW[1]) + "' spellcheck='false' placeholder='value and unit, e.g. 2.5 kg, or ?'><span class='vsrc'></span></div>";
@@ -19213,8 +19354,10 @@ function valRowSet(row){
   valSegsSet(R);
 }
 function valReadSet(inp){
-  var el = $("qText"), v = el.value, lit = inp.getAttribute("data-lit"), at = +inp.getAttribute("data-vread"), nv = inp.value.trim();
-  if(!nv || nv === lit || !/^[-−]?\d/.test(nv)) { inp.value = lit; return; }
+  var el = $("qText"), v = el.value, lit = inp.getAttribute("data-lit"), at = +inp.getAttribute("data-vread"), nv = inp.value.trim(), au = inp.getAttribute("data-addu");
+  if(!nv || nv === lit || nv === inp.defaultValue || !/^[-−]?\d/.test(nv)) { inp.value = inp.defaultValue || lit; return; }
+  /* a word amount ("One mole") is replaced by the number with its unit ("2 mol") */
+  if(au && !new RegExp("\\b" + au + "\\b").test(nv)) nv += " " + au;
   if(v.substr(at, lit.length) !== lit){ at = v.indexOf(lit); if(at < 0) return; }
   el.value = v.slice(0, at) + nv + v.slice(at + lit.length); runQuestion();
 }
@@ -19475,6 +19618,9 @@ function readAsHTML(c){
     var tt = t || (c.hits && c.hits[0] ? c.hits[0].t : null), pre = tt ? TAB_CARD[tt.tab] : null;
     if(tt && tt.tab === "osc" && /fluid|buoy|float|pressure|flow|bernoulli|torricelli|hole|pipe|density|archimed|tube|manometer|submerged/i.test(tt.name + " " + tt.kw)) pre = "Fluids";
     if(tt && /circular|centripetal|conical|banked|loop/i.test(tt.name)) pre = "Circular motion";
+    if(tt && /^(g4|gE|g5|g6|xtid)$/.test(tt.id) || c.extra && /^gravEnergy/.test(c.extra.id || "")) pre = "Gravity: energy";
+    /* entropy of a gas being compressed, expanded or heated (no engine or refrigerator): the entropy card */
+    if(/entrop/i.test(c.text || "") && /\bgas\b|compress|expan|isotherm|adiabat|piston|stempel|sammenpres/i.test(c.text || "") && !/engine|refrigerat|heat pump|motor|køleskab|varmepumpe|varmemaskine/i.test(c.text || "")) pre = "Entropy of a gas";
     if(pre) THEORY.forEach(function(cd){ if(!best && cd.t.indexOf(pre) === 0) best = {c:cd, sc:99}; });
     var tn = {}; if(t) t.name.toLowerCase().split(/[^a-z0-9æøå]+/).forEach(function(w){ if(w.length > 2) tn[w.replace(/s$/, "")] = 1; });
     if(!best) THEORY.forEach(function(cd){ if(/^Reading /.test(cd.t)) return; var sc = 0, kw = (cd.k + " " + cd.t.toLowerCase()).split(/[^a-z0-9æøå]+/).filter(function(w){ return w.length > 3; });
@@ -19541,7 +19687,8 @@ function runQuestion(){
   /* a worked answer's confidence goes into the usual options table, beside what the tools found */
   if(scored && extra && extra.method === "worked") scored.forEach(function(r){
     var w = extra.grades.filter(function(g){ return g.o.label === r.o.label; })[0];
-    if(w && w.conf !== null && (w.conf > (r.conf || 0) || !r.best)){ r.conf = w.conf; r.best = null; r.worked = (extra.vals || []).slice().sort(function(a, b){ return Math.abs(a - r.o.q.v) - Math.abs(b - r.o.q.v); })[0]; }
+    /* the worked answer decides every row: an option matching another tool box no longer shows a high score beside it */
+    if(w && w.conf !== null){ r.conf = w.conf; r.best = null; r.asked = null; r.worked = r.o.q ? (extra.vals || []).slice().sort(function(a, b){ return Math.abs(a - r.o.q.v) - Math.abs(b - r.o.q.v); })[0] : ""; }
   });
   if(scored && !(extra && extra.method !== "worked") && !(op && !extra && scored.every(function(r){ return r.conf === null; }))) html += optionsHTML(scored);
   /* the answer in one line, at the very top */
@@ -19565,6 +19712,11 @@ function runQuestion(){
   Q_NEED = head ? null : fig && !extra && !figSoft && /figure|table|previous/.test(fig.kind) && !prevQ ? fig.kind : "noans";
   if(head) Q_ANS = {l:head.opts.map(function(g){ return g.o.label; }).join(""), c:Math.round(100 * Math.min(1, head.conf))};
   if(head) html = "<div class='anshead'><span class='al'>Answer</span> " + head.opts.map(function(g){ var ot = mathToAscii(g.o.text).slice(0, 60); return "<b>" + g.o.label + ")</b> " + (/√|\/\(|\)\/|[A-Za-z²]\/[A-Za-z(]/.test(ot) && !/[a-z]{4,}/i.test(ot) ? mathHTML(ot) : esc(ot)); }).join(" · ") + " <span class='alt'>" + Math.round(100 * Math.min(1, head.conf)) + " % · " + head.how + (GRAPH_FEED ? " with the graph you read" : "") + "</span></div>" + html;
+  /* the working right under the answer: a tool's equations with the read values put in, or the worked rule's steps */
+  if(head){ try { var wb = "";
+      if(extra) wb = workedBoxHTML([], (extra.method === "rule" ? "Rule: " : extra.method === "formula" ? "Formula check: " : "") + (extra.how || ""));
+      else if(hits[0] && !hits[0].t.custom){ var wt = hits[0].t, waf = autoFill(wt, qty, text); wb = workedBoxHTML(workedSteps(wt, waf), "With " + esc(wt.name) + " (values in SI units):"); }
+      if(wb) html = html.replace(/(<div class='anshead'>[\s\S]*?<\/div>)/, "$1" + wb); } catch(err){ console.error(err); } }
   Q_LAST = {extra:extra, fig:fig};
   /* a worked answer: the formula card whose own result gives that option goes first, so the cards and the answer agree */
   if(head && head.how === "worked out" && hits.length > 1){ var ac = -1; try { ac = answerCard(hits, head.opts.map(function(g){ return g.o; }), qty, text); } catch(err){ ac = -1; }
@@ -19950,6 +20102,14 @@ var THEORY = [
     "Moving to a lower circular orbit: kinetic energy increases, potential energy decreases twice as much, total energy decreases. Kepler 3: T² ∝ r³.",
     "Escape speed √(2GM/r) is √2 times the circular orbit speed at the same r.",
     "Astronauts in orbit are weightless because they are in free fall, not because gravity is zero."]},
+  {t:"Gravity: energy and angular momentum", k:"escape energy launched elliptic ellipse distance centre hits grazes tangential angular momentum potential two planets between undslip energi elliptisk",  f:[
+    "E = ½mv² − GMm/r is the same at every point of the path (no air resistance, no engine). r is always measured from the centre: r = R + h.",
+    "Escape: the body just reaches r = ∞ with v = 0, so E = 0: v_esc = √(2GM/r) from distance r (from the surface r = R; from 2R it is 1/√2 of that).",
+    "Several bodies: the potential energies add, U = −Gm(M₁/d₁ + M₂/d₂). Escape from between two planets: v = √(2G(M₁/d₁ + M₂/d₂)).",
+    "At a point where the velocity is perpendicular to the radius (tangential launch, the far point of an ellipse, a grazing impact): angular momentum gives r₁v₁ = r₂v₂. A body coming in on a straight line at distance b from the centre: b·v₁ = r·v (at the tangential point).",
+    "“Opposite side, distance d from the launch point” on a planet of radius R: from the centre r = d − R (3R from the launch point is 2R from the centre).",
+    "Example, elliptic orbit: launched tangentially from the surface with v₁, at 2R from the centre: ½v₁² − GM/R = ½v₂² − GM/(2R), so v₂ = √(v₁² − GM/R).",
+    "Example, grazing impact: moving on a line 3R from the centre, it hits the surface tangentially. 3R·v₁ = R·v₂ and ½v₁² = ½v₂² − GM/R give v₁ = ½√(GM/R), v₂ = (3/2)√(GM/R)."]},
   {t:"Oscillations and pendulums", k:"oscillation spring pendulum harmonic period frequency amplitude svingning fjeder pendul periode",  f:[
     "Mass on a spring: T = 2π√(m/k), independent of the amplitude and of g. Simple pendulum: T = 2π√(L/g), independent of the mass and (small swings) the amplitude.",
     "In simple harmonic motion the speed is largest at the equilibrium position (acceleration zero there) and zero at the turning points (acceleration largest there).",
@@ -19986,6 +20146,13 @@ var THEORY = [
     "Refrigerator COP = Q_c/W; heat pump COP = Q_h/W = COP_fridge + 1. Carnot limits: T_c/(T_h − T_c) and T_h/(T_h − T_c).",
     "Second law: the total entropy of a closed system never decreases; it stays constant only for reversible processes. Heat flows by itself from hot to cold.",
     "Entropy change of a reservoir ΔS = Q/T: heat Q flowing from T_h to T_c gives ΔS_total = Q/T_c − Q/T_h > 0."]},
+  {t:"Entropy of a gas: compressed, expanded, heated", k:"entropy gas compressed expanded isothermal adiabatic reversible irreversible slowly quasi-static universe surroundings free expansion entropi gas sammenpresset udvidet",  f:[
+    "Isothermal (T constant): ΔS_gas = nR ln(V₂/V₁) = Q/T. Compressed → ΔS_gas < 0 (the gas gives off heat); expanded → ΔS_gas > 0.",
+    "Reversible (slow, quasi-static, “slowly”): ΔS_universe = 0, so the surroundings change by exactly −ΔS_gas.",
+    "Irreversible (fast, free expansion into vacuum, heat across a temperature difference, friction): ΔS_universe > 0.",
+    "Reversible adiabatic: Q = 0, so ΔS = 0 (an isentrope). Free expansion: Q = 0 and W = 0 but ΔS = nR ln(V₂/V₁) > 0, because it is irreversible.",
+    "Heated or cooled: at constant volume ΔS = nC_V ln(T₂/T₁); at constant pressure ΔS = nC_p ln(T₂/T₁). Any process between the same two states gives the same ΔS_gas.",
+    "Example: an ideal gas slowly compressed at constant T → the gas's entropy decreases, the universe's entropy is constant (Dec 2024 Q18)."]},
   {t:"Electric charge, field and potential", k:"charge electric field potential coulomb conductor equipotential ladning elektrisk felt potentiale leder",  f:[
     "Coulomb F = k q₁q₂/r²; field E = F/q points away from positive and toward negative charges. Field lines point toward lower potential.",
     "A positive charge released in a field accelerates along E toward lower potential and gains kinetic energy; a negative charge moves against E.",

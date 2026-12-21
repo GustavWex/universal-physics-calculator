@@ -708,6 +708,34 @@ release point or from the natural length), `groundStop` (dropped body stopped by
 exam_style 1450 → 1456 right, 0 wrong; 7 reworded checks (one Danish) right; real exams and figure sets identical.
 When no formula tool has a box for what is asked, "Read as" quotes the question sentence and names the options' unit.
 
+**Study-session feedback: gravity and thermodynamics** (2026-12-21). From the study session's suggestions (sections
+19–31): a feedback set of 29 rewritten book problems and 8 real exam questions went from 3 + 7 + 4 right (5 wrong) to
+11/11 gravity, 10/10 thermo, 8/8 real exam questions, 0 wrong (the 8 E&M exercises are still unanswered).
+- `gravEnergy` worked situation: ½v² − GM/r constant between two distances (numbers or symbols), escape from a stated
+  distance ("2R from the centre", "3R from the launch point on the opposite side" = 2R), escape from between two
+  planets (√(2G(M₁/d₁ + M₂/d₂))), and a straight-line pass at distance kR that hits the surface tangentially
+  (angular momentum kR·v₁ = R·v₂). Symbolic options read G from the test numbers.
+- New tool "Energy conservation in gravity (two distances)" (gE) and a Theory card "Gravity: energy and angular
+  momentum" with the worked examples. The orbit tool's altitude box sits under r, and a distance from the centre
+  typed below the planet's radius warns "did you mean the altitude?". Tool box labels wrap instead of being cut off.
+- TOOLDEF fields `setIf` (words set a box: "maximum possible work" → e/e_C = 1, "ideal Carnot heat pump" → K_HP =
+  Carnot K_HP; not after "55 % of that of") and `askFix` (the asked box follows the device: "COP" of a heat pump is
+  K_HP; "per second" asks for a power). The heat engine tool steps aside on a refrigerator or heat pump with no engine.
+- "a coefficient of performance KP of 4.3" counts as a stated value, so the figure gate no longer blocks it.
+- `answerOf` with no type uses the Home page's type (examType), so tests and Home agree (Jun 2025 Q19, Dec 2024 Q18).
+- "ΔS = 0" among formula options is graded as the formula 0 and listed with the others.
+- Answer table: "Computed for what is asked" above the list; each option also against that one value; an option that
+  matches another box says so and gets a grey bar; when a worked answer decides, every row shows its verdict; only
+  the tools that produced the compared values are named.
+- "How it was worked out" under the answer: the tool's equations from the read values to the asked box with the
+  numbers put in, or the worked rule's steps.
+- Amounts in words ("One mole", "to mol") are marked as n = 1 mol in the text and listed in the values; editing the
+  row rewrites the question, so rule answers follow it.
+- Look-alike past questions need shared topic words (an entropy question no longer shows a spring question), and a
+  new Theory card "Entropy of a gas: compressed, expanded, heated" is shown for entropy-of-a-gas questions.
+Real exams, figure sets, benchmarks, statements and exam_style per question identical (exam_style 1456, 0 wrong);
+one PDF-copied symbolic question unanswered (lost fraction bars), none wrong.
+
 **Read a pV diagram by hand** (2026-12-21). Every pV or cycle question (with a diagram, a figure or named states;
 not T–S diagrams) gets a folded "Read it by hand" box under the answer on the Home page, with the rules that fit
 what is asked: T from p·V at the corners, W as the area under a leg, the loop area and direction for a whole cycle,
