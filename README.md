@@ -753,6 +753,18 @@ one PDF-copied symbolic question unanswered (lost fraction bars), none wrong.
   T constant = isothermal, the other legs are the kind the text names; heat in when S rises; on an adiabat the volume
   falls when T rises. May 2017 Q15 (English and Danish) gives A, B, E, H from the form.
 
+**Charges placed in words** (2026-12-21, study-session section 35). The worked set-up `chargeLayout` reads:
+- four charges at the corners of a square ("+q in the top left corner", "q1 = 100 nC in the top right and bottom left
+  corners", "+q in the two top corners") and points by where they are ("midway between the two top charges", "the
+  middle of the left side", "the centre of the square"). It grades field direction (up/down/left/right/zero), field
+  size and the order of the potentials ("VB > VA = VC > VD");
+- points given by their distances to each charge ("a from both the −4 nC and the 0.5 nC charge, √3·a from the 2 nC");
+- charges on a line at stated x: the charge that keeps a free electron or proton in equilibrium (sign included), and
+  three symbolic charges in equilibrium (Q/q, the zeros of V on the axis, statements about them).
+Those questions now pass the figure gate when every named point is placed in words. The sheet tool fills q = e for
+an electron or proton (force on it), and the wire tool has a resistance-per-metre box (Ω/m). The study session's 8
+E&M exercises: 0 → 8 right, 0 wrong; 5 new variants right.
+
 **Read a pV diagram by hand** (2026-12-21). Every pV or cycle question (with a diagram, a figure or named states;
 not T–S diagrams) gets a folded "Read it by hand" box under the answer on the Home page, with the rules that fit
 what is asked: T from p·V at the corners, W as the area under a leg, the loop area and direction for a whole cycle,

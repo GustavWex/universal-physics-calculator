@@ -534,7 +534,7 @@ var KIND = {
   spring:["N/m","kN/m","N/cm"], kcond:["W/(m·K)"], rhoe:["Ω·m","nΩ·m","µΩ·m","Ω·mm²/m"],
   cap:["F","mF","µF","nF","pF"], dBdt:["T/s","mT/s"], entropy:["J/K","kJ/K"], entrate:["W/K","mW/K"], expan:["1/K"],
   flow:["m³/s","L/s","L/min"], perlen:["1/m","1/cm"], pervol:["1/m³","1/cm³"], drag:["kg/m"], tcoef:["1/K"], edens:["J/kg","kJ/kg","MJ/kg","Wh/kg"],
-  forcelen:["N/m"], dipole:["A·m²"], emf:["V","mV","kV"], ind:["H","mH"], invT:["1/s"]
+  forcelen:["N/m"], resl:["Ω/m","mΩ/m","Ω/km"], dipole:["A·m²"], emf:["V","mV","kV"], ind:["H","mH"], invT:["1/s"]
 };
 var KDIM = {};
 function unitInfo(u, kind){
@@ -2619,6 +2619,7 @@ TOOLDEF({id:"ePl", tab:"elec", name:"Infinite charged sheet or parallel plates",
   v:[["sigma","Surface charge density","sigq",{d:"σ",u:"µC/m²"}],["kk","Geometry factor","count",{d:"n"}],["E","Field","efield"],["d","Distance or gap","len"],
      ["V","Potential difference","volt"],["q","Charge in the field","charge",{u:"µC"}],["F","Force on it","force"],["A","Plate area","area"],["Q","Charge on the plate","charge",{u:"µC"}]],
   eq:["E = sigma/(kk*eps0)","V = E*d","F = q*E","Q = sigma*A"],
+  setIf:[["q", /\b(an? |the )?(electron|proton|elektron)s?\b/i, 1.602e-19, "the charge of an electron or proton, e = 1.602·10⁻¹⁹ C (its size)", ["q"]]],
   kw:"infinite plane, charged sheet, surface charge density, sigma, parallel plates, charged floor, uniform field, homogeneous charge distribution, plane charge",
   da:"uendelig plan, ladet plade, overfladeladningstæthed, parallelle plader, ladet gulv, homogent felt, ladningsfordeling",
   hint:"E = σ/2ε₀ (sheet), σ/ε₀ (plates)"});
@@ -2713,8 +2714,8 @@ TOOLDEF({id:"cR", tab:"circ", name:"Resistance of a wire (resistivity, temperatu
     ["Iron, 9.71e-8",{rho0:9.71e-8,al:0.0065}],["Platinum, 10.6e-8",{rho0:10.6e-8,al:0.003927}],["Nichrome, 100e-8",{rho0:1.00e-6,al:0.0004}]]}],
   v:[["R","Resistance","res"],["rho","Resistivity at T","rhoe",{d:"ρ"}],["L","Length","len"],["A","Cross-section","area",{u:"mm²"}],["d","Diameter","len",{u:"mm"}],
      ["rho0","Resistivity at T₀","rhoe",{d:"ρ<sub>0</sub>"}],["al","Temperature coefficient","tcoef",{d:"α"}],["T","Temperature","T",{u:"°C",def:293.15}],
-     ["T0","Reference temperature","T",{u:"°C",def:293.15}]],
-  eq:["R = rho*L/A","A = pi*d^2/4","rho = rho0*(1 + al*(T - T0))"],
+     ["T0","Reference temperature","T",{u:"°C",def:293.15}],["Rl","Per metre of length (R/L)","resl",{d:"R/L"}]],
+  eq:["R = rho*L/A","A = pi*d^2/4","rho = rho0*(1 + al*(T - T0))","Rl = rho/A"],
   kw:"resistance of a wire, resistivity, cross-sectional area, length of the wire, temperature coefficient, conductor, copper wire",
   da:"modstand i en ledning, resistivitet, tværsnitsareal, ledningens længde, temperaturkoefficient, leder, kobbertråd",
   hint:"R = ρL/A"});
@@ -9358,6 +9359,9 @@ var RECIPES = [
     return {values:[P], kind:"power", how:"a = v/t = " + +acc.toFixed(4) + " m/s²; F = ma; the power at speed v is P = F·v = m·a·v"};
   }},
   /* point charges at given x on the x-axis ("Q1 = +2.0 μC at x = −0.30 m"): the field (with direction) or the potential at a point x */
+  /* charges at the corners of a square or at stated distances, charges on a line in equilibrium */
+  {id:"chargeLayout", test:/\bsquare\b|\bpoint\s+[A-Z]\d?\b[^.]*\bfrom\b[^.]*\bcharge|^(?=[\s\S]*\bat x\s*=)(?=[\s\S]*(equilibrium|ligevægt))/i, run:function(c){
+    return lineEquil(c) || lineSym(c) || chargeLayout(c); }},
   {id:"chargesOnX", test:/\bx\s*=\s*[-−+]?\d|\bto the (left|right) of (the )?(point )?P\b/i, run:function(c){
     var s = c.stem.replace(/[−–]/g, "-"), a = c.ask; if(!/electric field|field strength|potential|elektrisk felt|potentialet/i.test(a)) return null;
     var rx = /\b([qQ][\w₀-₉]{0,2})\s*=\s*([+-]?\s*\d+(?:\.\d+)?)\s*(nC|μC|µC|uC|mC|pC|C)\b[^.;]{0,25}?\bx\s*=\s*([+-]?\s*\d+(?:\.\d+)?)\s*(cm|mm|m)\b/g, m, Q = [], seen = {};
@@ -15367,7 +15371,7 @@ function needsFigure(stem, opts){
   /* heat and work given along named paths ("along path ACB … 80 J of heat"): the first law along paths needs no figure */
   var pathTxt = (/\b(along|path|via)\s+(?:path\s+)?[A-E]{2,5}\b(?:[^.]|\.\d)*\d\s*k?J\b/i.test(s) && (s.match(/\b(along|path|via)\s+(?:path\s+)?[A-E]{2,5}\b/gi) || []).length >= 2);
   if(!why && !pathTxt && /\b(point|state|punkt(et)?|tilstand(en)?|process(en)?)\s+[A-Da-d](\b|\s*→)/i.test(s) && !/\b[TVp][A-Da-d]\s*=\s*\d/.test(sxNorm(s))
-     && !/\b(point|punkt(et)?)\s+[A-D]\b[^.?]*\d[^.?]*\b(point|punkt(et)?)\s+[A-D]\b[^.?]*\d|\b(point|punkt(et)?)\s+[A-D]\b[^.?]*\d[\s\S]*\b(point|punkt(et)?)\s+[A-D]\b[^.?]*\d/i.test(s)){ why = "It names points in a diagram whose values are only in the figure."; hard = true; }
+     && !/\b(point|punkt(et)?)\s+[A-D]\b[^.?]*\d[^.?]*\b(point|punkt(et)?)\s+[A-D]\b[^.?]*\d|\b(point|punkt(et)?)\s+[A-D]\b[^.?]*\d[\s\S]*\b(point|punkt(et)?)\s+[A-D]\b[^.?]*\d/i.test(s) && !clPlaced(s)){ why = "It names points in a diagram whose values are only in the figure."; hard = true; }
   if(!why) return null;
   var graph = graphKind(s);
   return {why:why, kind:kind, graph:graph, hard:hard || kind !== "figure"};
@@ -17751,6 +17755,146 @@ function bulbFacts(stem, opts){
 /* ---- Point charge model: one charge, or two charges a distance d apart (numbers, or ±Q and d), with claims about the
    field and potential at the midpoint, the pair's potential energy, the work on a test charge, and whether a charge
    moved slightly from the midpoint is pushed back. Symbolic set-ups are worked with k = Q = d = 1. ---- */
+/* ---- charges placed in words: square corners and named points, points at stated distances, charges on a line ---- */
+var CL_UQ = {nC:1e-9, "µC":1e-6, "μC":1e-6, uC:1e-6, mC:1e-3, pC:1e-12, C:1}, CL_UL = {m:1, cm:0.01, mm:0.001};
+function clNorm(s){ return String(s).replace(/[−–—]/g, "-").replace(/⋅/g, "·").replace(/[₀-₉]/g, function(d){ return String("₀₁₂₃₄₅₆₇₈₉".indexOf(d)); }); }
+function clNum(x){ return parseFloat(String(x).replace(/\s/g, "").replace(",", ".").replace(/[·x×*]10\^?([-+]?\d+)/, "e$1")); }
+function clDefs(s){ var d = {}, m, rx = /\b([qQ]_?\d?)\s*=\s*([+-]?\d+(?:[.,]\d+)?(?:\s*[·x×*]\s*10\^?\s*[-+]?\d+|e[-+]?\d+)?)\s*(nC|µC|μC|uC|mC|pC|C)\b/g;
+  while((m = rx.exec(s))){ var k = m[1].replace("_", ""); if(!(k in d)) d[k] = clNum(m[2]) * CL_UQ[m[3]]; } return d; }
+/* "+q", "-q1", "2q", "-4 nC", "electron": its charge (symbols not given a value count as 1) */
+function clCharge(t, defs){ t = String(t).replace(/\s/g, "");
+  if(/^(an?)?electron$/i.test(t)) return {v:-1.602e-19, e:1}; if(/^(an?)?proton$/i.test(t)) return {v:1.602e-19, e:1};
+  var m = /^([+-])?(\d+(?:[.,]\d+)?)?([qQ]_?\d?)$/.exec(t); if(m){ var k = m[3].replace("_", ""), has = k in defs; return {v:(m[1] === "-" ? -1 : 1) * (m[2] ? clNum(m[2]) : 1) * (has ? defs[k] : 1), sym:!has, name:k}; }
+  m = /^([+-]?\d+(?:[.,]\d+)?)(nC|µC|μC|uC|mC|pC|C)$/.exec(t); if(m) return {v:clNum(m[1]) * CL_UQ[m[2]]};
+  return null; }
+var CL_TOK = /(?:^|[\s(,:])((?:[+-]\s*)?(?:\d+(?:[.,]\d+)?\s*)?[qQ]_?\d?(?![A-Za-z\d])|[+-]?\d+(?:[.,]\d+)?\s*(?:nC|µC|μC|uC|mC|pC)\b|(?:an?\s+)?(?:electron|proton)\b)/g;
+function clTokens(x){ var out = [], m, rt = new RegExp(CL_TOK.source, "gi"); while((m = rt.exec(x))) out.push({i:m.index + m[0].length - m[1].length, t:m[1]}); return out; }
+/* four charges at the corners of a square, and points named by where they are ("midway between the two top charges") */
+function clSquare(s0){
+  var s = clNorm(s0); if(!/\bsquare\b/i.test(s)) return null;
+  var defs = clDefs(s), side = 1, sm = /side(?:\s+length)?\s*(?:s\s*)?(?:=|of|is)?\s*(\d+(?:[.,]\d+)?)\s*(m|cm|mm)\b/i.exec(s); if(sm) side = clNum(sm[1]) * CL_UL[sm[2]];
+  var C = {TL:[0, side], TR:[side, side], BL:[0, 0], BR:[side, 0]}, at = {}, sym = {};
+  s.split(/[.;](?=\s|$)/).filter(function(x){ return /corner/i.test(x); }).forEach(function(x){
+    var toks = clTokens(x), cp = [], m, rc = /\b(top|upper|bottom|lower)[ -](left|right)\b|\b(?:two|both)\s+(top|upper|bottom|lower|left|right)(?:[ -]hand)?\s+corners?/gi;
+    while((m = rc.exec(x))) cp.push({i:m.index, ks:m[1] ? [(/top|upper/i.test(m[1]) ? "T" : "B") + (/left/i.test(m[2]) ? "L" : "R")] : /top|upper/i.test(m[3]) ? ["TL", "TR"] : /bottom|lower/i.test(m[3]) ? ["BL", "BR"] : /left/i.test(m[3]) ? ["TL", "BL"] : ["TR", "BR"]});
+    cp.forEach(function(c){ var tk = toks.filter(function(t){ return t.i < c.i; }).pop(); if(!tk) return; var q = clCharge(tk.t, defs); if(!q) return; if(q.sym) sym[q.name] = 1; c.ks.forEach(function(k){ at[k] = q.v; }); }); });
+  if(Object.keys(at).length !== 4 || Object.keys(sym).length > 1) return null;
+  var charges = Object.keys(at).map(function(k){ return {x:C[k][0], y:C[k][1], q:at[k]}; }), pts = {};
+  var place = function(name, chunk){ var c = chunk.toLowerCase(), w = [];
+    if(/cent(er|re)\b|middle of the square/.test(c)){ pts[name] = [side / 2, side / 2]; return; }
+    if(/\b(top|upper)\b/.test(c)) w.push("T"); if(/\b(bottom|lower)\b/.test(c)) w.push("B"); if(/\bleft\b/.test(c)) w.push("L"); if(/\bright\b/.test(c)) w.push("R");
+    if(w.length !== 1 || !/middle|midway|midpoint|halfway|between|centre of the|center of the/.test(c)) return;
+    pts[name] = {T:[side / 2, side], B:[side / 2, 0], L:[0, side / 2], R:[side, side / 2]}[w[0]]; };
+  var m2, rp = /\b[Pp]oint\s+([A-Z]\d?)\b([^,;]*?)(?=[,;]|\s+and\s+(?:the\s+)?[Pp]oint\b|\.(?:\s|$)|$)/g; while((m2 = rp.exec(s))) if(!(m2[1] in pts)) place(m2[1], m2[2]);
+  if(!Object.keys(pts).length){ var dm = /\b(black dot|the dot|the point P|this point)\b[^.]*/i.exec(s); if(dm) place("dot", dm[0]); }
+  return {charges:charges, pts:pts, sym:Object.keys(sym).length > 0, side:side};
+}
+/* points given by their distances to the charges: "Point V1 is a distance a from both the -4 nC and the 0.5 nC charge (and √3·a from the 2 nC charge)" */
+function clDist(s0){
+  var s = clNorm(s0), pts = {}, m, rp = /\b[Pp]oint\s+([A-Z]\d?)\b((?:[^.]|\.\d)*)/g;
+  while((m = rp.exec(s))){ var V = 0, n = 0, d, rd = /((?:√\s*\(?\d+\)?|sqrt\(\d+\)|\d+(?:[.,]\d+)?)?\s*[·*]?\s*a)\s+from\s+(?:both\s+)?(the\s+[^()]*?charges?)\b/g;
+    while((d = rd.exec(m[2]))){ var f = d[1].replace(/[\s·*()]/g, "").replace(/a$/, ""), r = !f ? 1 : /√|sqrt/.test(f) ? Math.sqrt(+f.replace(/\D/g, "")) : clNum(f);
+      (d[2].match(/[+-]?\d+(?:[.,]\d+)?\s*(?:nC|µC|μC|uC|pC|mC)/g) || []).forEach(function(q){ var c = clCharge(q, {}); if(c){ V += c.v / r; n++; } }); }
+    if(n) pts[m[1]] = {V:V, n:n}; }
+  var ns = Object.keys(pts).map(function(k){ return pts[k].n; });
+  return ns.length >= 2 && ns.every(function(x){ return x === ns[0] && x >= 2; }) ? pts : null;
+}
+/* every named point placed from the words alone: no figure needed */
+function clPlaced(s){ try { var q = clSquare(s); if(q && Object.keys(q.pts).length && (s.match(/\b[Pp]oint\s+[A-Z]\d?\b/g) || []).length <= Object.keys(q.pts).length * 2) return true; return !!clDist(s); } catch(e){ return false; } }
+/* "VB > VA = VC > VD": true, false, or null when a name is not one of the points */
+function clOrder(t, V){
+  var tk = String(t).replace(/[−–]/g, "-").match(/V\s*_?\(?([A-Z0-9]{1,2})\)?|[<>=]/g); if(!tk || tk.length < 3) return null;
+  var vals = Object.keys(V).map(function(k){ return Math.abs(V[k]); }), tol = 1e-6 * Math.max.apply(null, vals.concat([1e-30]));
+  var get = function(x){ var n = x.replace(/^V\s*_?\(?|\)$/g, ""); return n in V ? V[n] : ("V" + n) in V ? V["V" + n] : null; };
+  for(var i = 0; i + 2 < tk.length; i += 2){ var a = get(tk[i]), r = tk[i + 1], b = get(tk[i + 2]); if(a === null || b === null || !/^[<>=]$/.test(r)) return null;
+    if(r === ">" ? !(a > b + tol) : r === "<" ? !(a < b - tol) : Math.abs(a - b) > tol) return false; }
+  return (tk.length % 2) === 1 ? true : null;
+}
+function clDirWords(t){ var w = [];
+  if(/\bleft\b|venstre|negative x|-x\b/i.test(t)) w.push("L"); if(/\bright\b|højre|positive x|\+x\b/i.test(t)) w.push("R");
+  if(/\bup(ward)?s?\b|opad|\bop\b/i.test(t)) w.push("U"); if(/\bdown(ward)?s?\b|nedad|\bned\b/i.test(t)) w.push("D"); return w; }
+/* the field and potential at the points of a square layout, or the potentials at points with stated distances */
+function chargeLayout(c){
+  var stem = c.stem, ask = String(c.ask || ""), k = 8.99e9, Q = null, D = null; try { Q = clSquare(stem); } catch(e){ Q = null; } if(!Q) try { D = clDist(stem); } catch(e){ D = null; }
+  if(!Q && !D) return null;
+  var V = {}, E = {};
+  if(Q){ for(var p in Q.pts){ var P = Q.pts[p], ex = 0, ey = 0, v = 0, big = 0;
+      Q.charges.forEach(function(ch){ var dx = P[0] - ch.x, dy = P[1] - ch.y, r = Math.sqrt(dx * dx + dy * dy); if(r < 1e-12) return; var f = k * ch.q / (r * r); ex += f * dx / r; ey += f * dy / r; v += k * ch.q / r; big = Math.max(big, Math.abs(f)); });
+      V[p] = v; E[p] = {x:ex, y:ey, big:big}; } }
+  else for(var p2 in D) V[p2] = k * D[p2].V;
+  var names = Object.keys(V); if(!names.length) return null;
+  var kn = function(o){ return /know|ved ikke/i.test(o.text); };
+  /* an order of the potentials */
+  if(c.opts.filter(function(o){ return /V\s*_?\(?[A-Z0-9]{1,2}\)?\s*[<>=]/.test(o.text); }).length >= 2){
+    var gr = c.opts.map(function(o){ if(kn(o)) return {o:o, conf:0}; var r = clOrder(o.text, V); return {o:o, conf:r === null ? null : r ? 1 : 0}; });
+    if(gr.some(function(g){ return g.conf === null; }) || gr.filter(function(g){ return g.conf > 0; }).length !== 1) return null;
+    return {grades:gr, how:"V = Σ kq/r at each point (" + names.map(function(n){ return "V<sub>" + n + "</sub> ∝ " + (V[n] / k).toPrecision(3).replace(/e[-+]?\d+$/, "…"); }).join(", ") + ")"}; }
+  if(!Q || names.length !== 1 && !/\b(point|at)\s+[A-Z]\d?\b/.test(ask)) return null;
+  var pn = names.length === 1 ? names[0] : (/\b(?:point|at)\s+([A-Z]\d?)\b/.exec(ask) || [])[1], F = E[pn]; if(!F) return null;
+  var mag = Math.sqrt(F.x * F.x + F.y * F.y), zero = mag < 1e-9 * (F.big || 1);
+  /* the direction of the field */
+  if(/direction|where does|which way|point(s)? (in|to)|retning/i.test(ask) && c.opts.some(function(o){ return clDirWords(o.text).length; })){
+    var ax = Math.abs(F.x) < 1e-6 * mag ? (F.y > 0 ? ["U"] : ["D"]) : Math.abs(F.y) < 1e-6 * mag ? (F.x > 0 ? ["R"] : ["L"]) : [F.x > 0 ? "R" : "L", F.y > 0 ? "U" : "D"];
+    var gd = c.opts.map(function(o){ if(kn(o)) return {o:o, conf:0}; var t = o.text;
+      if(/cannot be determined|not enough|kan ikke bestemmes/i.test(t)) return {o:o, conf:0};
+      if(/\bzero\b|\bnul\b|is 0\b/i.test(t)) return {o:o, conf:zero ? 1 : 0};
+      var w = clDirWords(t); if(!w.length) return {o:o, conf:null}; if(zero) return {o:o, conf:0};
+      return {o:o, conf:w.length === ax.length && w.every(function(x){ return ax.indexOf(x) > -1; }) ? 1 : 0}; });
+    if(gd.some(function(g){ return g.conf === null; })) return null;
+    return {grades:gd, how:"E = Σ kq/r² from each corner charge, added as vectors at the point: " + (zero ? "zero" : "it points " + ax.map(function(x){ return {U:"up", D:"down", L:"left", R:"right"}[x]; }).join(" and "))}; }
+  /* the size of the field (charges with values) */
+  if(/field strength|magnitude|length of the (electric )?field|size of the field|strength of the field|feltstyrke|\|E\|/i.test(ask) && !Q.sym)
+    return {values:[mag], kind:"efield", how:"E = Σ kq/r² from each corner charge, added as vectors at point " + pn + ": |E| = " + sciHTML(mag, 3) + " N/C"};
+  if(/potential/i.test(ask) && !/field/i.test(ask) && !Q.sym) return {values:[V[pn]], kind:"volt", how:"V = Σ kq/r at point " + pn};
+  return null;
+}
+/* charges on a line at stated x: every "at x = …" goes with the charge just before it */
+function clLine(s0){
+  var s = clNorm(s0), defs = clDefs(s), out = [], m, rx = /\bat\s+x\s*=\s*([+-]?\s*\d*(?:[.,]\d+)?\s*(?:\/\s*\d+\s*)?(?:[dLa]\b)?(?:\s*\/\s*\d+)?)\s*(cm|mm|m\b)?/g;
+  var toks = clTokens(s);
+  while((m = rx.exec(s))){ var tk = toks.filter(function(t){ return t.i < m.index && m.index - t.i < 40; }).pop(); if(!tk) return null;
+    var raw = m[1].replace(/\s/g, ""), sym = /[dLa]/.exec(raw), x;
+    if(sym){ var co = raw.replace(sym[0], ""), fr = /^(\d*(?:[.,]\d+)?)(?:\/(\d+))?$/.exec(co.replace(/^\//, "1/")); if(!fr) return null; x = (fr[1] ? clNum(fr[1]) : 1) / (fr[2] ? +fr[2] : 1); }
+    else { if(raw === "") return null; x = clNum(raw) * CL_UL[m[2] || "m"]; }
+    var q = clCharge(tk.t.replace(/^(an?)\s+/i, ""), defs), name = q && q.name;
+    out.push({x:x, q:q, unknown:!!(q && q.sym && name && !/^[qQ]$/.test(name) && !(name in defs)), sym:!!(q && q.sym), name:name, el:!!(q && q.e), tok:tk.t, symPos:!!sym, unit:!!m[2]}); }
+  return out.length >= 2 ? out : null;
+}
+/* "what must q2 be for the electron to be in equilibrium": the forces on the free charge cancel */
+function lineEquil(c){
+  if(!/equilibrium|ligevægt/i.test(c.stem) || !/\b(what must|value of|which value|hvad skal|hvilken værdi)/i.test(c.ask)) return null;
+  var L = clLine(c.stem); if(!L) return null; var un = L.filter(function(x){ return x.unknown; }); if(un.length !== 1) return null;
+  var free = L.filter(function(x){ return x.el; }); if(free.length !== 1) return null; var f = free[0], A = 0, B = 0;
+  L.forEach(function(x){ if(x === f) return; var d = f.x - x.x; if(Math.abs(d) < 1e-15) return; var w = Math.sign(d) / (d * d); if(x === un[0]) B += w; else if(x.q && !x.sym) A += x.q.v * w; else A = NaN; });
+  if(!isFinite(A) || !B) return null; var q2 = -A / B;
+  return {values:[q2], kind:"charge", how:"the forces on the free charge cancel: Σ q/r² (with the sign of each direction) = 0 gives " + un[0].name + " = " + sciHTML(q2, 3) + " C"};
+}
+/* three (or more) charges with symbols Q and q, positions in d, all in equilibrium: Q/q, the zeros of V on the axis */
+function lineSym(c){
+  if(!/equilibrium|ligevægt/i.test(c.stem)) return null;
+  var L = clLine(c.stem); if(!L || L.length < 3 || !L.every(function(x){ return !x.unit && x.q && x.sym; }) || !L.some(function(x){ return x.symPos; })) return null;
+  var nm = {}; L.forEach(function(x){ nm[x.name] = 1; }); var ks = Object.keys(nm); if(ks.length !== 2) return null;
+  var big = /^Q$/.test(ks[0]) ? ks[0] : ks[1], sml = big === ks[0] ? ks[1] : ks[0];
+  /* the force on the first charge is zero: Q·Σ… + q·Σ… = 0 gives Q/q */
+  var f0 = L[0], a = 0, b = 0; L.forEach(function(x){ if(x === f0) return; var d = f0.x - x.x, w = x.q.v * Math.sign(d) / (d * d); if(x.name === big) a += w; else b += w; });
+  if(!a || !b) return null; var ratio = -b / a; if(!(ratio > 0)) return null;
+  var qv = function(x){ return x.q.v * (x.name === big ? ratio : 1); };
+  var Vf = function(X){ var v = 0; L.forEach(function(x){ v += qv(x) / Math.abs(X - x.x); }); return v; }, Ef = function(X){ var e = 0; L.forEach(function(x){ var d = X - x.x; e += qv(x) * Math.sign(d) / (d * d); }); return e; };
+  var xs = L.map(function(x){ return x.x; }).sort(function(p, q){ return p - q; }), roots = [], lo = xs[0] - 50, hi = xs[xs.length - 1] + 50;
+  var edges = [lo].concat(xs).concat([hi]);
+  for(var i = 0; i + 1 < edges.length; i++){ var N = 4000, a0 = edges[i], b0 = edges[i + 1], prev = null, px = null;
+    for(var j = 1; j < N; j++){ var X = a0 + (b0 - a0) * j / N, v = Vf(X); if(prev !== null && Math.sign(v) !== Math.sign(prev)){ var u = px, w2 = X; for(var it = 0; it < 60; it++){ var mid = (u + w2) / 2; if(Math.sign(Vf(mid)) === Math.sign(Vf(u))) u = mid; else w2 = mid; } roots.push((u + w2) / 2); } prev = v; px = X; } }
+  var num2 = function(t){ var m = /x\s*=\s*([+-]?\d*(?:[.,]\d+)?)\s*([dLa])?\s*(?:\/\s*(\d+))?/.exec(t); if(!m) return null; return (m[1] ? clNum(m[1]) : 1) / (m[3] ? +m[3] : 1); };
+  var cnt = {one:1, two:2, three:3, four:4, no:0, zero:0}, nz = function(x){ return Math.abs(Vf(x)) < 1e-6 * Math.abs(Vf(x + 0.37)) + 1e-9; };
+  var gr = c.opts.map(function(o){ var t = clNorm(o.text); if(/know|ved ikke/i.test(t)) return {o:o, conf:0};
+    var rm = new RegExp("\\b" + big + "\\s*=\\s*(\\d+(?:[.,]\\d+)?)\\s*" + sml + "\\b").exec(t); if(rm) return {o:o, conf:Math.abs(clNum(rm[1]) - ratio) < 0.01 * ratio ? 1 : 0};
+    if(/force|kraft/i.test(t) && /zero point|zero of the potential|where the potential is zero/i.test(t)){ var noF = /not|no\b|ingen|ikke/i.test(t); return {o:o, conf:(roots.every(function(r){ return Math.abs(Ef(r)) < 1e-6; }) === noF) ? 1 : 0}; }
+    var cm = /\b(exactly|precisely|only)?\s*(one|two|three|four|no|zero|\d)\s+zero points?/i.exec(t); if(cm){ var n = /\d/.test(cm[2]) ? +cm[2] : cnt[cm[2].toLowerCase()]; return {o:o, conf:roots.length === n ? 1 : 0}; }
+    if(/zero point|potential is zero|nulpunkt/i.test(t)){ var X = num2(t); if(X === null) return {o:o, conf:null}; return {o:o, conf:roots.some(function(r){ return Math.abs(r - X) < 1e-4; }) ? 1 : 0}; }
+    return {o:o, conf:null}; });
+  if(gr.some(function(g){ return g.conf === null; }) || !gr.some(function(g){ return g.conf > 0; })) return null;
+  return {grades:gr, how:"equilibrium of the end charge gives " + big + " = " + +ratio.toPrecision(4) + " " + sml + "; V(x) = Σ kq/|x − x<sub>i</sub>| is zero at x = " + roots.map(function(r){ return +r.toPrecision(3) + " d"; }).join(", ")};
+}
 function pqModel(stem){
   var s = String(stem).replace(/\s+/g, " ").replace(/[−–]/g, "-");
   if(!/point charges?|\bcharges?\s+(?:of\s+)?[+-]|isolated (point )?charge|\bcharge [+-]/i.test(s)) return null;
