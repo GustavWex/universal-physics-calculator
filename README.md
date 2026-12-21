@@ -681,6 +681,17 @@ Options written loosely are read as plain values: "r ≈ 0.64 m", "x = about 1.0
 3 s.f.)", "1.50e1 m/s" (of 166 such rewrites that had broken, 32 wrong became 9, mostly hunter artefacts). Options with a
 close wrong value (±4 %, ±8 %) never changed an answer in about 2,000 runs.
 
+**More ready-made sentences; the gas heat tool marks the box that applies** (2026-12-21, night). Sentences for a rod
+hit at its end while hanging from a hinge, a plate hanging from a pivot, a U-tube with oil on water, a U-tube
+manometer between the wide and narrow part of a pipe, and a body hanging from a spring scale partly under water
+(new menu group "Fluids"); each is checked in `tests/figdescribe.js`. The heat-capacity tool (Cv, Cp, γ) greys out
+Q<sub>p</sub> when the question names constant volume (or a rigid container) and Q<sub>V</sub> when it names constant
+pressure, with a note on its card on the Home page; nothing is greyed out when both are named. Tools can mark such
+boxes with a new field `offIf`.
+Fixed: a box you empty while typing in it was never filled again when you left it (the tool does not write
+into the box you are in); leaving an empty box now lets the tool work it out. The box test found this only once
+it was run with a tool tab open, because a background browser window sends no blur event; the test now sends it.
+
 **Figure forms filled by an outside reader** (2026-12-21, night). The 262 written-out figure questions
 (`tests/figure_text.json`) were given to four separate readers that saw only the figure description, the question and
 a list of the input forms, never the key or the app. They filled in the forms (graph points, values, describe-panel

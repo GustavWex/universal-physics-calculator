@@ -10,7 +10,9 @@ async function runBoxes(opt){
   var rep = {tools:0, ok:0, skipped:[], bad:[], custom:{n:0, ok:0, bad:[]}};
   var tick = function(){ return new Promise(function(r){ setTimeout(r, 0); }); };
   var trace = [];
-  function type(el, val){ trace.push(el.id + "=" + JSON.stringify(val)); el.focus(); el.value = val; el.dispatchEvent(new Event("input", {bubbles:true})); el.blur(); }
+  function type(el, val){ trace.push(el.id + "=" + JSON.stringify(val)); el.focus(); el.value = val; el.dispatchEvent(new Event("input", {bubbles:true}));
+    /* a window without focus (a background browser pane) moves focus on blur() but sends no blur event: send it */
+    var had = document.activeElement === el; el.blur(); if(had && !document.hasFocus()) el.dispatchEvent(new FocusEvent("blur")); }
   /* every found box shows what the tool's own solver gives for the inputs now in the boxes */
   function stale(t){
     var B = boxes(t), r = readKnown(t), known = {};

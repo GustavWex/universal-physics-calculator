@@ -255,6 +255,7 @@
   .needfig{border:2px solid var(--amber);background:var(--amber-soft);padding:10px 14px;margin:10px 0;color:var(--ink)}
   .needfig .nt{font-size:16px;font-weight:700;color:var(--amber)}.needfig .nd{font-size:13px;margin-top:4px}
   #symIn.want{outline:2px solid var(--amber);outline-offset:1px}
+  .procoff{opacity:.4}
   /* the home page as steps, and the saved questions on the left */
   .stepn{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:50%;background:var(--accent);color:var(--card);font-style:normal;text-align:center;font-size:10.5px;letter-spacing:0;margin-right:8px}
   .sol-sec.hstep>.sol-h{display:flex;align-items:center;gap:10px}.sol-sec.hstep>.sol-h .vsum{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400;font-size:12px;color:var(--ink-soft)}
@@ -1218,7 +1219,7 @@ function prettyEq(src, t, vals, unk){
 /* ---------- build a tool from its declarative spec ---------- */
 function TOOLDEF(spec){
   var t = {id:spec.id, tab:spec.tab, name:spec.name, lead:spec.lead || "", kw:spec.kw || "", da:spec.da || "",
-    hint:spec.hint || "", note:spec.note || null, picks:spec.picks || [], custom:false, filled:{}, prio:spec.prio || PRIO[spec.id] || 0, not:spec.not || null, need:spec.need || null};
+    hint:spec.hint || "", note:spec.note || null, picks:spec.picks || [], custom:false, filled:{}, prio:spec.prio || PRIO[spec.id] || 0, not:spec.not || null, need:spec.need || null, offIf:spec.offIf || null};
   t.vars = spec.v.map(function(a){
     var o = a[3] || {};
     var v = {k:a[0], name:a[1], kind:a[2], d:o.d || autoDisp(a[0]), al:o.al || [], c:o.c, def:a[2] === "angle" && o.def !== undefined ? o.def * Math.PI / 180 : o.def,
@@ -1289,6 +1290,8 @@ function wireTool(t){
       el.dataset.cst = ""; el.classList.remove("cst");
       computeTool(t, v.k);
     });
+    /* a box is not written while you are in it; leaving it empty lets the tool work it out again */
+    el.addEventListener("blur", function(){ if(!el.value.trim()) computeTool(t, null); });
     var s = $(fid(t, v.k + "_u"));
     if(s) s.addEventListener("change", function(){
       if(el.dataset.cst === "1"){ setConstField(t, v); }
@@ -1443,9 +1446,23 @@ function computeTool(t, edited){
   w.innerHTML = html;
 }
 /* open a tool from the index, optionally filling values {k: [number, unit]} */
+/* the boxes a tool marks as not applying to the question's process (offIf), as [[box, note]] */
+function toolOff(t, text){
+  if(!t || !t.offIf || !text) return [];
+  var hit = t.offIf.filter(function(o){ return o[1].test(text); });
+  return hit.length === 1 ? hit.map(function(o){ return [o[0], o[2]]; }) : [];
+}
+/* grey out those boxes in the tool (and undo it when the tool is opened for something else) */
+function toolOffShow(t, text){
+  if(!t || !t.offIf) return;
+  var off = toolOff(t, text);
+  t.offIf.forEach(function(o){ var el = $(fid(t, o[0])), box = el && (el.closest(".cell") || el.parentNode); if(!box) return;
+    var on = off.some(function(x){ return x[0] === o[0]; }); box.classList.toggle("procoff", on); box.title = on ? o[2].replace(/<[^>]+>/g, "") : ""; });
+}
 function openTool(id, fills, picks){
   var t = TOOL[id];
   if(!t) return;
+  try { toolOffShow(t, fills ? (Q_STATE && Q_STATE.text) || "" : ""); } catch(e){}
   showTab(t.tab);
   if(fills && !t.custom){
     t.vars.forEach(function(v){
@@ -2344,6 +2361,9 @@ TOOLDEF({id:"gv", tab:"gas", name:"Heat capacities of an ideal gas: Cv, Cp, γ",
      ["ga","Adiabatic index","count",{d:"γ"}],["n","Amount","amount"],["dT","Temperature change","dT",{d:"ΔT"}],["QV","Heat at constant V","energy",{d:"Q<sub>V</sub>"}],
      ["Qp","Heat at constant p (= ΔH)","energy",{d:"Q<sub>p</sub>"}],["dU","Internal energy change","energy",{d:"ΔU"}]],
   eq:["Cv = f/2*Rg","Cp = Cv + Rg","ga = Cp/Cv","QV = n*Cv*dT","Qp = n*Cp*dT","dU = n*Cv*dT","dT = T2 - T1"],
+  /* boxes that do not apply when the question names the other process: [box, words, what the note says] */
+  offIf:[["Qp", /constant volume|fixed volume|isochor|isokor|rigid (container|tank|vessel|box)|closed rigid|konstant volumen|stiv (beholder|tank)/i, "constant volume is named, so the heat is Q<sub>V</sub> = nC<sub>V</sub>ΔT; Q<sub>p</sub> is for constant pressure"],
+         ["QV", /constant pressure|isobar|konstant tryk/i, "constant pressure is named, so the heat is Q<sub>p</sub> = nC<sub>p</sub>ΔT; Q<sub>V</sub> is for constant volume"]],
   kw:"heat capacity at constant volume, constant pressure, cv, cp, gamma, adiabatic index, enthalpy, molar heat capacity, monatomic, diatomic",
   da:"varmekapacitet ved konstant volumen, konstant tryk, gamma, adiabatkonstant, entalpi, molær varmekapacitet, enatomig, toatomig",
   hint:"C_V = (f/2)R, C_p = C_V + R"});
@@ -3925,7 +3945,12 @@ var FD_PHRASES = [
   ["load", "Blocks, beams and levers", "A load of {M = 10.0 kg} hangs {from the right end}."],
   ["wires2", "Fields, wires and charges", "Two long straight parallel wires are {0.20 m} apart. The left wire carries {I1 = 6.0 A} pointing {out of the page|into the page|up|down}; the right wire carries {I2 = 2.0 A} pointing {out of the page|into the page|up|down}. The point P is {halfway between them}."],
   ["field", "Fields, wires and charges", "The {magnetic|electric} field points {into the page|out of the page|up|down|to the right|to the left}."],
-  ["semi", "Fields, wires and charges", "The {electron} moves on a semicircle of diameter {D = 0.10 m} in the field and leaves it moving back the way it came."]];
+  ["semi", "Fields, wires and charges", "The {electron} moves on a semicircle of diameter {D = 0.10 m} in the field and leaves it moving back the way it came."],
+  ["rodhit", "Rods, angles and contacts", "The {clay} flies horizontally and hits the {bottom end} of the {rod}, which hangs from a hinge at its top end."],
+  ["plate", "Rods, angles and contacts", "The plate ({W = 0.600 m} wide, {H = 0.800 m} high, {M = 4.00 kg}) hangs from a pivot at its {top-left corner}."],
+  ["utube", "Fluids", "U-tube: in the {left|right} arm the {oil} floats on the water; its top is {15.0 cm} above the oil–water interface. The water in the {right|left} arm stands {12.0 cm} above the interface."],
+  ["mano", "Fluids", "A U-tube with {mercury} joins the wide section to the narrow section; the {mercury} column on the {narrow|wide} side stands {h = 12.0 cm} higher than on the other side."],
+  ["scale", "Fluids", "The {cylinder} hangs from a spring scale reading {15.0 N} with {half} of its height under water."]];
 /* a capital first letter, but never on a symbol: "m hangs …" is not "M hangs …", θ stays θ */
 function fdCap(s){ s = String(s || ""); return /^[a-z][a-z]+\b/.test(s) ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
 function fdPhrase(id, vals){
@@ -19220,6 +19245,7 @@ function runQuestion(){
     if(n === nFull) html += "<details class='fold'><summary><b>" + (hits.length - nFull) + " more formula tool" + (hits.length - nFull > 1 ? "s" : "") + "</b> that may fit (match " + Math.round(100 * hits[hits.length - 1].s / top) + "–" + Math.round(100 * h.s / top) + " %, click to show)</summary>";
     html += "<div class='hit'><div class='ht'><b>" + esc(t.name) + "</b><em>" + TABMAP[t.tab] + "</em><span class='sc'>match " + Math.round(100 * h.s / top) + "%</span></div>";
     html += "<div class='hs'>" + t.hint + "</div>";
+    toolOff(t, text).forEach(function(o){ html += "<div class='hint'>" + o[1] + ".</div>"; });
     if(af && Object.keys(af.fills).length){
       html += "<div class='chips'>" + Object.keys(af.fills).map(function(k){
         var f = af.fills[k], v = t.vmap[k];

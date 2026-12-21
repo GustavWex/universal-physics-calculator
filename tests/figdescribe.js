@@ -211,7 +211,12 @@ const GEN = [
   ["r10-A Q10", P("wires2", "0.30 m", "I1 = 6.0 A", "out of the page", "I2 = 3.0 A", "out of the page", "")],
   ["20-02 Q14", T(P("semi", "electron", "D = 0.10 m"), "B = 2.0 mT.")],
   ["19-33 Q20", T(P("field", "electric", "down"), "h = 2.00 m, t = 0.850 s, m = 4.50 g, q = -1.20 μC.")],
-  ["r11-M Q18", T("Q1 = 2.0 μC, Q2 = -4.0 μC.", P("dist", "Q1", "0.30 m", "to the left of", "P"), P("dist", "Q2", "0.60 m", "to the right of", "P"))]
+  ["r11-M Q18", T("Q1 = 2.0 μC, Q2 = -4.0 μC.", P("dist", "Q1", "0.30 m", "to the left of", "P"), P("dist", "Q2", "0.60 m", "to the right of", "P"))],
+  ["19-37 Q8", P("rodhit", "clay", "bottom end", "rod")],
+  ["19-33 Q8", P("plate", "W = 0.600 m", "H = 0.800 m", "M = 4.00 kg", "top-left corner")],
+  ["18-57 Q5", P("utube", "left", "oil", "15.0 cm", "right", "12.0 cm")],
+  ["19-37 Q10", P("mano", "mercury", "mercury", "narrow", "h = 12.0 cm")],
+  ["19-37 Q19", P("scale", "cylinder", "15.0 N", "half")]
 ];
 for(const [id, d] of GEN){ const r = ftBy[id]; check("written-out " + id, (d.t || d) + "\n" + r.text, r.key, r.key.length > 1 ? "multiple" : "single"); }
 /* the same wires with the currents turned round: the field must turn round too */
