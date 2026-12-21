@@ -736,6 +736,23 @@ When no formula tool has a box for what is asked, "Read as" quotes the question 
 Real exams, figure sets, benchmarks, statements and exam_style per question identical (exam_style 1456, 0 wrong);
 one PDF-copied symbolic question unanswered (lost fraction bars), none wrong.
 
+**Choosing the tool, and the figure step** (2026-12-21, study-session sections 25, 32, 34).
+- Every formula tool card on Home has **Use for the answer**: only that tool scores the options (the usual matching),
+  and the answer line says "override: tool chosen by you (…)" with an undo link. Every tool tab has **Use for the Home
+  answer**: the values typed in its boxes answer the Home question the same way ("…, with your values").
+- Step 2 ends with the formula tools for the question as one line each (match, asked box, Open and fill, Use for the
+  answer), so the next tool is right under the values when the first is the wrong set-up.
+- Each saved question keeps the values typed in the tool tabs; opening another question restores its own (a new
+  question starts with empty tools).
+- Step 4 asks first **what kind of figure it is** (pV diagram, T–S diagram, graph with numbers, option graphs,
+  arrows, set-up with forces, charges, numbers in the figure, something else; guessed from the question), then shows
+  only the input methods for that kind, the best first and open.
+- The pV legs form asks isotherm/adiabat only for a curved leg.
+- New **T–S legs form** (either axis up the side; each leg straight up/down/left/right or sloped). Its sentence
+  ("T–S diagram: a→b S constant, T rises; …") is read by the worked set-up `tsLegs`: S constant = reversible adiabatic,
+  T constant = isothermal, the other legs are the kind the text names; heat in when S rises; on an adiabat the volume
+  falls when T rises. May 2017 Q15 (English and Danish) gives A, B, E, H from the form.
+
 **Read a pV diagram by hand** (2026-12-21). Every pV or cycle question (with a diagram, a figure or named states;
 not T–S diagrams) gets a folded "Read it by hand" box under the answer on the Home page, with the rules that fit
 what is asked: T from p·V at the corners, W as the area under a leg, the loop area and direction for a whole cycle,

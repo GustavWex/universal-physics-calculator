@@ -100,6 +100,8 @@
   .worked{margin-top:12px;padding:11px 14px;background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:2px;
     font-size:13.5px;color:var(--accent-ink);overflow-x:auto}
   .worked:empty{display:none}
+  .altrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:5px 0;padding:6px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--card)}
+  .altrow em{font-style:normal;font-size:11px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.05em}.altrow .sc{font-size:12px;color:var(--ink-soft)}.altrow .sp{flex:1}
   .workbox{margin:8px 0}.workbox .wline{font-family:"SF Mono",Menlo,monospace;font-size:13px;margin:3px 0}
   .cbar.other span{background:var(--ink-faint);opacity:.5}
   .worked .st{margin:3px 0 7px;line-height:1.65}
@@ -171,6 +173,7 @@
   .rd .rdtaught{margin-top:8px;font-size:12px;color:var(--ink-faint)}
   details.fold{margin-top:8px}details.fold>summary{cursor:pointer;font-size:13px;color:var(--ink-soft);padding:6px 2px}details.fold>summary b{color:var(--ink)}
   .sol-sec.shut>:not(.sol-h){display:none}.sol-sec.homefold>.sol-h{cursor:pointer}.sol-sec.homefold>.sol-h>span:first-child::before{content:"▾ ";color:var(--accent)}.sol-sec.homefold.shut>.sol-h>span:first-child::before{content:"▸ "}
+  .figstep .fsh{margin-top:10px}.ftypes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
   .figask{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.figask button{text-align:left;max-width:15em}.figask button small{display:block;font-weight:400;color:var(--ink-faint);font-size:11px}
   .fdx{border:0;background:none;color:var(--ink-faint);cursor:pointer;font-size:15px;line-height:1;padding:0 4px;margin-left:4px}.fdx:hover{color:var(--amber)}
   .mfix{border:1px solid var(--amber);border-left-width:3px;background:var(--card);padding:8px 12px;margin:8px 0}.mfix .nt{font-weight:600;color:var(--amber);font-size:13.5px}
@@ -1289,7 +1292,8 @@ function toolHTML(t){
     }
     h += "</div></div>";
   });
-  h += "</div><div class='rowb'><button type='button' class='tbtn' id='" + fid(t, "_clr") + "'>Clear inputs</button></div>";
+  h += "</div><div class='rowb'><button type='button' class='tbtn' id='" + fid(t, "_clr") + "'>Clear inputs</button>" +
+    (t.tab !== "home" ? "<button type='button' class='tbtn' id='" + fid(t, "_use") + "' title='The Home question is answered with this tool and the values in these boxes: the result is compared with its options the usual way'>Use for the Home answer</button>" : "") + "</div>";
   h += "<div class='worked' id='" + fid(t, "_w") + "'></div></section>";
   return h;
 }
@@ -1326,6 +1330,41 @@ function wireTool(t){
     applyPick(t, i);
   });
   $(fid(t, "_clr")).addEventListener("click", function(){ clearTool(t); });
+  var ub = $(fid(t, "_use")); if(ub) ub.addEventListener("click", function(){ useToolForAnswer(t); });
+}
+/* "Use for the Home answer": this tool and the values typed in its boxes answer the Home question (same option matching,
+   marked as chosen by you, with an undo link) */
+function useToolForAnswer(t){
+  var w = $(fid(t, "_w")), say = function(m){ w.insertAdjacentHTML("afterbegin", "<div class='warn'>" + m + "</div>"); };
+  if(!$("qText").value.trim()){ say("There is no question on the Home page yet: paste it there first."); return; }
+  var r = readKnown(t); if(r.bad.length){ say("Could not read the number in " + r.bad.join(", ") + "."); return; }
+  var vals = {}, disp = {}, n = 0;
+  t.vars.forEach(function(v){ var el = $(fid(t, v.k)); if(r.known[v.k] === undefined || el.classList.contains("auto")) return;
+    vals[v.k] = r.known[v.k]; disp[v.k] = [num(el.value), unitOf(t, v.k)]; if(el.dataset.cst !== "1") n++; });
+  if(!n){ say("Type the values from the question in the boxes first."); return; }
+  Q_TOOLV = null; var ask = null; try { ask = autoFill(t, Q_STATE.qty, Q_STATE.text).ask; } catch(e){ ask = null; }
+  Q_TOOL = t.id; Q_TOOLV = {id:t.id, vals:vals, disp:disp, ask:ask && vals[ask] === undefined ? ask : null, picks:t.picks.map(function(p, i){ return +$(fid(t, "_pk" + i)).value; })};
+  showTab("home"); runQuestion(); var ah = document.querySelector(".anshead") || $("qOut"); if(ah) ah.scrollIntoView({block:"start"});
+}
+/* each question keeps the values typed in the tool tabs: saved with it, put back when it is opened again */
+function toolStateGet(){
+  var o = {};
+  TOOLS.forEach(function(t){ if(t.custom) return; var st = {}, any = false;
+    t.vars.forEach(function(v){ var el = $(fid(t, v.k)); if(!el || !el.value.trim() || el.classList.contains("auto") || el.dataset.cst === "1") return;
+      st[v.k] = el.value; var u = $(fid(t, v.k + "_u")); if(u) st[v.k + "_u"] = u.value; any = true; });
+    if(any){ st._pk = t.picks.map(function(p, i){ return $(fid(t, "_pk" + i)).value; }); o[t.id] = st; } });
+  return o;
+}
+function toolStateSet(o){
+  o = o || {};
+  TOOLS.forEach(function(t){ if(t.custom) return;
+    var dirty = t.vars.some(function(v){ var el = $(fid(t, v.k)); return el && el.value.trim() && !el.classList.contains("auto") && el.dataset.cst !== "1"; });
+    if(!dirty && !o[t.id]) return;
+    clearTool(t); var st = o[t.id]; if(!st) return;
+    (st._pk || []).forEach(function(j, i){ var pk = $(fid(t, "_pk" + i)); if(pk){ pk.value = j; applyPick(t, i); } });
+    t.vars.forEach(function(v){ if(st[v.k] === undefined) return; var el = $(fid(t, v.k)), u = $(fid(t, v.k + "_u"));
+      if(u && st[v.k + "_u"] !== undefined) u.value = st[v.k + "_u"]; el.value = st[v.k]; el.dataset.cst = ""; el.classList.remove("cst", "auto"); });
+    computeTool(t, null); });
 }
 function applyPick(t, i){
   var p = t.picks[i], o = p.opts[+$(fid(t, "_pk" + i)).value];
@@ -4077,6 +4116,7 @@ var FDKINDS = [
   ["pick", "Which arrow is it: acceleration, forces in a free-body diagram, velocity after a collision"],
   ["arrows", "Arrows or vectors labelled A, B, C … (directions)"],
   ["legs", "A pV diagram (cycle or process) without numbers on the axes: which way each leg goes"],
+  ["tslegs", "A T–S (or S–T) diagram: which way each leg goes"],
   ["shapes", "Option graphs A, B, C … of different shapes (straight, curving up, levelling off …)"],
   ["steps", "Option graphs made of flat levels (step graphs)"],
   ["deriv", "Which graph is the slope (derivative) of the given graph"],
@@ -4094,6 +4134,12 @@ var LEG_PV = [["", "—"], ["up", "goes straight up (constant V, p rises)"], ["d
   ["lul", "goes up and to the left in a straight line"], ["ldr", "goes down and to the right in a straight line"],
   ["lur", "goes up and to the right in a straight line"], ["ldl", "goes down and to the left in a straight line"]];
 var LEG_PROC = [["", "—"], ["isothermal", "an isotherm (T constant)"], ["adiabatic", "an adiabat (no heat)"]];
+/* T–S legs: the way a leg goes in the figure; what that means depends on which quantity is up the side */
+var TS_DIRS = [["", "—"], ["up", "goes straight up"], ["down", "goes straight down"], ["right", "goes straight to the right"], ["left", "goes straight to the left"],
+  ["ur", "goes up and to the right"], ["dr", "goes down and to the right"], ["ul", "goes up and to the left"], ["dl", "goes down and to the left"]];
+function tsMove(dir, ax){ var m = {up:[0, 1], down:[0, -1], right:[1, 0], left:[-1, 0], ur:[1, 1], dr:[1, -1], ul:[-1, 1], dl:[-1, -1]}[dir]; if(!m) return null;
+  return ax === "S" ? {dS:m[1], dT:m[0]} : {dS:m[0], dT:m[1]}; }
+function tsWord(x){ return x > 0 ? "rises" : x < 0 ? "falls" : "constant"; }
 /* the path "abcd" (closed: back to a) as its legs */
 function fdLegs(path, closed){ var p = String(path || "").replace(/[^A-Za-z]/g, "").split(""); if(p.length < 2) return [];
   var out = []; for(var i = 0; i + 1 < p.length; i++) out.push([p[i], p[i + 1]]); if(closed && p.length > 2 && p[0] !== p[p.length - 1]) out.push([p[p.length - 1], p[0]]); return out; }
@@ -4159,8 +4205,11 @@ function figDescText(kind, d){
   var list = function(x){ return String(x || "").replace(/[−–]/g, "-").split(/[,;\s]+/).map(num).filter(function(v){ return v !== null; }); };
   if(kind === "pick") return pkText(d);
   if(kind === "legs"){ var lg = fdLegs(d.path || "abcd", d.closed !== false), lw = function(k){ for(var i = 0; i < LEG_PV.length; i++) if(LEG_PV[i][0] === k) return LEG_PV[i][1]; return ""; };
-    var ls = lg.map(function(l, i){ var r = (d.rows || {})[i] || {}; if(!r.dir) return null; return l[0] + "→" + l[1] + " " + lw(r.dir) + (r.proc ? " (" + r.proc + ")" : ""); }).filter(Boolean);
+    var ls = lg.map(function(l, i){ var r = (d.rows || {})[i] || {}; if(!r.dir) return null; return l[0] + "→" + l[1] + " " + lw(r.dir) + (r.proc && /^c/.test(r.dir) ? " (" + r.proc + ")" : ""); }).filter(Boolean);
     return ls.length ? "pV diagram: " + ls.join("; ") + "." : ""; }
+  if(kind === "tslegs"){ var tl = fdLegs(d.path || "abcd", d.closed !== false).map(function(l, i){ var r = (d.rows || {})[i] || {}, mv = tsMove(r.dir, d.ax || "T"); if(!mv) return null;
+      return l[0] + "→" + l[1] + " S " + tsWord(mv.dS) + ", T " + tsWord(mv.dT); }).filter(Boolean);
+    return tl.length ? "T–S diagram: " + tl.join("; ") + "." : ""; }
   if(kind === "shapes"){ var sw = function(k){ for(var i = 0; i < SHAPES.length; i++) if(SHAPES[i][0] === k) return SHAPES[i][1]; return ""; };
     var sh = L.filter(function(k){ return R[k] && R[k].s; }).map(function(k){ var n = String(R[k].n || "").trim(); var w = sw(R[k].s); return k + (/^(rises|grows|falls)\b/.test(w) ? " " : " is ") + w + (n ? " (" + n + ")" : ""); });
     return sh.length ? "Graphs of " + (String(d.y || "").trim() || "y") + " against " + (String(d.x || "").trim() || "x") + ": " + sh.join("; ") + "." : ""; }
@@ -4231,8 +4280,15 @@ function fdForm(kind, d){
   if(kind === "legs"){ var lg = fdLegs(d.path || "abcd", d.closed !== false);
     h = cell("The states in order around the diagram", inp("fdp_path", d.path || "abcd", "e.g. abcd or ABC")) +
       "<div class='conv-cell' style='align-self:end;grid-column:span 2'><label class='prchk'><input type='checkbox' id='fdp_closed'" + (d.closed !== false ? " checked" : "") + "> a closed cycle (the last leg goes back to the first state)</label></div>" +
-      lg.map(function(l, i){ var r = R[i] || {}; return "<div class='conv-cell' style='grid-column:span 2'><label>Leg " + l[0] + "→" + l[1] + "</label>" + sel("fdp_ld_" + i, LEG_PV, r.dir || "") + " " + sel("fdp_lp_" + i, LEG_PROC, r.proc || "") + "</div>"; }).join("") +
-      "<div class='hint' style='grid-column:1/-1;margin:0'>Up = pressure rises, right = volume grows. A curve that is an isotherm or an adiabat: pick it in the second menu if the figure or text says so. Numbers on the axes? “A graph to read numbers from” gets more out of them.</div>"; }
+      lg.map(function(l, i){ var r = R[i] || {}; return "<div class='conv-cell' style='grid-column:span 2'><label>Leg " + l[0] + "→" + l[1] + "</label>" + sel("fdp_ld_" + i, LEG_PV, r.dir || "") + (/^c/.test(r.dir || "") ? " " + sel("fdp_lp_" + i, [["", "which curve? (if the text or figure says)"]].concat(LEG_PROC.slice(1)), r.proc || "") : "") + "</div>"; }).join("") +
+      "<div class='hint' style='grid-column:1/-1;margin:0'>Up = pressure rises, right = volume grows. Straight legs are read from their direction (straight up or down = constant volume, left or right = constant pressure). For a curve, a second menu asks whether it is an isotherm or an adiabat. Numbers on the axes? “A graph to read numbers from” gets more out of them.</div>"; }
+  if(kind === "tslegs"){ var tg = fdLegs(d.path || "abcd", d.closed !== false), ax = d.ax || "T";
+    var tsOpt = TS_DIRS.map(function(o){ var mv = tsMove(o[0], ax); return mv ? [o[0], o[1] + " (S " + tsWord(mv.dS) + ", T " + tsWord(mv.dT) + ")"] : o; });
+    h = cell("Up the side (the vertical axis)", sel("fdp_tsax", [["T", "T (temperature); S along the bottom"], ["S", "S (entropy); T along the bottom"]], ax)) +
+      cell("The states in order around the diagram", inp("fdp_path", d.path || "abcd", "e.g. abcd")) +
+      "<div class='conv-cell' style='align-self:end'><label class='prchk'><input type='checkbox' id='fdp_closed'" + (d.closed !== false ? " checked" : "") + "> a closed cycle</label></div>" +
+      tg.map(function(l, i){ var r = R[i] || {}; return "<div class='conv-cell' style='grid-column:span 2'><label>Leg " + l[0] + "→" + l[1] + "</label>" + sel("fdp_td_" + i, tsOpt, r.dir || "") + "</div>"; }).join("") +
+      "<div class='hint' style='grid-column:1/-1;margin:0'>S constant = reversible adiabatic (no heat); T constant = isothermal. S rises = heat into the gas, S falls = heat out. On an adiabat the volume shrinks when T rises (compression) and grows when T falls.</div>"; }
   if(kind === "shapes") h = cell("The graphs show", inp("fdp_y", d.y || "", "y, e.g. a") + " against " + inp("fdp_x", d.x || "", "x, e.g. t")) + letters +
     L.map(function(k){ var r = R[k] || {}; return row(k, "Graph " + k, sel("fdp_s_" + k, SHAPES, r.s || "") + inp("fdp_n_" + k, r.n || "", "optional note, e.g. a = 0.2 at t = 0, or max at π/2")); }).join("") + more("graph");
   if(kind === "arrows") h = letters + L.map(function(k){ return row(k, "Arrow " + k + " points", sel("fdp_r_" + k, FD_DIRS, R[k] || "")); }).join("") + more("arrow");
@@ -4265,6 +4321,7 @@ function fdRead(kind){
   var d = {letters:v("fdp_letters"), rows:{}}, L = fdLetters(d.letters);
   if(kind === "arrows") L.forEach(function(k){ d.rows[k] = v("fdp_r_" + k) || ""; });
   if(kind === "legs"){ d.path = v("fdp_path"); d.closed = v("fdp_closed"); fdLegs(d.path || "abcd", d.closed !== false).forEach(function(l, i){ d.rows[i] = {dir:v("fdp_ld_" + i) || "", proc:v("fdp_lp_" + i) || ""}; }); }
+  if(kind === "tslegs"){ d.ax = v("fdp_tsax") || "T"; d.path = v("fdp_path"); d.closed = v("fdp_closed"); fdLegs(d.path || "abcd", d.closed !== false).forEach(function(l, i){ d.rows[i] = {dir:v("fdp_td_" + i) || ""}; }); }
   if(kind === "shapes"){ d.y = v("fdp_y"); d.x = v("fdp_x"); L.forEach(function(k){ d.rows[k] = {s:v("fdp_s_" + k) || "", n:v("fdp_n_" + k) || ""}; }); }
   if(kind === "pick"){ ["mode:fdp_pm", "v:fdp_v", "sp:fdp_sp", "turn:fdp_tn", "v1:fdp_v1", "s1:fdp_s1", "v2:fdp_v2", "s2:fdp_s2", "ask:fdp_ask", "mA:fdp_mA", "mB:fdp_mB", "va:fdp_va", "sa:fdp_sa", "vb:fdp_vb", "sb:fdp_sb", "va2:fdp_va2", "sa2:fdp_sa2", "surf:fdp_surf", "rise:fdp_rise", "th:fdp_th", "rough:fdp_rough", "mv:fdp_mv", "p1:fdp_p1", "p2:fdp_p2", "lay:fdp_lay"].forEach(function(p){ var q = p.split(":"), x = v(q[1]); if(x !== undefined) d[q[0]] = x; });
     if(d.lay && d.lay !== "own"){ d.rows = pkLayout(d.lay); d.letters = "ABCDEFGH"; } else L.forEach(function(k){ d.rows[k] = v("fdp_r_" + k) || ""; }); }
@@ -4281,6 +4338,7 @@ function fdRead(kind){
 /* the kind of figure a question most likely has, to open the panel at the right picker */
 function fdGuess(stem){
   var s = String(stem || "");
+  if(/\b[TS]\s*[-–—]\s*[TS]\b[- ]?(diagram|graph|plot)|temperature and entropy|entropy and temperature|temperatur og entropi|entropi og temperatur/i.test(s)) return "tslegs";
   if(/field lines|feltlinjer/i.test(s)) return "field";
   /* option graphs (no arrows): flat levels when the motion changes suddenly ("after some time it begins to move left"),
      otherwise told apart by their shape ("which graph best represents the acceleration") */
@@ -4364,7 +4422,7 @@ CUSTOM({id:"figdesc", tab:"home", name:"Describe the figure (arrows, option grap
       while((e = document.getElementById("fdp_sl_" + j))){ vals.push(e.value); j++; }
       var t = $("fdp_t"), sen = fdCap(fdPhrase(b.getAttribute("data-fdph"), vals));
       t.value = (t.value.trim() ? t.value.trim() + " " : "") + sen; show(); });
-    $("fdp_form").addEventListener("change", function(ev){ if(kind === "legs" && /^fdp_(path|closed)$/.test(ev.target.id)){ keep[kind] = fdRead(kind); build(); return; }
+    $("fdp_form").addEventListener("change", function(ev){ if(kind === "legs" && /^fdp_(path|closed|ld_\d+)$/.test(ev.target.id) || kind === "tslegs" && /^fdp_(path|closed|tsax)$/.test(ev.target.id)){ keep[kind] = fdRead(kind); build(); return; }
       if(kind === "pick" && /^fdp_(pm|lay|surf)$/.test(ev.target.id)){ keep[kind] = fdRead(kind); if(ev.target.id === "fdp_pm") delete keep[kind].lay; build(); } else show(); });
     $("fdp_res").addEventListener("change", function(ev){ if(ev.target.id === "fdp_use") show(); });
     build();
@@ -5789,6 +5847,10 @@ function autoFill(t, qty, text, want){
     else if(!ask){ var kfQ = (String(text).match(/[^.?!\n]*[?.!]?\s*$/) || [""])[0]; if(/hits the ground|reaches the ground|rammer jorden|before it lands|lige før den rammer/i.test(kfQ)){ if(/\b(speed|velocity|fart|hastighed)/i.test(kfQ)) ask = "vg"; else if(/\b(time|long|tid|lang tid)\b/i.test(kfQ)) ask = "tg"; } } }
   /* "the time it takes to reach the highest point", "tiden til toppen": the time to the top, not the time t */
   if(t.id === "kf" && ask === "t" && !fills.y && /highest point|the top\b|maximum height|højeste punkt|toppen|maksimal højde/i.test((String(text).match(/[^.?!\n]*[?.!]?\s*$/) || [""])[0])) ask = "tH";
+  /* the tool's boxes as typed in its own tab ("Use for the Home answer"): they replace what was read from the text */
+  if(typeof Q_TOOLV !== "undefined" && Q_TOOLV && Q_TOOLV.id === t.id){ fills = {}; info = [];
+    for(var uk in Q_TOOLV.vals) if(t.vmap[uk]) fills[uk] = {q:{v:Q_TOOLV.disp[uk][0], u:Q_TOOLV.disp[uk][1], txt:"set by you in the tool", pos:0, set:1}, si:Q_TOOLV.vals[uk]};
+    if(Q_TOOLV.picks) picks = Q_TOOLV.picks.slice(); ask = Q_TOOLV.ask && !fills[Q_TOOLV.ask] ? Q_TOOLV.ask : null; }
   if(ask){ if(fills[ask] && fills[ask].q) {} else fills[ask] = null; }
   return {fills:fills, info:info, ask:ask, picks:picks};
 }
@@ -7882,6 +7944,37 @@ var RECIPES = [
   /* first law along paths between labelled states: Q and W given on some paths, Q, W or ΔU asked on another. ΔU between
      two states is the same for every path (ΔU = Q − W, W done by the gas); a closed path has ΔU = 0. "Work done on the
      gas" is −W, heat released/exhausted is −Q; an isochoric path has W = 0, an adiabatic one Q = 0, an isothermal one ΔU = 0. */
+  /* a cycle in a T–S diagram, leg by leg (from the describe panel): S constant = reversible adiabatic, T constant =
+     isothermal, the other legs are the kind the text names; heat in when S rises; on an adiabat V falls when T rises */
+  {id:"tsLegs", test:/\b[TS]\s*[-–—]\s*[TS] diagram:/, run:function(c){
+    var src = String(c.raw || c.stem), m = /\b[TS]\s*[-–—]\s*[TS] diagram:\s*([^\n]*?)(?:\.(?:\s|$)|$)/.exec(src); if(!m) return null;
+    var legs = {}, n = 0, rx = /([a-e])\s*(?:→|->|-+>|to)\s*([a-e])\s+S (rises|falls|constant),?\s*T (rises|falls|constant)/gi, x;
+    var sg = function(w){ return /rise/i.test(w) ? 1 : /fall/i.test(w) ? -1 : 0; };
+    while((x = rx.exec(m[1]))){ legs[x[1].toLowerCase() + x[2].toLowerCase()] = {dS:sg(x[3]), dT:sg(x[4])}; n++; }
+    if(n < 2) return null;
+    var stem = String(c.stem).replace(m[0], " "), other = [["isochoric", /isochoric|isochor/i], ["isobaric", /isobaric|isobar/i]].filter(function(k){ return k[1].test(stem); }).map(function(k){ return k[0]; });
+    for(var k in legs){ var L = legs[k];
+      L.kind = L.dS === 0 && L.dT !== 0 ? "adiabatic" : L.dT === 0 && L.dS !== 0 ? "isothermal" : other.length === 1 ? other[0] : null;
+      L.dV = L.kind === "adiabatic" ? -L.dT : L.kind === "isothermal" ? L.dS : L.kind === "isochoric" ? 0 : L.kind === "isobaric" ? L.dT : null; }
+    var judge = function(t){
+      var lm = /\b([a-e])\s*(?:→|->|-+>|to)\s*([a-e])\b/i.exec(t); if(!lm) return null; var L = legs[lm[1].toLowerCase() + lm[2].toLowerCase()]; if(!L) return null;
+      var tt = t.slice(lm.index + lm[0].length) + " " + t.slice(0, lm.index), r = true, any = false, chk = function(v){ any = true; if(v === null) r = null; else if(r !== null && !v) r = false; };
+      if(/\badiabati|isentropi/i.test(tt)) chk(L.kind === "adiabatic");
+      if(/isochor|constant volume|isovolumetric|konstant volumen/i.test(tt)) chk(L.kind === null ? null : L.kind === "isochoric");
+      if(/isotherm|isoterm/i.test(tt)) chk(L.kind === "isothermal");
+      if(/isobar|constant pressure|konstant tryk/i.test(tt)) chk(L.kind === null ? null : L.kind === "isobaric");
+      if(/volume (is )?(reduced|decreas|smaller|compress)|is compressed|compression|(reduceres|mindskes|formindskes|falder) volumen|volumen(et)? (reduceres|mindskes|formindskes|falder|bliver mindre)|komprimeres/i.test(tt)) chk(L.dV === null ? null : L.dV < 0);
+      else if(/volume (is )?(increas|grow|larger|expand)|expands|expansion|(øges|vokser|stiger) volumen|volumen(et)? (øges|vokser|stiger|bliver større)|udvider sig|ekspanderer/i.test(tt)) chk(L.dV === null ? null : L.dV > 0);
+      else if(/volume (is )?(constant|unchanged)|volumen(et)? er (konstant|uændret)/i.test(tt)) chk(L.dV === null ? null : L.dV === 0);
+      if(/no heat|without (any )?heat|not exchange heat|ikke varme|ingen varme/i.test(tt)) chk(L.dS === 0);
+      else if(/heat[^.]{0,30}(delivered|given off|released|rejected|transferred|flows|lost)[^.]{0,12}(to|into) the (surroundings|environment|reservoir)|(gives|delivers) (off )?heat|heat (flows )?out|afgive[rs]?[^.]{0,15}varme|varme[^.]{0,20}afgives/i.test(tt)) chk(L.dS < 0);
+      else if(/heat[^.]{0,30}(absorbed|added|supplied|taken in|received)|(absorbs|receives|takes in) heat|heat[^.]{0,30}from the (surroundings|environment|reservoir)|heat (flows )?in(to)?\b|(optage[rs]?|tilføre[rs]?|modtage[rs]?)[^.]{0,15}varme|varme[^.]{0,20}(optages|tilføres|modtages)/i.test(tt)) chk(L.dS > 0);
+      if(/temperature (rises|increases|goes up)/i.test(tt)) chk(L.dT > 0); else if(/temperature (falls|decreases|drops|goes down)/i.test(tt)) chk(L.dT < 0);
+      if(/entropy (rises|increases|grows)/i.test(tt)) chk(L.dS > 0); else if(/entropy (falls|decreases)/i.test(tt)) chk(L.dS < 0); else if(/entropy (is )?(constant|unchanged)/i.test(tt)) chk(L.dS === 0);
+      return any ? r : null; };
+    var grades = c.opts.map(function(o){ var t = String(o.text || ""); if(/know|ved ikke/i.test(t)) return {o:o, conf:0}; var v = null; try { v = judge(t); } catch(e){ v = null; } return {o:o, conf:v === null ? null : v ? 1 : 0}; });
+    if(grades.some(function(g){ return g.conf === null; }) || !grades.some(function(g){ return g.conf > 0; })) return null;
+    return {grades:grades, how:"T–S diagram leg by leg: S constant = reversible adiabatic (no heat), T constant = isothermal; S rises = heat in, S falls = heat out; on an adiabat V falls when T rises" + (other.length === 1 ? "; the other legs are " + other[0] + " (from the text)" : "")}; }},
   {id:"pathLaw", test:/\b(along|path|via|langs|vej)\b|\bfrom [A-E] to [A-E]\b/i, run:function(c){
     var s = c.stem.replace(/\s+/g, " ").replace(/\b(Along|Path|Via|Langs|By|On|Through|From)\b/g, function(w){ return w.toLowerCase(); }); if(!/\b(gas|system|gassen)\b/i.test(s)) return null;
     var PR = /\b(?:along|path|via|langs|by|on|through)\s+(?:the\s+)?(?:path\s+|process\s+)?([A-E]{2,5})\b|\bfrom ([A-E]) to ([A-E])\b|\b([A-E])\s*(?:→|->)\s*([A-E])\b/g;
@@ -18426,7 +18519,45 @@ function figureHTML(fg){
       fg.kind === "table" ? " Type or paste the numbers into the question box (for example l = [0.2, 0.4, 0.6] and T = [0.90, 1.27, 1.55], or a small table)." : "") + "</div>" +
     (fg.kind === "figure" ? figAskHTML(fg) : "") + "</div>";
 }
+/* the figure step: first what kind of figure it is (in question terms), then only the input methods that fit it,
+   the best one first and open */
+var FIG_TYPE_PICK = null;
+var FIG_TYPES = [
+  ["pv", "pV diagram or gas cycle", [["figdesc", "legs", "Which way each leg goes (no numbers needed)"], ["graph", "pV", "Read the numbers on the axes (graph reader)"]]],
+  ["ts", "T–S or S–T diagram", [["figdesc", "tslegs", "Which way each leg goes"], ["graph", "TS", "Read the numbers on the axes (graph reader)"]]],
+  ["graph", "Graph with numbers (x, v, a, F … against t, F–x, heating curve)", [["graph", null, "Graph reader: two numbers on each axis, then click along the line"], ["figdesc", "text", "Say it in ready-made sentences"]]],
+  ["optg", "Option graphs A, B, C … to choose between", [["figdesc", "shapes", "The shape of each graph"], ["figdesc", "steps", "Step graphs (flat levels)"], ["figdesc", "deriv", "Which graph is the slope of the given one"], ["figdesc", "twoxt", "Two x–t curves that meet"]]],
+  ["arrows", "Arrows or vectors to pick from", [["figdesc", "pick", "Which arrow: acceleration, forces, velocity after a collision"], ["figdesc", "arrows", "Lettered arrows (their directions)"], ["figdesc", "fbd", "Free-body diagram pairs (pulley)"], ["figdesc", "field", "Field lines and marked points"], ["figdesc", "orbit", "An orbit with marked points"], ["figdraw", null, "Drawing board: draw the set-up and its arrows"]]],
+  ["setup", "Set-up with bodies and forces (incline, pulley, blocks, ropes, rod)", [["figdraw", null, "Drawing board: place blocks, inclines, pulleys, arrows"], ["figdesc", "text", "Ready-made sentences (rod, plate, U-tube, scale …)"], ["figdesc", "spring", "A spring held at both ends"], ["values", null, "Only numbers in the figure: type them as values"]]],
+  ["charges", "Point charges, wires or field lines", [["figdraw", null, "Drawing board: place the charges"], ["figdesc", "field", "Field lines and marked points"], ["values", null, "Type the numbers as values"]]],
+  ["values", "Numbers written in the figure (R = 1.00 m, m = 2.0 kg …)", [["values", null, "Type them in the values box"]]],
+  ["other", "Something else", [["figdesc", "text", "Ready-made sentences, or write it yourself"], ["figdraw", null, "Drawing board"]]]];
+function figTypeGuess(st, fg, g, fk){
+  if(fk === "tslegs" || fg && fg.graph === "TS") return "ts";
+  if(fg && fg.graph === "pV" || fk === "legs") return "pv";
+  if(g === "values") return "values"; if(g === "graph") return "graph";
+  if(g === "figdesc") return /^(shapes|steps|deriv|twoxt)$/.test(fk) ? "optg" : fk === "spring" ? "setup" : fk === "text" ? "other" : "arrows";
+  if(g === "figdraw") return /charge|ladning|proton|electron|elektron|\bwires?\b|ledning/i.test(st) ? "charges" : "setup";
+  return null;
+}
 function figAskHTML(fg){
+  var st = Q_STATE && Q_STATE.text, g = figToolGuess(st, fg), fk = fdGuess(st), mine = FIG_TYPE_PICK && FIG_TYPE_PICK.q === st ? FIG_TYPE_PICK.t : null;
+  var ty = mine || figTypeGuess(st, fg, g, fk), T = FIG_TYPES.filter(function(x){ return x[0] === ty; })[0];
+  var h = "<div class='figstep'>" + (g === "values" && !mine ? "<div style='margin-top:6px'>The values are <b>written in the figure</b>: type them into the <b>Values you know</b> box above (marked), for example <span class='mono'>R = 0.50 m, m = 2.0 kg</span>.</div>" : "") +
+    "<div class='fsh'><b>1. What kind of figure is it?</b> <span class='hint'>" + (mine ? "(picked by you)" : ty ? "(guessed from the question; click another if it is wrong)" : "(pick one)") + "</span></div>" +
+    "<div class='ftypes'>" + FIG_TYPES.map(function(x){ return "<button type='button' class='tbtn" + (x[0] === ty ? " pri" : "") + "' data-figtype='" + x[0] + "'>" + esc(x[1]) + "</button>"; }).join("") + "</div>";
+  if(T){
+    var sc = function(m){ return (m[0] === g ? 2 : 0) + (m[0] === "figdesc" && m[1] === fk ? 1 : 0) + (m[0] === "graph" && fg && fg.graph && m[1] === fg.graph ? 1 : 0); };
+    var ms = mine ? T[2] : T[2].map(function(m, i){ return [m, i]; }).sort(function(a, b){ return sc(b[0]) - sc(a[0]) || a[1] - b[1]; }).map(function(x){ return x[0]; });
+    h += "<div class='fsh'><b>2. Enter it</b> <span class='hint'>(the first fits best and is open below)</span></div><div class='figask'>" + ms.map(function(m, i){
+      var gk = m[0] === "graph" ? m[1] || fg && fg.graph : null;
+      return "<button type='button' class='tbtn" + (i === 0 ? " pri" : "") + "' data-figpick='" + m[0] + "'" + (gk ? " data-gk='" + gk + "'" : "") + (m[0] === "figdesc" ? " data-fk='" + (m[1] || fk) + "'" : "") + ">" + (i === 0 ? "↓ " : "") + esc(m[2]) + "</button>"; }).join("") + "</div>";
+    var rest = FIG_TOOLS.filter(function(f){ return !ms.some(function(m){ return m[0] === f[0]; }); });
+    if(rest.length) h += "<div class='hint' style='margin-top:6px'>Other tools: " + rest.map(function(f){ return "<button type='button' class='tbtn' data-figpick='" + f[0] + "'" + (f[0] === "graph" && fg && fg.graph ? " data-gk='" + fg.graph + "'" : "") + (f[0] === "figdesc" ? " data-fk='" + fk + "'" : "") + ">" + f[1] + "</button>"; }).join(" ") + "</div>";
+  } else h += "<div class='hint'>Or go straight to a tool:</div><div class='figask'>" + FIG_TOOLS.map(function(f){ return "<button type='button' class='tbtn' data-figpick='" + f[0] + "'" + (f[0] === "graph" && fg && fg.graph ? " data-gk='" + fg.graph + "'" : "") + (f[0] === "figdesc" ? " data-fk='" + fk + "'" : "") + ">" + f[1] + "<small>" + f[2] + "</small></button>"; }).join("") + "</div>";
+  return h + "</div>";
+}
+function figAskHTML0(fg){
   var st = Q_STATE && Q_STATE.text, g = figToolGuess(st, fg), nm = {graph:"the graph reader", figdesc:"the describe panel", figdraw:"the drawing board"};
   return "<div style='margin-top:6px'>" + (g === "values" ? "The values are <b>written in the figure</b>: type them into the <b>Values you know</b> box above (marked), for example <span class='mono'>R = 0.50 m, m = 2.0 kg, v = 4.0 m/s</span>. They count as part of the question. Not right? Pick what the figure shows:" :
       g ? "The figure looks like <b>" + esc(FIG_TOOLS.filter(function(f){ return f[0] === g; })[0][1].toLowerCase()) + "</b>, so " + nm[g] + " is open below. Not right? Pick what it shows:" : "<b>What does the figure show?</b> Pick one and its tool opens below:") + "</div>" +
@@ -18440,10 +18571,10 @@ function fmtSI(t, k, si){ var v = t.vmap[k], u = v.u, x = fromSI(si, u, v.kind);
    other words read as the usual ones, words that point to the tool).
    Click a word or number to correct how it was read, for this question (or remembered in this browser).
    ================================================================ */
-var TAUGHT = {syn:{}, ign:{}, kw:{}, val:{}}, TAUGHT_P = {syn:{}, ign:{}, kw:{}, val:{}}, TAUGHT_Q = {syn:{}, ign:{}, kw:{}, val:{}}, Q_NUMS = {}, Q_TOOL = null, PH_BASE = null, RD = null;
+var TAUGHT = {syn:{}, ign:{}, kw:{}, val:{}}, TAUGHT_P = {syn:{}, ign:{}, kw:{}, val:{}}, TAUGHT_Q = {syn:{}, ign:{}, kw:{}, val:{}}, Q_NUMS = {}, Q_TOOL = null, Q_TOOLV = null, PH_BASE = null, RD = null;
 /* corrections made while reading one question: they last until the question text changes */
 function mergeTaught(){ var m = {}; ["syn", "ign", "kw", "val"].forEach(function(k){ m[k] = {}; [TAUGHT_P, TAUGHT_Q].forEach(function(src){ for(var p in src[k]) m[k][p] = src[k][p]; }); }); TAUGHT = m; }
-function clearQuestionFixes(){ Q_TOOL = null; if(!Object.keys(Q_NUMS).length && !["syn", "ign", "kw", "val"].some(function(k){ return Object.keys(TAUGHT_Q[k]).length; })) return; TAUGHT_Q = {syn:{}, ign:{}, kw:{}, val:{}}; Q_NUMS = {}; mergeTaught(); applyTaught(); }
+function clearQuestionFixes(){ Q_TOOL = null; Q_TOOLV = null; if(!Object.keys(Q_NUMS).length && !["syn", "ign", "kw", "val"].some(function(k){ return Object.keys(TAUGHT_Q[k]).length; })) return; TAUGHT_Q = {syn:{}, ign:{}, kw:{}, val:{}}; Q_NUMS = {}; mergeTaught(); applyTaught(); }
 /* a number the reader put in the wrong box: write the right symbol in front of it, "h = 5.0 m" */
 function numKey(w){ var b = String(w).replace(/^[^=]*=\s*/, ""); return Q_NUMS[b] !== undefined ? b : w; }
 function applyNumFixes(full){ Object.keys(Q_NUMS).forEach(function(k){ var to = Q_NUMS[k], i = full.indexOf(k); if(i < 0) return; var bare = k.replace(/^[^=]*=\s*/, ""); full = full.slice(0, i) + (to === "" ? "" : to + " = " + bare) + full.slice(i + k.length); }); return full; }
@@ -18465,7 +18596,7 @@ function loadTaught(){
   applyTaught();
 }
 function saveTaught(){ try { localStorage.setItem("upc_taught", JSON.stringify(TAUGHT_P)); } catch(e){} mergeTaught(); applyTaught(); }
-function forgetTaught(p){ if(p === "__tool"){ Q_TOOL = null; return; } ["syn", "ign", "kw", "val"].forEach(function(k){ delete TAUGHT_P[k][p]; delete TAUGHT_Q[k][p]; }); delete Q_NUMS[p]; }
+function forgetTaught(p){ if(p === "__tool"){ Q_TOOL = null; Q_TOOLV = null; return; } ["syn", "ign", "kw", "val"].forEach(function(k){ delete TAUGHT_P[k][p]; delete TAUGHT_Q[k][p]; }); delete Q_NUMS[p]; }
 function taughtTip(p){
   if(Q_NUMS[p] !== undefined) return Q_NUMS[p] === "" ? "you said: ignore this number" : "you said: this is " + Q_NUMS[p];
   if(TAUGHT.ign[p]) return "you taught: not important";
@@ -19422,7 +19553,7 @@ function qTitle(q){
 function qSnapshot(){
   var fig = {}; Object.keys(FIG_STATE).forEach(function(k){ try { fig[k] = FIG_STATE[k].get(); } catch(err){ console.error(err); } });
   return {id:CUR_Q, t:Date.now(), q:$("qText").value, vals:$("symIn").value, title:(Q_NUM ? "Q" + Q_NUM + " · " : "") + qTitle($("qText").value || $("symIn").value).replace(/^Q\d+ · /, ""), ans:Q_ANS,
-    keep:JSON.parse(JSON.stringify(MATH_KEEP)), nums:JSON.parse(JSON.stringify(Q_NUMS)), taught:JSON.parse(JSON.stringify(TAUGHT_Q)), tool:Q_TOOL, fig:fig, figText:[DRAW_FEED, DESC_FEED, GRAPH_FEED].filter(Boolean).map(function(f){ return f.text; }).join("\n") || null, num:Q_NUM, numg:Q_NUMG, cont:Q_CONT, prevoff:Q_PREVOFF, need:Q_ANS ? null : Q_NEED || "noans", exam:Q_EXAM};
+    keep:JSON.parse(JSON.stringify(MATH_KEEP)), nums:JSON.parse(JSON.stringify(Q_NUMS)), taught:JSON.parse(JSON.stringify(TAUGHT_Q)), tool:Q_TOOL, toolv:Q_TOOLV, tools:toolStateGet(), fig:fig, figText:[DRAW_FEED, DESC_FEED, GRAPH_FEED].filter(Boolean).map(function(f){ return f.text; }).join("\n") || null, num:Q_NUM, numg:Q_NUMG, cont:Q_CONT, prevoff:Q_PREVOFF, need:Q_ANS ? null : Q_NEED || "noans", exam:Q_EXAM};
 }
 function qHasWork(){ return !!($("qText").value.trim() || $("symIn").value.trim()); }
 function qSaveSoon(){ if(Q_LOADING) return; clearTimeout(QSAVE_T); QSAVE_T = setTimeout(qSaveNow, 700); }
@@ -19436,7 +19567,7 @@ function qSaveNow(){
 /* the home page back to empty, figure tools included */
 function qClear(){
   $("qText").value = ""; $("symIn").value = ""; MATH_KEEP = {}; Q_FREE = false; FIG_LASTQ = null; Q_NUM = null; Q_NUMG = false; Q_CONT = false; Q_PREVOFF = false; Q_EXAM = null;
-  clearQuestionFixes(); Q_NUMS = {}; Q_TOOL = null;
+  clearQuestionFixes(); Q_NUMS = {}; Q_TOOL = null; Q_TOOLV = null; try { toolStateSet({}); } catch(err){ console.error(err); }
   Object.keys(FIG_STATE).forEach(function(k){ try { FIG_STATE[k].set(null); } catch(err){ console.error(err); } });
   GRAPH_FEED = null; DESC_FEED = null; DRAW_FEED = null; homeFigShow(null, false);
   runSymbols(); runQuestion();
@@ -19456,7 +19587,7 @@ function qLoad(id){
   var p = qHasWork() && CUR_Q !== id ? qSaveNow() : Promise.resolve();
   return p.then(function(){
     Q_LOADING = true; CUR_Q = id; qClear(); Q_LOADING = true;
-    $("qText").value = x.q || ""; $("symIn").value = x.vals || ""; Q_NUM = x.num || null; Q_NUMG = !!x.numg; Q_CONT = !!x.cont; Q_PREVOFF = !!x.prevoff; Q_EXAM = x.exam || null; MATH_KEEP = x.keep || {}; Q_TOOL = x.tool || null;
+    $("qText").value = x.q || ""; $("symIn").value = x.vals || ""; Q_NUM = x.num || null; Q_NUMG = !!x.numg; Q_CONT = !!x.cont; Q_PREVOFF = !!x.prevoff; Q_EXAM = x.exam || null; MATH_KEEP = x.keep || {}; Q_TOOL = x.tool || null; Q_TOOLV = x.toolv || null; try { toolStateSet(x.tools); } catch(err){ console.error(err); }
     if(x.nums) Object.keys(x.nums).forEach(function(k){ Q_NUMS[k] = x.nums[k]; });
     if(x.taught){ TAUGHT_Q = JSON.parse(JSON.stringify(x.taught)); try { mergeTaught(); applyTaught(); } catch(err){ console.error(err); } }
     var f = x.fig || {}; Object.keys(FIG_STATE).forEach(function(k){ if(f[k]) try { FIG_STATE[k].set(f[k]); } catch(err){ console.error(err); } });
@@ -19521,6 +19652,17 @@ function formulaChoices(opts, hits, qty, text){
     rows.push({t:t, labels:tops.map(function(r){ return r.o.label; }), box:t.vmap[b.k].d, eqs:eqs, v:b.v, k:b.k});
   });
   return rows;
+}
+/* step 2 ends with the formula tools for this question, best match first: when the first is the wrong set-up, the
+   next one is right there to open or to use for the answer */
+function altToolsHTML(hits, top){
+  var hs = hits.filter(function(h){ return !h.t.custom; }); if(!hs.length) return "";
+  return "<div class='vals-h' style='margin-top:14px'>Formula tools for this question <span class='hint' style='font-weight:400'>(best match first; if it is the wrong set-up, use another)</span></div>" +
+    hs.map(function(h){ var t = h.t, n = hits.indexOf(h), ask = null; try { ask = autoFill(t, Q_STATE.qty, Q_STATE.text).ask; } catch(e){}
+      return "<div class='altrow'><b>" + esc(t.name) + "</b><em>" + TABMAP[t.tab] + "</em><span class='sc'>match " + Math.round(100 * h.s / top) + "%</span>" +
+        (ask && t.vmap[ask] ? "<span class='chip'>asks for " + t.vmap[ask].d + "</span>" : "") + "<span class='sp'></span>" +
+        "<button type='button' class='tbtn' data-open='" + t.id + "' data-n='" + n + "'>Open and fill</button>" +
+        (Q_TOOL === t.id ? "<span class='hint'>used for the answer <a href='#' data-ftool=''>undo</a></span>" : "<button type='button' class='tbtn' data-ftool='" + t.id + "'>Use for the answer</button>") + "</div>"; }).join("");
 }
 function formulaChoiceHTML(rows, pickLabels){
   if(!rows.length) return "";
@@ -19660,8 +19802,8 @@ function runQuestion(){
   var optsRaw = splitOptions($("qText").value).opts, hv = "", hs = "", hf = "";
   try { Q_MFLAGS = mathFlags($("qText").value); hv += mathFixHTML(Q_MFLAGS); } catch(err){ console.error(err); Q_MFLAGS = []; }
   try { Q_MINF = mathInfer($("qText").value); hv += mathViewHTML($("qText").value, Q_MINF); } catch(err){ console.error(err); Q_MINF = []; }
-  if(!hits.length){ out.innerHTML = "<div class='hint'>No tool matched. Try other words, or add the values you know in step 2.</div>"; vbox.innerHTML = hv + valRowsHTML() + optEditHTML(optsRaw); sbox.innerHTML = ""; fbox.innerHTML = ""; valsSum([], optsRaw); qSaveSoon(); return; }
-  var top = hits[0].s, html = "";
+  if(!hits.length){ if($("qAlt")) $("qAlt").innerHTML = ""; out.innerHTML = "<div class='hint'>No tool matched. Try other words, or add the values you know in step 2.</div>"; vbox.innerHTML = hv + valRowsHTML() + optEditHTML(optsRaw); sbox.innerHTML = ""; fbox.innerHTML = ""; valsSum([], optsRaw); qSaveSoon(); return; }
+  var top = Math.max.apply(null, hits.map(function(h){ return h.s; })), html = "";
   if(DRAW_FEED) hf += "<div class='hint' style='border-left:3px solid var(--accent);padding:6px 10px;background:var(--card)'><b>Using the figure you drew:</b> " + esc(DRAW_FEED.text) + " <a href='#' data-drawoff='1'>stop using it</a></div>";
   if(DESC_FEED) hf += "<div class='hint' style='border-left:3px solid var(--accent);padding:6px 10px;background:var(--card)'><b>Using the figure you described:</b> " + esc(DESC_FEED.text) + " <a href='#' data-descoff='1'>stop using it</a></div>";
   if(GRAPH_FEED) hf += "<div class='hint' style='border-left:3px solid var(--accent);padding:6px 10px;background:var(--card)'><b>Using the graph you read:</b> " + esc(GRAPH_FEED.text.replace(/ \(read from the figure\)/, "")) + " <a href='#' data-graphoff='1'>stop using it</a></div>";
@@ -19669,6 +19811,8 @@ function runQuestion(){
   hv += valRowsHTML() + optEditHTML(optsRaw);
   var extra = null, fig = null;
   if(sp.opts.length){ try { extra = solveExtra(text, sp.opts, qty, hits); } catch(err){ console.error(err); } }
+  /* a tool chosen by hand answers the question, not a worked set-up */
+  if(Q_TOOL && TOOL[Q_TOOL]) extra = null;
   var exMiss = extra ? [] : EX_MISS.slice();
   try { fig = needsFigure(text, sp.opts); } catch(err){ fig = null; }
   if(extra) html += extraHTML(extra);
@@ -19698,7 +19842,7 @@ function runQuestion(){
   /* a worked set-up recognised the question but its answer is in no option: the tool's match is shown, not given as the answer
      (unless the formula was picked by hand) */
   if(!head && toolBest.length && exMiss.length && !Q_TOOL){ html = "<div class='hint warn'>No answer: " + exMissWhy(exMiss) + ". The best tool match below uses a simpler model of this set-up, which is how the wrong options are usually made. Check the values, or pick the formula by hand.</div>" + html; toolBest = []; }
-  if(!head && toolBest.length){ var tmx = Math.max.apply(null, toolBest.map(function(r){ return r.conf; })); head = {opts:toolBest.filter(function(r){ return r.conf >= 0.9 * tmx; }), conf:tmx, how:"from " + esc(hits[0].t.name.replace(/\s*\(.*$/, ""))}; }
+  if(!head && toolBest.length){ var tmx = Math.max.apply(null, toolBest.map(function(r){ return r.conf; })); head = {opts:toolBest.filter(function(r){ return r.conf >= 0.9 * tmx; }), conf:tmx, how:(Q_TOOL ? "override: tool chosen by you (" : "from ") + esc(hits[0].t.name.replace(/\s*\(.*$/, "")) + (Q_TOOL ? (Q_TOOLV ? ", with your values" : "") + ") <a href='#' data-ftool=''>undo</a>" : "")}; }
   /* a drawing of the set-up, with every number in the text: the figure is not needed when the tools already agree on one option */
   var figSoft = !!(fig && fig.kind === "figure" && !fig.hard && !fig.graph && toolBest.some(function(r){ return r.conf >= 0.8; }));
   if(fig && !extra) hf += figSoft ? "<div class='hint'>It refers to a figure, but the numbers in the text are enough: the figure only shows the set-up, so there is nothing to read from it.</div>" : figureHTML(fig);
@@ -19740,7 +19884,8 @@ function runQuestion(){
         if(amb.length) html += "<div class='hint'>Marked ? are guesses by order of appearance. Check them in the tool; the dropdown on each box sets the unit.</div>";
       }
     }
-    html += "<div class='rowb'><button type='button' class='tbtn pri' data-open='" + t.id + "' data-n='" + n + "'>" + (af && Object.keys(af.fills).length ? "Open and fill" : "Open") + "</button></div></div>";
+    html += "<div class='rowb'><button type='button' class='tbtn pri' data-open='" + t.id + "' data-n='" + n + "'>" + (af && Object.keys(af.fills).length ? "Open and fill" : "Open") + "</button>" +
+      (t.custom ? "" : Q_TOOL === t.id ? "<span class='hint'>used for the answer (chosen by you) <a href='#' data-ftool=''>undo</a></span>" : "<button type='button' class='tbtn' data-ftool='" + t.id + "' title='Answer the question with this tool: its result is compared with the options'>Use for the answer</button>") + "</div></div>";
   });
   if(hits.length > nFull) html += "</details>";
   /* the formula behind an answer from the tools, with the other formulas that give another option */
@@ -19752,6 +19897,7 @@ function runQuestion(){
   var hand = ""; try { var hText = $("qText").value + " " + text; hand = pvHandQuestion(hText) ? pvHandHTML(hText) : figHandHTML(figHandKinds(hText)); } catch(err){ console.error(err); }
   try { var rb = $("qRead"); if(rb) rb.innerHTML = readAsHTML({text:text, stem:plainStem, qty:qty, hits:hits, extra:extra, head:head, opts:sp.opts, fig:fig, figSoft:figSoft}) + hand + similarHTML(simList.filter(function(r){ return !r.twin; })); } catch(err){ console.error(err); if($("qRead")) $("qRead").innerHTML = hand; }
   if(!head && sp.opts.length) html = "<div class='hint noans'>No answer option stands out yet. Check what was read in steps 2 and 3, or read the figure in step 4.</div>" + html;
+  try { $("qAlt").innerHTML = altToolsHTML(hits, top); } catch(err){ console.error(err); }
   out.innerHTML = html; vbox.innerHTML = hv; sbox.innerHTML = hs; fbox.innerHTML = hf; valsSum(extractQty(stem0).filter(function(q){ return !q.bare; }), optsRaw);
   if(Q_MFLAGS.length) homeOpen("vals");
   qSaveSoon();
@@ -19767,13 +19913,15 @@ $("panels").addEventListener("click", function(ev){
   if(fd){ var cb = document.getElementById(fd.getAttribute("data-figdone")); if(cb && !cb.checked){ cb.checked = true; cb.dispatchEvent(new Event("change", {bubbles:true})); }
     if(!$("qText").value.trim()){ $("qText").scrollIntoView({block:"center"}); $("qText").focus(); return; }
     runQuestion(); var top = document.querySelector(".anshead") || document.querySelector(".needfig") || $("qOut"); if(top) top.scrollIntoView({block:"start", behavior:"smooth"}); return; }
+  var fty = ev.target.closest ? ev.target.closest("[data-figtype]") : null;
+  if(fty){ ev.preventDefault(); FIG_TYPE_PICK = {q:Q_STATE && Q_STATE.text, t:fty.getAttribute("data-figtype")}; runQuestion(); var fb = document.querySelector("#qFig [data-figpick].pri"); if(fb) fb.click(); return; }
   var fp = ev.target.closest ? ev.target.closest("[data-figpick]") : null;
   if(fp){ var fid2 = fp.getAttribute("data-figpick"); homeFigShow(fid2, true); if(fp.hasAttribute("data-gk")) setGraphKind(fp.getAttribute("data-gk")); if(fp.hasAttribute("data-fk")) FD_SET(fp.getAttribute("data-fk"));
     Array.prototype.forEach.call(document.querySelectorAll("[data-figpick]"), function(x){ x.classList.toggle("pri", x === fp); }); return; }
   var fh = ev.target.closest ? ev.target.closest("[data-fold]") : null;
   if(fh){ var fs = document.getElementById("sec_" + fh.getAttribute("data-fold")); if(fs) fs.classList.toggle("shut"); return; }
   var fpk = ev.target.closest ? ev.target.closest("[data-ftool]") : null;
-  if(fpk){ ev.preventDefault(); Q_TOOL = fpk.getAttribute("data-ftool") || null; runQuestion(); var ah = document.querySelector(".anshead") || $("qOut"); if(ah) ah.scrollIntoView({block:"start", behavior:"smooth"}); return; }
+  if(fpk){ ev.preventDefault(); Q_TOOL = fpk.getAttribute("data-ftool") || null; Q_TOOLV = null; runQuestion(); var ah = document.querySelector(".anshead") || $("qOut"); if(ah) ah.scrollIntoView({block:"start", behavior:"smooth"}); return; }
   var b = ev.target.closest ? ev.target.closest("[data-open]") : null;
   if(!b) return;
   var id = b.getAttribute("data-open"), t = TOOL[id];
@@ -19965,7 +20113,7 @@ function homeHTML(){
     "<input type='text' id='symIn' autocomplete='off' spellcheck='false' style='display:none' aria-hidden='true'>" +
     "<div class='sympal' id='symPal' aria-label='Insert a symbol'>" + SYM_PAL.map(function(p){ return "<button type='button' data-ins='" + esc(p[0]) + "' title='" + esc(p[1]) + "'>" + esc(p[2] || p[0]) + "</button>"; }).join("") + "</div>" +
     "<p class='hint'>The symbol row types into the box you used last. In a value write the number and unit (<span class='mono'>400 kN</span>), <span class='mono'>?</span> for the unknown, or a data list (<span class='mono'>[0.2, 0.4, 0.6]</span>). Greek letters can also be typed as names (theta, omega, mu) and subscripts plainly (v0, T1).</p>" +
-    "<div id='symOut'></div></section>" +
+    "<div id='symOut'></div><div id='qAlt'></div></section>" +
     "<section class='sol-sec hstep step3' id='h_read'><div class='sol-h'><span><i class='stepn'>3</i>What it read, and the theory</span></div><div id='qRead'></div></section>" +
     "<section class='sol-sec hstep step3' id='h_fig'><div class='sol-h' id='homeGraphH'><span><i class='stepn'>4</i>Figure in the question</span></div><div id='qFig'></div></section>";
 }
