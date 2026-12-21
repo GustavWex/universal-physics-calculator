@@ -19316,13 +19316,35 @@ var READ_COND = [[/from rest|starts? at rest|released|fra hvile/i, "starts from 
   [/perfectly inelastic|stick(s)? together|sidder fast|hænger sammen/i, "they stick together"], [/\belastic collision|elastisk stød/i, "elastic"],
   [/roll(s|ing)? without slipping|ruller uden at glide/i, "rolls without slipping"], [/highest point|maximum height|the top\b|toppen|højeste punkt/i, "at the top"],
   [/\buniform(ly)?\b|homogen/i, "uniform body"], [/massless|masseløs/i, "massless string or pulley"]];
+/* the tool the Home page reads the question with, and the box it asks for (also used by tests/readas.js) */
+function readAsAsk(text, qty, hits, opts){
+  hits = (hits || []).filter(function(h){ return !h.t.custom; });
+  /* "Don't know" can carry text from a figure below it ("… ω0 A A R"): leave it out */
+  var want = null; try { want = optWant((opts || []).filter(function(o){ return !/^\s*(don.?t know|ved ikke|I don.?t know)/i.test(o.text); })); } catch(e){}
+  /* the options' own unit (strict: "mm" is a length here, not m·m) */
+  var wd = want ? dimsOf(want) : null;
+  function fitsW(v){ return KDIM[v.kind] && wd && dimEq(KDIM[v.kind], wd) && qtyFits(want, v); }
+  function fits(v){ return !want || fitsW(v); }
+  /* 1. a tool whose asked box has the unit of the answer options (no options with a unit: the first that asks) */
+  for(var i = 0; i < Math.min(want ? 7 : 3, hits.length); i++){ var ti = hits[i].t, a = autoFill(ti, qty, text); if(a && a.ask && ti.vmap[a.ask] && fits(ti.vmap[a.ask])) return {t:ti, af:a, ask:ti.vmap[a.ask], want:want}; }
+  if(want){
+    /* 2. a box of that unit, not given, whose name shares a word with the question sentence */
+    var qs = (String(text).replace(/(\d)\.(\d)/g, "$1,$2").match(/[^.?!\n]*\?/g) || [String(text)]).pop().toLowerCase(), best = null;
+    var qw = {}; qs.split(/[^a-zæøå]+/).forEach(function(w){ if(w.length > 3) qw[w.replace(/s$/, "")] = 1; });
+    for(var j = 0; j < Math.min(3, hits.length); j++){ var tj = hits[j].t, aj = autoFill(tj, qty, text);
+      tj.vars.forEach(function(v){ if(v.c !== undefined || !fitsW(v) || aj.fills[v.k] && aj.fills[v.k].q) return;
+        var sc = 0; v.name.toLowerCase().split(/[^a-zæøå]+/).forEach(function(w){ if(w.length > 3 && qw[w.replace(/s$/, "")]) sc++; });
+        if(sc && (!best || sc > best.sc)) best = {sc:sc, t:tj, af:aj, v:v}; }); }
+    if(best) return {t:best.t, af:best.af, ask:best.v, want:want};
+    /* 3. none of the best tools has it */
+    return {t:null, af:null, ask:null, want:want};
+  }
+  if(hits[0]) return {t:hits[0].t, af:autoFill(hits[0].t, qty, text), ask:null, want:null};
+  return {t:null, af:null, ask:null, want:null};
+}
 function readAsHTML(c){
   var text = String(c.text || ""), opts = c.opts || [], h = [];
-  /* the tool that answered (or the best one), and the box it asks for */
-  var t = null, af = null;
-  for(var i = 0; i < Math.min(3, (c.hits || []).length) && !t; i++){ var ti = c.hits[i].t; if(ti.custom) continue; var a = autoFill(ti, c.qty, text); if(a && a.ask){ t = ti; af = a; } }
-  if(!t && c.hits && c.hits[0] && !c.hits[0].t.custom){ t = c.hits[0].t; af = autoFill(t, c.qty, text); }
-  var ask = af && af.ask && t.vmap[af.ask] ? t.vmap[af.ask] : null;
+  var ra = readAsAsk(text, c.qty, c.hits, opts), t = ra.t, af = ra.af, ask = ra.ask;
   /* the question sentence (the last one with a question mark, else the last sentence before the options) */
   var body = text.replace(/\n\s*[A-J]\)[\s\S]*$/, "").replace(/(\d)\.(\d)/g, "$1\u2024$2"), qs = body.match(/[^.?!\n]*\?/g);
   var last = ((qs && qs.length ? qs : (body.match(/[^.!?\n]+[.!?]?/g) || []).filter(function(x){ return /^\s*(what|which|find|calculate|determine|how|hvad|hvilke|hvilken|beregn|bestem|hvor)\b/i.test(x); })).pop() || "").trim().replace(/\u2024/g, ".");
@@ -19342,6 +19364,7 @@ function readAsHTML(c){
   if(opts.length && wordOpts >= Math.max(2, opts.length / 2)) what = "Judge " + opts.length + " statements" + (several ? "; several can be true" : "") + ".";
   else if(ask && opts.length && symOpts >= Math.max(2, opts.length / 2)) what = "Pick the expression for the " + (shared ? phrase : boxName) + " " + ask.d + loc + ".";
   else if(ask) what = "Find the " + (shared ? phrase : boxName) + " " + ask.d + loc + (several ? " (several answers can be right)" : "") + ".";
+  else if(ra.want && (phrase || last)) what = (phrase ? "Find the " + phrase + loc : "“" + esc(last) + "”") + ", given in " + esc(ra.want.u) + " by the options. <span class='alt'>(None of the best formula tools has a box for it: the answer, if any, comes from the worked rules.)</span>";
   else if(last) what = "“" + esc(last) + "” <span class='alt'>(no formula box matches what is asked; the answer, if any, comes from the worked rules)</span>";
   else what = "Not sure what is asked. Check the question's last sentence and the values in step 2.";
   h.push("<div class='readas'><b>Read as:</b> " + what + "</div>");

@@ -691,6 +691,15 @@ formulas of that tool (left out while a needed figure is missing), and the close
 tool's tab. The "Read it by hand" boxes and "This question looks like" (similar past questions) moved into this step.
 If the sentence or the formulas do not fit the question, the reading is off: check step 2 before trusting the answer.
 Display only: no answer changes (real exams, exam_style, figure sets identical).
+Reading check (`node tests/readas.js`, `-a` lists the unread ones): for every single-answer question whose key has a
+unit, the quantity in "Read as" must have the key's kind of unit. First run: 129 misread of 996. The asked box now
+comes from the tool whose asked box has the unit of the answer options (else a box of that unit whose name shares
+words with the question sentence, else "none of the best formula tools has a box for it"); "Don't know" options are
+left out of that unit (they can carry a figure's labels); units compared strictly ("mm" is a length). Now: real
+exams 42 right, 1 misread (a formula key the check reads as a value), 9 without a box; exam_style 824 right,
+0 misread, 37 without a box (30 of them answered by worked rules; 5 unanswered in syllabus: turntable walk to the
+centre, orbit period from a drop time, spring balance under water, spring launch with friction, weight stopped by soft
+ground).
 
 **Read a pV diagram by hand** (2026-12-21). Every pV or cycle question (with a diagram, a figure or named states;
 not T–S diagrams) gets a folded "Read it by hand" box under the answer on the Home page, with the rules that fit
