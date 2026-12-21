@@ -276,7 +276,7 @@ F("circ", "electric power", "P = U*I", "P:power U:volt I:current");
 F("circ", "power in a resistor from current", "P = I^2*R", "P:power I:current R:res");
 F("circ", "power in a resistor from voltage", "P = U^2/R", "P:power U:volt R:res");
 F("circ", "energy used", "E = P*t", "E:energy P:power t:time");
-F("circ", "current density", "J = I/A", "J:sigq I:current A:area");
+F("circ", "current density", "J = I/A", "J:jcur I:current A:area");
 
 /* ---------- DC circuits (vol. 2 ch. 10) ---------- */
 F("circ", "resistors in series", "R = R1 + R2", "R:res R1:res R2:res");
@@ -334,5 +334,66 @@ F("ind", "transformer current ratio", "I2 = I1*N1/N2", "I2:current I1:current N1
 F("ind", "energy stored in an inductor", "U = 0.5*Lh*I^2", "U:energy Lh:ind I:current", { Lh: [0.01, 1] });
 F("ind", "inductance of a solenoid", "Lh = K_mu0*N^2*A/l", "Lh:ind N:count A:area l:len", { N: [100, 1000], A: [1e-4, 1e-3] });
 F("ind", "RL time constant", "tau = Lh/R", "tau:time Lh:ind R:res", { Lh: [0.01, 1] });
+
+/* ---------- the course's Formula Booklet (10060): formulas it writes that are not among the ones above ---------- */
+F("bk-kin", "time of flight from a height y0", "t = (v0*sin(th) + sqrt((v0*sin(th))^2 + 2*K_g*y0))/K_g", "t:time v0:speed th:angle y0:len");
+F("bk-kin", "maximal height from y0", "h = y0 + (v0*sin(th))^2/(2*K_g)", "h:len y0:len v0:speed th:angle");
+F("bk-kin", "vertical position in a throw", "y = y0 + v0*t - 0.5*K_g*t^2", "y:len y0:len v0:speed t:time", { y0: [30, 40], t: [0.5, 1.5] });
+F("bk-kin", "period from angular velocity", "T = 2*pi/w", "T:time w:angvel");
+F("bk-kin", "total acceleration from its two parts", "a = sqrt(ac^2 + at^2)", "a:acc ac:acc at:acc");
+F("bk-force", "centripetal force from ω", "F = m*R*w^2", "F:force m:mass R:len w:angvel");
+F("bk-force", "maximal static friction", "f = mu*N", "f:force mu:ratio N:force");
+F("bk-energy", "kinetic energy from momentum", "K = p^2/(2*m)", "K:energy p:mom m:mass");
+F("bk-energy", "work done by gravity", "W = m*K_g*(y1 - y2)", "W:energy m:mass y1:len y2:len", { y1: [5, 8], y2: [1, 3] });
+F("bk-energy", "work done by a spring between two stretches", "W = 0.5*k*(x1^2 - x2^2)", "W:energy k:spring x1:len x2:len", { x1: [3, 5], x2: [1, 2] });
+F("bk-energy", "power of a force at an angle to the velocity", "P = F*v*cos(th)", "P:power F:force v:speed th:angle");
+F("bk-energy", "mechanical energy", "E = 0.5*m*v^2 + m*K_g*h", "E:energy m:mass v:speed h:len");
+F("bk-mom", "impulse from mass and velocities", "J = m*(v2 - v1)", "J:mom m:mass v2:speed v1:speed", { v2: [4, 6], v1: [1, 3] });
+F("bk-rot", "angle from the average angular velocity", "th = 0.5*(w0 + w)*t", "th:angle w0:angvel w:angvel t:time");
+F("bk-rot", "kinetic energy of a rolling body", "K = 0.5*m*v^2 + 0.5*I*(v/R)^2", "K:energy m:mass v:speed I:inertia R:len");
+F("bk-rot", "work changes the rotational energy", "W = 0.5*I*(w2^2 - w1^2)", "W:energy I:inertia w2:angvel w1:angvel", { w2: [4, 6], w1: [1, 3] });
+F("bk-rot", "angular momentum of a point mass at an angle", "Lm = m*v*r*sin(th)", "Lm:angmom m:mass v:speed r:len th:angle");
+F("bk-rot", "torque from the change of angular momentum", "tau = (L2 - L1)/t", "tau:torque L2:angmom L1:angmom t:time", { L2: [4, 6], L1: [1, 3] });
+F("bk-gas", "constant volume: pressure and temperature", "p2 = p1*T2/T1", "p2:pres p1:pres T1:T T2:T");
+F("bk-gas", "constant pressure: volume and temperature", "V2 = V1*T2/T1", "V2:vol V1:vol T1:T T2:T");
+F("bk-gas", "constant temperature: pressure and volume", "p2 = p1*V1/V2", "p2:pres p1:pres V1:vol V2:vol");
+F("bk-gas", "adiabatic: temperature from the pressures", "T2 = T1*(p2/p1)^((ga - 1)/ga)", "T2:T T1:T p2:pres p1:pres ga:ratio", { ga: [1.3, 1.67] });
+F("bk-gas", "work at constant pressure from ΔT", "W = n*K_R*dT", "W:energy n:amount dT:dT");
+F("bk-gas", "mean free path from the molecule's radius", "lam = K_kB*T/(4*sqrt(2)*pi*r^2*p)", "lam:len T:T r:len p:pres");
+F("bk-gas", "mean free path from the number of molecules", "lam = V/(4*sqrt(2)*pi*r^2*N)", "lam:len V:vol r:len N:count");
+F("bk-gas", "mean free time", "tau = K_kB*T/(4*sqrt(2)*pi*r^2*p*v)", "tau:time T:T r:len p:pres v:speed");
+F("bk-gas", "internal energy with f degrees of freedom", "U = 0.5*f*n*K_R*T", "U:energy f:count n:amount T:T");
+F("bk-gas", "internal energy from the number of molecules", "U = 0.5*f*N*K_kB*T", "U:energy f:count N:count T:T");
+F("bk-gas", "molar heat capacity from f", "Cv = 0.5*f*K_R", "Cv:cmol f:count");
+F("bk-gas", "average speed from the molecule's mass", "v = sqrt(8*K_kB*T/(pi*m))", "v:speed T:T m:mass");
+F("bk-gas", "most probable speed from the molecule's mass", "v = sqrt(2*K_kB*T/m)", "v:speed T:T m:mass");
+F("bk-gas", "Maxwell-Boltzmann distribution at a speed", "f = 4/sqrt(pi)*(M/(2*K_R*T))^1.5*v^2*exp(-M*v^2/(2*K_R*T))", "f:spm M:molar T:T v:speed", { M: [0.004, 0.04], v: [200, 900] });
+F("bk-gas", "heat with Cp", "Q = n*Cp*dT", "Q:energy n:amount Cp:cmol dT:dT");
+F("bk-engine", "Carnot: ratio of the heats", "Qc = Qh*Tc/Th", "Qc:energy Qh:energy Tc:T Th:T");
+F("bk-engine", "refrigerator COP from the heats", "K = Qc/(Qh - Qc)", "K:ratio Qc:energy Qh:energy", { Qh: [4, 6], Qc: [1, 3] });
+F("bk-engine", "heat pump COP from the heats", "K = Qh/(Qh - Qc)", "K:ratio Qc:energy Qh:energy", { Qh: [4, 6], Qc: [1, 3] });
+F("bk-elec", "line charge density", "lam = Q/L", "lam:lamq Q:charge L:len");
+F("bk-elec", "surface charge density", "sig = Q/A", "sig:sigq Q:charge A:area");
+F("bk-elec", "volume charge density", "rho = Q/V", "rho:volq Q:charge V:vol");
+F("bk-elec", "work by the electric force between two distances", "W = K_k*q1*q2*(1/r1 - 1/r2)", "W:energy q1:charge q2:charge r1:len r2:len", { r1: [1, 2], r2: [3, 5] });
+F("bk-elec", "electric dipole moment", "p = q*d", "p:eldip q:charge d:len");
+F("bk-elec", "potential of a dipole", "Vp = K_k*p*cos(th)/r^2", "Vp:volt p:eldip th:angle r:len");
+F("bk-elec", "torque on an electric dipole", "tau = p*E*sin(th)", "tau:torque p:eldip E:efield th:angle");
+F("bk-elec", "energy of an electric dipole in a field", "U = -p*E*cos(th)", "U:energy p:eldip E:efield th:angle");
+F("bk-circ", "current density from the drift speed", "J = n*K_e*vd", "J:jcur n:pervol vd:speed");
+F("bk-circ", "field in a conductor", "E = rho*J", "E:efield rho:rhoe J:jcur");
+F("bk-circ", "conductivity", "s = 1/rho", "s:condel rho:rhoe");
+F("bk-circ", "resistivity at another temperature", "rho = r0*(1 + al*dT)", "rho:rhoe r0:rhoe al:tcoef dT:dT");
+F("bk-mag", "angular frequency in a magnetic field", "w = q*B/m", "w:angvel q:charge B:bfield m:mass");
+F("bk-mag", "Hall voltage from the cross-section", "VH = I*B*l/(n*K_e*A)", "VH:volt I:current B:bfield l:len n:pervol A:area");
+F("bk-mag", "Hall voltage from the drift speed", "VH = B*l*vd", "VH:volt B:bfield l:len vd:speed");
+F("bk-mag", "field on the axis of a coil with N turns", "B = K_mu0*N*I*R^2/(2*(R^2 + x^2)^1.5)", "B:bfield N:count I:current R:len x:len");
+F("bk-mag", "energy of a coil in a field", "U = -N*I*A*B*cos(th)", "U:energy N:count I:current A:area B:bfield th:angle");
+
+/* ---------- course review, 2 December 2026 ---------- */
+F("bk-review", "capillary rise", "h = 2*gam/(rho*K_g*r)", "h:len gam:spring rho:dens r:len");
+F("bk-review", "moment of inertia, plate about its centre", "I = M*(a^2 + b^2)/12", "I:inertia M:mass a:len b:len");
+F("bk-review", "moment of inertia, plate about an edge", "I = M*a^2/3", "I:inertia M:mass a:len");
+F("bk-review", "moment of inertia, thick hollow cylinder", "I = 0.5*M*(R1^2 + R2^2)", "I:inertia M:mass R1:len R2:len");
 
 module.exports = L;

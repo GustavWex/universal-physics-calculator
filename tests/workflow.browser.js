@@ -43,7 +43,8 @@
       drag:function(x1, y1, x2, y2){ ev("pointerdown", x1, y1); ev("pointermove", x2, y2); ev("pointerup", x2, y2); },
       arrow:function(gx, gy, a, L){ var r = a * Math.PI / 180; this.drag(gx, gy, gx + L * Math.cos(r), gy + L * Math.sin(r)); },
       tool:tool, kind:function(k){ set("dr_p_kind", k); },
-      show:async function(){ svg.scrollIntoView({block:"center"}); await wait(300); }
+      /* wait until the board stands still: on a busy machine the page can still be moving after a fixed 0.3 s */
+      show:async function(){ svg.scrollIntoView({block:"center", behavior:"instant"}); await wait(300); for(var i = 0, y = null; i < 30; i++){ var t = svg.getBoundingClientRect().top; if(t === y) break; y = t; await wait(150); } }
     };
   }
   var CASES = [

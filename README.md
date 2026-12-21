@@ -765,6 +765,21 @@ Those questions now pass the figure gate when every named point is placed in wor
 an electron or proton (force on it), and the wire tool has a resistance-per-metre box (Ω/m). The study session's 8
 E&M exercises: 0 → 8 right, 0 wrong; 5 new variants right.
 
+**The course's Formula Booklet** (2026-12-22). Every formula of the booklet, and of the lecturer's course review of 2 December
+2026, was compared with the app; 57 were not on the list in `tools/formulas.js` and were added there (chapters "bk-…",
+`node tools/coverage.js --ch=bk`). `node tests/booklet.js` asks one exam-style question for each, with the booklet's symbols
+(plus 8 older ones no single tool held): 63 of 63 right. Before the work, 22 of the first 51 were right and 1 wrong.
+
+- New tools: electric dipole, Maxwell–Boltzmann f(v), charge densities λ, σ and ρ, current density with field and conductivity,
+  work by gravity or a spring between two positions, angular momentum at an angle with τ = ΔL/Δt, work that changes a rotation,
+  angular frequency in a magnetic field, capillary rise, and moments of inertia of a plate and a thick hollow cylinder.
+- Extended: mean free path with radius and N/V, mean free time, Hall voltage from the cross-section, constant pressure with ΔT.
+- New worked set-ups: highest point of a throw from a height, mechanical energy, work between two charges, resistance or
+  resistivity at another temperature, field on a coil's axis, change of flux, momentum from the radius in a magnetic field.
+- Units with a negative superscript above one (m⁻³, s⁻²) were dropped by the reader; now read. "7 degrees of freedom" is a count.
+- The booklet has mistakes that the app does not share: a long wire's field is μ₀I/(2πr), not μ₀I/(2r); the angle is
+  θ₀ + ω₀t + ½αt² (the ½ is missing); v² = ω²R², not ω²/R²; the collision that loses most energy is perfectly inelastic.
+
 **Point charges from any route: words, coordinates, a Figure line or the drawing board** (2026-12-21, round 19).
 
 - `scList` reads who sits where: "+q at (0, 0) and (0, a)", "sphere 1 at x = 2.0 cm", "A = (0, 0) holds +q", "the upper left

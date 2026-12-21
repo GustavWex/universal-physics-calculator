@@ -4,7 +4,7 @@
    For each formula this draws random values for the inputs, puts them into every tool box of the same kind
    (every way of doing so), lets the tool's equations run, and checks whether some box of y's kind then holds y.
    A formula counts as covered when one tool and one placement reproduce y for three different draws.
-   Usage: node tools/coverage.js [-v] [--missing] [--json out.json] [--app=other.html] */
+   Usage: node tools/coverage.js [-v] [--missing] [--json out.json] [--ch=bk] [--app=other.html] */
 "use strict";
 const path = require("path"), fs = require("fs");
 const args = process.argv.slice(2), V = args.includes("-v"), MISSING = args.includes("--missing");
@@ -12,7 +12,8 @@ const appArg = args.find(a => a.startsWith("--app="));
 if(appArg) process.env.APP_FILE = appArg.slice(6);
 const { load } = require("../tests/load");
 const app = load();
-const FORMULAS = require("./formulas.js");
+const onlyArg = args.find(a => a.startsWith("--ch="));   /* --ch=bk: only the chapters whose name starts with "bk" */
+const FORMULAS = require("./formulas.js").filter(f => !onlyArg || f.ch.startsWith(onlyArg.slice(5)));
 const K = app.K;
 const CONST = { K_g: K.g, K_G: K.G, K_k: 1 / (4 * Math.PI * K.eps0), K_eps0: K.eps0, K_mu0: K.mu0, K_R: K.R, K_kB: K.kB,
   K_NA: K.NA, K_sig: K.sigma, K_e: K.e, K_c: K.c, K_me: K.me, K_mp: K.mp };

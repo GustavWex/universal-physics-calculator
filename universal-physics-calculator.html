@@ -421,7 +421,7 @@ var DJ = D(2,1,-2), DPa = D(-1,1,-2);
 var UB = {
   "m":[1,D(1)], "g":[1e-3,D(0,1)], "s":[1,D(0,0,1)], "A":[1,D(0,0,0,1)], "K":[1,D(0,0,0,0,1)], "mol":[1,D(0,0,0,0,0,1)],
   "N":[1,D(1,1,-2)], "J":[1,DJ], "W":[1,D(2,1,-3)], "Pa":[1,DPa], "C":[1,D(0,0,1,1)], "V":[1,D(2,1,-3,-1)],
-  "Ω":[1,D(2,1,-3,-2)], "Ω":[1,D(2,1,-3,-2)], "ohm":[1,D(2,1,-3,-2)], "T":[1,D(0,1,-2,-1)],
+  "S":[1,D(-2,-1,3,2)], "Ω":[1,D(2,1,-3,-2)], "Ω":[1,D(2,1,-3,-2)], "ohm":[1,D(2,1,-3,-2)], "T":[1,D(0,1,-2,-1)],
   "Wb":[1,D(2,1,-2,-1)], "F":[1,D(-2,-1,4,2)], "H":[1,D(2,1,-2,-2)], "Hz":[1,D(0,0,-1)],
   "L":[1e-3,D(3)], "l":[1e-3,D(3)], "liter":[1e-3,D(3)], "litre":[1e-3,D(3)], "liters":[1e-3,D(3)], "liter.":[1e-3,D(3)],
   "eV":[1.602176634e-19,DJ], "cal":[4.184,DJ], "Wh":[3600,DJ], "Ah":[3600,D(0,0,1,1)], "mAh":[3.6,D(0,0,1,1)],
@@ -489,8 +489,9 @@ function parseUnit(str, barePref){
   var key = (barePref ? "1|" : "0|") + str;
   if(UNIT_CACHE[key] !== undefined) return UNIT_CACHE[key];
   var s = String(str).trim();
-  s = s.replace(/²/g,"^2").replace(/³/g,"^3").replace(/⁴/g,"^4").replace(/⁻¹/g,"^-1")
-       .replace(/⁻²/g,"^-2").replace(/⁻³/g,"^-3").replace(/[−–]/g,"-")
+  /* the negative powers first: "m⁻³" must not become "m⁻^3" */
+  s = s.replace(/⁻¹/g,"^-1").replace(/⁻²/g,"^-2").replace(/⁻³/g,"^-3").replace(/²/g,"^2").replace(/³/g,"^3").replace(/⁴/g,"^4")
+       .replace(/[−–]/g,"-")
        .replace(/[×]/g,"*").replace(/[()]/g,"");
   var res;
   if(s === "" || s === "1" || s === "-"){ res = {f:1, d:Z6.slice(), off:0}; }
@@ -534,7 +535,7 @@ var KIND = {
   spring:["N/m","kN/m","N/cm"], kcond:["W/(m·K)"], rhoe:["Ω·m","nΩ·m","µΩ·m","Ω·mm²/m"],
   cap:["F","mF","µF","nF","pF"], dBdt:["T/s","mT/s"], entropy:["J/K","kJ/K"], entrate:["W/K","mW/K"], expan:["1/K"],
   flow:["m³/s","L/s","L/min"], perlen:["1/m","1/cm"], pervol:["1/m³","1/cm³"], drag:["kg/m"], tcoef:["1/K"], edens:["J/kg","kJ/kg","MJ/kg","Wh/kg"],
-  forcelen:["N/m"], resl:["Ω/m","mΩ/m","Ω/km"], dipole:["A·m²"], emf:["V","mV","kV"], ind:["H","mH"], invT:["1/s"]
+  forcelen:["N/m"], resl:["Ω/m","mΩ/m","Ω/km"], dipole:["A·m²"], eldip:["C·m","nC·m","pC·m"], jcur:["A/m²","A/mm²","A/cm²"], condel:["1/(Ω·m)"], volq:["C/m³","µC/m³","nC/m³"], spm:["s/m","s/km"], emf:["V","mV","kV"], ind:["H","mH"], invT:["1/s"]
 };
 var KDIM = {};
 function unitInfo(u, kind){
@@ -556,7 +557,7 @@ var SI_LABEL = {len:"m",time:"s",mass:"kg",speed:"m/s",acc:"m/s²",force:"N",ene
   efield:"V/m",res:"Ω",current:"A",bfield:"T",flux:"Wb",dens:"kg/m³",sigq:"C/m²",lamq:"C/m",cspec:"J/(kg·K)",
   latent:"J/kg",cmol:"J/(mol·K)",molar:"kg/mol",amount:"mol",count:"",ratio:"",inertia:"kg·m²",torque:"N·m",
   angmom:"kg·m²/s",mom:"kg·m/s",spring:"N/m",kcond:"W/(m·K)",rhoe:"Ω·m",cap:"F",dBdt:"T/s",
-  entropy:"J/K",entrate:"W/K",expan:"1/K",flow:"m³/s",perlen:"1/m",pervol:"1/m³",drag:"kg/m",tcoef:"1/K",edens:"J/kg",forcelen:"N/m",dipole:"A·m²",
+  entropy:"J/K",entrate:"W/K",expan:"1/K",flow:"m³/s",perlen:"1/m",pervol:"1/m³",drag:"kg/m",tcoef:"1/K",edens:"J/kg",forcelen:"N/m",dipole:"A·m²",eldip:"C·m",jcur:"A/m²",condel:"1/(Ω·m)",volq:"C/m³",spm:"s/m",
   emf:"V",ind:"H",invT:"1/s"};
 
 /* ---------- symbols: display names and canonical forms ---------- */
@@ -2423,8 +2424,8 @@ TOOLDEF({id:"gk", tab:"gas", name:"Kinetic theory: molecular speeds and internal
   picks:[{label:"Gas", opts:GASES}],
   v:[["T","Temperature","T"],["M","Molar mass","molar",{u:"g/mol"}],["vrms","rms speed","speed",{d:"v<sub>rms</sub>"}],["vavg","Mean speed","speed",{d:"v<sub>avg</sub>"}],
      ["vmp","Most probable speed","speed",{d:"v<sub>p</sub>"}],["Kavg","Average translational kinetic energy per molecule","energy",{d:"K<sub>avg</sub>"}],
-     ["n","Amount","amount"],["f","Degrees of freedom","count"],["Eint","Internal energy","energy",{d:"E<sub>int</sub>",al:["U"]}],["m1","Mass of one molecule","mass",{u:"u"}]],
-  eq:["vrms = sqrt(3*Rg*T/M)","vavg = sqrt(8*Rg*T/(pi*M))","vmp = sqrt(2*Rg*T/M)","Kavg = 1.5*kB*T","Eint = f/2*n*Rg*T","m1 = M/NA"],
+     ["n","Amount","amount"],["N","Number of molecules","count"],["f","Degrees of freedom","count"],["Eint","Internal energy","energy",{d:"E<sub>int</sub>",al:["U"]}],["m1","Mass of one molecule","mass",{u:"u"}]],
+  eq:["N = n*NA","vrms = sqrt(3*Rg*T/M)","vavg = sqrt(8*Rg*T/(pi*M))","vmp = sqrt(2*Rg*T/M)","Kavg = 1.5*kB*T","Eint = f/2*n*Rg*T","m1 = M/NA"],
   note:function(){ return ["Comparing two gases at the same T: lighter molecules are faster (v<sub>rms</sub> ∝ 1/√M); pressure in equal containers ∝ n; E<sub>int</sub> ∝ f·n."]; },
   kw:"rms speed, root mean square speed, kinetic theory, average kinetic energy of molecules, internal energy, molecular speed, which gas is faster, v rms",
   da:"rms-fart, rms-hastighed, rod-middelkvadrat-hastighed, middelkvadrathastighed, kvadratisk middelhastighed, molekylernes hastighed, kinetisk gasteori, gennemsnitlig kinetisk energi, indre energi, molekylers fart, hvilken gas er hurtigst",
@@ -2447,9 +2448,9 @@ TOOLDEF({id:"gv", tab:"gas", name:"Heat capacities of an ideal gas: Cv, Cp, γ",
 TOOLDEF({id:"gib", tab:"gas", name:"Isobaric process (constant pressure)",
   lead:"W = pΔV is work done <b>by</b> the gas (W &gt; 0 when it expands). Q = ΔU + W, ΔU = (f/2)nRΔT.",
   picks:FPICK,
-  v:[["n","Amount","amount"],["p","Pressure","pres"],["V1","Start volume","vol"],["V2","End volume","vol"],["T1","Start temperature","T"],["T2","End temperature","T"],
+  v:[["n","Amount","amount"],["p","Pressure","pres"],["V1","Start volume","vol"],["V2","End volume","vol"],["T1","Start temperature","T"],["T2","End temperature","T"],["dT","Temperature change","dT",{d:"ΔT"}],
      ["f","Degrees of freedom","count"],["W","Work by the gas","energy"],["dU","Change in internal energy","energy",{d:"ΔU"}],["Q","Heat added","energy"]],
-  eq:["p*V1 = n*Rg*T1","p*V2 = n*Rg*T2","W = p*(V2 - V1)","W = n*Rg*(T2 - T1)","dU = f/2*p*(V2 - V1)","dU = f/2*n*Rg*(T2 - T1)","Q = dU + W"],
+  eq:["p*V1 = n*Rg*T1","p*V2 = n*Rg*T2","V1*T2 = V2*T1","dT = T2 - T1","W = n*Rg*dT","dU = f/2*n*Rg*dT","W = p*(V2 - V1)","W = n*Rg*(T2 - T1)","dU = f/2*p*(V2 - V1)","dU = f/2*n*Rg*(T2 - T1)","Q = dU + W"],
   kw:"isobaric, constant pressure, cooled at constant pressure, heat added at constant pressure, expands at constant pressure, how much heat is added",
   da:"isobar, isobart, isobarisk, konstant tryk, afkøles ved konstant tryk, varme tilført ved konstant tryk, varmemængde tilføres, udvider sig ved konstant tryk, ekspanderer isobart",
   hint:"W = pΔV, Q = (f/2 + 1)nRΔT"});
@@ -2701,7 +2702,7 @@ TOOLDEF({id:"eC", tab:"elec", name:"Parallel-plate capacitor",
 TOOLDEF({id:"cI", tab:"circ", name:"Current, charge and drift speed",
   lead:"I = Q/t. N electrons carry Q = Ne. Drift speed: I = nqAv<sub>d</sub> (copper: n ≈ 8.5·10<sup>28</sup> m<sup>−3</sup>).",
   v:[["I","Current","current"],["Q","Charge","charge"],["t","Time","time"],["N","Number of electrons","count"],["n","Carrier density (free electrons per m³)","pervol",{d:"n"}],
-     ["A","Cross-section area","area",{u:"mm²"}],["d","Wire diameter","len",{u:"mm"}],["vd","Drift speed","speed",{d:"v<sub>d</sub>"}],["J","Current density","count",{d:"J"}]],
+     ["A","Cross-section area","area",{u:"mm²"}],["d","Wire diameter","len",{u:"mm"}],["vd","Drift speed","speed",{d:"v<sub>d</sub>"}],["J","Current density","jcur",{d:"J"}]],
   eq:["I = Q/t","Q = N*qe","I = n*qe*A*vd","A = pi*d^2/4","J = I/A"],
   kw:"current, charge passes, number of electrons, ampere, drift velocity, drift speed, current density",
   da:"strøm, strømstyrke, ladning, antal elektroner, ampere, driftshastighed, strømtæthed",
@@ -2956,11 +2957,11 @@ TOOLDEF({id:"xtid", tab:"grav", name:"Speed after rising in a gravity field, tid
   need:/tidal|\btides?\b|black hole|schwarzschild|event horizon|tidevand|sort hul|(launched|fired|shot|leaves)[^.]*(up|upward|surface|vertically)|(engine|motor)s? (is |are )?(off|shut|cut)/i});
 
 TOOLDEF({id:"xgk", tab:"gas", name:"Kinetic theory: pressure from molecules, mean free path, gas density",
-  lead:"pV = ⅓Nm⟨v²⟩ (N molecules of mass m with rms speed v). Mean free path λ = k<sub>B</sub>T/(√2·πd²p) for molecules of diameter d. Density of an ideal gas ρ = pM/(RT).",
+  lead:"pV = ⅓Nm⟨v²⟩ (N molecules of mass m with rms speed v). Mean free path λ = V/(√2·πd²N) = k<sub>B</sub>T/(√2·πd²p) for molecules of diameter d = 2r (the booklet writes 4√2·πr²); mean free time τ = λ/v<sub>rms</sub>. Density of an ideal gas ρ = pM/(RT).",
   v:[["p","Pressure","pres"],["V","Volume","vol"],["N","Number of molecules","count"],["m","Mass of one molecule","mass"],["v","rms speed","speed",{d:"v<sub>rms</sub>"}],
-     ["T","Temperature","T"],["d","Molecule diameter","len"],["lam","Mean free path","len",{d:"λ"}],["M","Molar mass","molar"],["rho","Gas density","dens",{d:"ρ"}]],
-  eq:["p*V = N*m*v^2/3","lam = kB*T/(sqrt(2)*pi*d^2*p)","rho = p*M/(Rg*T)"],
-  kw:"mean free path, molecular diameter, collisions between molecules, pressure from molecular speed, number of molecules hitting, density of the gas, density of air",
+     ["T","Temperature","T"],["d","Molecule diameter","len"],["r","Molecule radius","len"],["nv","Molecules per volume (N/V)","pervol",{d:"n<sub>V</sub>"}],["lam","Mean free path","len",{d:"λ"}],["tau","Mean free time","time",{d:"τ"}],["M","Molar mass","molar"],["rho","Gas density","dens",{d:"ρ"}]],
+  eq:["p*V = N*m*v^2/3","d = 2*r","p = nv*kB*T","nv = N/V","lam = 1/(sqrt(2)*pi*d^2*nv)","lam = v*tau","rho = p*M/(Rg*T)"],
+  kw:"mean free path, mean free time, time between collisions, molecular diameter, collisions between molecules, pressure from molecular speed, number of molecules hitting, density of the gas, density of air",
   da:"middelfri vejlængde, molekylediameter, kollisioner mellem molekyler, tryk fra molekylernes fart, gassens densitet, luftens densitet",
   hint:"pV = ⅓Nm⟨v²⟩, λ = kT/(√2πd²p)",
   need:/mean free path|free path|molecul|density of (the )?(gas|air)|middelfri|molekyl|gassens densitet|luftens densitet/i});
@@ -2996,11 +2997,96 @@ TOOLDEF({id:"xdiv", tab:"circ", name:"Current divider and maximum power from a b
   hint:"I₁ = I·R₂/(R₁ + R₂), P<sub>max</sub> = ε²/4r",
   need:/maximum power|largest power|most power|maximal power|maksimal effekt|størst mulig effekt|current divider|strømdeler|current splits|splits between|deler sig/i});
 
+/* ---------- formulas of the course's Formula Booklet that no other tool held ---------- */
+TOOLDEF({id:"xcapi", tab:"osc", name:"Capillary rise and surface tension",
+  lead:"A liquid with surface tension γ rises h = 2γ/(ρgr) in a thin tube of radius r (multiply by cosθ when a contact angle θ is given). For the uncertainty of h use Uncertainty propagation in Basics: δh/h = √((δγ/γ)² + (δρ/ρ)² + (δg/g)² + (δr/r)²).",
+  v:[["h","Height of the liquid","len",{u:"mm"}],["gam","Surface tension","spring",{d:"γ",al:["ga","gamma","sigma"]}],["rho","Density","dens",{d:"ρ"}],["r","Radius of the tube","len",{u:"mm"}],["d","Diameter of the tube","len",{u:"mm"}],["th","Contact angle","angle",{d:"θ",def:0}],G_VAR],
+  eq:["h = 2*gam*cos(th)/(rho*g*r)","d = 2*r"],
+  kw:"capillary rise, capillary effect, surface tension, thin tube, liquid rises in the tube",
+  da:"kapillareffekt, kapillarrør, overfladespænding, tyndt rør, væsken stiger i røret",
+  hint:"h = 2γ/(ρgr)", need:/capillar|kapillar|surface tension|overfladespænding/i});
+TOOLDEF({id:"xIpl", tab:"rot", name:"Moment of inertia: rectangular plate and thick hollow cylinder",
+  lead:"Plate a × b about the axis through its centre, perpendicular to it: I = M(a² + b²)/12; about one edge (a is the side that swings): I = Ma²/3. Hollow cylinder with inner radius R₁ and outer radius R₂ about its axis: I = ½M(R₁² + R₂²).",
+  v:[["M","Mass","mass",{al:["m"]}],["a","Side a","len"],["b","Side b","len"],["Ic","Plate about its centre","inertia",{d:"I<sub>centre</sub>",al:["I"]}],["Ie","Plate about one edge","inertia",{d:"I<sub>edge</sub>",al:["I"]}],
+     ["R1","Inner radius","len",{d:"R<sub>1</sub>"}],["R2","Outer radius","len",{d:"R<sub>2</sub>"}],["Ih","Hollow cylinder about its axis","inertia",{d:"I<sub>cyl</sub>",al:["I"]}]],
+  eq:["Ic = M*(a^2 + b^2)/12","Ie = M*a^2/3","Ih = 0.5*M*(R1^2 + R2^2)"],
+  kw:"rectangular plate, door about its hinges, inner radius and outer radius, thick-walled hollow cylinder, moment of inertia",
+  da:"rektangulær plade, dør om hængslerne, indre radius og ydre radius, hul cylinder, inertimoment",
+  hint:"M(a² + b²)/12, Ma²/3, ½M(R₁² + R₂²)",
+  need:/^(?=[\s\S]*(moment of inertia|rotational inertia|inertimoment))(?=[\s\S]*(rectangular|plate\b|\bdoor\b|plade|dør|inner radius|indre radius|inner and outer))/i});
+TOOLDEF({id:"xdip", tab:"elec", name:"Electric dipole: moment, potential, torque and energy",
+  lead:"p = qd (from − to +). Potential at distance r, at the angle θ from p: V = k<sub>e</sub>p cosθ/r². In a uniform field E, with θ between p and E: τ = pE sinθ, U = −pE cosθ.",
+  v:[["p","Dipole moment","eldip"],["q","Charge (size)","charge",{u:"nC"}],["d","Distance between the charges","len",{u:"mm"}],["th","Angle (to the field, or to the direction of P)","angle",{d:"θ"}],
+     ["r","Distance to the point","len"],["V","Potential at the point","volt"],["E","Uniform field","efield"],["tau","Torque","torque",{d:"τ"}],["U","Potential energy in the field","energy"]],
+  eq:["p = q*d","V = ke*p*cos(th)/r^2","tau = p*E*sin(th)","U = 0 - p*E*cos(th)"],
+  kw:"electric dipole, dipole moment, potential of a dipole, torque on a dipole in an electric field, potential energy of a dipole",
+  da:"elektrisk dipol, dipolmoment, potentialet fra en dipol, kraftmoment på en dipol, potentiel energi af en dipol",
+  hint:"p = qd, τ = pE sinθ, U = −pE cosθ",
+  need:/^(?![\s\S]*(magnet|coil|loop|spole|sløjfe))[\s\S]*(dipole|dipol)/i});
+TOOLDEF({id:"xmb", tab:"gas", name:"Maxwell–Boltzmann distribution: f(v) at a speed",
+  lead:"f(v) = (4/√π)(m/(2k<sub>B</sub>T))<sup>3/2</sup> v² e<sup>−mv²/(2k<sub>B</sub>T)</sup>. f(v)·Δv is the share of the molecules with speeds in a small interval Δv around v.",
+  v:[["T","Temperature","T"],["M","Molar mass","molar",{u:"g/mol"}],["m","Mass of one molecule","mass"],["v","Speed","speed"],["f","Distribution f(v)","spm"],["dv","Speed interval","speed",{d:"Δv"}],["P","Share of the molecules in the interval","ratio"]],
+  eq:["m = M/NA","f = 4/sqrt(pi)*(m/(2*kB*T))^1.5*v^2*exp(0 - m*v^2/(2*kB*T))","P = f*dv"],
+  kw:"maxwell-boltzmann distribution, speed distribution, fraction of the molecules with speeds between",
+  da:"maxwell-boltzmann-fordeling, fartfordeling, andel af molekylerne med fart mellem",
+  hint:"f(v)", need:/maxwell|speed distribution|distribution of (the )?speeds|fartfordeling|hastighedsfordeling/i});
+TOOLDEF({id:"xcd", tab:"elec", name:"Charge density: line λ = Q/L, surface σ = Q/A, volume ρ = Q/V",
+  lead:"A charge Q spread evenly along a length, over an area or in a volume.",
+  v:[["Q","Charge","charge",{u:"nC"}],["L","Length","len"],["lam","Line charge density","lamq",{d:"λ"}],["A","Area","area"],["sigma","Surface charge density","sigq",{d:"σ"}],["V","Volume","vol"],["rho","Volume charge density","volq",{d:"ρ"}]],
+  eq:["Q = lam*L","Q = sigma*A","Q = rho*V"],
+  kw:"linear charge density, line charge density, surface charge density, volume charge density, charge spread evenly, uniformly charged",
+  da:"linjeladningstæthed, fladeladningstæthed, rumladningstæthed, ladning jævnt fordelt",
+  hint:"λ = Q/L, σ = Q/A, ρ = Q/V",
+  need:/^(?![\s\S]*(field|felt|force|kraft|potential|proton|electron|particle|partikel))[\s\S]*(charge density|ladningstæthed|charge per)/i});
+TOOLDEF({id:"xohm", tab:"circ", name:"Current density, field and conductivity inside a conductor",
+  lead:"J = I/A = nqv<sub>d</sub>, E = ρJ, conductivity σ = 1/ρ. Over a length L of the wire the voltage is EL.",
+  v:[["J","Current density","jcur"],["I","Current","current"],["A","Cross-section","area",{u:"mm²"}],["n","Free charges per volume","pervol"],["vd","Drift speed","speed",{d:"v<sub>d</sub>",al:["v"]}],["E","Field in the conductor","efield"],
+     ["rho","Resistivity","rhoe",{d:"ρ"}],["sigma","Conductivity","condel",{d:"σ"}],["L","Length","len"],["V","Voltage over the length","volt"]],
+  eq:["J = I/A","J = n*qe*vd","E = rho*J","sigma = 1/rho","V = E*L"],
+  kw:"current density, electric field in the wire, field inside a conductor, conductivity, microscopic ohm's law",
+  da:"strømtæthed, elektrisk felt i ledningen, felt i en leder, ledningsevne, ohms lov mikroskopisk",
+  hint:"J = nqv<sub>d</sub>, E = ρJ, σ = 1/ρ",
+  need:/^(?![\s\S]*(thermal|heat conduct|varmelednings))[\s\S]*(current density|strømtæthed|conductivity|ledningsevne|electric field (in|inside) (the|a) (wire|conductor|cable)|felt(et)? i (ledningen|lederen))/i});
+TOOLDEF({id:"xwrk", tab:"energy", name:"Work done by gravity or by a spring between two positions",
+  lead:"Gravity: W = mg(y₁ − y₂), whatever the path. Spring: W = ½k(x₁² − x₂²), with x from the relaxed length. Positive when the body moves down, or the spring moves back toward its relaxed length.",
+  v:[["m","Mass","mass"],["y1","Height at the start","len",{d:"y<sub>1</sub>",al:["h1"]}],["y2","Height at the end","len",{d:"y<sub>2</sub>",al:["h2"]}],["Wg","Work by gravity","energy",{d:"W<sub>g</sub>",al:["W"]}],
+     ["k","Spring constant","spring"],["x1","Stretch at the start","len",{d:"x<sub>1</sub>"}],["x2","Stretch at the end","len",{d:"x<sub>2</sub>"}],["Ws","Work by the spring","energy",{d:"W<sub>s</sub>",al:["W"]}],G_VAR],
+  eq:["Wg = m*g*(y1 - y2)","Ws = 0.5*k*(x1^2 - x2^2)"],
+  kw:"work done by gravity, work done by the gravitational force, work done by the spring, spring stretched from to",
+  da:"tyngdekraftens arbejde, arbejde udført af tyngdekraften, fjederens arbejde, arbejde udført af fjederen",
+  hint:"W = mg(y₁ − y₂), W = ½k(x₁² − x₂²)",
+  need:/work[^.?]*\bby (?:the )?(?:force of )?(?:gravity|gravitation\w*|spring)|(?:gravity|spring) do(?:es)?\b[^.?]*work|work (?:does|do|did) (?:the )?(?:gravity|spring|gravitation\w*)|tyngdekraftens arbejde|arbejde[^.?]*(?:tyngdekraften|fjederen)/i});
+TOOLDEF({id:"xang", tab:"rot", name:"Angular momentum of a particle at an angle, and torque as ΔL/Δt",
+  lead:"L = mvr sinθ (θ between the position vector and the velocity). A net torque changes it: τ = ΔL/Δt.",
+  v:[["m","Mass","mass"],["v","Speed","speed"],["r","Distance from the point","len"],["th","Angle between r and v","angle",{d:"θ",def:90}],["L","Angular momentum","angmom"],
+     ["L1","Angular momentum before","angmom",{d:"L<sub>1</sub>"}],["L2","Angular momentum after","angmom",{d:"L<sub>2</sub>"}],["t","Time","time",{d:"Δt"}],["tau","Average net torque","torque",{d:"τ"}]],
+  eq:["L = m*v*r*sin(th)","tau = (L2 - L1)/t"],
+  kw:"angular momentum about the point, angle between the position vector and the velocity, angular momentum increases, average torque",
+  da:"impulsmoment om punktet, vinkel mellem stedvektor og hastighed, impulsmomentet øges, gennemsnitligt kraftmoment",
+  hint:"L = mvr sinθ, τ = ΔL/Δt",
+  need:/^(?=[\s\S]*(angular momentum|impulsmoment))(?=[\s\S]*(angle|vinkel|torque|kraftmoment))/i});
+TOOLDEF({id:"xrw", tab:"rot", name:"Work and power that change a rotation",
+  lead:"W = ½I(ω₂² − ω₁²) = τΔθ, P = W/t. The net work equals the change in rotational energy.",
+  v:[["I","Moment of inertia","inertia"],["w1","Angular speed before","angvel",{d:"ω<sub>1</sub>",al:["w0"]}],["w2","Angular speed after","angvel",{d:"ω<sub>2</sub>",al:["w"]}],["W","Net work","energy"],["th","Angle turned","angle",{d:"Δθ",u:"rad"}],["tau","Constant torque","torque",{d:"τ"}],["t","Time","time"],["P","Average power","power"]],
+  eq:["W = 0.5*I*(w2^2 - w1^2)","W = tau*th","P = W/t"],
+  kw:"work done by a constant torque, torque turns the wheel through an angle, work done on the flywheel, net work to speed up the wheel, work to stop the rotation, moment of inertia, change in rotational energy",
+  da:"arbejde udført på svinghjulet, arbejde for at øge rotationen, inertimoment, ændring i rotationsenergi",
+  hint:"W = ½I(ω₂² − ω₁²)",
+  need:/^(?=[\s\S]*(moment of inertia|rotational inertia|inertimoment|\btorque\b|kraftmoment))(?=[\s\S]*(\bwork\b|arbejde))/i});
+TOOLDEF({id:"xcyc", tab:"mag", name:"Angular frequency of a charge circling in a magnetic field",
+  lead:"ω = |q|B/m (the cyclotron frequency in rad/s), independent of speed and radius. T = 2π/ω.",
+  picks:[{label:"Particle", opts:PARTICLES}],
+  v:[["q","Charge","charge",{u:"e"}],["m","Mass","mass"],["B","Magnetic field","bfield"],["w","Angular frequency","angvel",{d:"ω"}],["T","Period","time"]],
+  eq:["w = abs(q)*B/m","T = 2*pi/w"],
+  kw:"angular frequency in a magnetic field, cyclotron frequency in rad/s, angular velocity of the proton in the magnetic field",
+  da:"vinkelfrekvens i et magnetfelt, cyklotronfrekvens, vinkelhastighed af protonen",
+  hint:"ω = |q|B/m",
+  need:/^(?=[\s\S]*(angular (frequency|velocity|speed)|cyclotron frequency|vinkelfrekvens|vinkelhastighed|cyklotron))(?=[\s\S]*(magnetic field|magnetfelt))(?=[\s\S]*(proton|electron|ion|charged? |particle|partikel))(?![\s\S]*(coil|loop|rod|generator|spole|stang))/i});
 TOOLDEF({id:"xhall", tab:"mag", name:"Hall effect",
   lead:"A current I through a strip of thickness t (along B) in a field B gives the Hall voltage V<sub>H</sub> = IB/(nqt) across its width w. The carriers drift with v<sub>d</sub> = E<sub>H</sub>/B, E<sub>H</sub> = V<sub>H</sub>/w.",
   v:[["VH","Hall voltage","volt",{d:"V<sub>H</sub>",u:"mV"}],["I","Current","current"],["B","Magnetic field","bfield"],["n","Carrier density","pervol"],["t","Strip thickness (along B)","len",{u:"mm"}],
-     ["w","Strip width (across which V_H is measured)","len",{u:"mm"}],["E","Hall field","efield",{d:"E<sub>H</sub>"}],["vd","Drift speed","speed",{d:"v<sub>d</sub>"}]],
-  eq:["VH = I*B/(n*qe*t)","E = VH/w","vd = E/B"],
+     ["w","Strip width (across which V_H is measured)","len",{u:"mm"}],["A","Cross-section (A = w·t)","area",{u:"mm²"}],["E","Hall field","efield",{d:"E<sub>H</sub>"}],["vd","Drift speed","speed",{d:"v<sub>d</sub>"}]],
+  eq:["VH = I*B/(n*qe*t)","A = w*t","E = VH/w","vd = E/B"],
   kw:"hall effect, hall voltage, hall probe, carrier density, charge carriers, strip in a magnetic field, drift speed of the electrons",
   da:"hall-effekt, hallspænding, hallsonde, ladningsbærertæthed, ladningsbærere, strimmel i magnetfelt, driftfart",
   hint:"V<sub>H</sub> = IB/(nqt)",
@@ -5445,6 +5531,7 @@ function extractQty(text){
     if(m[3] && /\s/.test(m[7]) && /^[A-ZÆØÅ][a-zæøå]/.test(m[8])) ut = "";   /* "is 0.120. At the bottom": a full stop, not a unit */
     if(m[3] && /\s/.test(m[7]) && /^[A-Z]$/.test(m[8]) && /^\s+[a-zæøå]/.test(s.slice(m.index + m[0].length))) ut = "";   /* "is 0.400. A horizontal force": the next sentence */
     if(ut && !plausibleUnit(ut)) ut = "";
+    if(/^(?:degrees?|°)$/i.test(ut) && /^\s*(?:of freedom|frihed)/i.test(s.slice(m.index + m[0].length, m.index + m[0].length + 14))) ut = "";
     if(ut){ u = parseUnit(ut); alt = parseUnit(ut, true); if(ut === "C") alt = parseUnit("°C"); }
     if(ut && !u && !alt) ut = "";
     if(!ut && !m[1]){ var nx = /^\s*(?:to|til|and|og)\s+-?\d+(?:[.,]\d+)?(?:\s*[x×*·⋅]\s*10\^?-?\d+)?\s*([^\s,;:!?]+)/.exec(s.slice(m.index + m[0].length - m[8].length - m[7].length)); if(nx){ var nu = nx[1].replace(/[.,;:)\]]+$/, ""); if(plausibleUnit(nu) && (parseUnit(nu) || parseUnit(nu, true))){ ut = nu; u = parseUnit(ut); alt = parseUnit(ut, true); } } }
@@ -6084,7 +6171,7 @@ function scoreOptions(opts, hits, qty, stem){
   var cycAsk = CYC_ASK.test(askS);
   gen.forEach(function(h, n){
     var t = h.t;
-    if(cycAsk && !/cycle|kredsløb|carnot|engine|maskine/i.test(t.name + " " + t.kw)) return;
+    if(cycAsk && t.id !== "xrw" && !/cycle|kredsløb|carnot|engine|maskine/i.test(t.name + " " + t.kw)) return;
     var af = autoFill(t, qty, stem, want), res;
     try { res = propagate(t, knownFromFill(t, af)); } catch(err){ return; }
     var tw = (n === 0 ? 1 : 0.55) * Math.max(0.5, Math.min(1, 0.5 + (h.s - (hits[1] ? hits[1].s : 0)) / s1));
@@ -9406,6 +9493,43 @@ var RECIPES = [
   /* charges at the corners of a square or at stated distances, charges on a line in equilibrium */
   {id:"chargeLayout", test:/\bsquare\b|\bpoint\s+[A-Z]\d?\b[^.]*\bfrom\b[^.]*\bcharge|^(?=[\s\S]*\bat x\s*=)(?=[\s\S]*(equilibrium|ligevægt))/i, run:function(c){
     return lineEquil(c) || lineSym(c) || chargeLayout(c); }},
+  /* thrown at an angle from a height: the highest point above the ground (y₀ + (v₀ sinθ)²/2g) */
+  {id:"apexFromHeight", test:/(?:maxim\w*|greatest|highest|largest|største|maksimal\w*)\s+(?:height|højde)|highest point|højeste punkt/i, run:function(c){ var s = clNorm(c.stem), a = svAsk(c);
+    if(!/(?:height|højde|high)/i.test(a) || !/above (?:the )?(?:ground|sea|street|water)|over jorden/i.test(a) || !/thrown|kicked|launched|fired|shot|kastes|skydes/i.test(s) || /velocity|speed at|how long/i.test(a)) return null;
+    var one = function(k){ var q = c.qty.filter(function(x){ return isFinite(qKindSI(x, k)) && !(k === "angle" && !x.u); }); return q.length === 1 ? qKindSI(q[0], k) : NaN; }, v = one("speed"), th = one("angle"), y = one("len");
+    if(!(v > 0) || !(th > 0) || !(y > 0) || !/above the horizontal|over vandret|to the horizontal|with the horizontal/i.test(s) || !new RegExp("(?:roof|balcony|cliff|tower|building|window|platform|bridge|height|hand|above the ground|tag|altan|klippe|tårn)", "i").test(s.replace(a, ""))) return null;
+    var h = y + Math.pow(v * Math.sin(th), 2) / (2 * c.g); return {values:[h], kind:"len", how:"h = y₀ + (v₀ sinθ)²/(2g) = " + sciHTML(y, 3) + " + " + sciHTML(h - y, 3) + " m"}; }},
+  /* mechanical energy of a body at one moment: ½mv² + mgh */
+  {id:"mechEnergy", test:/mechanical energy|mekaniske? energi/i, run:function(c){ var a = svAsk(c); if(!/(?:total )?mechanical energy|mekaniske? energi/i.test(a) || /lost|loss|dissipat|friction|change|convert|conserv|spring|per |tabt|gnidning|ændring/i.test(c.stem)) return null;
+    var one = function(k){ var q = c.qty.filter(function(x){ return isFinite(qKindSI(x, k)); }); return q.length === 1 ? qKindSI(q[0], k) : NaN; }, m = one("mass"), v = one("speed"), h = one("len"); if(!(m > 0) || !isFinite(v) || !(h > 0)) return null;
+    var K0 = 0.5 * m * v * v, U0 = m * c.g * h; return {values:[K0 + U0], kind:"energy", how:"E = ½mv² + mgh = " + sciHTML(K0, 3) + " + " + sciHTML(U0, 3) + " J"}; }},
+  /* two point charges moved from one distance to another: W = kq₁q₂(1/r₁ − 1/r₂) */
+  {id:"pairWork", test:/work|arbejde/i, run:function(c){ var a = svAsk(c), s = clNorm(c.stem); if(!/\bwork\b|arbejde/i.test(a) || !/charges?|ladning/i.test(s) || /\bx\s*=|corner|square|triangle|sphere of radius|gas\b/i.test(s)) return null;
+    var q = c.qty.filter(function(x){ return isFinite(qKindSI(x, "charge")); }).map(function(x){ return qKindSI(x, "charge"); }), mv = /(?:from|fra)\s+(?:a |an )?(?:distance of |separation of |afstand(?:en)? på )?(\d+(?:\.\d+)?)\s*(m|cm|mm)\b[^.]{0,30}?\b(?:to|til)\s+(?:a |an )?(?:distance of |separation of |afstand(?:en)? på )?(\d+(?:\.\d+)?)\s*(m|cm|mm)\b/i.exec(s); if(!mv || q.length !== 2) return null;
+    var r1 = +mv[1] * CL_UL[mv[2]], r2 = +mv[3] * CL_UL[mv[4]], W = 8.99e9 * q[0] * q[1] * (1 / r1 - 1 / r2), ext = /external|agent|must (?:be done|you)|required|needed|\byou do\b|against/i.test(a), fld = /(?:electric|electrostatic|coulomb) (?:force|field)|does the (?:force|field)|den elektriske/i.test(a); if(ext === fld) return null; if(ext) W = -W;
+    return {values:[W], kind:"energy", how:(ext ? "W = U₂ − U₁" : "W = U₁ − U₂") + " with U = kq₁q₂/r"}; }},
+  /* the resistivity (or resistance) at another temperature: the value stated together with a temperature is the reference */
+  {id:"rhoAtT", test:/resistivity|resistance|resistivitet|modstand/i, run:function(c){ var s = clNorm(c.stem), a = svAsk(c), al = c.qty.filter(function(x){ return isFinite(qKindSI(x, "tcoef")); }); if(al.length !== 1 || !/what is the (?:resistivity|resistance)|(?:find|determine|calculate) the (?:resistivity|resistance)|resistivitet|modstand/i.test(a)) return null;
+    var kd = /resistivit/i.test(a) ? "rhoe" : "res", q = c.qty.filter(function(x){ return isFinite(qKindSI(x, kd)); }), T = c.qty.filter(function(x){ return /°C|K/.test(x.u || "") && isFinite(qKindSI(x, "T")) && x !== al[0]; }); if(q.length !== 1 || T.length !== 2) return null;
+    var inAsk = T.filter(function(x){ return new RegExp("\\b" + String(x.v).replace(".", "\\.") + "\\s*(?:°C|K)").test(a); }); if(inAsk.length !== 1) return null; var ref = T.filter(function(x){ return x !== inAsk[0]; })[0], r = qKindSI(q[0], kd) * (1 + qKindSI(al[0], "tcoef") * (qKindSI(inAsk[0], "T") - qKindSI(ref, "T")));
+    return {values:[r], kind:kd, how:(kd === "res" ? "R = R₀" : "ρ = ρ₀") + "(1 + α(T − T₀)) = " + sciHTML(r, 3) + (kd === "res" ? " Ω" : " Ω·m")}; }},
+  /* a coil or loop: the field on its axis at a distance from the centre */
+  {id:"loopAxis", test:/\baxis\b|\baksen\b/i, run:function(c){ var s = clNorm(c.stem), a = svAsk(c); if(!/\b(?:coil|loop|ring|spole|sløjfe)\b/i.test(s) || !/field|felt/i.test(a) || /solenoid|two (?:coils|loops)|charge|rotat/i.test(s)) return null;
+    var I = c.qty.filter(function(x){ return isFinite(qKindSI(x, "current")); }), Rm = /radius\s*(?:[A-Za-z]\s*)?(?:=|of|is|på|er)?\s*(\d+(?:\.\d+)?)\s*(cm|mm|m)\b/i.exec(s), xm = /(?:distance|afstand(?:en)?)\s*(?:[a-z]\s*)?(?:=|of|is|på|er)?\s*(\d+(?:\.\d+)?)\s*(cm|mm|m)\b|(\d+(?:\.\d+)?)\s*(cm|mm|m) (?:from|above) (?:the|its) cent/i.exec(s), Nm = /\b(\d+)\s*(?:turns|windings|vindinger)|\bN\s*=\s*(\d+)/i.exec(s); if(I.length !== 1 || !Rm || !xm) return null;
+    var R = +Rm[1] * CL_UL[Rm[2]], x = +(xm[1] || xm[3]) * CL_UL[xm[2] || xm[4]], N = Nm ? +(Nm[1] || Nm[2]) : 1, B = 4e-7 * Math.PI * N * qKindSI(I[0], "current") * R * R / (2 * Math.pow(R * R + x * x, 1.5));
+    return {values:[B], kind:"bfield", how:"B = μ₀NIR²/(2(R² + x²)^(3/2)) = " + sciHTML(B, 3) + " T"}; }},
+  /* a change of flux through a coil: average emf NΔΦ/Δt, or the charge NΔΦ/R that flows */
+  {id:"fluxChange", test:/flux|fluks/i, run:function(c){ var s = clNorm(c.stem), a = svAsk(c), g = function(k){ return c.qty.filter(function(x){ return isFinite(qKindSI(x, k)); }).map(function(x){ return qKindSI(x, k); }); };
+    if(!/chang|increas|decreas|drops|falls|rises|ændre|stiger|falder/i.test(s) || g("bfield").length) return null;
+    var f = g("flux"), t = g("time"), R = g("res"), Nm = /\b(\d+)\s*(?:turns|windings|vindinger)|\bN\s*=\s*(\d+)/i.exec(s), N = Nm ? +(Nm[1] || Nm[2]) : 1, d = f.length === 1 && /\bby\b|\bmed\b/i.test(s) ? Math.abs(f[0]) : f.length === 2 && /\bfrom\b|\bfra\b/i.test(s) ? Math.abs(f[1] - f[0]) : NaN;
+    if(!(d > 0) || (/\bcoil|turns|spole/i.test(s) && !Nm)) return null;
+    if(/charge|ladning/i.test(a) && R.length === 1) return {values:[N * d / R[0]], kind:"charge", how:"Q = NΔΦ/R"};
+    if(/emf|voltage|electromotive|spænding|elektromotorisk/i.test(a) && t.length === 1) return {values:[N * d / t[0]], kind:"volt", how:"|ε| = NΔΦ/Δt"};
+    if(/current|strøm/i.test(a) && t.length === 1 && R.length === 1) return {values:[N * d / t[0] / R[0]], kind:"current", how:"I = NΔΦ/(RΔt)"}; return null; }},
+  /* a charge circling in a field: momentum p = qBr */
+  {id:"momCircle", test:/momentum|impuls|bevægelsesmængde/i, run:function(c){ var s = clNorm(c.stem), a = svAsk(c); if(!/\bmomentum|bevægelsesmængde|impuls\b/i.test(a) || /angular|impulsmoment/i.test(a) || !/circle|circular|radius|cirkel/i.test(s)) return null;
+    var g = function(k){ return c.qty.filter(function(x){ return isFinite(qKindSI(x, k)); }).map(function(x){ return qKindSI(x, k); }); }, B = g("bfield"), r = g("len"), q = g("charge"), Q = q.length === 1 ? Math.abs(q[0]) : !q.length && /proton|electron|elektron/i.test(s) ? 1.602e-19 : NaN; if(B.length !== 1 || r.length !== 1 || !(Q > 0)) return null;
+    if(/diameter/i.test(s)) r[0] /= 2; return {values:[Q * B[0] * r[0]], kind:"mom", how:"r = mv/(qB), so p = qBr"}; }},
   {id:"sceneSolve", test:/\bcharges?\b|\d\s*[nµμp]C\b|proton|electron/i, run:function(c){ return sceneSolve(c); }},
   {id:"plateBody", test:/charge density|ladningstæthed|σ/i, run:function(c){ return plateBody(c); }},
   {id:"chargeRelease", test:/released from rest(?:[^.]|\.\d)*from a fixed (?:point )?charge|fixed (?:point )?charge(?:[^.]|\.\d)*released from rest|floats? (?:at rest )?(?:directly )?above a fixed (?:point )?charge/i, run:function(c){
