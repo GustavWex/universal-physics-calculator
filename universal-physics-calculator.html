@@ -2613,7 +2613,7 @@ TOOLDEF({id:"eE", tab:"elec", name:"Field and potential of one point charge",
   da:"elektrisk felt fra en punktladning, elektrisk potential, feltstyrke i afstanden, potentialet i et punkt",
   hint:"E = kq/r², V = kq/r"});
 
-TOOLDEF({id:"ePl", tab:"elec", name:"Infinite charged sheet or parallel plates",
+TOOLDEF({id:"ePl", tab:"elec", name:"Infinite charged sheet or parallel plates", not:/\bthread\b[^.]*\b(?:sheet|plate)\b|\b(?:sheet|plate)\b[^.]*\bthread\b|\bhangs?\b[^.]*\b(?:sheet|plate)\b/i,
   lead:"A single infinite sheet: E = σ/(2ε₀) on each side, pointing away for σ &gt; 0. Between two oppositely charged plates: E = σ/ε₀, zero outside. The field is uniform, so V = Ed.",
   picks:[{label:"Geometry", opts:[["Single sheet (factor 2)",{kk:2}],["Between two plates ±σ (factor 1)",{kk:1}]]}],
   v:[["sigma","Surface charge density","sigq",{d:"σ",u:"µC/m²"}],["kk","Geometry factor","count",{d:"n"}],["E","Field","efield"],["d","Distance or gap","len"],
@@ -2644,7 +2644,7 @@ TOOLDEF({id:"eU", tab:"elec", name:"Uniform field: force, acceleration and work"
   da:"homogent elektrisk felt, potentialforskel, spænding mellem plader, kraft på en ladning, arbejde for at flytte en ladning",
   hint:"E = ΔV/d, F = qE, W = qΔV"});
 
-TOOLDEF({id:"eg", tab:"elec", name:"Charged body in a vertical electric field with gravity",
+TOOLDEF({id:"eg", tab:"elec", name:"Charged body in a vertical electric field with gravity", not:/\bvertical (?:flat )?(?:sheet|plate|wall)|\bhorizontal (?:electric )?field|\bthread\b[^.]*\b(?:sheet|plate)\b|\b(?:sheet|plate)\b[^.]*\bthread\b/i,
   lead:"E is positive <b>upward</b>, a positive <b>downward</b>. ma = mg − qE. Released from rest, it falls h in time t: h = ½at². A sheet below with density σ gives E = σ/(2ε₀) upward. If a comes out negative the body rises.",
   v:[["m","Mass","mass",{u:"g"}],["q","Charge","charge",{u:"mC"}],["E","Field (up +)","efield"],["sigma","Sheet charge density below","sigq",{d:"σ",u:"µC/m²"}],
      ["kk","Sheet factor (2 sheet, 1 plates)","count",{d:"n",def:2}],["a","Acceleration (down +)","acc"],["h","Distance fallen","len",{al:["y","d"]}],["t","Time","time"],
@@ -6231,6 +6231,8 @@ function sxTokens(s, syms){
   s = s.replace(/\barc(sin|cos|tan)\b/g, "a$1").replace(/\b(sin|cos|tan)\s*(\^\s*\(?-1\)?|⁻¹)/g, "a$1");
   s = s.replace(/(sin|cos|tan|sqrt|ln|exp|abs) \(/g, "$1(").replace(/ ([+*/^])/g, "$1").replace(/([*/^]) +(?=\()/g, "$1").replace(/ -(?=\S)/g, function(m0, off){ return off === 0 ? "-" : (/[0-9A-Za-zα-ωΑ-Ω)]$/.test(s.slice(0, off)) ? "-" : " -"); });
   /* with an explicit slash the fraction bars are not lost, so a space can only be a product ("m v / √(k M)") */
+  /* "4√2 kq/a": a root sign right before a plain number with a space after it is the root of that number alone */
+  if(/\//.test(s)) s = s.replace(/√(\d+(?:\.\d+)?) (?=[A-Za-zα-ωΑ-Ω])/g, "√($1) ");
   if(/\//.test(s)) s = s.replace(/√ \(/g, "√(").replace(/([0-9A-Za-zα-ωΑ-Ω)²³π√])\s+(?=[0-9A-Za-zα-ωΑ-Ω(√π])/g, "$1");
   while(i < s.length){
     var c = s.charAt(i);
@@ -9362,6 +9364,21 @@ var RECIPES = [
   /* charges at the corners of a square or at stated distances, charges on a line in equilibrium */
   {id:"chargeLayout", test:/\bsquare\b|\bpoint\s+[A-Z]\d?\b[^.]*\bfrom\b[^.]*\bcharge|^(?=[\s\S]*\bat x\s*=)(?=[\s\S]*(equilibrium|ligevægt))/i, run:function(c){
     return lineEquil(c) || lineSym(c) || chargeLayout(c); }},
+  {id:"chargeRelease", test:/released from rest(?:[^.]|\.\d)*from a fixed (?:point )?charge|fixed (?:point )?charge(?:[^.]|\.\d)*released from rest|floats? (?:at rest )?(?:directly )?above a fixed (?:point )?charge/i, run:function(c){
+    var s = clNorm(c.stem), tk = clTokens(s).map(function(t){ return clCharge(t.t, {}); }).filter(function(q){ return q && !q.sym && !q.e; }); if(tk.length !== 2) return null;
+    var m = c.qty.filter(function(q){ return isFinite(qKindSI(q, "mass")); }), L = c.qty.filter(function(q){ return isFinite(qKindSI(q, "len")); }); if(m.length !== 1) return null; var M = qKindSI(m[0], "mass"), kq = 8.99e9 * tk[0].v * tk[1].v;
+    if(/floats?/i.test(s)){ if(L.length || kq <= 0 || !/height|distance|how (high|far)/i.test(c.ask)) return null; return {values:[Math.sqrt(kq / (M * c.g))], kind:"len", how:"kQq/h² = mg"}; }
+    if(L.length !== 2 || !/speed|velocity|fart/i.test(c.ask)) return null; var r1 = qKindSI(L[0], "len"), r2 = qKindSI(L[1], "len"), v2 = 2 * kq * (1 / r1 - 1 / r2) / M; if(!(v2 > 0)) return null;
+    return {values:[Math.sqrt(v2)], kind:"speed", how:"½mv² = kQq(1/r₁ − 1/r₂)"}; }},
+  /* a charged ball on a thread beside a vertical charged sheet (or in a horizontal field): qE sideways, mg down */
+  {id:"threadSheet", test:/thread|string|tråd|snor/i, run:function(c){ var s = c.stem; if(!/(sheet|plate|plade)/i.test(s) && !/horizontal (?:electric )?field|vandret (?:elektrisk )?felt/i.test(s)) return null; if(/horizontal (?:flat )?(?:sheet|plate)/i.test(s)) return null;
+    var ms = c.qty.filter(function(q){ return isFinite(qKindSI(q, "mass")); }), qs = c.qty.filter(function(q){ return isFinite(qKindSI(q, "charge")); }), sg = c.qty.filter(function(q){ return isFinite(qKindSI(q, "sigq")); }), Es = c.qty.filter(function(q){ return isFinite(qKindSI(q, "efield")); });
+    if(ms.length !== 1 || qs.length !== 1 || sg.length + Es.length !== 1) return null; var m = qKindSI(ms[0], "mass"), q = Math.abs(qKindSI(qs[0], "charge")), E = sg.length ? Math.abs(qKindSI(sg[0], "sigq")) / (2 * 8.854e-12) : Math.abs(qKindSI(Es[0], "efield"));
+    var Fe = q * E, W = m * c.g, how = "qE = " + sciHTML(Fe, 3) + " N sideways" + (sg.length ? " (E = σ/(2ε₀))" : "") + ", mg = " + sciHTML(W, 3) + " N down";
+    if(/tension|snorkraft|trådkraft/i.test(c.ask)) return {values:[Math.hypot(Fe, W)], kind:"force", how:how + ": T = √((qE)² + (mg)²)"};
+    if(/angle|vinkel/i.test(c.ask)) return {values:[Math.atan2(Fe, W)], kind:"angle", how:how + ": tan θ = qE/(mg)"};
+    return null; }},
+  {id:"chargeScene", test:/\bcharges?\b/i, run:function(c){ if(!/\b(point charges?|charges? of|[+-]\s*\d*\s*[qQ]\b|\d\s*[nµμ]C)/.test(c.stem)) return null; return chargeScene(c); }},
   {id:"chargesOnX", test:/\bx\s*=\s*[-−+]?\d|\bto the (left|right) of (the )?(point )?P\b/i, run:function(c){
     var s = c.stem.replace(/[−–]/g, "-"), a = c.ask; if(!/electric field|field strength|potential|elektrisk felt|potentialet/i.test(a)) return null;
     var rx = /\b([qQ][\w₀-₉]{0,2})\s*=\s*([+-]?\s*\d+(?:\.\d+)?)\s*(nC|μC|µC|uC|mC|pC|C)\b[^.;]{0,25}?\bx\s*=\s*([+-]?\s*\d+(?:\.\d+)?)\s*(cm|mm|m)\b/g, m, Q = [], seen = {};
@@ -12114,6 +12131,37 @@ var RECIPES = [
   }},
   /* a charged capacitor joined to an uncharged one: the charge is shared, V common, energy lost */
   /* two charged capacitors joined: plates of the same sign (Q = Q₁ + Q₂) or opposite sign (Q = |Q₁ − Q₂|) */
+  {id:"devFacts", test:/engine|motor|maskine|device|refrigerator|freezer|fridge|cooler|air.condition|heat pump|varmepumpe|køleskab|power (?:station|plant)|turbine/i, run:function(c){ return devFacts(c); }},
+  /* two engines in a row: the second takes in all the heat the first gives off */
+  {id:"engineSeries", test:/engine|motor/i, run:function(c){ if(!/heat (?:it|that engine 1|engine 1) (?:gives off|rejects|exhausts)[^.]*(?:taken in|absorbed|used)[^.]*by (?:engine|motor) 2|(?:engine|motor) 2[^.]*(?:takes in|absorbs|uses)[^.]*heat[^.]*(?:engine|motor) 1 (?:gives off|rejects)/i.test(c.stem)) return null;
+    var es = [], m, rx = /efficiency (?:of |is |=\s*)?(\d+(?:[.,]\d+)?)\s*(%)?/gi; while((m = rx.exec(c.stem))){ var v = parseFloat(m[1].replace(",", ".")); es.push(m[2] || v > 1 ? v / 100 : v); } if(es.length !== 2 || !/efficiency/i.test(c.ask)) return null;
+    var e = 1 - (1 - es[0]) * (1 - es[1]); return {values:[e], kind:"ratio", how:"Q<sub>c</sub> of engine 1 = (1 − e₁)Q<sub>h</sub>; total work = e₁Q<sub>h</sub> + e₂(1 − e₁)Q<sub>h</sub>: e = 1 − (1 − e₁)(1 − e₂) = " + +e.toPrecision(3)}; }},
+  /* a refrigerator or freezer that freezes (or cools) a mass per time with a given COP: P = Q_c/(K·t) */
+  {id:"fridgeLoad", test:/refrigerator|freezer|fridge|køleskab|fryser/i, run:function(c){ var s = c.stem; if(!/(coefficient of performance|COP)/i.test(s) || !/power|effekt/i.test(c.ask)) return null;
+    var mk = /(?:coefficient of performance|COP)\s*(?:of |is |=\s*)?(\d+(?:[.,]\d+)?)/i.exec(s); if(!mk) return null; var K = parseFloat(mk[1].replace(",", "."));
+    var ms = c.qty.filter(function(q){ return isFinite(qKindSI(q, "mass")); }), Ls = c.qty.filter(function(q){ return q.u && /J\s*\/\s*kg$/i.test(q.u); }); if(ms.length !== 1 || Ls.length !== 1 || /°C[^.]*to[^.]*°C/.test(s.replace(/0 °C[^.]*0 °C/, ""))) return null;
+    var tm = /every (hour|minute|second|day)|per (hour|minute|second|day)|in (?:one|an?) (hour|minute|day)|each (hour|minute|day)/i.exec(s), ts = c.qty.filter(function(q){ return isFinite(qKindSI(q, "time")); });
+    var t = tm ? {hour:3600, minute:60, second:1, day:86400}[(tm[1] || tm[2] || tm[3] || tm[4]).toLowerCase()] : ts.length === 1 ? qKindSI(ts[0], "time") : null; if(!t) return null;
+    var Qc = qKindSI(ms[0], "mass") * toSI(Ls[0].v, Ls[0].u, "lheat"); if(!isFinite(Qc)) Qc = qKindSI(ms[0], "mass") * Ls[0].v * (/kJ/i.test(Ls[0].u) ? 1e3 : 1);
+    return {values:[Qc / (K * t)], kind:"power", how:"Q<sub>c</sub> = mL = " + sciHTML(Qc, 3) + " J per " + sciHTML(t, 3) + " s; P = Q<sub>c</sub>/(K·t)"}; }},
+  /* Carnot formulas in symbols: W, Q_c, e or K from Q_h (or W), T_h and T_c */
+  {id:"carnotSym", test:/carnot|reversib/i, run:function(c){ var sx = c.sx; if(!sx || !sx.list || sx.list.length < 3) return null; var a = c.ask;
+    var Th = sxNameOf(sx, "Th"), Tc = sxNameOf(sx, "Tc"), Qh = sxNameOf(sx, "Qh"); if(!Th || !Tc) return null; var fr = /refrigerator|freezer|fridge/i.test(c.stem), hp = /heat pump/i.test(c.stem);
+    var tr = null; if(/\bwork\b|\bW\b/.test(a) && Qh && !fr && !hp) tr = function(V){ return Qh.get(V) * (1 - Tc.get(V) / Th.get(V)); };
+    else if(/(gives? off|rejects?|exhaust|Q_?c\b)/i.test(a) && Qh && !fr && !hp) tr = function(V){ return Qh.get(V) * Tc.get(V) / Th.get(V); };
+    else if(/efficiency/i.test(a) && !fr && !hp) tr = function(V){ return 1 - Tc.get(V) / Th.get(V); };
+    else if(/coefficient of performance|COP|\bK\b/i.test(a) && (fr || hp)) tr = function(V){ return (hp ? Th.get(V) : Tc.get(V)) / (Th.get(V) - Tc.get(V)); };
+    if(!tr) return null; var names = Th.names.concat(Tc.names).concat(Qh ? Qh.names : []).filter(function(x, i, A){ return A.indexOf(x) === i; });
+    var der = function(V){ if(Tc.get(V) >= Th.get(V)){ for(var k = 0; k < 20 && Tc.get(V) >= Th.get(V); k++){ var n0 = Tc.names[Tc.names.length - 1]; V[n0] *= 0.6; } } };
+    return {truth:function(V){ return Tc.get(V) < Th.get(V) ? tr(V) : NaN; }, names:names, derive:der, how:"Carnot: e = 1 − T<sub>c</sub>/T<sub>h</sub>, W = eQ<sub>h</sub>, Q<sub>c</sub> = Q<sub>h</sub>T<sub>c</sub>/T<sub>h</sub>, K = T<sub>c</sub>/(T<sub>h</sub> − T<sub>c</sub>)"}; }},
+  /* entropy of n moles of an ideal gas heated or expanded by a factor, in symbols */
+  {id:"gasEntSym", test:/entrop/i, run:function(c){ var sx = c.sx, s = c.stem; if(!sx || !sx.syms || !sx.syms.n || !/entrop/i.test(c.ask)) return null;
+    var dof = /monatomic|monoatomic|en-?atomig/i.test(s) ? 3 : /diatomic|to-?atomig/i.test(s) ? 5 : null; if(!dof) return null;
+    var fm = /(temperature|volume|pressure)\s+(?:has |is |was )?(?:been )?(doubled|tripled|quadrupled|halved)|(doubles|triples|halves) (?:its |the )?(temperature|volume|pressure)/i.exec(s); if(!fm) return null;
+    var what = (fm[1] || fm[4]).toLowerCase(), f = {doubled:2, doubles:2, tripled:3, triples:3, quadrupled:4, halved:0.5, halves:0.5}[(fm[2] || fm[3]).toLowerCase()];
+    var proc = /constant pressure|isobar/i.test(s) ? "p" : /constant volume|isochor|rigid/i.test(s) ? "V" : /isotherm|constant temperature/i.test(s) ? "T" : null; if(!proc) return null;
+    var coef = proc === "p" && what === "temperature" ? (dof + 2) / 2 : proc === "p" && what === "volume" ? (dof + 2) / 2 : proc === "V" && what === "temperature" ? dof / 2 : proc === "V" && what === "pressure" ? dof / 2 : proc === "T" && what === "volume" ? 1 : proc === "T" && what === "pressure" ? -1 : null; if(coef === null) return null;
+    return {truth:function(V){ var R = isFinite(V.R) ? V.R : 8.314; return coef * V.n * R * Math.log(f); }, names:sx.syms.R ? ["n", "R"] : ["n"], how:"ΔS = n" + (coef === 1 || coef === -1 ? "" : "·" + coef) + "R·ln(" + f + ")" + (proc === "p" ? " (C<sub>p</sub> = " + (dof + 2) / 2 + "R)" : proc === "V" ? " (C<sub>V</sub> = " + dof / 2 + "R)" : "")}; }},
   {id:"capJoin", test:/capacitor|kondensator/i, run:function(c){
     var s = c.stem; if(/uncharged|uopladet|discharged/i.test(s) || !/connect|joined|forbind|koble/i.test(s)) return null;
     var opp = /opposite (sign|polarity)|positive plate of (each|one)[^.]*negative|oppositely|modsat (fortegn|polaritet)|plus til minus/i.test(s), same = /same (sign|polarity)|positive (plate|terminal)s? (are |is )?(connected|joined) (together|to each other)|like plates|samme (fortegn|polaritet)/i.test(s);
@@ -12674,6 +12722,7 @@ var RECIPES = [
   /* symbolic: binary stars about their centre of mass, T = 2π√(d³/(G(M₁ + M₂))) */
   /* energy conservation in gravity between two distances (½v² − GM/r constant), escape from r or from between two
      bodies (½v² = Σ GMᵢ/dᵢ), and a straight-line pass at distance b that hits the surface tangentially (b·v₁ = R·v₂) */
+  {id:"orbitFacts", test:/(escape|orbit|satellite|undslip|bane|satellit)/i, run:function(c){ return orbitFacts(c); }},
   {id:"gravEnergy", test:/(planet|earth|jorden|moon|månen|satellite|satellit|escape|undslip|orbit|bane|gravit|tyngde)/i, run:function(c){
     var s = c.stem, a = String(c.ask || "").replace(/(\d)\.(\d)/g, "$1,$2").split(/[.?!]\s+(?=\S)/).pop(), G = K.G;
     var kR = (function(){ var m = s.match(/(?:distance|afstand|line is|linjen er|at|på|passes|passerer)[^.?]{0,25}?\b(\d+(?:[.,]\d+)?|two|three|four|twice|to|tre|fire)\s*(?:times\s*)?R\b(?!\s*=)[^.?]{0,40}?(?:from|fra)\s+(?:the\s+)?(?:[A-Za-zæøå]+s\s+)?(?:cent(?:re|er)|midtpunkt|centrum)/i) || s.match(/\b(\d+(?:[.,]\d+)?)\s*R\b(?!\s*=)\s*(?:from|fra)\s+(?:the\s+)?(?:[A-Za-zæøå]+s\s+)?(?:cent(?:re|er)|centrum)/i);
@@ -12720,6 +12769,7 @@ var RECIPES = [
       return {values:[Math.sqrt(w)], kind:"speed", how:"½v₁² − GM/R = ½v₂² − GM/r₂ with r₂ = " + kR + "R: v₂ = √(v₁² − 2GM/R + 2GM/r₂)"}; }
     return null;
   }},
+  {id:"gravStates", test:/(planet|earth|jorden|moon|månen|satellite|satellit|escape|undslip|orbit|bane|gravit|probe|meteor|asteroid)/i, run:function(c){ return gravStates(c); }},
   {id:"binarySym", test:/binary|two stars|double star|dobbeltstjerne|centre of mass|center of mass/i, run:function(c){
     if(!c.sx || !/period|omløbstid/i.test(c.ask)) return null; var y = c.sx.syms, d = y.d ? "d" : y.r ? "r" : y.R ? "R" : y.L ? "L" : null;
     if(!d || !y.G || !y.M1 || !y.M2) return null;
@@ -14231,6 +14281,7 @@ var RB_QTY = [
   ["dU", /ΔU|change in (the )?internal energy|ændring(en)? i (den )?indre energi/i],
   ["U", /internal energy|indre energi/i],
   ["entU", /entropy of the (universe|surroundings and|whole)|total entropy|universets entropi|samlede entropi/i],
+  ["entR", /entropy of the (?:heat )?(?:reservoir|bath|environment|surroundings)(?! and)|(?:reservoir|bath|surroundings)'?s? entropy|reservoirets entropi|omgivelsernes entropi/i],
   ["ent", /entrop\w*/i],
   ["temp", /temperature|temperatur(en)?|(mean|average) (translational )?kinetic energy (of|per) (the |a |each )?(gas )?(molecules?|atoms?|particles?)|molekylernes (gennemsnitlige |middel)?kinetiske energi/i],
   ["heat", /\bheat\b|\bvarme(n)?\b/i],
@@ -14338,6 +14389,7 @@ var RB_SIT2 = [
     facts:function(s){ var e = rbGasDir(s, RB_EXPAND, RB_COMPRESS); if(e === null) return null;
       var f = {temp:{trend:"const"}, U:{trend:"const"}, dU:{zero:true}, ke:{trend:"const"}, heat:{flow:e ? "in" : "out", zero:false}, work:{by:e ? "by" : "on", zero:false}, pressure:{trend:rbTr(!e)}, volume:{trend:rbTr(e)}, ent:{trend:rbTr(e)}};
       if(/slow|reversib|quasi|langsomt/i.test(s)) f.entU = {trend:"const"};
+      if(/reservoir|bath|surroundings|omgivelser/i.test(s)) f.entR = {trend:rbTr(!e)};
       return f; }},
   {id:"isobaric", name:"a gas at constant pressure", test:function(s){ return /isobar|constant pressure|pressure (is |being )?(kept|held|remains|stays) (constant|the same)|konstant tryk/i.test(s) && RB_GAS.test(s); },
     facts:function(s){ var e = rbGasDir(s, new RegExp(RB_EXPAND.source + "|" + RB_HEAT.source, "i"), new RegExp(RB_COMPRESS.source + "|" + RB_COOL.source, "i")); if(e === null) return null;
@@ -14640,7 +14692,7 @@ function rbJudge(r, F){
 }
 var RB_SAY2 = {in:"flows in (is absorbed)", out:"flows out (is given off)", on:"is done on it", by:"is done by it", d_lt:"is less than the fluid's", d_gt:"is greater than the fluid's", d_eq:"equals the fluid's", displaced:"equals the weight of the displaced fluid", surface:"sits on the surface", interior:"is spread through the inside", circle:"is a circle", line:"is a straight line", alongE:"points along the field", againstE:"points against the field", perp:"is perpendicular", par:"is parallel"};
 var RB_SAY = {inc:"increases", dec:"decreases", const:"is constant", changes:"changes", zero:"is zero", max:"is at its maximum", min:"is at its minimum", pos:"is positive", neg:"is negative", fwd:"points forward", back:"points backward", opp:"points against the motion", upslope:"points up the slope", downslope:"points down the slope", centre:"points to the centre", down:"points down", up:"points up", static:"is static", kinetic:"is kinetic", w_eq:"equals the weight", w_lt:"is less than the weight", w_gt:"is greater than the weight", gsin_eq:"equals g sin θ", gsin_lt:"is less than g sin θ", gsin_gt:"is greater than g sin θ", holds:"holds", acts:"acts"};
-var RB_NAMES2 = {ind:"induced current/emf", flux:"magnetic flux", mforce:"magnetic force", gforce:"gravitational force", buoy:"buoyant force", flowrate:"volume flow rate", dU:"ΔU", U:"internal energy", entU:"total entropy", ent:"entropy", temp:"temperature", heat:"heat", work:"work", pressure:"pressure", volume:"volume", density:"density", estored:"stored energy", cap:"capacitance", Rtot:"total resistance", resistance:"resistance", efield:"electric field", voltage:"voltage", epot:"electric potential", current:"current", power:"power/brightness", charge:"charge", period:"period", freq:"frequency", wavelength:"wavelength", amp:"amplitude", path:"path", force:"force"};
+var RB_NAMES2 = {ind:"induced current/emf", flux:"magnetic flux", mforce:"magnetic force", gforce:"gravitational force", buoy:"buoyant force", flowrate:"volume flow rate", dU:"ΔU", U:"internal energy", entU:"total entropy", entR:"entropy of the reservoir", ent:"entropy", temp:"temperature", heat:"heat", work:"work", pressure:"pressure", volume:"volume", density:"density", estored:"stored energy", cap:"capacitance", Rtot:"total resistance", resistance:"resistance", efield:"electric field", voltage:"voltage", epot:"electric potential", current:"current", power:"power/brightness", charge:"charge", period:"period", freq:"frequency", wavelength:"wavelength", amp:"amplitude", path:"path", force:"force"};
 var RB_NAMES = {speed:"speed", vel:"velocity", vvert:"vertical velocity", vhor:"horizontal velocity", acc:"acceleration", net:"net force", fric:"friction", normal:"normal force", tension:"tension", omega:"angular speed", angacc:"angular acceleration", ke:"kinetic energy", pe:"potential energy", mech:"mechanical energy", mom:"momentum", rolling:"v = rω (rolling)"};
 /* "ΔU equals the work done by the gas": two quantities compared, judged by ΔU = Q − W_by, not as one quantity's trend */
 function rbFirstLaw(t, F){
@@ -17800,7 +17852,7 @@ function clDist(s0){
   return ns.length >= 2 && ns.every(function(x){ return x === ns[0] && x >= 2; }) ? pts : null;
 }
 /* every named point placed from the words alone: no figure needed */
-function clPlaced(s){ try { var q = clSquare(s); if(q && Object.keys(q.pts).length && (s.match(/\b[Pp]oint\s+[A-Z]\d?\b/g) || []).length <= Object.keys(q.pts).length * 2) return true; return !!clDist(s); } catch(e){ return false; } }
+function clPlaced(s){ if(/\b[Pp]oint [A-Z]\s+is (?:at )?a distance (?:of )?\S+\s+from the origin on the (?:positive|negative) [xy][- ]axis/.test(s) || /\b[Pp]oint [A-Z]\d?\s+is (?:at )?\(/.test(s)) return true; try { var q = clSquare(s); if(q && Object.keys(q.pts).length && (s.match(/\b[Pp]oint\s+[A-Z]\d?\b/g) || []).length <= Object.keys(q.pts).length * 2) return true; return !!clDist(s); } catch(e){ return false; } }
 /* "VB > VA = VC > VD": true, false, or null when a name is not one of the points */
 function clOrder(t, V){
   var tk = String(t).replace(/[−–]/g, "-").match(/V\s*_?\(?([A-Z0-9]{1,2})\)?|[<>=]/g); if(!tk || tk.length < 3) return null;
@@ -17895,6 +17947,401 @@ function lineSym(c){
   if(gr.some(function(g){ return g.conf === null; }) || !gr.some(function(g){ return g.conf > 0; })) return null;
   return {grades:gr, how:"equilibrium of the end charge gives " + big + " = " + +ratio.toPrecision(4) + " " + sml + "; V(x) = Σ kq/|x − x<sub>i</sub>| is zero at x = " + roots.map(function(r){ return +r.toPrecision(3) + " d"; }).join(", ")};
 }
+/* ---- a general point-charge scene from the words: charges on the x-axis, at points (x, y), at the corners of a
+   square, rectangle or equilateral triangle (by words or letters), on a line "0.80 m apart"; points by name
+   (centre, midpoint of AB, halfway between them, (0, 0.40 m), at x = …, directly above the midpoint) ---- */
+var SC_K = 8.99e9;
+function scLen(t){ t = String(t).replace(/\s/g, "").replace(",", ".");
+  var m = /^([+-]?\d+(?:\.\d+)?)(m|cm|mm)?$/.exec(t); if(m) return {v:+m[1] * CL_UL[m[2] || "m"], sym:false};
+  m = /^([+-])?(\d+(?:\.\d+)?)?([da])$/.exec(t); if(m && !/^[+-]?\d*[da]$/.test(t)) m = null; if(m) return {v:(m[1] === "-" ? -1 : 1) * (m[2] ? +m[2] : 1), sym:m[3]};
+  return null; }
+function scScene(s0){
+  var s = clNorm(s0).replace(/\s+/g, " "), defs = clDefs(s), Q = [], P = {}, corners = {}, geo = null, symL = null, cen = null;
+  var tok = function(x){ var c = clCharge(String(x).replace(/^(an?|the)\s+/i, ""), defs); return c; };
+  var TK = "((?:[+-]\\s*)?(?:\\d+(?:[.,]\\d+)?\\s*)?[qQ]_?\\d?(?![A-Za-z\\d])|[+-]?\\d+(?:[.,]\\d+)?\\s*(?:nC|µC|μC|uC|mC|pC)\\b)";
+  /* the shape and its corners */
+  var side = function(rx){ var m = rx.exec(s); if(!m) return null; var L = scLen(m[1]); if(L && L.sym) symL = L.sym; return L; };
+  if(/\bsquare\b/i.test(s)){ var a = side(/side(?: length)?\s*(?:of\s*|=\s*|a\s*=\s*|s\s*=\s*)?(\d+(?:[.,]\d+)?\s*(?:m|cm|mm)\b|[da]\b)/i) || {v:1}; geo = {w:a.v, h:a.v, kind:"square"}; }
+  else if(/\brectangle\b/i.test(s)){ var w = side(/(?:width|\bAB)\s*(?:of\s*|=\s*)?(\d+(?:[.,]\d+)?\s*(?:m|cm|mm))/i), h = side(/(?:height|\bBC)\s*(?:of\s*|=\s*)?(\d+(?:[.,]\d+)?\s*(?:m|cm|mm))/i); if(w && h) geo = {w:w.v, h:h.v, kind:"rect"}; else if(!/\b[A-D]\s*\(/.test(s)) return null; }
+  else if(/equilateral triangle/i.test(s)){ var t3 = side(/side(?: length)?\s*(?:of\s*|=\s*)?(\d+(?:[.,]\d+)?\s*(?:m|cm|mm)\b|[da]\b)/i) || {v:1}; geo = {d:t3.v, kind:"tri"}; }
+  if(geo && geo.kind !== "tri"){ var W = geo.w, H = geo.h, pos = {TL:[0, H], TR:[W, H], BR:[W, 0], BL:[0, 0]}; cen = [W / 2, H / 2];
+    var lab = {}, m, rl = /\b([A-D])\s+(?:is\s+)?(?:at\s+)?the\s+(top|upper|bottom|lower)[ -](left|right)/gi;
+    while((m = rl.exec(s))) lab[m[1]] = (/top|upper/i.test(m[2]) ? "T" : "B") + (/left/i.test(m[3]) ? "L" : "R");
+    if(Object.keys(lab).length < 4) lab = {A:"TL", B:"TR", C:"BR", D:"BL"};
+    for(var L1 in lab) corners[L1] = pos[lab[L1]];
+    geo.pos = pos; }
+  if(geo && geo.kind === "tri"){ var d = geo.d; corners = {A:[0, 0], B:[d, 0], C:[d / 2, d * Math.sqrt(3) / 2]}; cen = [d / 2, d * Math.sqrt(3) / 6]; }
+  var cornerOf = function(name){ return corners[name] || null; };
+  var putQ = function(q, xy, src){ if(!q || !xy) return; for(var i = 0; i < Q.length; i++) if(Math.abs(Q[i].x - xy[0]) < 1e-12 && Math.abs(Q[i].y - xy[1]) < 1e-12) return; Q.push({q:q.v, sym:q.sym, name:q.name, x:xy[0], y:xy[1], src:src}); };
+  /* corners by words: "+q in the top left corner", "+q in the two top corners" */
+  if(geo && geo.pos) s.split(/[.;](?=\s|$)/).filter(function(x){ return /corner/i.test(x); }).forEach(function(x){
+    var toks = clTokens(x), m, rc = /\b(top|upper|bottom|lower)[ -](left|right)\b(?!\s+(?:corner\s+)?(?:is|of)\b)|\b(?:two|both)\s+(top|upper|bottom|lower|left|right)(?:[ -]hand)?\s+corners?/gi;
+    while((m = rc.exec(x))){ var ks = m[1] ? [(/top|upper/i.test(m[1]) ? "T" : "B") + (/left/i.test(m[2]) ? "L" : "R")] : /top|upper/i.test(m[3]) ? ["TL", "TR"] : /bottom|lower/i.test(m[3]) ? ["BL", "BR"] : /left/i.test(m[3]) ? ["TL", "BL"] : ["TR", "BR"];
+      var tk = toks.filter(function(t){ return t.i < m.index; }).pop(); if(!tk) continue; var q = tok(tk.t); ks.forEach(function(k){ putQ(q, geo.pos[k], "word"); }); } });
+  /* corners by letter: "+q at A", "-2.0 nC is fixed at A", "the charges at A and B are +q", "at two corners A and B" */
+  if(Object.keys(corners).length){ var m2, r2 = new RegExp("charges? at ([A-D])(?: and ([A-D]))? (?:is|are) " + TK, "g"); while((m2 = r2.exec(s))){ var q2 = tok(m2[3]); [m2[1], m2[2]].forEach(function(L2){ if(L2) putQ(q2, cornerOf(L2), "letter"); }); }
+    var r1 = new RegExp(TK + "[^.;,]{0,40}?\\bat\\s+(?:each of\\s+)?(?:the\\s+)?(?:two\\s+)?(?:corners?\\s+)?([A-D])\\b(?:\\s*(?:,|and)\\s*(?:corner\\s+)?([A-D])\\b)?", "g");
+    while((m2 = r1.exec(s))){ if(/\b(?:are|is)\s*$/.test(s.slice(0, m2.index))) continue; var qq = tok(m2[1]); [m2[2], m2[3]].forEach(function(L2){ if(L2) putQ(qq, cornerOf(L2), "letter"); }); } }
+  /* the same charge at every corner, or at three of them: "Four point charges +q are placed at the corners", "each of +3.0 nC … at three corners" */
+  if(geo && !Q.length){ var each = new RegExp("(?:each|identical|all)[^.]{0,30}?(?:of\\s+)?" + TK + "|" + TK + "[^.]{0,40}?\\bat (?:the |three |the three |the four )?corners", "i").exec(s);
+    var q3 = each ? tok(each[1] || each[2]) : null; if(q3){ var cs = geo.kind === "tri" ? ["A", "B", "C"] : ["A", "B", "C", "D"];
+      if(/three corners/i.test(s) && geo.kind !== "tri") cs = ["A", "B", "C"]; cs.forEach(function(L3){ putQ(q3, cornerOf(L3), "each"); }); } }
+  /* charges on the x-axis or at (x, y): the charge token just before "at x = …" / "at the origin" / "at the point (a, b)" */
+  var toks2 = clTokens(s), m3, lastQ = null, rx = /\b(at|and)\s+(?:the\s+)?(?:point\s+)?(?:x\s*=\s*([+-]?\s*\d*(?:[.,]\d+)?\s*(?:m|cm|mm|d|a)?)\b|origin\b|\(\s*([+-]?(?:\d+(?:[.,]\d+)?\s*(?:m|cm|mm)?|\d*[da]))\s*,\s*([+-]?(?:\d+(?:[.,]\d+)?\s*(?:m|cm|mm)?|\d*[da]))\s*\))/g, rpt = /\b([A-Z])\s+is\s+(?:the\s+)?point\s*\(\s*([+-]?\d+(?:[.,]\d+)?\s*(?:m|cm|mm)?)\s*,\s*([+-]?\d+(?:[.,]\d+)?\s*(?:m|cm|mm)?)\s*\)/g, mpt;
+  while((mpt = rpt.exec(s))){ var a1 = scLen(mpt[2]), b1 = scLen(mpt[3]); if(a1 && b1) P[mpt[1]] = [a1.v, b1.v]; }
+  var rlc = /\b([A-H])\s*\(\s*([+-]?\d+(?:[.,]\d+)?\s*(?:m|cm|mm)?)\s*,\s*([+-]?\d+(?:[.,]\d+)?\s*(?:m|cm|mm)?)\s*\)/g, mlc;
+  while((mlc = rlc.exec(s))){ var a2 = scLen(mlc[2]), b2 = scLen(mlc[3]); if(a2 && b2){ corners[mlc[1]] = [a2.v, b2.v]; P[mlc[1]] = [a2.v, b2.v]; } }
+  if(Object.keys(corners).length && !geo){ var m8, r8 = new RegExp(TK + "[^.;,]{0,40}?\\bat\\s+(?:corner\\s+|point\\s+)?([A-H])\\b(?!\\s*\\()", "g"); while((m8 = r8.exec(s))){ var q8 = tok(m8[1]); if(q8 && corners[m8[2]]) putQ(q8, corners[m8[2]], "letter"); } }
+  while((m3 = rx.exec(s))){ var before = s.slice(Math.max(0, m3.index - 60), m3.index);
+    if(m3[1] === "and" && (!/^and\s+x/i.test(m3[0]) || /^\s*\([A-Z]\)/.test(s.slice(m3.index + m3[0].length)) || /\bpoints\b|\bpoints?\s+[A-Z]\b/.test(s.slice(0, m3.index).split(/\.\s/).pop()))) continue;
+    var xy = m3[3] !== undefined ? [scLen(m3[3]), scLen(m3[4])] : m3[2] !== undefined ? [scLen(m3[2].trim() || "0"), {v:0}] : [{v:0}, {v:0}];
+    if(!xy[0] || !xy[1]) continue; if(xy[0].sym) symL = xy[0].sym; var XY = [xy[0].v, xy[1].v];
+    /* a named point, not a charge: "the point P at x = 0.20 m", "P is the point (0, 0.40 m)" */
+    var pn = /\b(?:point|punkt)\s+([A-Z])\s*$|\b([A-Z])\s+is\s+(?:the\s+)?(?:point\s*)?$|\bthe point\s*$/.exec(before); if(pn && pn[2] && /[+-]\s*[A-Z]\s+is\s+(?:the\s+)?(?:point\s*)?$/.test(before)) pn = null;
+    if(pn){ P[pn[1] || pn[2] || "X"] = XY; continue; }
+    var tk = toks2.filter(function(t){ return t.i < m3.index && m3.index - t.i < 60; }).pop();
+    if(m3[1] === "and"){ if(lastQ && (!tk || tk.i <= lastQ.i)) putQ(lastQ.q, XY, "xy"); else if(tk){ var q6 = tok(tk.t); if(q6){ putQ(q6, XY, "xy"); lastQ = {q:q6, i:tk.i}; } } continue; }
+    if(!tk) continue; var q4 = tok(tk.t); if(q4){ putQ(q4, XY, "xy"); lastQ = {q:q4, i:tk.i}; } }
+  /* two charges "on a line 0.80 m apart" */
+  var ap = /(?:two|2)\s+(?:identical\s+)?(?:point\s+)?charges?\s+(?:of\s+|each of\s+)?((?:[^.]|\.(?=\d)){0,25}?)\s+(?:are\s+)?(?:fixed|placed|held)?(?:[^.]|\.(?=\d)){0,40}?(\d+(?:[.,]\d+)?\s*(?:m|cm|mm)) apart/i.exec(s);
+  if(ap && !Q.length){ var L4 = scLen(ap[2]), tk5 = clTokens(ap[0])[0], q5 = tk5 ? tok(tk5.t) : null; if(L4 && q5){ putQ(q5, [-L4.v / 2, 0], "apart"); putQ(q5, [L4.v / 2, 0], "apart"); cen = [0, 0]; } }
+  var m9, r9 = /\b[Pp]oint ([A-Z])\s+is (?:at )?a distance (?:of )?(\d+(?:[.,]\d+)?\s*(?:m|cm|mm)|\d*\s*[Rrda])\s+from the origin on the (positive|negative) ([xy])[- ]axis/g;
+  while((m9 = r9.exec(s))){ var L9 = scLen(m9[2].replace(/\s/g, "").replace(/^(\d*)[Rr]$/, "$1d")), sg9 = m9[3] === "negative" ? -1 : 1; if(L9) P[m9[1]] = m9[4] === "x" ? [sg9 * L9.v, 0] : [0, sg9 * L9.v]; }
+  if(Q.length === 1 && Object.keys(P).length >= 2 && /fixed (?:point )?charge|point charge[^.]*(?:is )?(?:fixed )?at the origin/i.test(s)){} else if(Q.length < 2) return null;
+  if(!cen){ cen = [0, 0]; Q.forEach(function(c){ cen[0] += c.x / Q.length; cen[1] += c.y / Q.length; }); }
+  /* points */
+  var m4, rp = /\b([A-Z])\s+is\s+(?:the|at the|in the)\s+(?:cent(?:re|er)|centroid|midpoint of (?:side\s+)?([A-D])([A-D])|point (?:on the axis )?(?:halfway|midway) between (?:them|the (?:two )?charges)|origin)/g;
+  while((m4 = rp.exec(s))){ P[m4[1]] = m4[2] ? [(corners[m4[2]][0] + corners[m4[3]][0]) / 2, (corners[m4[2]][1] + corners[m4[3]][1]) / 2] : /halfway|midway/.test(m4[0]) ? [(Q[0].x + Q[1].x) / 2, (Q[0].y + Q[1].y) / 2] : /origin/.test(m4[0]) ? [0, 0] : cen.slice(); }
+  var m5 = /\b([A-Z])\s+is\s+the\s+point\s+(\d+(?:[.,]\d+)?\s*(?:m|cm|mm))\s+directly\s+(above|below)\s+the\s+midpoint/.exec(s);
+  if(m5){ var L5 = scLen(m5[2]); P[m5[1]] = [(Q[0].x + Q[1].x) / 2, (m5[3] === "above" ? 1 : -1) * L5.v]; }
+  if(/\b(?:the )?origin\s+([A-Z])\b/.test(s)) P[/\b(?:the )?origin\s+([A-Z])\b/.exec(s)[1]] = [0, 0];
+  if(/\b([A-Z]) is the third corner/.test(s)){ var tc = /\b([A-Z]) is the third corner/.exec(s)[1]; if(corners[tc]) P[tc] = corners[tc]; }
+  /* "The points A, B and C lie on the axis at x = 1.0 m, 2.0 m and 3.0 m"; "x = 3.0 m (A)" */
+  var ml = /\bpoints?\s+([A-Z](?:\s*,\s*[A-Z])*\s*(?:,?\s*and\s+[A-Z]))\s+(?:also\s+)?lie on the (?:x-)?axis at x\s*=\s*((?:[^.]|\.(?=\d))*?)(?:\.\s|\.$|$)/.exec(s);
+  if(ml){ var nm = ml[1].match(/[A-Z]/g), vs = ml[2].match(/[+-]?\d+(?:[.,]\d+)?\s*(?:m|cm|mm)?/g) || [], un = (ml[2].match(/(cm|mm|m)\b/) || ["m"])[0];
+    if(vs.length === nm.length) nm.forEach(function(n, i){ P[n] = [scLen(/[a-z]/.test(vs[i]) ? vs[i] : vs[i] + un).v, 0]; }); }
+  var m6, rq = /x\s*=\s*([+-]?\d+(?:[.,]\d+)?\s*(?:m|cm|mm)?)\s*\(([A-Z])\)/g; while((m6 = rq.exec(s))) P[m6[2]] = [scLen(m6[1]).v, 0];
+  var m7 = /\bat the point x\s*=\s*([+-]?\d+(?:[.,]\d+)?\s*(?:m|cm|mm)?)/.exec(s); if(m7) P["X"] = [scLen(m7[1]).v, 0];
+  for(var cn in corners) if(!(cn in P)) P[cn] = corners[cn];
+  if(!("O" in P) && /\bO\b/.test(s) && /cent(re|er)|midway|origin/.test(s)) P.O = cen.slice();
+  return {Q:Q, P:P, corners:corners, cen:cen, symL:symL || (geo && geo.kind ? "d" : null), sym:Q.some(function(c){ return c.sym; }), geo:geo, s:s};
+}
+function scField(S, xy, skip){ var ex = 0, ey = 0, v = 0, big = 0, at = null;
+  S.Q.forEach(function(c){ var dx = xy[0] - c.x, dy = xy[1] - c.y, r = Math.sqrt(dx * dx + dy * dy); if(r < 1e-12){ at = c; return; } var f = SC_K * c.q / (r * r); ex += f * dx / r; ey += f * dy / r; v += SC_K * c.q / r; big = Math.max(big, Math.abs(f)); });
+  return {x:ex, y:ey, m:Math.sqrt(ex * ex + ey * ey), V:v, big:big, at:at}; }
+function scU(S){ var u = 0; for(var i = 0; i < S.Q.length; i++) for(var j = i + 1; j < S.Q.length; j++){ var a = S.Q[i], b = S.Q[j]; u += SC_K * a.q * b.q / Math.hypot(a.x - b.x, a.y - b.y); } return u; }
+function scZero(F){ return F.m < 1e-9 * (F.big || 1); }
+/* a direction in words, as a unit vector at the point xy */
+function scDir(t, S, xy){
+  t = clNorm(t).replace(/\b(?:the\s+)?\+\s*([xy])(?:[- ]axis|[- ]direction)?/g, "positive $1").replace(/(?:the\s+)?-\s*([xy])\b(?:[- ]axis|[- ]direction)?/g, "negative $1");
+  var m, n = function(v){ var L = Math.hypot(v[0], v[1]); return L ? [v[0] / L, v[1] / L] : null; }, pt = function(k){ return S.P[k] || S.corners[k] || null; };
+  if((m = /(\d+(?:[.,]\d+)?)\s*°\s*(above|below)\s+(?:the\s+)?(positive|negative)\s+x/i.exec(t))){ var a = clNum(m[1]) * Math.PI / 180, b = m[3] === "positive" ? (m[2] === "above" ? a : -a) : (m[2] === "above" ? Math.PI - a : Math.PI + a); return [Math.cos(b), Math.sin(b)]; }
+  if((m = /direction of \(\s*([+-]?\d*(?:\.\d+)?)\s*,\s*([+-]?\d*(?:\.\d+)?)\s*\)/.exec(t))){ var cx = m[1] === "+" || m[1] === "" ? 1 : m[1] === "-" ? -1 : parseFloat(m[1]), cy = m[2] === "+" || m[2] === "" ? 1 : m[2] === "-" ? -1 : parseFloat(m[2]); return n([cx, cy]); }
+  if((m = /from side ([A-D])([A-D]) towards side ([A-D])([A-D])/i.exec(t))){ var s1 = [(pt(m[1])[0] + pt(m[2])[0]) / 2, (pt(m[1])[1] + pt(m[2])[1]) / 2], s2 = [(pt(m[3])[0] + pt(m[4])[0]) / 2, (pt(m[3])[1] + pt(m[4])[1]) / 2]; return n([s2[0] - s1[0], s2[1] - s1[1]]); }
+  if((m = /towards side ([A-D])([A-D])/i.exec(t))){ var s3 = [(pt(m[1])[0] + pt(m[2])[0]) / 2, (pt(m[1])[1] + pt(m[2])[1]) / 2], o3 = [s3[0] - xy[0], s3[1] - xy[1]], ab = [pt(m[2])[0] - pt(m[1])[0], pt(m[2])[1] - pt(m[1])[1]], L3 = Math.hypot(ab[0], ab[1]), pr3 = (o3[0] * ab[0] + o3[1] * ab[1]) / (L3 * L3); return n([o3[0] - pr3 * ab[0], o3[1] - pr3 * ab[1]]); }
+  if(/towards the origin/i.test(t)) return n([-xy[0], -xy[1]]); if(/away from the origin/i.test(t)) return n([xy[0], xy[1]]);
+  if((m = /parallel to ([A-D])([A-D]),?\s*pointing towards ([A-D])/i.exec(t))){ var o = m[3] === m[1] ? m[2] : m[1]; return n([pt(m[3])[0] - pt(o)[0], pt(m[3])[1] - pt(o)[1]]); }
+  if((m = /perpendicular to ([A-D])([A-D]),?\s*(towards|away from) the line/i.exec(t))){ var p1 = pt(m[1]), p2 = pt(m[2]), ux = n([p2[0] - p1[0], p2[1] - p1[1]]), wv = [xy[0] - p1[0], xy[1] - p1[1]], pr = wv[0] * ux[0] + wv[1] * ux[1], ft = [p1[0] + pr * ux[0], p1[1] + pr * ux[1]], to = n([ft[0] - xy[0], ft[1] - xy[1]]); return to && (m[3] === "towards" ? to : [-to[0], -to[1]]); }
+  if((m = /from the midpoint of ([A-D])([A-D]) towards the midpoint of ([A-D])([A-D])/i.exec(t))){ var mp = function(a1, b1){ return [(pt(a1)[0] + pt(b1)[0]) / 2, (pt(a1)[1] + pt(b1)[1]) / 2]; }, f1 = mp(m[1], m[2]), f2 = mp(m[3], m[4]); return n([f2[0] - f1[0], f2[1] - f1[1]]); }
+  if((m = /towards the midpoint of ([A-D])([A-D])/i.exec(t))){ var q = [(pt(m[1])[0] + pt(m[2])[0]) / 2, (pt(m[1])[1] + pt(m[2])[1]) / 2]; return n([q[0] - xy[0], q[1] - xy[1]]); }
+  if((m = /from ([A-D]) towards ([A-D])/i.exec(t))) return n([pt(m[2])[0] - pt(m[1])[0], pt(m[2])[1] - pt(m[1])[1]]);
+  if((m = /towards (?:the )?(?:corner |point )?([A-D])\b/i.exec(t)) && pt(m[1])) return n([pt(m[1])[0] - xy[0], pt(m[1])[1] - xy[1]]);
+  if(/positive x|\+x\b/i.test(t)) return [1, 0]; if(/negative x|-x\b/i.test(t)) return [-1, 0]; if(/positive y|\+y\b/i.test(t)) return [0, 1]; if(/negative y|-y\b/i.test(t)) return [0, -1];
+  var w = clDirWords(t); if(w.length === 1) return {L:[-1, 0], R:[1, 0], U:[0, 1], D:[0, -1]}[w[0]];
+  return null; }
+function scSame(u, F){ return u && F.m > 0 && Math.abs(u[0] * F.x / F.m + u[1] * F.y / F.m - 1) < 3e-4; }
+/* statements and relations about the scene */
+function sceneClaim(t, S){
+  var P = S.P, pt = function(k){ return P[k] || S.corners[k] || null; }, m, F;
+  var ch = t.replace(/[.]$/, "").split(/\s*([<>])\s*/); if(ch.length >= 5 && ch.every(function(x, i){ return i % 2 ? /[<>]/.test(x) : /^[VE]\s*_?[A-Z]$/.test(x.trim()); })){ var ok = true; for(var ci = 0; ci + 2 < ch.length; ci += 2){ var r1 = sceneClaim(ch[ci] + " " + ch[ci + 1] + " " + ch[ci + 2], S); if(r1 === null) return null; ok = ok && r1; } return ok; }
+  var rel = /^\s*([VE])\s*_?([A-Z])\s*([<>=])\s*(-)?\s*([VE])?\s*_?([A-Z0-9]+)\s*$/.exec(t.replace(/[.]$/, ""));
+  if(rel){ var A = pt(rel[2]); if(!A) return null; var fa = scField(S, A), ga = rel[1] === "V" ? fa.V : fa.m, gb;
+    if(rel[6] === "0") gb = 0; else { var B = pt(rel[6]); if(!B) return null; var fb = scField(S, B); gb = (rel[5] || rel[1]) === "V" ? fb.V : fb.m; }
+    if(rel[4]) gb = -gb; var tol = 1e-6 * Math.max(Math.abs(ga), Math.abs(gb), 1e-30); return rel[3] === ">" ? ga > gb + tol : rel[3] === "<" ? ga < gb - tol : Math.abs(ga - gb) <= tol; }
+  if((m = /(positive|negative) (?:test )?charge(?: placed)? at ([A-Z])\b[^.]*?\bis in (stable |unstable )?equilibrium(?: for (?:small )?displacements along the ([xy])[- ]axis)?/i.exec(t))){ var pe = pt(m[2]); if(!pe) return null; var F0 = scField(S, pe); if(!scZero(F0)) return false; if(!m[3]) return true; if(!m[4]) return null;
+    var hh = 1e-3 * (Math.max.apply(null, S.Q.map(function(c){ return Math.hypot(c.x - pe[0], c.y - pe[1]); })) || 1), sg = m[1] === "negative" ? -1 : 1, U0 = sg * F0.V, ax = m[4] === "x" ? [1, 0] : [0, 1];
+    var Up = sg * scField(S, [pe[0] + hh * ax[0], pe[1] + hh * ax[1]]).V, Um = sg * scField(S, [pe[0] - hh * ax[0], pe[1] - hh * ax[1]]).V, st = Up > U0 && Um > U0; return /unstable/i.test(m[3]) ? !st : st; }
+  if((m = /along the ([xy])[- ]axis,? the (?:electric )?potential has a (maximum|minimum) at ([A-Z])\b/i.exec(t)) || (m = /(?:electric )?potential (?:along the ([xy])[- ]axis )?has a (maximum|minimum) at ([A-Z])\b(?: along the ([xy])[- ]axis)?/i.exec(t))){ var pm = pt(m[3]), axn = m[1] || m[4]; if(!pm || !axn) return null;
+    var h2 = 1e-3 * (Math.max.apply(null, S.Q.map(function(c){ return Math.hypot(c.x - pm[0], c.y - pm[1]); })) || 1), a2 = axn === "x" ? [1, 0] : [0, 1], V0 = scField(S, pm).V, Vp = scField(S, [pm[0] + h2 * a2[0], pm[1] + h2 * a2[1]]).V, Vm = scField(S, [pm[0] - h2 * a2[0], pm[1] - h2 * a2[1]]).V;
+    return m[2] === "maximum" ? Vp < V0 && Vm < V0 : Vp > V0 && Vm > V0; }
+  var tn = clNorm(t);
+  if((m = /(?:electric )?potential at ([A-Z])\b[^.]*?\bis (higher|lower|greater|smaller|equal to)(?: than)?(?: the (?:electric )?potential)?(?: at)? ([A-Z])\b/i.exec(tn))){ var pa = pt(m[1]), pb = pt(m[3]); if(!pa || !pb) return null; var va = scField(S, pa).V, vb = scField(S, pb).V, tl2 = 1e-9 * Math.max(Math.abs(va), Math.abs(vb), SC_K * 1e-12); return /higher|greater/i.test(m[2]) ? va > vb + tl2 : /lower|smaller/i.test(m[2]) ? va < vb - tl2 : Math.abs(va - vb) <= tl2; }
+  if((m = /(?:electric )?potential at ([A-Z])\b is (twice|two|three|four|half|\d+(?:[.,]\d+)?)\s*(?:times )?(?:that|the (?:electric )?potential) at ([A-Z])\b/i.exec(tn)) || (m = /(?:magnitude of the )?(?:electric )?field(?: strength)? at ([A-Z])\b is (twice|two|three|four|half|\d+(?:[.,]\d+)?)\s*(?:times )?(?:that|the (?:electric )?field(?: strength)?) at ([A-Z])\b/i.exec(tn))){ var p5 = pt(m[1]), p6 = pt(m[3]); if(!p5 || !p6) return null; var isV = /potential/i.test(m[0]), f5 = scField(S, p5), f6 = scField(S, p6), y5 = isV ? f5.V : f5.m, y6 = isV ? f6.V : f6.m, kf = grWord(m[2]); return Math.abs(y5 - kf * y6) <= 1e-6 * Math.abs(y5); }
+  if((m = /(?:electric )?field(?: strength)? at ([A-Z])\b is (?:equal to|the same as) the (?:electric )?field(?: strength)? at ([A-Z])\b/i.exec(tn))){ var p7 = pt(m[1]), p8 = pt(m[2]); if(!p7 || !p8) return null; var f7 = scField(S, p7), f8 = scField(S, p8), strong = !/strength|magnitude/i.test(m[0]); return strong ? Math.hypot(f7.x - f8.x, f7.y - f8.y) <= 1e-6 * f7.m : Math.abs(f7.m - f8.m) <= 1e-6 * f7.m; }
+  if((m = /electric force does (positive|negative|zero|no) work on (?:a |the )?(positive|negative)?\s*(?:test )?(?:charge|q\S*)[^.]*?(?:moves?|moved|is moved|goes) from ([A-Z])\b to ([A-Z])\b/i.exec(tn))){ var pf = pt(m[3]), pt2 = pt(m[4]); if(!pf || !pt2) return null; var sgn = m[2] === "negative" ? -1 : 1, W = sgn * (scField(S, pf).V - scField(S, pt2).V), tw = 1e-9 * Math.max(Math.abs(scField(S, pf).V), Math.abs(scField(S, pt2).V), 1e-30); return m[1] === "positive" ? W > tw : m[1] === "negative" ? W < -tw : Math.abs(W) <= tw; }
+  if((m = /(positive|negative) (?:test )?charge released at ([A-Z])\b[^.]*?accelerates?\s+(.*)$/i.exec(tn))){ var p9 = pt(m[2]); if(!p9) return null; F = scField(S, p9); if(scZero(F)) return false; var u9 = scDir(m[3], S, p9); if(!u9) return null; return scSame(m[1] === "negative" ? [-u9[0], -u9[1]] : u9, F); }
+  if((m = /(?:electric )?force on (?:a |the )?(positive|negative)?\s*(?:test )?(?:charge|q\S*) at ([A-Z])\b is directed\s+(.*)$/i.exec(tn))){ var pa2 = pt(m[2]); if(!pa2) return null; F = scField(S, pa2); if(scZero(F)) return false; var ua = scDir(m[3], S, pa2); if(!ua) return null; return scSame(m[1] === "negative" ? [-ua[0], -ua[1]] : ua, F); }
+  /* charges on the x-axis only: where the field or the potential is zero */
+  if(S.Q.every(function(c){ return Math.abs(c.y) < 1e-12; }) && /(field|potential) is (?:zero|negative|positive)|potential energy of the two/i.test(tn)){
+    var xs = S.Q.map(function(c){ return c.x; }).sort(function(a, b){ return a - b; }), sp = (xs[xs.length - 1] - xs[0]) || 1, ed = [xs[0] - 50 * sp].concat(xs).concat([xs[xs.length - 1] + 50 * sp]);
+    var roots = function(fn){ var out = []; for(var i = 0; i + 1 < ed.length; i++){ var pv = null, px = null; for(var j = 1; j < 4000; j++){ var X = ed[i] + (ed[i + 1] - ed[i]) * j / 4000, e = fn(X); if(pv !== null && Math.sign(e) !== Math.sign(pv)){ var lo = px, hi = X; for(var it = 0; it < 60; it++){ var md = (lo + hi) / 2; if(Math.sign(fn(md)) === Math.sign(fn(lo))) lo = md; else hi = md; } out.push({x:(lo + hi) / 2, seg:i}); } pv = e; px = X; } } return out; };
+    var Ex = function(X){ return scField(S, [X, 0]).x; }, Vx = function(X){ return scField(S, [X, 0]).V; }, eR = roots(Ex).filter(function(r){ return Math.abs(Ex(r.x)) < 1e-6 * scField(S, [r.x, 0]).big; }), vR = roots(Vx).filter(function(r){ return Math.abs(Vx(r.x)) < 1e-6 * scField(S, [r.x, 0]).big * sp; });
+    var region = function(w){ var mm = /between the (?:two )?charges/i.exec(w); if(mm) return function(x){ return x > xs[0] && x < xs[xs.length - 1]; }; mm = /to the (right|left) of the ([+-]?\s*\d*\s*[qQ]\w*|[+-]?\d+(?:[.,]\d+)?\s*[nµμu]C) charge/i.exec(w); if(!mm) return null; var cc = clCharge(mm[2], {}), hit = S.Q.filter(function(q){ return cc && Math.abs(q.q - cc.v) < 1e-9 * Math.abs(cc.v); }); if(hit.length !== 1) return null; var x0 = hit[0].x; return mm[1] === "right" ? function(x){ return x > x0; } : function(x){ return x < x0; }; };
+    if((m = /field is zero at (?:a|one) point (.*)$/i.exec(tn))){ var rg = region(m[1]); if(!rg) return null; return eR.some(function(r){ return rg(r.x); }); }
+    if(/potential is zero at exactly one point/i.test(tn)) return vR.length === 1;
+    if((m = /potential is zero at x\s*=\s*([0-9.,/]+)\s*([da])?\b/i.exec(tn))){ var xv2 = m[1].indexOf("/") > -1 ? +m[1].split("/")[0] / +m[1].split("/")[1] : parseFloat(m[1].replace(",", ".")); var xr = m[2] ? xv2 : scLen(m[1] + "m").v; if(!m[2] && S.sym) return null; return vR.some(function(r){ return Math.abs(r.x - xr) < 1e-6 * sp; }); }
+    if((m = /(?:electric )?potential is (negative|positive) at every point (.*)$/i.exec(tn))){ var rg2 = region(m[2]); if(!rg2) return null; var ok2 = true; for(var k2 = 1; k2 < 400; k2++){ var X2 = ed[0] + (ed[ed.length - 1] - ed[0]) * k2 / 400; if(!rg2(X2) || S.Q.some(function(q){ return Math.abs(q.x - X2) < 1e-9; })) continue; var v2 = Vx(X2); if(m[1] === "negative" ? !(v2 < 0) : !(v2 > 0)) ok2 = false; } return ok2; }
+    if((m = /potential energy of the two charges is (positive|negative|zero)/i.exec(tn))){ var u2 = scU(S); return m[1] === "positive" ? u2 > 0 : m[1] === "negative" ? u2 < 0 : Math.abs(u2) < 1e-30; }
+  }
+  if((m = /potential energy of the[^.]*system is (zero|negative|positive)/i.exec(t))){ var u = scU(S), tl = 1e-9 * SC_K; return m[1] === "zero" ? Math.abs(u) < tl : m[1] === "negative" ? u < -tl : u > tl; }
+  if((m = /(?:electric )?potential at ([A-Z])\b[^.]*?\bis (zero|positive|negative)/i.exec(t))){ var p = pt(m[1]); if(!p) return null; F = scField(S, p); var tv = 1e-9 * F.big * 1; return m[2] === "zero" ? Math.abs(F.V) < 1e-9 * SC_K : m[2] === "positive" ? F.V > 1e-9 * SC_K : F.V < -1e-9 * SC_K; }
+  if((m = /(?:electric )?field at ([A-Z])\b[^.]*?\bis zero/i.exec(t))){ var p2 = pt(m[1]); if(!p2) return null; return scZero(scField(S, p2)); }
+  if((m = /(?:electric )?field at ([A-Z])\b\s+points\s+(.*)$/i.exec(t))){ var p3 = pt(m[1]); if(!p3) return null; F = scField(S, p3); if(scZero(F)) return false; var u3 = scDir(m[2], S, p3); return u3 ? scSame(u3, F) : null; }
+  if((m = /(positive|negative) (?:test )?charge placed at ([A-Z])\b[^.]*?force\s+(.*)$/i.exec(t))){ var p4 = pt(m[2]); if(!p4) return null; F = scField(S, p4); if(scZero(F)) return false; var u4 = scDir(m[3], S, p4); if(!u4) return null; return scSame(m[1] === "negative" ? [-u4[0], -u4[1]] : u4, F); }
+  return null; }
+function chargeScene(c){
+  var S = null; try { S = scScene(c.stem); } catch(e){ S = null; } if(!S) return null;
+  var ask = String(c.ask || ""), opts = c.opts, kn = function(o){ return /know|ved ikke/i.test(o.text); }, how = "superposition of the point charges (E = kq/r² as vectors, V = Σkq/r)";
+  var askPt = function(){ var m = /\bat (?:point |corner |the point )?([A-Z])\b(?!\s*=)/.exec(ask) || /\bat ([A-Z])\s*\?/.exec(ask); if(m && S.P[m[1]]) return m[1];
+    if(/cent(re|er)/i.test(ask)) return "__c"; if(/at the point x\s*=/.test(ask) && S.P.X) return "X"; var ks = Object.keys(S.P).filter(function(k){ return !S.corners[k]; }); return ks.length === 1 ? ks[0] : null; };
+  var ptXY = function(k){ return k === "__c" ? S.cen : S.P[k]; };
+  /* statement lists and relations */
+  if(opts.filter(function(o){ return !kn(o); }).every(function(o){ return !o.q || /^\s*[VE]\s*_?[A-Z]/.test(o.text) || /^[A-Z][a-z]+\s+[a-z]+\s+[a-z]+/.test(o.text); }) && opts.length >= 4 && opts.some(function(o){ return /\b(field|potential|force)\b|^\s*[VE]\s*_?[A-Z]\s*[<>=]/i.test(o.text); }) && !opts.some(function(o){ return /^\s*[A-Za-zΔ]\w*\s*=|^\s*[\d−-]/.test(o.text) && !/^\s*[VE]\s*_?[A-Z]\s*[<>=]/.test(o.text); })){
+    var gr = opts.map(function(o){ if(kn(o)) return {o:o, conf:0}; var v = null; try { v = sceneClaim(o.text, S); } catch(e){ v = null; } return {o:o, conf:v === null ? null : v ? 1 : 0}; });
+    if(gr.some(function(g){ return g.conf === null; }) || !gr.some(function(g){ return g.conf > 0; })) return null;
+    return {grades:gr, how:how}; }
+  /* the unknown charge that puts the charges in equilibrium: "A third point charge Q is placed … so that all three charges are in equilibrium. What is Q?" */
+  var uq = /\bwhat (?:is|must be) (?:the (?:charge|value of) )?([qQ]\d?)\s*\?|\b(?:find|determine) (?:the charge )?([qQ]\d?)\b/i.exec(ask);
+  if(uq && /equilibrium|ligevægt/i.test(S.s) && S.sym){ var un = uq[1] || uq[2], ix = -1; S.Q.forEach(function(c, i){ if(c.name === un) ix = i; });
+    var others = S.Q.filter(function(c, i){ return i !== ix; }), on = (others.find(function(c){ return c.sym; }) || {}).name;
+    if(ix > -1 && on && on !== un && others.every(function(c){ return !c.sym || c.name === on; })){
+      var fOn = function(j, qx){ var a = S.Q[j], fx = 0, fy = 0; S.Q.forEach(function(b, i){ if(i === j) return; var qb = i === ix ? qx : b.q, dx = a.x - b.x, dy = a.y - b.y, r = Math.hypot(dx, dy); fx += a.q * qb * dx / (r * r * r); fy += a.q * qb * dy / (r * r * r); }); return [fx, fy]; };
+      var sol = null, okAll = true; S.Q.forEach(function(c, j){ if(j === ix) return; var f0 = fOn(j, 0), f1 = fOn(j, 1), d0 = [f1[0] - f0[0], f1[1] - f0[1]], k1 = Math.abs(d0[0]) > Math.abs(d0[1]) ? 0 : 1; if(Math.abs(d0[k1]) < 1e-12) return; var x = -f0[k1] / d0[k1];
+        if(sol === null) sol = x; else if(Math.abs(x - sol) > 1e-6 * Math.max(1, Math.abs(sol))) okAll = false; });
+      if(sol !== null && okAll && c.sx) return {truth:function(V){ var b = V[on]; return isFinite(b) ? sol * b : null; }, names:[on], how:"the net force on each of the other charges is zero: " + un + " = " + +sol.toPrecision(4) + " " + on}; } }
+  /* work to assemble the charges, or the potential energy of the system */
+  if(/brought[^.]*(far away|infinity)|potential energy of (?:the|this) (system|charges|configuration)|work[^.]*(assemble|bring)/i.test(c.stem + " " + ask) && !S.sym && !/statements?|which of the following/i.test(ask)) return {values:[scU(S)], kind:"energy", how:"U = Σ kq<sub>i</sub>q<sub>j</sub>/r<sub>ij</sub> over every pair"};
+  if(/potential energy of (?:the|this) (system|charges|configuration)/i.test(S.s) && /\bwhat is U\b|potential energy/i.test(ask) && S.sym && c.sx){ var uc = scU(S) / SC_K, qn2 = (S.Q.find(function(q){ return q.sym; }) || {}).name || "q", Ln2 = S.symL || "d";
+    return {truth:function(V){ var kk = isFinite(V.k) ? V.k : SC_K, qq = V[qn2], LL = V[Ln2]; return isFinite(qq) && isFinite(LL) ? uc * kk * qq * qq / LL : null; }, names:["k", qn2, Ln2], how:"U = Σ kq<sub>i</sub>q<sub>j</sub>/r<sub>ij</sub>: with k = q = " + Ln2 + " = 1, U = " + +uc.toPrecision(4)}; }
+  /* work by the field on a test charge moved from P to Q */
+  var mv = /(?:test )?charge of ([+-]?\d+(?:[.,]\d+)?\s*(?:nC|µC|μC|uC|pC|mC))[^.]*?moved (?:slowly |quasi-statically )?from (?:the )?(?:point )?([A-Z])\b(?:[^.]|\.(?=\d))*?\bto (?:the )?(?:point )?([A-Z])\b/i.exec(S.s);
+  if(!mv) mv = /(?:test )?charge of ([+-]?\d+(?:[.,]\d+)?\s*(?:nC|µC|μC|uC|pC|mC))[^.?]*?moved (?:slowly |quasi-statically )?from ([A-Z]) to ([A-Z])\b/i.exec(clNorm(ask));
+  if(mv && /work/i.test(ask) && S.P[mv[2]] && S.P[mv[3]]){ var qt = clCharge(mv[1], {}).v, W = qt * (scField(S, S.P[mv[2]]).V - scField(S, S.P[mv[3]]).V); if(/external|you|by an agent/i.test(ask)) W = -W;
+    return {values:[W], kind:"energy", how:"W = q(V<sub>start</sub> − V<sub>end</sub>) with V = Σkq/r"}; }
+  /* the point on the axis where the field is zero */
+  if(/field[^.?]*\bis zero|zero[^.?]*field/i.test(ask) && S.Q.every(function(q){ return Math.abs(q.y) < 1e-12; }) && !S.sym){
+    var xs = S.Q.map(function(q){ return q.x; }).sort(function(a, b){ return a - b; }), Ex = function(X){ return scField(S, [X, 0]).x; }, roots = [], span = (xs[xs.length - 1] - xs[0]) || 1, edges = [xs[0] - 20 * span].concat(xs).concat([xs[xs.length - 1] + 20 * span]);
+    for(var i = 0; i + 1 < edges.length; i++){ var N = 3000, pv = null, px = null; for(var j = 1; j < N; j++){ var X = edges[i] + (edges[i + 1] - edges[i]) * j / N, e = Ex(X); if(pv !== null && Math.sign(e) !== Math.sign(pv) && Math.abs(e) < 1e30 && Math.abs(pv) < 1e30){ var lo = px, hi = X; for(var it = 0; it < 60; it++){ var md = (lo + hi) / 2; if(Math.sign(Ex(md)) === Math.sign(Ex(lo))) lo = md; else hi = md; } var r = (lo + hi) / 2; if(Math.abs(Ex(r)) < 1e-6 * scField(S, [r, 0]).big) roots.push(r); } pv = e; px = X; } }
+    if(roots.length !== 1) return null; return {values:[roots[0]], kind:"len", how:"E(x) = Σ kq(x − x<sub>i</sub>)/|x − x<sub>i</sub>|³ is zero only at x = " + sciHTML(roots[0], 3) + " m"}; }
+  /* the force on the charge at a point, or the field / potential at a point */
+  var force = /\bforce\b/i.test(ask), pk = askPt();
+  var subj = null; if(force){ var mc = /(?:charge|ladning)\s+(?:at|on|placed at|in)\s+(?:the\s+)?(?:corner\s+|point\s+)?([A-Z])\b/i.exec(ask); if(!mc){ var mv2 = /force on the ([+-]?\s*\d+(?:[.,]\d+)?\s*(?:nC|µC|μC|uC|pC|mC)) charge/i.exec(clNorm(ask)); if(mv2){ var cv = clCharge(mv2[1], {}); var hit = S.Q.filter(function(q){ return cv && Math.abs(q.q - cv.v) < 1e-6 * Math.abs(cv.v); }); if(hit.length === 1){ subj = hit[0]; pk = "__s"; S.P.__s = [subj.x, subj.y]; } } }
+    if(!mc && /charge (?:at|on|in) the origin/i.test(ask)){ var h0 = S.Q.filter(function(q){ return Math.abs(q.x) < 1e-12 && Math.abs(q.y) < 1e-12; }); if(h0.length === 1){ subj = h0[0]; pk = "__s"; S.P.__s = [0, 0]; } }
+    if(mc && ptXY(mc[1])){ pk = mc[1]; subj = S.Q.filter(function(q){ var p = ptXY(mc[1]); return Math.abs(q.x - p[0]) < 1e-12 && Math.abs(q.y - p[1]) < 1e-12; })[0]; } if(!subj) return null; }
+  if(!pk) return null; var xy = ptXY(pk); if(!xy) return null; var F = scField(S, xy); if(F.at && !subj) return null;
+  var qf = subj ? subj.q : 1, FX = {x:F.x * qf, y:F.y * qf, m:F.m * Math.abs(qf), big:F.big};
+  var wantE = /field|feltstyrke|\bE\b/.test(ask) || force, wantV = /potential|\bV\b/.test(ask) && !force;
+  /* symbolic options: k, q and a length symbol set to 1 give the number in front */
+  var symOpts = opts.filter(function(o){ return !kn(o); }).every(function(o){ return /\bk\s*q|kq|kQ|q²|Q²|\bk\b/.test(o.text) || /=\s*0\s*$/.test(o.text) || /^\s*[EVF]\s*=\s*0/.test(o.text); });
+  var dirOnly = opts.filter(function(o){ return !kn(o) && !/=/.test(o.text); });
+  if(S.sym && !symOpts && c.sx && dirOnly.length && dirOnly.every(function(o){ return scDir(o.text, S, xy); }) && opts.filter(function(o){ return !kn(o) && /=/.test(o.text); }).every(function(o){ return /\bk\s*q|kq|kQ|q²|Q²|=\s*0\s*$/.test(o.text); })){
+    var cE2 = scZero(force ? FX : F) ? 0 : (force ? FX.m : F.m) / SC_K, qn3 = (S.Q.find(function(q){ return q.sym; }) || {}).name || "q", Ln3 = S.symL || "d";
+    var gs = sxGrade(c.sx, function(V){ var kk = isFinite(V.k) ? V.k : SC_K, qq = V[qn3], LL = V[Ln3]; return isFinite(qq) && isFinite(LL) ? cE2 * kk * qq * (force ? qq : 1) / (LL * LL) : null; }, ["k", qn3, Ln3], {}, null); if(!gs) return null;
+    var gr3 = opts.map(function(o){ if(kn(o)) return {o:o, conf:0}; var hit3 = gs.filter(function(g){ return g.o === o || g.o.text === o.text; })[0]; if(hit3) return {o:o, conf:hit3.conf}; var u3 = scDir(o.text, S, xy); return {o:o, conf:u3 ? (scSame(u3, FX) ? 0.95 : 0) : null}; });
+    if(gr3.some(function(g){ return g.conf === null; }) || !gr3.some(function(g){ return g.conf > 0.5; })) return null; return {grades:gr3, how:how + "; with k = q = " + Ln3 + " = 1: |" + (force ? "F" : "E") + "| = " + +cE2.toPrecision(4)}; }
+  if(S.sym && symOpts && c.sx){ var cE = force ? FX.m : F.m, cV = F.V, qn = (S.Q.find(function(q){ return q.sym; }) || {}).name || "q", Ln = S.symL || "d";
+    if(scZero(force ? FX : F)) cE = 0;
+    var truth = function(V){ var kk = isFinite(V.k) ? V.k : SC_K, qq = V[qn] !== undefined ? V[qn] : V.q !== undefined ? V.q : V.Q, LL = V[Ln] !== undefined ? V[Ln] : V.a !== undefined ? V.a : V.d; if([kk, qq, LL].some(function(x){ return !isFinite(x); })) return null;
+      var e = cE / SC_K * kk * qq * (force ? qq : 1) / (LL * LL), v = cV / SC_K * kk * qq / LL; return force ? e : wantE && wantV ? {E:e, V:v} : wantV ? v : e; };
+    return {truth:truth, names:["k", qn, Ln], how:how + "; with k = q = " + Ln + " = 1: " + (force ? "F" : "E") + " = " + +(cE / SC_K).toPrecision(4) + (wantV ? ", V = " + +(cV / SC_K).toPrecision(4) : "")}; }
+  if(S.sym) return null;
+  var zeroOpt = function(o){ return /^\s*[EVF]\s*=\s*0\s*(?:N\/C|V\/m|V|N)?\s*$/.test(o.text); };
+  var dirOpt = function(o){ return !zeroOpt(o) && (!o.q || /°\s*(above|below)/.test(o.text)) && scDir(o.text, S, xy); };
+  if(opts.some(dirOpt) || wantE && wantV){
+    var g = opts.map(function(o){ if(kn(o)) return {o:o, conf:0}; var u = dirOpt(o); if(u) return {o:o, conf:scSame(u, FX) ? 0.95 : 0};
+      if(zeroOpt(o)){ var zz = /^\s*V/.test(o.text) ? Math.abs(F.V) < 1e-9 * SC_K * 1e-9 : scZero(F); return {o:o, conf:zz ? 0.95 : 0}; }
+      var q = o.q; if(!q) return {o:o, conf:/\bzero\b/i.test(o.text) ? (scZero(F) ? 0.95 : 0) : null}; return gradeKinds([o], [["efield", F.m], ["volt", F.V], ["force", FX.m]])[0]; });
+    if(g.some(function(x){ return x.conf === null; }) || !g.some(function(x){ return x.conf > 0.5; })) return null;
+    return {grades:g, how:how + ": |" + (force ? "F" : "E") + "| = " + sciHTML(force ? FX.m : F.m, 3) + (wantV ? ", V = " + sciHTML(F.V, 3) + " V" : "")}; }
+  if(force) return {values:[FX.m], kind:"force", how:how};
+  if(wantV && !wantE) return {values:[F.V], kind:"volt", how:how + ": V = " + sciHTML(F.V, 3) + " V"};
+  if(wantE) return {values:[F.m], kind:"efield", how:how + ": |E| = " + sciHTML(F.m, 3) + " N/C"};
+  return null;
+}
+/* ---- gravity with energy, read as states: ε = ½v² − GM/r per kilogram is the same at every point
+   (launch from the surface or a height, release from rest, speed far away, greatest distance, orbit raised by its engine,
+   a planet given as N times the mass and radius of the Earth) ---- */
+function grWord(x){ x = String(x || "").toLowerCase(); return {one:1, two:2, twice:2, three:3, thrice:3, four:4, five:5, six:6, ten:10, half:0.5}[x] || parseFloat(x.replace(",", ".")); }
+var GR_NUM = "(\\d+(?:[.,]\\d+)?|two|twice|three|four|five|six|ten|half)";
+function grRoles(c){
+  var s = c.stem, o = {M:null, R:null, m:null, h:[], r:[], v:[], n:0};
+  c.qty.forEach(function(q){ var end = q.pos + String(q.txt || "").length, after = s.slice(end, end + 60), before = qBefore(c, q, 50).toLowerCase(), b30 = before.slice(-30);
+    var M = qKindSI(q, "mass"), L = qKindSI(q, "len"), V = qKindSI(q, "speed");
+    if(isFinite(M)){ if(M > 1e19) o.M = M; else o.m = M; return; }
+    if(isFinite(L)){ if(/radius|radien/.test(b30) && !/orbit|bane/.test(b30)) o.R = L; else if(/^\s*(?:above|over)\b/i.test(after) || /height|altitude|højde/.test(b30)) o.h.push({v:L, pos:q.pos}); else if(/^\s*from (?:the )?(?:[a-z]+'?s?\s+)?(?:cent(?:re|er))/i.test(after) || /orbit(?:al)? radius|distance/.test(b30)) o.r.push({v:L, pos:q.pos}); else o.n++; return; }
+    if(isFinite(V)) o.v.push({v:V, pos:q.pos, before:before}); });
+  return o; }
+/* "at the distance 2R from the planet's centre" → 2; "at the height R above the surface" → 2; "3R" → 3 */
+function grKR(t){ var m = new RegExp("(?:^|[^A-Za-z])" + GR_NUM + "?\\s*(?:times\\s+)?R\\b(?!\\s*=)\\s*(?:from (?:the )?(?:[a-z]+'?s?\\s+)?cent(?:re|er)|(above|over) (?:the|its) (?:planet'?s? |earth'?s? )?surface)", "i").exec(t); if(!m) return null; var k = m[1] ? grWord(m[1]) : 1; return m[2] ? k + 1 : k; }
+function gravStates(c){
+  var s = c.stem.replace(/(\d)\.(\d)/g, "$1#$2"), a = String(c.ask || ""), G = K.G;
+  var sents = s.split(/[.?!]\s+/).map(function(x){ return x.replace(/#/g, "."); }); s = s.replace(/#/g, ".");
+  var launch = /\b(launched|fired|shot|thrown|projected|leaves|skydes|affyres)\b/i.test(s), fromSurf = /from (?:the |its )?(?:[a-z]+'?s?\s+)?surface|fra (?:jord)?overfladen/i.test(s);
+  var rest = /(released|dropped|falls?|starts?) from rest|at rest at|initially at rest|slipper[^.]*hvile/i.test(s);
+  var far = /very far|far (?:away )?from|infinitely far|at infinity|langt fra|uendelig/i.test(a), hit = /hits?|strikes?|reaches|arrives at|impact|rammer/i.test(a) && /surface|ground|overflade/i.test(a);
+  var maxd = /(greatest|largest|maximum|highest|max\.?|farthest|furthest)\s+(distance|height|altitude)|how (far|high)|største (afstand|højde)/i.test(a);
+  var askV = /\b(speed|velocity|how fast|fart|hastighed)\b/i.test(a) && !maxd, askH = maxd && /(height|altitude|above the surface|højde)/i.test(a);
+  /* a planet with N times the mass and radius of the Earth */
+  var pm = new RegExp(GR_NUM + "\\s*(?:times )?(?:the )?mass[^.]*?(?:and|og)\\s+" + GR_NUM + "\\s*(?:times )?(?:the )?radius", "i").exec(s), pr = new RegExp(GR_NUM + "\\s*(?:times )?(?:the )?radius[^.]*?(?:and|og)\\s+" + GR_NUM + "\\s*(?:times )?(?:the )?mass", "i").exec(s);
+  if((pm || pr) && /\b(earth|jorden)\b/i.test(s)){ var kM = grWord(pm ? pm[1] : pr[2]), kRr = grWord(pm ? pm[2] : pr[1]); if(!(kM > 0 && kRr > 0)) return null;
+    var vs = c.qty.filter(function(q){ return isFinite(qKindSI(q, "speed")); }), vE = null; if(vs.length > 1) return null;
+    if(vs.length === 1){ var bf = qBefore(c, vs[0], 60).toLowerCase(), v0 = qKindSI(vs[0], "speed"); vE = /escape|undslip/.test(bf) ? v0 : /orbit|circular|bane/.test(bf) ? v0 * Math.SQRT2 : null; if(vE === null) return null; }
+    else vE = Math.sqrt(2 * G * PLANETS[1][1].M / PLANETS[1][1].R);
+    var f = Math.sqrt(kM / kRr), vesc = vE * f, vorb = vesc / Math.SQRT2, gX = 9.82 * kM / (kRr * kRr);
+    var lab = function(t){ return /esc|undslip/i.test(t) ? "esc" : /orb|circ|bane/i.test(t) ? "orb" : /^\s*g\b|acceleration|tyngdeacc/i.test(t) ? "g" : null; };
+    var wantE = /escape|undslip/i.test(a), wantO = /orbit|circular|bane/i.test(a), wantG = /\bg\b|acceleration|tyngdeacc|free.fall/i.test(a);
+    if(!(wantE || wantO || wantG)) return null; var how = "v ∝ √(M/R): ×√(" + kM + "/" + kRr + ") = ×" + +f.toPrecision(3) + "; v_esc = " + +(vesc / 1000).toPrecision(3) + " km/s, v_orbit = v_esc/√2 = " + +(vorb / 1000).toPrecision(3) + " km/s, g ∝ M/R²";
+    if([wantE, wantO, wantG].filter(Boolean).length === 1){ return {values:[wantE ? vesc : wantO ? vorb : gX], kind:wantG ? "acc" : "speed", how:how}; }
+    var gr = c.opts.map(function(o){ if(/know|ved ikke/i.test(o.text)) return {o:o, conf:0}; var L = lab(o.text); if(!o.q || !L) return {o:o, conf:null}; var want = L === "esc" ? vesc : L === "orb" ? vorb : gX; return gradeKinds([o], [[L === "g" ? "acc" : "speed", want]])[0]; });
+    if(gr.some(function(x){ return x.conf === null; })) return null; return {grades:gr, how:how}; }
+  var sx = c.sx && c.sx.list && c.sx.list.length >= 2 && c.sx.syms && c.sx.syms.M && c.sx.syms.R ? c.sx : null;
+  if(sx){ var y = sx.syms, vk = null; for(var k in y) if(/^v_?(0|₀|1|₁|i)$/.test(k)) vk = k;
+    var kq = grKR(a) || (function(){ var best = null; sents.forEach(function(x){ var kk = grKR(x); if(kk && !best) best = kk; }); return best; })();
+    var asr = /\b(distance|height|r)\b/i.test(a) && maxd;
+    if(launch && fromSurf && vk && asr){ var der = function(V){ V[vk] = Math.sqrt(2 * V.G * V.M / V.R) * (0.4 + 0.15 * V.M / 3.2); };
+      return {truth:function(V){ var e = V[vk] * V[vk] / 2 - V.G * V.M / V.R; if(!(e < 0)) return NaN; var r = -V.G * V.M / e; return askH ? r - V.R : r; }, names:["G", "M", "R", vk], derive:der, how:"½v₀² − GM/R = −GM/r at the top"}; }
+    if(launch && fromSurf && vk && askV && (far || kq)){ var der2 = function(V){ V[vk] = Math.sqrt(2 * V.G * V.M / V.R) * (1.1 + 0.2 * V.M / 3.2); };
+      return {truth:function(V){ var w = V[vk] * V[vk] - 2 * V.G * V.M / V.R + (far ? 0 : 2 * V.G * V.M / (kq * V.R)); return w > 0 ? Math.sqrt(w) : NaN; }, names:["G", "M", "R", vk], derive:der2, how:"½v₀² − GM/R = ½v² − GM/r" + (far ? " with r → ∞" : " at r = " + kq + "R")}; }
+    if(rest && askV && hit){ var k0 = null; sents.forEach(function(x){ if(/rest/i.test(x) && grKR(x)) k0 = grKR(x); }); if(!k0 || k0 <= 1) return null;
+      return {truth:function(V){ return Math.sqrt(2 * V.G * V.M * (1 / V.R - 1 / (k0 * V.R))); }, names:["G", "M", "R"], how:"from rest at " + k0 + "R: ½v² = GM/R − GM/(" + k0 + "R)"}; }
+    return null; }
+  /* numbers */
+  var o = grRoles(c); if(o.n) return null;
+  /* from a circular orbit, the smallest speed increase that escapes: Δv = (√2 − 1)·√(GM/r) */
+  if(/circular orbit|moves in a circle/i.test(s) && /escape/i.test(s + a) && /speed increase|increase (?:in|of) (?:the |its )?speed|Δv|boost|extra speed/i.test(a) && o.M && o.r.length + o.h.length === 1 && !o.v.length){
+    var rr = o.r.length ? o.r[0].v : null; if(rr === null) return null; var vo = Math.sqrt(G * o.M / rr); return {values:[(Math.SQRT2 - 1) * vo], kind:"speed", how:"v<sub>orbit</sub> = √(GM/r) = " + +(vo / 1000).toPrecision(3) + " km/s, v<sub>esc</sub> = √2·v<sub>orbit</sub>: Δv = (√2 − 1)v<sub>orbit</sub>"}; }
+  var body = /\b(earth|jorden?s?)\b/i.test(s) ? PLANETS[1][1] : /\b(moon|månen?s?)\b/i.test(s) ? PLANETS[2][1] : null;
+  var M = o.M || (body && body.M), R = o.R || (body && body.R); if(!M || !R) return null; var GM = G * M;
+  var rOf = function(x){ return x.h !== undefined ? x.h + R : x.r; };
+  /* an orbit raised (or lowered) with the engine */
+  if(/circular orbit/i.test(s) && /\b(raised|lowered|moved|transferred|boosted|changed|flyttes|hæves)\b/i.test(s) && o.h.length + o.r.length === 2 && o.m){
+    var pts = o.h.map(function(x){ return {h:x.v, pos:x.pos}; }).concat(o.r.map(function(x){ return {r:x.v, pos:x.pos}; })).sort(function(p, q){ return p.pos - q.pos; }), r1 = rOf(pts[0]), r2 = rOf(pts[1]);
+    var dE = GM * o.m / 2 * (1 / r1 - 1 / r2), how2 = "E = −GMm/(2r): ΔE = GMm/2·(1/r₁ − 1/r₂) = " + sciHTML(dE, 3) + " J; ΔK = −ΔE, ΔU = 2ΔE";
+    if(/kinetic|kinetisk/i.test(a)) return {values:[-dE], kind:"energy", how:how2}; if(/potential/i.test(a)) return {values:[2 * dE], kind:"energy", how:how2};
+    if(/(mechanical|total|energy|work|arbejde|energi)/i.test(a)) return {values:[dE], kind:"energy", how:how2}; return null; }
+  if(o.v.length > 1) return null; var v0 = o.v.length ? o.v[0].v : null;
+  if(launch && fromSurf && v0 !== null && !rest){ var e0 = v0 * v0 / 2 - GM / R;
+    if(maxd){ if(!(e0 < 0) || o.h.length || o.r.length) return null; var rm = -GM / e0; return {values:[askH ? rm - R : rm], kind:"len", how:"½v₀² − GM/R = −GM/r<sub>max</sub>: r<sub>max</sub> = " + sciHTML(rm, 3) + " m from the centre"}; }
+    if(askV && far && !o.h.length && !o.r.length){ if(!(e0 > 0)) return null; return {values:[Math.sqrt(2 * e0)], kind:"speed", how:"½v₀² − GM/R = ½v∞²"}; }
+    if(askV && o.h.length + o.r.length === 1){ var r3 = o.h.length ? o.h[0].v + R : o.r[0].v, w = 2 * (e0 + GM / r3); if(!(w > 0)) return null; return {values:[Math.sqrt(w)], kind:"speed", how:"½v₀² − GM/R = ½v² − GM/r"}; }
+    return null; }
+  if(rest && askV && hit && v0 === null && o.h.length + o.r.length === 1){ var r4 = o.h.length ? o.h[0].v + R : o.r[0].v; if(!(r4 > R)) return null; return {values:[Math.sqrt(2 * GM * (1 / R - 1 / r4))], kind:"speed", how:"from rest: ½v² = GM/R − GM/r₀"}; }
+  return null; }
+/* statements about escape and circular orbits */
+var ORBIT_FACTS = [
+  [/escape (?:speed|velocity)[^.]*depends? on the mass of the (?:projectile|object|body|rocket|probe|satellite)/i, false],
+  [/escape (?:speed|velocity)[^.]*depends? on the direction/i, false],
+  [/(?:launched|moving|with|has) (?:at |with )?(?:exactly )?the escape (?:speed|velocity)[^.]*total (?:mechanical )?energy (?:equal to |of |is )?zero/i, true],
+  [/(?:launched|fired|moving) (?:at|with) (?:exactly )?the escape (?:speed|velocity)[^.]*slows? down (?:towards?|to) zero/i, true],
+  [/escape (?:speed|velocity) is (?:equal to |the same as )?the speed of a circular orbit/i, false],
+  [/escape (?:speed|velocity) is √2 times the (?:speed of a circular orbit|orbital speed|circular orbit speed)/i, true],
+  [/kinetic energy[^.]*is half the (?:magnitude|size|numerical value) of its (?:gravitational )?potential energy/i, true],
+  [/kinetic energy[^.]*is (?:equal to )?the (?:magnitude|size) of its (?:gravitational )?potential energy/i, false],
+  [/total (?:mechanical )?energy[^.]*is negative/i, true],
+  [/total (?:mechanical )?energy[^.]*is positive/i, false],
+  [/total (?:mechanical )?energy[^.]*is (?:equal to )?(?:zero|0)\b/i, false],
+  [/total (?:mechanical )?energy[^.]*is (?:equal to )?its kinetic energy/i, false],
+  [/total (?:mechanical )?energy[^.]*is (?:equal to )?minus (?:its|the) kinetic energy/i, true],
+  [/total (?:mechanical )?energy[^.]*is\s*[-−]\s*GMm\s*\/\s*\(?\s*2\s*r\)?/i, true],
+  [/total (?:mechanical )?energy[^.]*is\s*[-−]\s*GMm\s*\/\s*r\b/i, false],
+  [/(?:gravitational )?potential energy[^.]*is positive[^.]*zero at infinit/i, false],
+  [/(?:gravitational )?potential energy[^.]*is negative[^.]*zero at infinit/i, true],
+  [/gravitational force does (?:no|zero) work/i, true],
+  [/(?:orbital )?speed[^.]*depends? on the (?:satellite'?s? )?mass(?! of the planet)/i, false],
+  [/independent of the (?:mass of the (?:projectile|object|satellite|probe)|(?:satellite|projectile)'?s? mass)/i, true]
+];
+function orbitClaim(t){
+  var neg = /\b(not|never|no longer)\b|n't/i.test(t) && !/gravitational force does no work/i.test(t);
+  var m = /(?:in )?a (?:circular )?orbit of (larger|greater|smaller) radius[^.]*?(?:have |has |be )?(?:a )?(smaller|larger|greater|lower|higher|longer|shorter) (speed|kinetic energy|period|potential energy|total (?:mechanical )?energy|mechanical energy|acceleration|angular momentum)/i.exec(t);
+  if(m){ var up = /larger|greater/i.test(m[1]), more = /larger|greater|higher|longer/i.test(m[2]), q = m[3].toLowerCase(), grows = /period|potential|total|mechanical|angular/.test(q); return (up === grows) === more; }
+  m = /(?:friction|drag|air resistance)[^.]*lowers? the orbit[^.]*?(speed|kinetic energy|total (?:mechanical )?energy|period|potential energy)[^.]*?(increases|decreases|is unchanged|stays)/i.exec(t);
+  if(m){ var inc = /speed|kinetic/i.test(m[1]); return /increases/i.test(m[2]) ? inc : /decreases/i.test(m[2]) ? !inc : false; }
+  m = /same density as[\s\S]*?\b(twice|two times|three times|half) the radius[\s\S]*?escape (?:speed|velocity) from [A-Z]\w* is (twice|two times|three times|half|the same as|equal to|four times|√2 times)/i.exec(t);
+  if(m){ var kr = grWord(m[1].split(" ")[0]), kv = /same|equal/.test(m[2]) ? 1 : /√2/.test(m[2]) ? Math.SQRT2 : grWord(m[2].split(" ")[0]); return Math.abs(kv - kr) < 1e-9; }
+  m = /launched (?:straight |vertically )?(?:up(?:wards)? )?(?:at|with) (half|a third of|one third of|\d+(?:[.,]\d+)?\s*(?:times)?) (?:of )?the escape (?:speed|velocity)[^.]*?reaches (?:a |the )?(?:maximum |greatest )?distance (\d+(?:[.,]\d+)?|\d+\/\d+)?\s*R\b(?:\/(\d+))?/i.exec(t);
+  if(m){ var fr = /half/.test(m[1]) ? 0.5 : /third/.test(m[1]) ? 1 / 3 : parseFloat(m[1].replace(",", ".")), st = m[2] ? (/\//.test(m[2]) ? +m[2].split("/")[0] / +m[2].split("/")[1] : parseFloat(m[2].replace(",", "."))) : 1; if(m[3]) st /= +m[3]; return Math.abs(st - 1 / (1 - fr * fr)) < 1e-3; }
+  for(var i = 0; i < ORBIT_FACTS.length; i++) if(ORBIT_FACTS[i][0].test(t)){ var v = ORBIT_FACTS[i][1]; return neg ? !v : v; }
+  return null; }
+function orbitFacts(c){
+  if(!/(escape|orbit|satellite|undslip|bane|satellit)/i.test(c.stem)) return null; var opts = c.opts; if(opts.length < 4 || opts.some(function(o){ return o.q && !/know/i.test(o.text) && !/R\b/.test(o.text); })) return null;
+  var gr = opts.map(function(o){ if(/know|ved ikke/i.test(o.text)) return {o:o, conf:0}; var v = orbitClaim(o.text); return {o:o, conf:v === null ? null : v ? 1 : 0}; });
+  if(gr.some(function(x){ return x.conf === null; }) || !gr.some(function(x){ return x.conf > 0; })) return null; return {grades:gr, how:"energy of escape and circular orbits: E = ½mv² − GMm/r; circular orbit K = GMm/(2r), U = −2K, E = −K; v_esc = √(2GM/R) = √2·v_orbit"}; }
+/* ---- one heat device (engine, refrigerator, heat pump) from whatever is given: Q_h, Q_c, W (per cycle or per second), T_h, T_c,
+   efficiency, coefficient of performance; the rest from Q_h = W + Q_c, e = W/Q_h, K = Q_c/W, K_heat = Q_h/W ---- */
+function devRead(c){
+  var s = c.stem, d = {}, kind = /heat pump|varmepumpe/i.test(s) ? "hp" : /refrigerator|freezer|fridge|cooler|air.condition|køleskab|fryser/i.test(s) ? "fr" : /engine|motor|maskine|device|power (?:station|plant)|power(?:-| )?plant|turbine|kraftværk/i.test(s) ? "eng" : null;
+  if(!kind) return null; d.kind = kind; d.carnot = /carnot|reversib|ideal (?:engine|refrigerator|heat pump)/i.test(s) && !/(?:of|than|compared (?:to|with)|as)\s+(?:that of\s+)?(?:the\s+|a\s+|an\s+)?(?:ideal\s+)?(?:carnot|reversible)|(?:carnot|maximum|ideal)\s+(?:efficiency|value|limit)/i.test(s);
+  var frac = /(\d+(?:[.,]\d+)?)\s*%\s*of\s+(?:that of\s+)?(?:the\s+|an?\s+)?(?:efficiency of (?:a|the) carnot|coefficient of performance of (?:a|an|the) (?:ideal|carnot)|carnot|maximum|ideal|theoretical|reversible)/i.exec(s); if(frac) d.eFrac = parseFloat(frac[1].replace(",", ".")) / 100;
+  var T = c.qty.filter(function(q){ return isFinite(qKindSI(q, "T")) && /^(K|°C|℃)$/.test(q.u || ""); }); if(T.length === 2){ var t1 = qKindSI(T[0], "T"), t2 = qKindSI(T[1], "T"); d.Th = Math.max(t1, t2); d.Tc = Math.min(t1, t2); } else if(T.length) return null;
+  var per = null, bad = 0;
+  c.qty.forEach(function(q){ var E = qKindSI(q, "energy"), P = qKindSI(q, "power"); if(!isFinite(E) && !isFinite(P)) return; var end0 = q.pos + String(q.txt || "").length;
+    if(/^\s*(?:per|\/|each)\s*(?:kg|kilogram|litre|liter|L|m³)\b/i.test(s.slice(end0, end0 + 15)) || /\/(kg|L)\b/.test(q.u || "")){ d.fuel = E; return; } if(isFinite(P)){ if(per === "cycle") bad++; per = "s"; } else { if(per === "s") bad++; per = "cycle"; }
+    var v = isFinite(E) ? E : P, end = q.pos + String(q.txt || "").length, b = qBefore(c, q, 80).toLowerCase().replace(/(\d)\.(\d)/g, "$1_$2"), a = s.slice(end, end + 30).toLowerCase(), b2 = b.split(/[,;.]|\band\b/).pop();
+    var role = /^\s*(?:of )?(?:mechanical |useful )?work|^\s*of electric/.test(a) || /\bwork\b|electric(al)? (power|energy)|uses|consumes|input power|power input|delivers the power|(?:mechanical|electric(?:al)?|useful|output) power|bruger|arbejde/.test(b2) ? "W"
+      : /(gives? off|rejects?|exhausts?|delivers?|releases?|dumps?)\b[^.]*$/.test(b2) && !/house|room|inside|indoors/.test(b2 + a) ? (d.kind === "eng" ? "Qc" : "Qh")
+      : /(takes?|absorbs?|extracts?|removes?|draws?|receives?|supplies|provides)\b[^.]*$/.test(b2) ? (d.kind === "eng" ? "Qh" : "Qc") : /(to|into) the (house|room)|delivers?[^.]*(house|room)/.test(b2 + " " + a) ? "Qh" : null;
+    if(!role || d[role] !== undefined) bad++; else d[role] = v; });
+  if(bad) return null; d.per = per;
+  if((s.match(/%/g) || []).length > (d.eFrac ? 1 : 0) && !/efficiency[^.%]{0,30}\d\s*%/i.test(s)) return null;
+  var me = d.eFrac ? null : /efficiency (?:of |is |=\s*)?(?:the (?:engine|device|plant|motor) )?(?:is )?(\d+(?:[.,]\d+)?)\s*(%)?(?!\s*of)/i.exec(s); if(me){ var ev = parseFloat(me[1].replace(",", ".")); d.e = me[2] || ev > 1 ? ev / 100 : ev; }
+  var mk = /(?:coefficient of performance|COP|effektfaktor)(?: for (heating|cooling))?\s*(?:of |is |=\s*)?(\d+(?:[.,]\d+)?)/i.exec(s); if(mk){ var kv = parseFloat(mk[2].replace(",", ".")); if(d.kind === "hp" && mk[1] !== "cooling") d.Kh = kv; else d.K = kv; }
+  return d; }
+function devSolve(d){
+  var x = Object.assign({}, d), n = 0; if(x.eFrac && x.Th && x.kind === "eng") x.e = x.eFrac * (1 - x.Tc / x.Th); if(x.eFrac && x.Th && x.kind === "fr") x.K = x.eFrac * x.Tc / (x.Th - x.Tc); if(x.eFrac && x.Th && x.kind === "hp") x.Kh = x.eFrac * x.Th / (x.Th - x.Tc); if(x.carnot && x.Th){ if(x.kind === "eng" && x.e === undefined) x.e = 1 - x.Tc / x.Th; if(x.kind === "fr" && x.K === undefined) x.K = x.Tc / (x.Th - x.Tc); if(x.kind === "hp" && x.Kh === undefined) x.Kh = x.Th / (x.Th - x.Tc); }
+  if(x.Kh !== undefined && x.K === undefined) x.K = x.Kh - 1; if(x.K !== undefined && x.Kh === undefined) x.Kh = x.K + 1;
+  for(var it = 0; it < 4; it++){
+    if(x.Qh === undefined && x.W !== undefined && x.Qc !== undefined) x.Qh = x.W + x.Qc; if(x.W === undefined && x.Qh !== undefined && x.Qc !== undefined) x.W = x.Qh - x.Qc; if(x.Qc === undefined && x.Qh !== undefined && x.W !== undefined) x.Qc = x.Qh - x.W;
+    if(x.e !== undefined){ if(x.Qh === undefined && x.W !== undefined) x.Qh = x.W / x.e; if(x.W === undefined && x.Qh !== undefined) x.W = x.e * x.Qh; }
+    if(x.K !== undefined){ if(x.Qc === undefined && x.W !== undefined) x.Qc = x.K * x.W; if(x.W === undefined && x.Qc !== undefined) x.W = x.Qc / x.K; }
+    if(x.Kh !== undefined){ if(x.Qh === undefined && x.W !== undefined) x.Qh = x.Kh * x.W; if(x.W === undefined && x.Qh !== undefined) x.W = x.Qh / x.Kh; } }
+  if(x.Qh !== undefined && x.W !== undefined){ if(x.e === undefined) x.e = x.W / x.Qh; if(x.Kh === undefined) x.Kh = x.Qh / x.W; } if(x.Qc !== undefined && x.W !== undefined && x.K === undefined) x.K = x.Qc / x.W;
+  if(x.Th){ x.eC = 1 - x.Tc / x.Th; x.KC = x.Tc / (x.Th - x.Tc); x.KhC = x.Th / (x.Th - x.Tc); }
+  return x; }
+function devClaim(t, x, given){
+  var l = t.toLowerCase().replace(/[−–]/g, "-").replace(/[.\s]+$/, ""), neg = /\b(not|never|ikke)\b|n't/.test(l), num = /(\d+(?:[.,]\d+)?)\s*(%|kj|mj|j|kw|w)?\b(?!\s*k\b)/.exec(l.replace(/\b\d+(?:[.,]\d+)?\s*k\b/g, "")), xv = num ? parseFloat(num[1].replace(",", ".")) * ({"%":0.01, kj:1e3, mj:1e6, kw:1e3}[num[2]] || 1) : null;
+  var near = function(a, b){ return a !== null && b !== undefined && Math.abs(a - b) <= 0.02 * Math.abs(b) + 1e-12; };
+  var tm = /(\d+(?:[.,]\d+)?|twice|half) times the (?:electrical |electric )?(?:energy|work|power)/.exec(l), tv = tm ? (tm[1] === "twice" ? 2 : tm[1] === "half" ? 0.5 : parseFloat(tm[1].replace(",", "."))) : null;
+  var r = (function(){
+    if(/violates? the first law/.test(l)) return given.Qh !== undefined && given.W !== undefined && given.Qc !== undefined ? Math.abs(given.Qh - given.W - given.Qc) > 1e-6 * given.Qh : false;
+    if(/violates? the second law/.test(l)){ if(x.eC === undefined && x.kind === "eng") return null; if(x.kind === "eng") return x.e > x.eC + 1e-9; if(x.KC !== undefined && x.K !== undefined) return x.K > x.KC + 1e-9; return /heat flows? from the cold/.test(l) ? false : null; }
+    if(/can work as a heat engine|is possible|can exist/.test(l)) return x.kind === "eng" && x.eC !== undefined ? x.e <= x.eC + 1e-9 && x.W > 0 : null;
+    if(/efficiency[^,]*(higher|greater|larger|lower|smaller) than (?:that of )?(?:a |the )?carnot/.test(l)){ if(x.eC === undefined) return null; var hi = /higher|greater|larger/.test(l); return hi ? x.e > x.eC + 1e-9 : x.e < x.eC - 1e-9; }
+    if(/(highest|maximum|largest|carnot) (possible )?efficiency/.test(l) && xv !== null) return near(xv > 1 ? xv / 100 : xv, x.eC);
+    if(/efficiency/.test(l) && xv !== null) return near(xv > 1 ? xv / 100 : xv, x.e);
+    if(/\bif\b|\bwould\b/.test(l) && /violat/.test(l)) return null;
+    if(/(largest|maximum|highest|greatest|best|carnot|ideal)[^,]*?(?:possible )?coefficient of performance/.test(l) && xv !== null) return near(xv, x.kind === "hp" ? x.KhC : x.KC);
+    if(/run as a refrigerator|as a refrigerator|for cooling/.test(l) && /coefficient of performance|cop/.test(l) && xv !== null) return near(xv, x.K);
+    if(/coefficient of performance|cop/.test(l) && xv !== null) return near(xv, x.kind === "hp" ? x.Kh : x.K);
+    if(/heat (?:delivered|given|supplied) (?:to|into) the (?:house|room|inside)[^,]*equals? the heat taken[^,]*plus the (?:electrical|electric)? ?(?:energy|work)/.test(l)) return true;
+    if(/heat (?:delivered|given|supplied) (?:to|into) the (?:house|room|inside)[^,]*(smaller|less|larger|greater|more) than the (?:electrical|electric)? ?(?:energy|work)/.test(l)) return /smaller|less/.test(l) ? x.Kh < 1 : x.Kh > 1;
+    if(tv !== null && /heat (?:delivered|given|supplied) (?:to|into) the (?:house|room|inside)|heat (?:given off|delivered) to the hot/.test(l)) return near(tv, x.Kh);
+    if(tv !== null && /heat (?:taken|extracted|removed|absorbed) from the (?:outside|cold|air|inside of|food)/.test(l)) return near(tv, x.K);
+    if(xv !== null && /\bwork\b/.test(l)) return near(xv, x.W);
+    if(xv !== null && /(given off|rejected|exhausted|released|delivered) to the cold|cold reservoir/.test(l)) return near(xv, x.Qc);
+    if(xv !== null && /(taken|absorbed) from the hot|hot reservoir/.test(l)) return near(xv, x.Qh);
+    return null; })();
+  return r === null ? null : neg ? !r : r; }
+function devFacts(c){
+  var d = devRead(c); if(!d) return null; var x = devSolve(d), opts = c.opts, kn = function(o){ return /know|ved ikke/i.test(o.text); };
+  /* labelled numeric options: "Qh/t = 27.1 kW", "Qc = 1600 J", "W = …", "e = 0.20", "K = 2.5" */
+  var lab = function(t){ var m = /^\s*(Q_?h|Q_?H|Q_?c|Q_?C|Q_?hot|Q_?cold|W|P|e|η|K|COP)\b/.exec(t); if(!m) return null; var k = m[1].replace("_", "").toLowerCase(); return /^q(h|hot)$/.test(k) ? "Qh" : /^q(c|cold)$/.test(k) ? "Qc" : k === "w" || k === "p" ? "W" : k === "e" || k === "η" ? "e" : "K"; };
+  var lab0 = lab; lab = function(t){ return /^\s*m\s*=/.test(t) ? "m" : lab0(t); };
+  var numeric = opts.filter(function(o){ return !kn(o); }).every(function(o){ return o.q && lab(o.text); });
+  if(numeric){ var groups = {}; opts.forEach(function(o){ var L = lab(o.text); if(L) groups[L] = 1; }); var ask = String(c.ask || ""), lim = /\b(largest|greatest|highest|maximum|max|smallest|least|lowest|minimum|min|best|ideal)\b/i.test(ask) && x.Th;
+    if(lim){ var y = devSolve(Object.assign({}, d, {carnot:true, e:undefined, K:undefined, Kh:undefined, eFrac:undefined})); x = y; }
+    var want = {Qh:x.Qh, Qc:x.Qc, W:x.W, e:lim && x.kind === "eng" ? x.eC : x.e, K:x.kind === "hp" ? x.Kh : x.K, m:d.fuel && x.Qh !== undefined && x.per === "s" ? x.Qh / d.fuel : undefined};
+    if(Object.keys(groups).some(function(k){ return want[k] === undefined || d[k] !== undefined && !(lim && k !== "e"); })) return null;
+    var gr = opts.map(function(o){ if(kn(o)) return {o:o, conf:0}; var L = lab(o.text), q = o.q, v = want[L]; if(L === "m"){ var mr = /\/\s*h(?:our)?$/.test(q.u || "") ? q.v / 3600 : /\/\s*min$/.test(q.u || "") ? q.v / 60 : /\/\s*s$/.test(q.u || "") ? q.v : NaN; return {o:o, conf:!isFinite(mr) ? null : Math.abs(mr - v) <= 0.02 * v ? 0.95 : 0}; } if(L === "e" || L === "K"){ var y = q.u === "%" ? q.v / 100 : q.v; return {o:o, conf:Math.abs(y - v) <= 0.02 * v ? 0.95 : 0}; }
+      var si = isFinite(qKindSI(q, "power")) ? qKindSI(q, "power") : qKindSI(q, "energy"); if(!isFinite(si)) return {o:o, conf:null}; return {o:o, conf:Math.abs(si - v) <= 0.02 * Math.abs(v) ? 0.95 : 0}; });
+    if(gr.some(function(g){ return g.conf === null; }) || !gr.some(function(g){ return g.conf > 0.5; })) return null; return {grades:gr, how:devHow(x)}; }
+  if(opts.length < 4 || opts.some(function(o){ return !kn(o) && !/[a-zæøå]{3,}\s+[a-zæøå]{3,}/i.test(o.text); })) return null;
+  var g2 = opts.map(function(o){ if(kn(o)) return {o:o, conf:0}; var v = null; try { v = devClaim(o.text, x, d); } catch(e){ v = null; } return {o:o, conf:v === null ? null : v ? 0.95 : 0}; });
+  if(g2.some(function(g){ return g.conf === null; }) || !g2.some(function(g){ return g.conf > 0.5; })) return null; return {grades:g2, how:devHow(x)}; }
+function devHow(x){ var f = function(v, u){ return v === undefined ? "?" : sciHTML(v, 3) + (u ? " " + u : ""); }, u = x.per === "s" ? "W" : "J";
+  return "Q<sub>h</sub> = W + Q<sub>c</sub>: Q<sub>h</sub> = " + f(x.Qh, u) + ", W = " + f(x.W, u) + ", Q<sub>c</sub> = " + f(x.Qc, u) + (x.e !== undefined && x.kind === "eng" ? ", e = " + +x.e.toPrecision(3) : "") + (x.eC !== undefined && x.kind === "eng" ? ", Carnot e = 1 − T<sub>c</sub>/T<sub>h</sub> = " + +x.eC.toPrecision(3) : "") + (x.kind !== "eng" && x.K !== undefined ? ", K = Q<sub>c</sub>/W = " + +x.K.toPrecision(3) + ", K<sub>heat</sub> = Q<sub>h</sub>/W = " + +x.Kh.toPrecision(3) : ""); }
+/* symbols in option formulas: "Qh" may be read as Q·h; give the value the way the reader reads it */
+function sxNameOf(sx, nm){ var used = {}; sx.list.forEach(function(e){ e.parts.forEach(function(p){ p.cands.forEach(function(f){ var V = new Proxy({}, {get:function(t, k){ used[k] = 1; return 1.7; }}); try { f(V); } catch(err){} }); }); });
+  if(used[nm]) return {names:[nm], get:function(V){ return V[nm]; }}; var parts = nm.split(""); if(parts.every(function(p){ return used[p]; })) return {names:parts, get:function(V){ return parts.reduce(function(a, p){ return a * V[p]; }, 1); }}; return null; }
 function pqModel(stem){
   var s = String(stem).replace(/\s+/g, " ").replace(/[−–]/g, "-");
   if(!/point charges?|\bcharges?\s+(?:of\s+)?[+-]|isolated (point )?charge|\bcharge [+-]/i.test(s)) return null;

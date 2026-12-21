@@ -13999,11 +13999,938 @@ F) The acceleration of the rocket after burnout is zero.
 G) The altitude of the rocket at burnout is 28 m.`, ["A","B","C","D","G"]],
 ];
 
-module.exports = { X, Y, Z, W, V, U, T7, S8, S9, B10, E11, F12, G13, H14, I15, J16, K17, L18, M19, N20, O21, P22, Q23, R24, S25, T26, U27, V28, W29, X30, Y31, Z32, A33, B34, C35, D36, E37, F38, G39, H40, I41, J42, K43, L44, M45, N46, O47, P48, Q49, R50, S51, T52, U53, V54, W55, X56, Y57, Z58, A59, B60, C61, D62, E63, E64, F65, G66, H67, I68, J69, K70, L71, M72, N73, O74, P75, Q76 };
+const R77 = [
+  ["num", "single", `A probe is to leave the Earth's gravitational field starting from a point 800 km above the surface. Use G = 6.67×10⁻¹¹ N m²/kg², Earth's mass 5.97×10²⁴ kg and Earth's radius 6.37×10⁶ m. Ignore the atmosphere and the Earth's rotation.
+What is the minimum speed the probe must have at this point, relative to the Earth's centre, to escape?
+A) v = 7.45 km/s
+B) v = 7.91 km/s
+C) v = 10.5 km/s
+D) v = 11.2 km/s
+E) v = 14.9 km/s
+F) v = 31.6 km/s
+G) Don't know`, ["C"]],
+  ["num", "single", `A research rocket is fired straight up from the Earth's surface with a speed of 8.0 km/s and then coasts with the engine off. Use G = 6.67×10⁻¹¹ N m²/kg², Earth's mass 5.97×10²⁴ kg and Earth's radius 6.37×10⁶ m. At the surface g = 9.82 m/s². Neglect air resistance and the Earth's rotation.
+How high above the surface does the rocket get?
+A) h = 1.63×10³ km
+B) h = 3.26×10³ km
+C) h = 6.68×10³ km
+D) h = 1.31×10⁴ km
+E) h = 2.61×10⁴ km`, ["C"]],
+  ["num", "single", `A small asteroid starts at rest very far from Mars and falls towards the planet. Mars has the mass 6.42×10²³ kg and the radius 3.39×10⁶ m, and G = 6.67×10⁻¹¹ N m²/kg². Ignore the thin atmosphere.
+What is its speed when it reaches the surface?
+A) v = 2.51 km/s
+B) v = 3.55 km/s
+C) v = 5.03 km/s
+D) v = 7.11 km/s
+E) v = 10.1 km/s
+F) Don't know`, ["C"]],
+  ["sym", "single", `A probe of mass m is launched straight away from the surface of a planet of mass M and radius R with the speed v0. G is the gravitational constant and the planet's rotation and atmosphere are ignored. The probe has not yet turned back.
+What is its speed when it is at the distance 2R from the planet's centre?
+A) v = √(v0² − GM/(2R))
+B) v = √(v0² − GM/R)
+C) v = √(v0² − 2GM/R)
+D) v = √(v0² − 4GM/R)
+E) v = v0 − √(GM/R)
+F) v = √(v0² + GM/R)
+G) v = v0/√2`, ["B"]],
+  ["stat", "multiple", `Consider the escape speed from the surface of a spherical planet. Atmosphere and rotation of the planet and the gravity of other bodies are ignored.
+Which of the following statements are correct?
+A) The escape speed does not depend on the mass of the projectile.
+B) A projectile launched at the escape speed has total mechanical energy equal to zero.
+C) A projectile launched at the escape speed slows down towards zero speed as its distance from the planet grows without limit.
+D) The escape speed is the speed of a circular orbit just above the surface.
+E) Planet B has the same density as planet A but twice the radius. The escape speed from B is twice the escape speed from A.
+F) The escape speed depends on the direction in which the projectile is launched.
+G) A projectile launched straight up at half the escape speed reaches the distance 2R from the planet's centre, where R is the planet's radius.
+H) Don't know`, ["A","B","C","E"]],
+  ["num", "multiple", `The escape speed from the surface of the Earth is 11.2 km/s. Planet X has 5.0 times the mass and 2.0 times the radius of the Earth.
+What are the escape speed from the surface of planet X and the speed of a circular orbit just above its surface?
+A) vesc = 7.08 km/s
+B) vesc = 17.7 km/s
+C) vesc = 28.0 km/s
+D) vesc = 35.4 km/s
+E) vorb = 6.26 km/s
+F) vorb = 8.85 km/s
+G) vorb = 12.5 km/s
+H) vorb = 25.0 km/s`, ["B","G"]],
+  ["num", "single", `A communications satellite of mass 1200 kg moves in a circular orbit 600 km above the Earth's surface. Its orbit is raised, using the engine, to a circular orbit 1400 km above the surface. Use G = 6.67×10⁻¹¹ N m²/kg², Earth's mass 5.97×10²⁴ kg and Earth's radius 6.37×10⁶ m.
+What is the change of the satellite's total mechanical energy?
+A) ΔE = -7.06 GJ
+B) ΔE = -3.53 GJ
+C) ΔE = 1.76 GJ
+D) ΔE = 3.53 GJ
+E) ΔE = 7.06 GJ
+F) ΔE = 14.1 GJ`, ["D"]],
+  ["num", "single", `A space probe is launched from the surface of the Earth with the speed 14.0 km/s. Use G = 6.67×10⁻¹¹ N m²/kg², Earth's mass 5.97×10²⁴ kg and Earth's radius 6.37×10⁶ m. The atmosphere is ignored, and the probe has no further propulsion.
+What is its speed when it is very far from the Earth?
+A) v = 2.82 km/s
+B) v = 4.21 km/s
+C) v = 8.42 km/s
+D) v = 9.90 km/s
+E) v = 11.6 km/s
+F) v = 17.9 km/s
+G) Don't know`, ["C"]],
+  ["stat", "multiple", `A weather satellite of mass m circles a planet of mass M in a circular orbit of radius r.
+Which of the following statements are correct?
+A) The kinetic energy of the satellite is half the magnitude of its gravitational potential energy.
+B) The total mechanical energy of the satellite is negative.
+C) The total mechanical energy of the satellite is equal to its kinetic energy.
+D) In a circular orbit of larger radius the satellite would have a smaller speed.
+E) In a circular orbit of larger radius the satellite would have a larger kinetic energy.
+F) If friction with the thin upper atmosphere lowers the orbit slowly, the speed of the satellite increases.
+G) The gravitational potential energy of the satellite is positive if it is zero at infinite distance.
+H) The total mechanical energy of the satellite is -GMm/r.`, ["A","B","D","F"]],
+  ["sym", "single", `A meteoroid is released from rest at the distance 3R from the centre of a planet of mass M and radius R. G is the gravitational constant. The planet has no atmosphere.
+What is the speed of the meteoroid when it hits the surface?
+A) v = √(2GM/(3R))
+B) v = √(4GM/(3R))
+C) v = √(2GM/R)
+D) v = √(4GM/R)
+E) v = √(8GM/(3R))
+F) v = √(GM/(3R))
+G) v = √(6GM/R)
+H) Don't know`, ["B"]],
+  ["num", "multiple", `A geothermal power plant uses water at 180 °C as the hot reservoir and a river at 25 °C as the cold reservoir. The real efficiency of the plant is 60 % of the efficiency of a Carnot engine working between the same temperatures. The plant takes in heat at the rate 50 MW.
+What are the efficiency of the plant and its electrical power output?
+A) e = 0.205
+B) e = 0.342
+C) e = 0.517
+D) e = 0.861
+E) P = 10.3 MW
+F) P = 17.1 MW
+G) P = 25.8 MW
+H) P = 43.1 MW
+I) Don't know`, ["A","E"]],
+  ["num", "single", `In each cycle a heat engine takes 850 J of heat from a hot reservoir and gives off 610 J of heat to a cold reservoir.
+What is the efficiency of the engine?
+A) e = 0.141
+B) e = 0.282
+C) e = 0.393
+D) e = 0.565
+E) e = 0.718
+F) e = 1.39
+G) e = 3.54`, ["B"]],
+  ["num", "single", `A kitchen refrigerator has the coefficient of performance 3.2 and uses the electrical power 150 W.
+At what rate does the refrigerator give off heat to the kitchen?
+A) 47 W
+B) 150 W
+C) 330 W
+D) 480 W
+E) 630 W
+F) 780 W
+G) Don't know`, ["E"]],
+  ["stat", "multiple", `A device takes 2000 J of heat from a reservoir at 400 K in each cycle, delivers 400 J of work, and gives off the remaining heat to a reservoir at 300 K.
+Which of the following statements are correct?
+A) The device can work as a heat engine.
+B) The efficiency of the device is 0.20.
+C) The highest efficiency a heat engine can have between these reservoirs is 0.25.
+D) The heat given off to the cold reservoir in each cycle is 1600 J.
+E) The device violates the first law of thermodynamics.
+F) The device violates the second law of thermodynamics.
+G) The heat given off to the cold reservoir in each cycle is 2400 J.
+H) The efficiency of the device is higher than that of a Carnot engine between the same reservoirs.`, ["A","B","C","D"]],
+  ["sym", "single", `An amount of heat Q flows directly by conduction from a hot reservoir at the temperature Th to a cold reservoir at the temperature Tc. The temperatures stay constant.
+What is the total entropy change of the two reservoirs?
+A) ΔS = Q(Th − Tc)/(Th Tc)
+B) ΔS = Q(Tc − Th)/(Th Tc)
+C) ΔS = Q/(Th − Tc)
+D) ΔS = Q(Th + Tc)/(Th Tc)
+E) ΔS = 0
+F) ΔS = Q(Th − Tc)/(Th + Tc)
+G) ΔS = Q/Tc
+H) ΔS = Q/Th
+I) Don't know`, ["A"]],
+  ["num", "single", `An ideal gas of 0.50 mol is compressed slowly from 10 L to 4.0 L while it is kept at the constant temperature 300 K. The gas constant is R = 8.314 J/(mol K).
+What is the entropy change of the gas?
+A) ΔS = -7.62 J/K
+B) ΔS = -3.81 J/K
+C) ΔS = -1.65 J/K
+D) ΔS = 0
+E) ΔS = 3.81 J/K
+F) ΔS = 7.62 J/K`, ["B"]],
+  ["num", "single", `2.0 mol of a diatomic ideal gas is heated at constant volume from 300 K to 600 K. The gas constant is R = 8.314 J/(mol K), and the vibrations of the molecules are not excited.
+What is the entropy change of the gas?
+A) ΔS = 11.5 J/K
+B) ΔS = 17.3 J/K
+C) ΔS = 28.8 J/K
+D) ΔS = 40.3 J/K
+E) ΔS = 57.6 J/K
+F) Don't know`, ["C"]],
+  ["stat", "multiple", `An ideal gas in a cylinder with a piston is in thermal contact with a very large reservoir. The gas expands slowly and isothermally at the temperature of the reservoir.
+Which of the following statements are correct?
+A) The entropy of the gas increases.
+B) The entropy of the reservoir decreases.
+C) The entropy of the universe is unchanged.
+D) The internal energy of the gas is unchanged.
+E) The gas gives off heat to the reservoir.
+F) The work done by the gas equals the heat the gas takes in.
+G) The entropy of the universe increases.
+H) The temperature of the gas decreases.`, ["A","B","C","D","F"]],
+  ["sym", "single", `A Carnot engine takes the heat Qh from a reservoir at the temperature Th and gives off heat to a reservoir at the temperature Tc. The temperatures are in kelvin.
+What is the work W done by the engine in each cycle?
+A) W = Qh(1 − Tc/Th)
+B) W = Qh(1 − Th/Tc)
+C) W = Qh Tc/Th
+D) W = Qh(Th − Tc)
+E) W = Qh Th/(Th − Tc)
+F) W = Qh(Th − Tc)/Tc
+G) W = Qh(1 + Tc/Th)
+H) W = Qh Tc/(Th − Tc)
+I) Don't know`, ["A"]],
+  ["sym", "single", `n moles of a monatomic ideal gas are heated at constant pressure until the absolute temperature has doubled. R is the gas constant.
+What is the entropy change of the gas?
+A) ΔS = (5/2) nR ln 2
+B) ΔS = (3/2) nR ln 2
+C) ΔS = nR ln 2
+D) ΔS = (7/2) nR ln 2
+E) ΔS = 5 nR ln 2
+F) ΔS = (5/2) nR
+G) ΔS = (5/2) nR ln 4`, ["A"]],
+  ["num", "single", `Engine 1 takes 1000 J from a hot reservoir in each cycle and has the efficiency 0.40. The heat it gives off is taken in completely by engine 2, which has the efficiency 0.30. The heat given off by engine 2 goes to a cold reservoir.
+What is the efficiency of the two engines taken together, measured relative to the 1000 J taken from the hot reservoir?
+A) e = 0.12
+B) e = 0.35
+C) e = 0.42
+D) e = 0.58
+E) e = 0.70
+F) e = 0.88
+G) Don't know`, ["D"]],
+  ["num", "multiple", `A Carnot engine works between reservoirs at 650 K and 290 K and delivers the power 15 kW.
+At what rate does it take heat from the hot reservoir and at what rate does it give off heat to the cold reservoir?
+A) Qh/t = 8.31 kW
+B) Qh/t = 27.1 kW
+C) Qh/t = 33.6 kW
+D) Qc/t = 6.69 kW
+E) Qc/t = 12.1 kW
+F) Qc/t = 15.0 kW
+G) Qc/t = 18.6 kW`, ["B","E"]],
+  ["num", "single", `A freezer has the coefficient of performance 2.5. Every hour it freezes 0.80 kg of liquid water, which is already at 0 °C, into ice at 0 °C. The latent heat of fusion of water is 334 kJ/kg.
+What is the average electrical power used by the freezer?
+A) P = 11.9 W
+B) P = 29.7 W
+C) P = 74.2 W
+D) P = 104 W
+E) P = 186 W
+F) P = 297 W
+G) Don't know`, ["B"]],
+  ["stat", "multiple", `A heat pump with the coefficient of performance 3.5 for heating works between the cold outside air and a house.
+Which of the following statements are correct?
+A) The heat delivered to the house is 3.5 times the electrical energy used.
+B) The heat taken from the outside air is 2.5 times the electrical energy used.
+C) The heat delivered to the house is smaller than the electrical energy used.
+D) The heat pump violates the first law of thermodynamics, since it delivers more heat than the energy it uses.
+E) The heat pump violates the second law of thermodynamics, since heat flows from the cold air to the warm house.
+F) Run as a refrigerator with the same heat flows, the coefficient of performance would be 2.5.
+G) The heat delivered to the house equals the heat taken from the outside air plus the electrical energy used.`, ["A","B","F","G"]],
+  ["num", "single", `A heat pump keeps a house at 21 °C when the outside temperature is -4 °C. The house needs a heating power of 8.0 kW. Assume that the heat pump works as an ideal (Carnot) heat pump.
+What electrical power does it use?
+A) P = 0.0680 kW
+B) P = 0.680 kW
+C) P = 0.743 kW
+D) P = 8.00 kW
+E) P = 9.52 kW
+F) P = 94.1 kW
+G) Don't know`, ["B"]],
+];
+const S78 = [
+  ["num", "single", `Three point charges, each of +3.0 nC, are placed at three corners of a square of side 0.20 m. The fourth corner is empty. Use k = 8.99×10⁹ N m²/C². What is the magnitude of the electric field at the centre of the square?
+A) E = 0 N/C
+B) E = 337 N/C
+C) E = 674 N/C
+D) E = 1.35 kN/C
+E) E = 2.02 kN/C
+F) E = 2.70 kN/C
+G) E = 4.04 kN/C
+H) Don't know`, ["D"]],
+  ["stat", "multiple", `Four point charges sit at the corners of a square ABCD. A is the top-left corner, B the top-right, C the bottom-right and D the bottom-left. The charges at A and B are +q and the charges at C and D are −q. O is the centre of the square.
+Which statements are correct?
+A) The electric field at O is zero.
+B) The electric field at O points from the midpoint of AB towards the midpoint of CD.
+C) The electric potential at O is zero.
+D) The electric potential at O is positive.
+E) The electric potential at O is negative.
+F) A positive charge placed at O experiences a force towards the midpoint of AB.
+G) The electric field at O points towards corner A.
+H) Don't know`, ["B","C"]],
+  ["num", "single", `A point charge of +9.0 nC is fixed at x = 0 and a point charge of −4.0 nC is fixed at x = 0.50 m, both on the x-axis. At which point on the x-axis is the electric field zero?
+A) x = −1.0 m
+B) x = 0.30 m
+C) x = 0.90 m
+D) x = 1.0 m
+E) x = 1.5 m
+F) x = 2.0 m
+G) x = 2.5 m
+H) Don't know`, ["E"]],
+  ["num", "multiple", `A point charge of +6.0 nC is placed at x = 0 and a point charge of −2.0 nC at x = 0.40 m on the x-axis. P is the point on the axis halfway between them. Use k = 8.99×10⁹ N m²/C² and V = 0 infinitely far away.
+What are the electric potential V and the electric field strength E at P?
+A) V = 90 V
+B) V = 180 V
+C) V = 270 V
+D) V = 360 V
+E) E = 0.45 kN/C
+F) E = 0.90 kN/C
+G) E = 1.35 kN/C
+H) E = 1.80 kN/C
+I) E = 3.60 kN/C
+J) Don't know`, ["B","H"]],
+  ["sym", "multiple", `Two point charges +q are placed at two corners A and B of an equilateral triangle of side d. C is the third corner. What are the magnitude of the electric field E and the electric potential V at C? (V = 0 infinitely far away.)
+A) E = kq/d²
+B) E = (√3/2) kq/d²
+C) E = √3 kq/d²
+D) E = 2kq/d²
+E) V = kq/d
+F) V = 2kq/d
+G) V = √3 kq/d
+H) V = 0
+I) Don't know`, ["C","F"]],
+  ["num", "single", `A large flat horizontal sheet carries a uniform surface charge density σ = −3.0 μC/m². A small particle of mass 1.0 g floats at rest 5.0 cm above the sheet. Use ε₀ = 8.85×10⁻¹² C²/(N m²) and g = 9.82 m/s². What is the charge of the particle?
+A) q = −116 nC
+B) q = −58 nC
+C) q = −29 nC
+D) q = +29 nC
+E) q = +58 nC
+F) q = +116 nC`, ["B"]],
+  ["num", "single", `A point charge of +4.0 nC is fixed at x = 0 and a point charge of −4.0 nC is fixed at x = 0.40 m. A test charge of +2.0 nC is moved from the point P at x = 0.20 m to the point Q at x = 0.10 m, both on the x-axis. Use k = 8.99×10⁹ N m²/C².
+What is the work done by the electric force on the test charge?
+A) W = −719 nJ
+B) W = −479 nJ
+C) W = −240 nJ
+D) W = 0 J
+E) W = 240 nJ
+F) W = 479 nJ
+G) W = 719 nJ
+H) Don't know`, ["B"]],
+  ["num", "multiple", `Point charges are placed in a plane: +8.0 nC at the origin and −8.0 nC at the point (0.30 m, 0). P is the point (0, 0.40 m). Use k = 8.99×10⁹ N m²/C².
+What are the magnitude and the direction of the electric field at P?
+A) E = 162 N/C
+B) E = 219 N/C
+C) E = 279 N/C
+D) E = 449 N/C
+E) E = 737 N/C
+F) 38° above the positive x-axis
+G) 52° above the positive x-axis
+H) 52° above the negative x-axis
+I) along the positive y-axis`, ["C","G"]],
+  ["stat", "multiple", `Four point charges of magnitude q sit at the corners of a square ABCD in this order around the square: +q at A, −q at B, +q at C and −q at D. O is the centre of the square and M is the midpoint of side AB.
+Which statements are correct?
+A) The electric field at O is zero.
+B) The electric potential at O is zero.
+C) The electric field at M points from A towards B.
+D) The electric field at M is zero.
+E) The electric potential at M is positive.
+F) The electric potential energy of the four-charge system is zero.
+G) The electric potential energy of the four-charge system is negative.
+H) A positive charge placed at O experiences a force towards corner A.
+I) Don't know`, ["A","B","C","G"]],
+  ["sym", "single", `A point charge +q is fixed at x = 0 and a point charge +4q is fixed at x = 0.30 m on the x-axis. A third point charge Q is placed on the axis at x = 0.10 m so that all three charges are in equilibrium. What is Q?
+A) Q = −9q/4
+B) Q = −4q/3
+C) Q = −q
+D) Q = −2q/3
+E) Q = −4q/9
+F) Q = −q/4
+G) Q = −q/9
+H) Q = +4q/9`, ["E"]],
+  ["num", "multiple", `An equilateral triangle ABC has side 0.10 m. A point charge of −2.0 nC is fixed at A, a point charge of +2.0 nC is fixed at B, and a point charge of +1.0 nC is placed at C. Use k = 8.99×10⁹ N m²/C².
+What are the magnitude and the direction of the net electric force on the charge at C?
+A) F = 0.90 μN
+B) F = 1.56 μN
+C) F = 1.80 μN
+D) F = 3.11 μN
+E) F = 3.60 μN
+F) parallel to AB, pointing towards A
+G) parallel to AB, pointing towards B
+H) perpendicular to AB, towards the line AB
+I) perpendicular to AB, away from the line AB
+J) Don't know`, ["C","F"]],
+  ["stat", "multiple", `A point charge +Q is fixed at x = 0 and a point charge −Q is fixed at x = 4.0 m on the x-axis. The points A, B and C lie on the axis at x = 1.0 m, 2.0 m and 3.0 m. VA, VB and VC are the potentials and EA, EB and EC the field strengths at these points.
+Which of the following relations are correct?
+A) VA > VB
+B) VC > VB
+C) VA = VC
+D) VA = −VC
+E) EA > EB
+F) EB > EC
+G) EA = EC
+H) EB = 0
+I) Don't know`, ["A","D","E","G"]],
+  ["num", "single", `A small sphere of mass 1.0 g carries a charge of +2.0 μC. It is released from rest at a distance of 0.20 m from a fixed point charge of +4.0 μC. Use k = 8.99×10⁹ N m²/C². What is the speed of the sphere when it is 0.60 m from the fixed charge? Ignore gravity.
+A) v = 11.0 m/s
+B) v = 15.5 m/s
+C) v = 21.9 m/s
+D) v = 26.8 m/s
+E) v = 31.0 m/s
+F) v = 43.8 m/s
+G) Don't know`, ["C"]],
+  ["stat", "multiple", `An infinite flat plate carries a uniform positive surface charge. The points A and B lie on one side of the plate at distances 0.10 m and 0.30 m from it. The point C lies on the other side of the plate, 0.10 m from it, directly opposite A.
+Which statements are correct?
+A) The field strength at A is equal to the field strength at B.
+B) The field at A is opposite in direction to the field at C.
+C) The field strength at B is one third of that at A.
+D) The electric potential at A is higher than at B.
+E) The electric potential at A is equal to the electric potential at C.
+F) The field at B points towards the plate.
+G) The electric force does negative work on a positive charge moved from B to A.
+H) The field strength at C is half that at A.
+I) Don't know`, ["A","B","D","E","G"]],
+  ["num", "multiple", `A large flat sheet carries a uniform surface charge density σ = −4.0 μC/m². An electron is released from rest very close to the sheet. Use ε₀ = 8.85×10⁻¹² C²/(N m²), e = 1.60×10⁻¹⁹ C and mₑ = 9.11×10⁻³¹ kg and neglect gravity.
+In which direction does the electron accelerate, and what is its speed after moving 1.0 mm?
+A) towards the sheet
+B) away from the sheet
+C) v = 4.5×10⁶ m/s
+D) v = 6.3×10⁶ m/s
+E) v = 8.9×10⁶ m/s
+F) v = 1.3×10⁷ m/s
+G) v = 1.8×10⁷ m/s
+H) Don't know`, ["B","E"]],
+  ["stat", "single", `A point charge of +2Q is fixed on the x-axis at x = 0 and a point charge of −Q is fixed at x = 6.0 m. The points A, B, C and D also lie on the x-axis at x = 3.0 m (A), x = −3.0 m (B), x = 9.0 m (C) and x = 1.0 m (D). The potential is zero infinitely far away.
+Which of the following gives the points in order of decreasing electric potential?
+A) VD > VB > VA > VC
+B) VD > VA > VB > VC
+C) VB > VD > VA > VC
+D) VD > VB > VC > VA
+E) VA > VB > VD > VC
+F) VC > VA > VB > VD
+G) VD > VA > VC > VB
+H) VB > VA > VD > VC
+I) Don't know`, ["A"]],
+  ["num", "single", `Three identical point charges of +2.0 μC are brought one at a time from very far away to the corners of an equilateral triangle of side 0.30 m. Use k = 8.99×10⁹ N m²/C². How much work must be done by an external agent in total?
+A) W = −0.360 J
+B) W = 0.120 J
+C) W = 0.240 J
+D) W = 0.360 J
+E) W = 0.719 J
+F) W = 1.08 J
+G) Don't know`, ["D"]],
+  ["num", "multiple", `A rectangle has width 0.60 m and height 0.80 m. A point charge of +4.0 nC is fixed at the top-left corner and a point charge of −4.0 nC at the bottom-right corner. The other two corners are empty. Use k = 8.99×10⁹ N m²/C² and V = 0 infinitely far away.
+What are the electric field strength E and the potential V at the centre of the rectangle?
+A) E = 0 N/C
+B) E = 144 N/C
+C) E = 288 N/C
+D) E = 575 N/C
+E) V = 0 V
+F) V = 72 V
+G) V = 144 V
+H) V = 288 V
+I) Don't know`, ["C","E"]],
+  ["sym", "single", `Three point charges are fixed at three corners of a square of side a: −q at corner A, +q at corner B and +q at corner D, where B and D are the two corners adjacent to the corner C. A fourth point charge +q is placed at the corner C, diagonally opposite to A. What is the magnitude of the net electric force on the charge at C?
+A) kq²/(2a²)
+B) kq²/a²
+C) √2 kq²/a²
+D) (√2 − ½) kq²/a²
+E) (√2 + ½) kq²/a²
+F) (3/2) kq²/a²
+G) (5/2) kq²/a²
+H) Don't know`, ["D"]],
+  ["stat", "multiple", `Two fixed point charges +Q are placed on the x-axis at x = −d and x = +d. The origin O lies midway between them. A small test charge is placed at O and given a small displacement.
+Which of the following statements are correct?
+A) A positive test charge at O is in equilibrium.
+B) A positive test charge at O is in stable equilibrium for small displacements along the x-axis.
+C) A positive test charge at O is in stable equilibrium for small displacements along the y-axis.
+D) A negative test charge at O is in stable equilibrium for small displacements along the x-axis.
+E) A negative test charge at O is in stable equilibrium for small displacements along the y-axis.
+F) Along the x-axis the potential has a maximum at O.
+G) Along the y-axis the potential has a maximum at O.
+H) Don't know`, ["A","B","E","G"]],
+  ["num", "multiple", `Two point charges of +5.0 nC are fixed on a horizontal line 0.80 m apart. P is the point 0.30 m directly above the midpoint between the charges. Use k = 8.99×10⁹ N m²/C² and V = 0 infinitely far away.
+What are the electric field strength E and the electric potential V at P?
+A) E = 108 N/C
+B) E = 180 N/C
+C) E = 216 N/C
+D) E = 288 N/C
+E) E = 360 N/C
+F) V = 0 V
+G) V = 90 V
+H) V = 180 V
+I) V = 360 V
+J) Don't know`, ["C","H"]],
+  ["num", "multiple", `A point charge of −3.0 nC is fixed at x = 0 and a point charge of +12 nC is fixed at x = 0.30 m on the x-axis. Use k = 8.99×10⁹ N m²/C².
+What are the direction and the magnitude of the electric field at the point x = 0.60 m on the axis?
+A) in the positive x-direction
+B) in the negative x-direction
+C) E = 0.56 kN/C
+D) E = 1.12 kN/C
+E) E = 1.20 kN/C
+F) E = 1.27 kN/C
+G) Don't know`, ["A","D"]],
+  ["sym", "multiple", `Four point charges +q are placed at the corners of a square of side a. What are the electric field strength E and the potential V at the centre of the square? (V = 0 infinitely far away.)
+A) E = 0
+B) E = 2kq/a²
+C) E = 4kq/a²
+D) V = 0
+E) V = 4kq/a
+F) V = 2√2 kq/a
+G) V = 4√2 kq/a
+H) Don't know`, ["A","G"]],
+  ["num", "single", `A small sphere of mass 2.0 g carries a charge of +50 nC. It floats at rest directly above a fixed point charge of +2.0 μC. Use k = 8.99×10⁹ N m²/C² and g = 9.82 m/s². At what height above the fixed charge does the sphere float?
+A) h = 0.046 m
+B) h = 0.107 m
+C) h = 0.151 m
+D) h = 0.214 m
+E) h = 0.303 m
+F) h = 0.428 m`, ["D"]],
+];
+const T79 = [
+  ["num", "single", `Ganymede, the largest moon of Jupiter, has the mass 1.48 × 10²³ kg and the radius 2.63 × 10⁶ m. Use G = 6.674 × 10⁻¹¹ N m²/kg² and ignore Jupiter's gravity and any atmosphere. What is the escape speed from the surface of Ganymede?
+A) v = 0.97 km/s
+B) v = 1.37 km/s
+C) v = 1.94 km/s
+D) v = 2.74 km/s
+E) v = 3.88 km/s
+F) v = 5.48 km/s
+G) Don't know`, ["D"]],
+  ["num", "single", `A lander on Mars fires a sample capsule straight up from the surface with the speed 4.0 km/s. Mars has the mass 6.42 × 10²³ kg and the radius 3.39 × 10⁶ m, and G = 6.674 × 10⁻¹¹ N m²/kg². Ignore the atmosphere and the rotation of the planet. How far above the surface does the capsule rise?
+A) h = 2.14 × 10⁶ m
+B) h = 4.29 × 10⁶ m
+C) h = 5.85 × 10⁶ m
+D) h = 9.24 × 10⁶ m
+E) h = 1.17 × 10⁷ m
+F) h = 1.85 × 10⁷ m`, ["C"]],
+  ["num", "multiple", `A comet passes the distance 3.0 × 10¹¹ m from the Sun with the speed 15.0 km/s. The mass of the Sun is 1.99 × 10³⁰ kg and G = 6.674 × 10⁻¹¹ N m²/kg². What is the speed of the comet when it is at the distance 1.5 × 10¹¹ m from the Sun, and what kind of orbit does it follow?
+A) v = 15.0 km/s
+B) v = 25.8 km/s
+C) v = 29.8 km/s
+D) v = 33.3 km/s
+E) v = 44.7 km/s
+F) The orbit is bound to the Sun
+G) The orbit is unbound
+H) Don't know`, ["D","F"]],
+  ["sym", "single", `In the following, vE is the escape speed from the surface of the Earth. A planet has the same average density as the Earth, but its radius is three times the radius of the Earth. What is the escape speed from the surface of the planet?
+A) v = vE/3
+B) v = vE/√3
+C) v = √3 vE
+D) v = 3 vE
+E) v = 3√3 vE
+F) v = 9 vE
+G) Don't know`, ["D"]],
+  ["num", "single", `A satellite of mass 500 kg moves in a circular orbit of radius 7.0 × 10⁶ m around the Earth. Rockets move it to a new circular orbit of radius 1.4 × 10⁷ m. The mass of the Earth is 5.97 × 10²⁴ kg and G = 6.674 × 10⁻¹¹ N m²/kg². How much does the total mechanical energy of the satellite change?
+A) ΔE = −14.2 GJ
+B) ΔE = −7.11 GJ
+C) ΔE = 3.56 GJ
+D) ΔE = 7.11 GJ
+E) ΔE = 14.2 GJ
+F) ΔE = 28.5 GJ
+G) Don't know`, ["D"]],
+  ["num", "single", `A spacecraft moves in a circular orbit around the Sun at the same distance as the Earth, 1.496 × 10¹¹ m, with the same speed as the Earth. The mass of the Sun is 1.99 × 10³⁰ kg and G = 6.674 × 10⁻¹¹ N m²/kg². Ignore the gravity of the Earth and the other planets. What is the smallest speed increase, in the direction of the motion, with which it can escape from the solar system?
+A) Δv = 11.2 km/s
+B) Δv = 12.3 km/s
+C) Δv = 29.8 km/s
+D) Δv = 42.1 km/s
+E) Δv = 71.9 km/s
+F) Don't know`, ["B"]],
+  ["stat", "multiple", `A comet moves in an elliptical orbit around the Sun. Which of the following statements are correct?
+A) The speed of the comet is greatest when it is closest to the Sun.
+B) The total mechanical energy of the comet is constant along the orbit.
+C) The angular momentum of the comet about the Sun is constant along the orbit.
+D) The total mechanical energy of the comet is positive.
+E) The gravitational potential energy of the comet is lowest when it is farthest from the Sun.
+F) At every point of the orbit the speed of the comet is smaller than the escape speed at that distance from the Sun.
+G) The kinetic energy of the comet is constant along the orbit.
+H) The speed of the comet is greatest when it is farthest from the Sun.
+I) Don't know`, ["A","B","C","F"]],
+  ["sym", "single", `Two planets, each of mass M, are held fixed with a distance 2d between their centres. A small probe of mass m is at the point halfway between them. Gravity from the two planets is the only force that matters. What is the smallest speed the probe must have at this point to escape to infinity?
+A) v = √(GM/(2d))
+B) v = √(GM/d)
+C) v = √(2GM/d)
+D) v = 2√(GM/d)
+E) v = 2√(2GM/d)
+F) v = 4√(GM/d)`, ["D"]],
+  ["sym", "multiple", `Two identical stars, each of mass M, move in circles around their common centre of mass under their mutual gravity. The distance between the stars is d. Their total mechanical energy is calculated with the potential energy zero at infinite separation. What is the speed v of each star and what is the total mechanical energy E of the pair?
+A) v = √(GM/(4d))
+B) v = √(GM/(2d))
+C) v = √(GM/d)
+D) v = √(2GM/d)
+E) E = −GM²/d
+F) E = −GM²/(2d)
+G) E = −GM²/(4d)
+H) E = +GM²/(2d)
+I) Don't know`, ["B","F"]],
+  ["num", "multiple", `An Earth-observation satellite of mass 800 kg moves in a circular orbit. Its total mechanical energy is −1.00 × 10¹⁰ J, with the potential energy zero at infinite distance from the Earth. Use GM = 3.986 × 10¹⁴ m³/s² for the Earth. What are the radius of the orbit and the speed of the satellite?
+A) r = 7.97 × 10⁶ m
+B) r = 1.59 × 10⁷ m
+C) r = 3.19 × 10⁷ m
+D) v = 3.54 km/s
+E) v = 5.00 km/s
+F) v = 7.07 km/s`, ["B","E"]],
+  ["num", "multiple", `A gas-turbine power station burns fuel that supplies heat at the rate 120 MW. It delivers 46 MW of electric power, and the rest of the heat is given off to the surroundings. What are the efficiency of the station and the rate at which heat is given off?
+A) e = 0.277
+B) e = 0.383
+C) e = 0.617
+D) e = 2.61
+E) Qc/t = 46 MW
+F) Qc/t = 74 MW
+G) Qc/t = 120 MW
+H) Qc/t = 166 MW`, ["B","F"]],
+  ["num", "single", `An ocean thermal energy conversion plant uses warm surface water at 26 °C as the hot reservoir and cold deep water at 5.0 °C as the cold reservoir. What is the largest efficiency any heat engine between these reservoirs can have?
+A) e = 0.70 %
+B) e = 3.5 %
+C) e = 7.0 %
+D) e = 14 %
+E) e = 81 %
+F) e = 93 %
+G) Don't know`, ["C"]],
+  ["num", "single", `A block of 1.00 kg of ice at 0 °C lies in a large room at 20.0 °C and melts completely. The room is so large that its temperature stays constant. The latent heat of fusion of ice is 334 kJ/kg. What is the entropy change of the ice, the room and the surroundings together?
+A) ΔS = −1.14 kJ/K
+B) ΔS = −83.4 J/K
+C) ΔS = 0
+D) ΔS = 83.4 J/K
+E) ΔS = 1.14 kJ/K
+F) ΔS = 1.22 kJ/K
+G) ΔS = 2.36 kJ/K`, ["D"]],
+  ["num", "multiple", `In a thermally insulated container, 0.40 mol of an ideal gas fills the volume V0. A valve is opened and the gas expands freely into a vacuum, so that it finally fills the volume 3V0. The temperature of the gas does not change. What are the entropy change of the gas and the entropy change of the surroundings?
+A) ΔS(gas) = −3.65 J/K
+B) ΔS(gas) = 0
+C) ΔS(gas) = 1.59 J/K
+D) ΔS(gas) = 3.65 J/K
+E) ΔS(gas) = 10.0 J/K
+F) ΔS(surroundings) = −3.65 J/K
+G) ΔS(surroundings) = 0
+H) ΔS(surroundings) = +3.65 J/K
+I) Don't know`, ["D","G"]],
+  ["num", "single", `A wine cooler removes heat from its interior at 8.0 °C at the rate 150 W. The room is at 25 °C. What is the smallest electric power it can use?
+A) P = 4.53 W
+B) P = 9.07 W
+C) P = 18.1 W
+D) P = 141 W
+E) P = 150 W
+F) P = 319 W
+G) Don't know`, ["B"]],
+  ["stat", "multiple", `An inventor claims a refrigerator that in each cycle removes 600 J of heat from a cold space at 260 K and gives off 700 J of heat to a kitchen at 300 K. Which of the following statements are correct?
+A) The refrigerator uses 100 J of work in each cycle.
+B) The coefficient of performance of the refrigerator is 6.0.
+C) The device violates the first law of thermodynamics.
+D) The device violates the second law of thermodynamics.
+E) The largest possible coefficient of performance between these temperatures is 6.5.
+F) The largest possible coefficient of performance between these temperatures is 7.5.
+G) If the same 100 J of work removed 700 J from the cold space, the second law would be violated.
+H) Don't know`, ["A","B","E","G"]],
+  ["num", "multiple", `A car engine has the efficiency 25 % and delivers the mechanical power 60 kW. Burning gasoline releases 44 MJ per kg. What is the rate at which heat is given off to the surroundings, and how much gasoline does the engine use per hour?
+A) Qc/t = 60 kW
+B) Qc/t = 180 kW
+C) Qc/t = 240 kW
+D) Qc/t = 300 kW
+E) m = 4.9 kg/h
+F) m = 14.7 kg/h
+G) m = 19.6 kg/h`, ["B","G"]],
+  ["num", "single", `2.0 kg of water at 80 °C is poured into 2.0 kg of water at 20 °C in a thermally insulated container. The specific heat capacity of water is 4186 J/(kg K). What is the entropy change of the water in the container from the start to the final equilibrium state?
+A) ΔS = −743 J/K
+B) ΔS = −72.5 J/K
+C) ΔS = 0
+D) ΔS = 36.2 J/K
+E) ΔS = 72.5 J/K
+F) ΔS = 816 J/K
+G) ΔS = 3.74 kJ/K`, ["E"]],
+  ["stat", "multiple", `A Carnot engine works between a hot reservoir at the temperature Th and a cold reservoir at the temperature Tc. In each cycle it takes the heat Qh from the hot reservoir and gives off the heat Qc to the cold one. Which of the following statements are correct?
+A) The entropy of the working gas is the same at the end of a cycle as at the start.
+B) The entropy of the hot reservoir decreases by Qh/Th in each cycle.
+C) The entropy of the cold reservoir increases by Qc/Tc in each cycle, and this equals the entropy decrease of the hot reservoir.
+D) The total entropy of the engine and the two reservoirs increases in each cycle.
+E) The entropy of the working gas changes during the two adiabatic steps.
+F) Lowering Tc by 10 K increases the efficiency more than raising Th by 10 K.
+G) The efficiency does not depend on which gas is used as the working substance.
+H) The efficiency is 1 − Th/Tc.
+I) Don't know`, ["A","B","C","F","G"]],
+  ["stat", "multiple", `Which of the following processes of an ideal gas leave the entropy of the gas unchanged?
+A) A reversible adiabatic expansion.
+B) A reversible isothermal expansion.
+C) A free expansion into a vacuum.
+D) A complete cycle that brings the gas back to its initial state.
+E) Heating at constant volume.
+F) A reversible isothermal compression.
+G) A slow adiabatic compression by a frictionless piston.
+H) Any adiabatic process.
+I) Don't know`, ["A","D","G"]],
+  ["sym", "single", `A Carnot refrigerator works between a cold space at the temperature Tc and a room at the temperature Th. It uses the electric power P. At what rate does it remove heat from the cold space?
+A) Qc/t = P(Th − Tc)/Tc
+B) Qc/t = P Tc/Th
+C) Qc/t = P Tc/(Th − Tc)
+D) Qc/t = P Th/(Th − Tc)
+E) Qc/t = P(Th − Tc)/Th
+F) Qc/t = P Th/Tc
+G) Qc/t = P(1 − Tc/Th)`, ["C"]],
+  ["num", "multiple", `A heat engine works between reservoirs at 900 K and 300 K. In each cycle it takes 5.0 kJ of heat from the hot reservoir and delivers 1.5 kJ of work. What fraction of the Carnot efficiency does the engine reach, and how much entropy is generated in the reservoirs per cycle?
+A) 30 %
+B) 45 %
+C) 67 %
+D) 150 %
+E) ΔS = 0
+F) ΔS = 5.56 J/K
+G) ΔS = 6.11 J/K
+H) ΔS = 11.7 J/K
+I) Don't know`, ["B","G"]],
+  ["num", "single", `An air conditioner removes heat from a room at 22 °C at the rate 6.0 kW and gives it off to the outside air at 35 °C. Its coefficient of performance is 60 % of that of an ideal refrigerator working between the same temperatures. What electric power does it use?
+A) P = 159 W
+B) P = 264 W
+C) P = 440 W
+D) P = 734 W
+E) P = 5.91 kW
+F) Don't know`, ["C"]],
+  ["sym", "single", `n moles of a monatomic ideal gas go through the cycle 1→2→3→4→1. In 1→2 the pressure rises from p0 to 2p0 at the constant volume V0. In 2→3 the gas expands at constant pressure to the volume 2V0. In 3→4 the pressure falls to p0 at constant volume, and in 4→1 the gas is compressed at constant pressure to V0. What is the efficiency of the cycle used as a heat engine?
+A) e = 2/13
+B) e = 1/5
+C) e = 2/9
+D) e = 1/3
+E) e = 1/2
+F) e = 3/4
+G) Don't know`, ["A"]],
+  ["num", "single", `A heat pump water heater warms 150 kg of water from 15 °C to 55 °C and uses 2.00 kWh of electric energy. The specific heat capacity of water is 4186 J/(kg K). What is the coefficient of performance of the heat pump in this operation?
+A) COP = 0.287
+B) COP = 1.74
+C) COP = 2.49
+D) COP = 3.49
+E) COP = 4.49
+F) COP = 6.98
+G) COP = 12.6
+H) Don't know`, ["D"]],
+];
+const U80 = [
+  ["num", "multiple", `A point charge of +2.0 nC is fixed at the origin of an xy-plane and a point charge of −6.0 nC is fixed at the point (0, 0.40 m). Point P is at (0.30 m, 0). Use k = 8.99×10⁹ N·m²/C².
+What are the magnitude and the direction of the electric field at P?
+A) E = 173 N/C
+B) E = 186 N/C
+C) E = 216 N/C
+D) E = 372 N/C
+E) E = 416 N/C
+F) θ = 67.8° below the +x axis
+G) θ = 22.2° below the +x axis
+H) θ = 22.2° above the +x axis
+I) θ = 67.8° above the +x axis
+J) Don't know`, ["B","I"]],
+  ["num", "multiple", `Six point charges are fixed at the corners of a regular hexagon of side 0.10 m. Five of them are +3.0 nC and one is −3.0 nC. O is the centre of the hexagon. Use k = 8.99×10⁹ N·m²/C².
+What are the electric potential (zero at infinity) and the electric field at O?
+A) V = 0
+B) V = 539 V
+C) V = 1.08×10³ V
+D) V = 1.35×10³ V
+E) V = 1.62×10³ V
+F) E = 0
+G) E = 2.70×10³ N/C, toward the −3.0 nC charge
+H) E = 5.39×10³ N/C, toward the −3.0 nC charge
+I) E = 5.39×10³ N/C, away from the −3.0 nC charge
+J) E = 1.08×10⁴ N/C, toward the −3.0 nC charge`, ["C","H"]],
+  ["num", "single", `A rectangle has corners A (0, 0), B (0.30 m, 0), C (0.30 m, 0.40 m) and D (0, 0.40 m). A point charge of +5.0 nC is fixed at A and a point charge of −5.0 nC is fixed at C. Use k = 8.99×10⁹ N·m²/C².
+How much work does the electric force do on a point charge of +2.0 nC that is moved slowly from B to D?
+A) W = −300 nJ
+B) W = −150 nJ
+C) W = −75 nJ
+D) W = 0
+E) W = 75 nJ
+F) W = 150 nJ
+G) W = 300 nJ
+H) Don't know`, ["F"]],
+  ["num", "single", `Two point charges lie on the x-axis: +2.0 μC at x = 0 and an unknown charge Q at x = 0.30 m. A small test charge q placed at x = 0.10 m feels zero net force.
+What is Q?
+A) Q = −8.0 μC
+B) Q = 0.50 μC
+C) Q = 1.0 μC
+D) Q = 2.0 μC
+E) Q = 4.0 μC
+F) Q = 6.0 μC
+G) Q = 8.0 μC
+H) Q = 18.0 μC
+I) Don't know`, ["G"]],
+  ["num", "single", `A proton is released from rest very close to a large flat sheet carrying a uniform positive surface charge density σ = +2.0 μC/m². The proton moves 2.0 cm away from the sheet. Use ε₀ = 8.85×10⁻¹² C²/(N·m²), e = 1.602×10⁻¹⁹ C and a proton mass of 1.673×10⁻²⁷ kg.
+What is the speed of the proton after it has moved 2.0 cm?
+A) v = 4.65×10⁵ m/s
+B) v = 6.58×10⁵ m/s
+C) v = 9.30×10⁵ m/s
+D) v = 1.32×10⁶ m/s
+E) v = 2.82×10⁷ m/s`, ["B"]],
+  ["num", "single", `A small ball of mass 0.20 g carries a charge of +5.0 nC and hangs at rest on a light thread in front of a large vertical flat sheet carrying a uniform surface charge density σ = +3.0 μC/m². The ball is far from the edges of the sheet. Use ε₀ = 8.85×10⁻¹² C²/(N·m²) and g = 9.82 m/s².
+What is the tension in the thread?
+A) T = 0.847 mN
+B) T = 1.12 mN
+C) T = 1.96 mN
+D) T = 2.14 mN
+E) T = 2.59 mN
+F) T = 2.81 mN
+G) Don't know`, ["D"]],
+  ["num", "multiple", `A point charge of +1.5 nC is fixed at (0, 0.020 m) and a point charge of −1.5 nC is fixed at (0, −0.020 m). Point P is at (0.30 m, 0). Use k = 8.99×10⁹ N·m²/C².
+What are the magnitude and the direction of the electric field at P?
+A) E = 0
+B) E = 9.92 N/C
+C) E = 19.8 N/C
+D) E = 39.7 N/C
+E) E = 149 N/C
+F) E = 298 N/C
+G) in the +y direction
+H) in the −y direction
+I) in the +x direction
+J) in the −x direction`, ["C","H"]],
+  ["num", "multiple", `A square has corners at (0, 0), (0.40 m, 0), (0.40 m, 0.40 m) and (0, 0.40 m). A point charge of +6.0 nC is fixed at (0, 0.40 m) and a point charge of −6.0 nC is fixed at (0.40 m, 0.40 m). Point P is at (0.20 m, 0). Use k = 8.99×10⁹ N·m²/C².
+What are the magnitude and the direction of the electric field at P?
+A) E = 0
+B) E = 121 N/C
+C) E = 241 N/C
+D) E = 270 N/C
+E) E = 482 N/C
+F) E = 539 N/C
+G) in the +x direction
+H) in the −x direction
+I) in the +y direction
+J) in the −y direction
+K) Don't know`, ["C","G"]],
+  ["num", "single", `A point charge of −4.0 nC is fixed at the origin and a point charge of +9.0 nC is fixed at (0.60 m, 0). Point P is at (0.30 m, 0.40 m). Use k = 8.99×10⁹ N·m²/C².
+What is the electric potential at P (zero at infinity)?
+A) V = −89.9 V
+B) V = 0 V
+C) V = 89.9 V
+D) V = 112 V
+E) V = 150 V
+F) V = 180 V
+G) V = 234 V`, ["C"]],
+  ["num", "single", `A point charge of +2.0 μC is fixed at the origin and a second point charge of +2.0 μC is fixed at (0.40 m, 0). A third point charge of −1.0 μC is placed at (0, 0.30 m). Use k = 8.99×10⁹ N·m²/C².
+What is the magnitude of the net electric force on the −1.0 μC charge?
+A) F = 5.75×10⁻² N
+B) F = 7.19×10⁻² N
+C) F = 0.128 N
+D) F = 0.200 N
+E) F = 0.212 N
+F) F = 0.250 N
+G) F = 0.272 N
+H) Don't know`, ["F"]],
+  ["num", "single", `A large flat sheet in the plane x = 0 carries a uniform surface charge density σ = +4.0 μC/m². A point charge of +8.0 μC is fixed on the x-axis at x = 0.60 m. Use k = 8.99×10⁹ N·m²/C² and ε₀ = 8.85×10⁻¹² C²/(N·m²).
+What is the x-component of the electric field at x = 0.30 m?
+A) Ex = −1.02×10⁶ N/C
+B) Ex = −7.99×10⁵ N/C
+C) Ex = −5.73×10⁵ N/C
+D) Ex = −3.47×10⁵ N/C
+E) Ex = 3.47×10⁵ N/C
+F) Ex = 7.99×10⁵ N/C
+G) Ex = 1.02×10⁶ N/C`, ["C"]],
+  ["num", "single", `Two identical conducting spheres carry charges of +6.0 μC and −2.0 μC. They are brought into contact and then placed with their centres 0.30 m apart. Treat the spheres as point charges. Use k = 8.99×10⁹ N·m²/C².
+What is the force between the spheres?
+A) F = 0
+B) F = 0.400 N, attractive
+C) F = 0.400 N, repulsive
+D) F = 0.800 N, repulsive
+E) F = 1.20 N, attractive
+F) F = 1.20 N, repulsive
+G) F = 1.60 N, repulsive
+H) Don't know`, ["C"]],
+  ["num", "single", `A large flat sheet carries a uniform positive surface charge density σ = +1.5 μC/m². An electron is moved from a point 0.20 m from the sheet to a point 0.50 m from the sheet, farther away along the normal to the sheet. Use ε₀ = 8.85×10⁻¹² C²/(N·m²) and e = 1.602×10⁻¹⁹ C.
+How much work does the electric force do on the electron?
+A) W = −1.36×10⁻¹⁴ J
+B) W = −8.15×10⁻¹⁵ J
+C) W = −4.07×10⁻¹⁵ J
+D) W = 4.07×10⁻¹⁵ J
+E) W = 8.15×10⁻¹⁵ J
+F) W = 1.36×10⁻¹⁴ J`, ["C"]],
+  ["num", "single", `Three point charges are fixed at the corners of an equilateral triangle of side 0.30 m: +2.0 nC at A, −5.0 nC at B and +4.0 nC at C. G is the centroid (the centre) of the triangle. Use k = 8.99×10⁹ N·m²/C².
+What is the electric potential at G (zero at infinity)?
+A) V = −51.9 V
+B) V = 0 V
+C) V = 30.0 V
+D) V = 51.9 V
+E) V = 156 V
+F) V = 363 V
+G) V = 571 V
+H) Don't know`, ["D"]],
+  ["num", "single", `Two identical small spheres, each of mass 2.0 g and carrying the same charge q, hang from the same point on two light threads, each 0.50 m long. In equilibrium the spheres are 0.60 m apart. Use k = 8.99×10⁹ N·m²/C² and g = 9.82 m/s².
+What is q?
+A) q = 384 nC
+B) q = 640 nC
+C) q = 687 nC
+D) q = 768 nC
+E) q = 1.09×10³ nC`, ["D"]],
+  ["sym", "single", `Three point charges lie on the x-axis: +q at x = 0, −2q at x = d and +q at x = 2d. U is the electric potential energy of this system of charges (zero when the charges are infinitely far apart).
+What is U?
+A) U = −9kq²/(2d)
+B) U = −4kq²/d
+C) U = −7kq²/(2d)
+D) U = −7kq²/(4d)
+E) U = 0
+F) U = 7kq²/(2d)
+G) U = 4kq²/d
+H) Don't know`, ["C"]],
+  ["sym", "multiple", `A point charge +q is fixed at the origin, a point charge −q at (d, 0) and a point charge +q at (0, d).
+What are the magnitude and the direction of the net electric force on the charge at the origin?
+A) F = 0
+B) F = √2 kq²/(2d²)
+C) F = kq²/d²
+D) F = √2 kq²/d²
+E) F = 2kq²/d²
+F) F = 2√2 kq²/d²
+G) in the direction of (+1, +1)
+H) in the direction of (+1, −1)
+I) in the direction of (−1, +1)
+J) in the direction of (−1, −1)`, ["D","H"]],
+  ["sym", "single", `A large flat sheet carries a uniform positive surface charge density σ. Point P1 is a distance d from the sheet and point P2 is a distance 3d from the sheet, on the same side. V(P) is the electric potential at P.
+What is V(P1) − V(P2)?
+A) V(P1) − V(P2) = σd/(6ε₀)
+B) V(P1) − V(P2) = σd/(4ε₀)
+C) V(P1) − V(P2) = σd/(2ε₀)
+D) V(P1) − V(P2) = σd/ε₀
+E) V(P1) − V(P2) = 3σd/(2ε₀)
+F) V(P1) − V(P2) = 2σd/ε₀
+G) V(P1) − V(P2) = 3σd/ε₀
+H) Don't know`, ["D"]],
+  ["sym", "single", `A fixed point charge +Q sits at the origin. A particle of mass m and charge +q is released from rest at a distance d from the origin and moves directly away from it. Ignore gravity.
+What is the speed of the particle when it is at a distance 2d from the origin?
+A) v = √(kQq/(2md))
+B) v = √(kQq/(md))
+C) v = √(3kQq/(2md))
+D) v = √(2kQq/(md))
+E) v = kQq/(md)
+F) v = 2√(kQq/(md))`, ["B"]],
+  ["sym", "single", `A point charge −q is fixed at the origin and a point charge +2q is fixed at (3d, 0). Point P is at (0, 4d).
+What is the electric potential at P (zero at infinity)?
+A) V = −13kq/(20d)
+B) V = −3kq/(20d)
+C) V = 0
+D) V = 3kq/(20d)
+E) V = kq/(4d)
+F) V = 2kq/(5d)
+G) V = 13kq/(20d)
+H) Don't know`, ["D"]],
+  ["stat", "multiple", `A rectangle ABCD has AB = 0.60 m and BC = 0.80 m. A is the top-left corner, B the top-right corner, C the bottom-right corner and D the bottom-left corner. A point charge of +5.0 nC is fixed at each of A and B, and a point charge of −5.0 nC is fixed at each of C and D. M is the midpoint of AB, N is the midpoint of CD and O is the centre of the rectangle.
+Which statements are correct?
+A) The electric potential at O is zero.
+B) The electric potential at M is higher than at O.
+C) The electric potential at N is higher than at O.
+D) The electric field at O is zero.
+E) The electric field at O points from side AB towards side CD.
+F) The electric potential at M is equal to the electric potential at N.
+G) The electric force does positive work on a positive test charge that moves from M to N.
+H) A positive test charge released at O accelerates towards side AB.
+I) Don't know`, ["A","B","E","G"]],
+  ["stat", "multiple", `A point charge −2q is fixed at x = 0 and a point charge +q is fixed at x = d on the x-axis. Only points on the x-axis are considered.
+Which statements are correct?
+A) The electric field is zero at a point between the two charges.
+B) The electric field is zero at a point to the right of the +q charge.
+C) The electric field is zero at a point to the left of the −2q charge.
+D) The electric potential is zero at exactly one point.
+E) The electric potential is zero at x = 2d/3.
+F) The electric potential is zero at x = 2d.
+G) The electric potential is negative at every point to the left of the −2q charge.
+H) The electric potential energy of the two charges is positive.`, ["B","E","F","G"]],
+  ["stat", "multiple", `Two identical particles, each with mass m and charge +q, are held at rest at a distance d apart in empty space and are then released.
+Which statements are correct?
+A) The total momentum of the two particles is zero at all times.
+B) The two particles always have equal speeds.
+C) The acceleration of each particle is constant.
+D) The sum of the kinetic energy and the electric potential energy of the system is constant.
+E) The kinetic energy of each particle increases without limit.
+F) The speed of each particle approaches a constant value when they are far apart.
+G) The electric force on one particle is greater than the force on the other.
+H) The electric potential energy of the system increases as the particles move apart.
+I) Don't know`, ["A","B","D","F"]],
+  ["stat", "multiple", `A fixed point charge +Q is at the origin. Point A is a distance R from the origin on the positive x-axis, point B is a distance 2R from the origin on the positive x-axis and point C is a distance R from the origin on the positive y-axis. A positive test charge q₀ is moved between these points.
+Which statements are correct?
+A) The magnitude of the electric field at A is four times that at B.
+B) The electric potential at A is equal to the electric potential at C.
+C) The electric potential at A is four times that at B.
+D) The electric field at A is equal to the electric field at C.
+E) The electric force does zero work on q₀ when it is moved from A to C.
+F) The electric force does positive work on q₀ when it is moved from A to B.
+G) The electric force does positive work on q₀ when it is moved from B to A.
+H) The electric force on q₀ at B is directed towards the origin.`, ["A","B","E","F"]],
+];
+module.exports = { X, Y, Z, W, V, U, T7, S8, S9, B10, E11, F12, G13, H14, I15, J16, K17, L18, M19, N20, O21, P22, Q23, R24, S25, T26, U27, V28, W29, X30, Y31, Z32, A33, B34, C35, D36, E37, F38, G39, H40, I41, J42, K43, L44, M45, N46, O47, P48, Q49, R50, S51, T52, U53, V54, W55, X56, Y57, Z58, A59, B60, C61, D62, E63, E64, F65, G66, H67, I68, J69, K70, L71, M72, N73, O74, P75, Q76, R77, S78, T79, U80 };
 if(require.main === module){
   const v = process.argv.includes("-v"), only = process.argv.find(a => a === "first" || a === "hold-out" || a === "third" || a === "fourth" || a === "fifth" || a === "sixth" || a === "seventh" || a === "eighth" || a === "ninth" || a === "tenth" || a === "eleventh" || a === "twelfth" || a === "thirteenth" || a === "fourteenth" || a === "fifteenth" || a === "sixteenth" || a === "seventeenth" || a === "eighteenth" || a === "nineteenth" || a === "twentieth" || a === "twenty-first" || a === "twenty-second" || a === "twenty-third" || a === "twenty-fourth" || a === "twenty-fifth" || a === "twenty-sixth" || a === "twenty-seventh" || a === "twenty-eighth" || a === "twenty-ninth" || a === "thirtieth" || a === "thirty-first" || a === "thirty-second" || a === "thirty-third" || a === "thirty-fourth" || a === "thirty-fifth" || a === "thirty-sixth" || a === "thirty-seventh" || a === "thirty-eighth" || a === "thirty-ninth" || a === "fortieth" || a === "forty-first" || a === "forty-second" || a === "forty-third" || a === "forty-fourth" || a === "forty-fifth" || a === "forty-sixth" || a === "forty-seventh" || a === "forty-eighth" || a === "forty-ninth" || a === "fiftieth" || a === "fifty-first" || a === "fifty-second" || a === "fifty-third" || a === "fifty-fourth" || a === "fifty-fifth" || a === "fifty-sixth" || a === "fifty-seventh" || a === "fifty-eighth" || a === "fifty-ninth" || a === "sixtieth" || a === "sixty-first" || a === "sixty-second" || a === "sixty-third");
   let wrong = 0, h = 0, n = 0, sj = 0; const parts = [], P = require("../tools/par")(__filename);
-  for(const [set, name, key] of [[X, "Exam-style set", "first"], [Y, "Hold-out set", "hold-out"], [Z, "Third set", "third"], [W, "Fourth set", "fourth"], [V, "Fifth set", "fifth"], [U, "Sixth set", "sixth"], [T7, "Seventh set", "seventh"], [S8, "Eighth set", "eighth"], [S9, "Ninth set", "ninth"], [B10, "Tenth set", "tenth"], [E11, "Eleventh set", "eleventh"], [F12, "Twelfth set", "twelfth"], [G13, "Thirteenth set", "thirteenth"], [H14, "Fourteenth set", "fourteenth"], [I15, "Fifteenth set", "fifteenth"], [J16, "Sixteenth set", "sixteenth"], [K17, "Seventeenth set", "seventeenth"], [L18, "Eighteenth set (hold-out)", "eighteenth"], [M19, "Nineteenth set", "nineteenth"], [N20, "Twentieth set", "twentieth"], [O21, "Twenty-first set", "twenty-first"], [P22, "Twenty-second set (hold-out)", "twenty-second"], [Q23, "Twenty-third set", "twenty-third"], [R24, "Twenty-fourth set", "twenty-fourth"], [S25, "Twenty-fifth set", "twenty-fifth"], [T26, "Twenty-sixth set (hold-out)", "twenty-sixth"], [U27, "Twenty-seventh set", "twenty-seventh"], [V28, "Twenty-eighth set", "twenty-eighth"], [W29, "Twenty-ninth set", "twenty-ninth"], [X30, "Thirtieth set (hold-out)", "thirtieth"], [Y31, "Thirty-first set", "thirty-first"], [Z32, "Thirty-second set", "thirty-second"], [A33, "Thirty-third set", "thirty-third"], [B34, "Thirty-fourth set (hold-out)", "thirty-fourth"], [C35, "Thirty-fifth set", "thirty-fifth"], [D36, "Thirty-sixth set", "thirty-sixth"], [E37, "Thirty-seventh set", "thirty-seventh"], [F38, "Thirty-eighth set (hold-out)", "thirty-eighth"], [G39, "Thirty-ninth set", "thirty-ninth"], [H40, "Fortieth set", "fortieth"], [I41, "Forty-first set", "forty-first"], [J42, "Forty-second set (hold-out)", "forty-second"], [K43, "Forty-third set", "forty-third"], [L44, "Forty-fourth set", "forty-fourth"], [M45, "Forty-fifth set", "forty-fifth"], [N46, "Forty-sixth set (hold-out)", "forty-sixth"], [O47, "Forty-seventh set", "forty-seventh"], [P48, "Forty-eighth set", "forty-eighth"], [Q49, "Forty-ninth set", "forty-ninth"], [R50, "Fiftieth set (hold-out)", "fiftieth"], [S51, "Fifty-first set", "fifty-first"], [T52, "Fifty-second set (hold-out)", "fifty-second"], [U53, "Fifty-third set", "fifty-third"], [V54, "Fifty-fourth set (hold-out)", "fifty-fourth"], [W55, "Fifty-fifth set", "fifty-fifth"], [X56, "Fifty-sixth set", "fifty-sixth"], [Y57, "Fifty-seventh set", "fifty-seventh"], [Z58, "Fifty-eighth set (hold-out)", "fifty-eighth"], [A59, "Fifty-ninth set", "fifty-ninth"], [B60, "Sixtieth set", "sixtieth"], [C61, "Sixty-first set", "sixty-first"], [D62, "Sixty-second set (hold-out)", "sixty-second"], [E63, "Sixty-third set (hold-out)", "sixty-third"], [E64, "Sixty-fourth set (hold-out)", "sixty-fourth"], [F65, "Sixty-fifth set (hold-out)", "sixty-fifth"], [G66, "Sixty-sixth set (hold-out)", "sixty-sixth"], [H67, "Sixty-seventh set", "sixty-seventh"], [I68, "Sixty-eighth set", "sixty-eighth"], [J69, "Sixty-ninth set", "sixty-ninth"], [K70, "Seventieth set (hold-out)", "seventieth"], [L71, "Seventy-first set", "seventy-first"], [M72, "Seventy-second set", "seventy-second"], [N73, "Seventy-third set (Danish)", "seventy-third"], [O74, "Seventy-fourth set (hold-out)", "seventy-fourth"], [P75, "Seventy-fifth set (mechanics statements)", "seventy-fifth"], [Q76, "Seventy-sixth set (hold-out, mechanics statements)", "seventy-sixth"]]){
+  for(const [set, name, key] of [[X, "Exam-style set", "first"], [Y, "Hold-out set", "hold-out"], [Z, "Third set", "third"], [W, "Fourth set", "fourth"], [V, "Fifth set", "fifth"], [U, "Sixth set", "sixth"], [T7, "Seventh set", "seventh"], [S8, "Eighth set", "eighth"], [S9, "Ninth set", "ninth"], [B10, "Tenth set", "tenth"], [E11, "Eleventh set", "eleventh"], [F12, "Twelfth set", "twelfth"], [G13, "Thirteenth set", "thirteenth"], [H14, "Fourteenth set", "fourteenth"], [I15, "Fifteenth set", "fifteenth"], [J16, "Sixteenth set", "sixteenth"], [K17, "Seventeenth set", "seventeenth"], [L18, "Eighteenth set (hold-out)", "eighteenth"], [M19, "Nineteenth set", "nineteenth"], [N20, "Twentieth set", "twentieth"], [O21, "Twenty-first set", "twenty-first"], [P22, "Twenty-second set (hold-out)", "twenty-second"], [Q23, "Twenty-third set", "twenty-third"], [R24, "Twenty-fourth set", "twenty-fourth"], [S25, "Twenty-fifth set", "twenty-fifth"], [T26, "Twenty-sixth set (hold-out)", "twenty-sixth"], [U27, "Twenty-seventh set", "twenty-seventh"], [V28, "Twenty-eighth set", "twenty-eighth"], [W29, "Twenty-ninth set", "twenty-ninth"], [X30, "Thirtieth set (hold-out)", "thirtieth"], [Y31, "Thirty-first set", "thirty-first"], [Z32, "Thirty-second set", "thirty-second"], [A33, "Thirty-third set", "thirty-third"], [B34, "Thirty-fourth set (hold-out)", "thirty-fourth"], [C35, "Thirty-fifth set", "thirty-fifth"], [D36, "Thirty-sixth set", "thirty-sixth"], [E37, "Thirty-seventh set", "thirty-seventh"], [F38, "Thirty-eighth set (hold-out)", "thirty-eighth"], [G39, "Thirty-ninth set", "thirty-ninth"], [H40, "Fortieth set", "fortieth"], [I41, "Forty-first set", "forty-first"], [J42, "Forty-second set (hold-out)", "forty-second"], [K43, "Forty-third set", "forty-third"], [L44, "Forty-fourth set", "forty-fourth"], [M45, "Forty-fifth set", "forty-fifth"], [N46, "Forty-sixth set (hold-out)", "forty-sixth"], [O47, "Forty-seventh set", "forty-seventh"], [P48, "Forty-eighth set", "forty-eighth"], [Q49, "Forty-ninth set", "forty-ninth"], [R50, "Fiftieth set (hold-out)", "fiftieth"], [S51, "Fifty-first set", "fifty-first"], [T52, "Fifty-second set (hold-out)", "fifty-second"], [U53, "Fifty-third set", "fifty-third"], [V54, "Fifty-fourth set (hold-out)", "fifty-fourth"], [W55, "Fifty-fifth set", "fifty-fifth"], [X56, "Fifty-sixth set", "fifty-sixth"], [Y57, "Fifty-seventh set", "fifty-seventh"], [Z58, "Fifty-eighth set (hold-out)", "fifty-eighth"], [A59, "Fifty-ninth set", "fifty-ninth"], [B60, "Sixtieth set", "sixtieth"], [C61, "Sixty-first set", "sixty-first"], [D62, "Sixty-second set (hold-out)", "sixty-second"], [E63, "Sixty-third set (hold-out)", "sixty-third"], [E64, "Sixty-fourth set (hold-out)", "sixty-fourth"], [F65, "Sixty-fifth set (hold-out)", "sixty-fifth"], [G66, "Sixty-sixth set (hold-out)", "sixty-sixth"], [H67, "Sixty-seventh set", "sixty-seventh"], [I68, "Sixty-eighth set", "sixty-eighth"], [J69, "Sixty-ninth set", "sixty-ninth"], [K70, "Seventieth set (hold-out)", "seventieth"], [L71, "Seventy-first set", "seventy-first"], [M72, "Seventy-second set", "seventy-second"], [N73, "Seventy-third set (Danish)", "seventy-third"], [O74, "Seventy-fourth set (hold-out)", "seventy-fourth"], [P75, "Seventy-fifth set (mechanics statements)", "seventy-fifth"], [Q76, "Seventy-sixth set (hold-out, mechanics statements)", "seventy-sixth"], [R77, "Seventy-seventh set (hold-out, gravity and heat devices)", "seventy-seventh"], [S78, "Seventy-eighth set (hold-out, charges in words)", "seventy-eighth"], [T79, "Seventy-ninth set (hold-out, gravity and heat devices)", "seventy-ninth"], [U80, "Eightieth set (hold-out, charges in words)", "eightieth"]]){
     const j = sj++;
     if(only && only !== key) continue;
     if(!P.take(j)) continue;

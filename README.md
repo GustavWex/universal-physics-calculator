@@ -335,7 +335,7 @@ in the original order, the same output as one process). `-j 1` runs them in one 
 instead of 12, sgen about a third of the time. `node tests/esq.js` prints one line per exam-style question (right, wrong or
 not answered, and the tool or rule used), to diff two versions question by question.
 
-`node tests/exam_style.js` runs 1808 more questions in the exam's own mix, in seventy-six batches: numbers,
+`node tests/exam_style.js` runs 1906 more questions in the exam's own mix, in eighty batches: numbers,
 options with symbols, statements, several correct answers, Danish, uncertainties, and questions that
 need their figure (these count as handled when the app says so and does not guess). Each batch after
 the first was written after the earlier ones were tuned and run once blind, to see how the fixes carry
@@ -764,6 +764,37 @@ one PDF-copied symbolic question unanswered (lost fraction bars), none wrong.
 Those questions now pass the figure gate when every named point is placed in words. The sheet tool fills q = e for
 an electron or proton (force on it), and the wire tool has a resistance-per-metre box (Ω/m). The study session's 8
 E&M exercises: 0 → 8 right, 0 wrong; 5 new variants right.
+
+**Charge scenes, gravity states and heat devices** (2026-12-21, hold-out round 17–18). Three general models replace
+set-up-by-set-up recipes:
+- `chargeScene` builds any arrangement of point charges from the words: charges on the x-axis or at (x, y) (numbers
+  or d, a), at the corners of a square, rectangle (AB = …, BC = …, or corners A (0, 0), B (…)) or equilateral
+  triangle (by letter or by "top left"), "two charges … 0.80 m apart", one fixed charge with points "a distance 2R from
+  the origin on the positive x-axis"; points named as the centre, centroid, midpoint of AB, halfway between them,
+  directly above the midpoint, "at x = …" or "(0, 0.40 m)". By superposition it answers field size and direction
+  (angle above/below ±x, towards a corner or side, (±1, ±1)), potential, force on a named charge, work moving a charge
+  from P to Q, system energy (also in symbols), the point where E = 0 on the axis, the unknown charge for equilibrium,
+  and statements: zero field/potential, orders and comparisons (VA > VB > VC, VA = −VC), ratios, work signs, stability
+  along x or y, potential maxima, zeros of E and V on the axis. `chargeRelease`: a charge released near a fixed
+  charge (speed at another distance) or floating above one (height).
+- `gravStates` uses ½v² − GM/r between two states: launch from the surface (speed far away, speed at a height, greatest
+  distance, in numbers or symbols), release from rest at kR, an orbit raised by its engine (ΔE, ΔK, ΔU), and a planet
+  with N times the mass and radius of the Earth (escape and orbit speed, g). `orbitFacts` judges statements on escape
+  and circular orbits (energy signs, K = |U|/2, larger radius, drag, equal density).
+- `devFacts` reads one engine, refrigerator, heat pump, power station or cooler from whatever is given (Q_h, Q_c, W per
+  cycle or per second, T_h, T_c, efficiency, COP, "60 % of the Carnot value", fuel energy per kg), works out the rest
+  from Q_h = W + Q_c, and grades labelled options (Qh/t, Qc/t, e, K, m in kg/h), Carnot limits when the largest or
+  smallest is asked, and statements (first/second law, can work as an engine, COP as refrigerator, heat delivered =
+  heat taken + work). Also `engineSeries`, `fridgeLoad` (freezing mass per hour), `carnotSym` and `gasEntSym` (symbol
+  formulas), and the rule base now knows the reservoir's entropy in an isothermal process.
+- A formula option "4√2 kq/a" is read as 4·√2·kq/a (a root right before a number with a space after it).
+Blind on fresh sets (scored before any fix, keys checked independently): round 17 gravity/thermo 10 right 1 wrong,
+charges 3 right 1 wrong; round 18 (new set-ups, after the round-17 fixes) 6/1 and 1/1 — the round-17 work carried over
+to almost none of the new set-ups. After fixing both rounds: 25/25, 21/24, 12/25 (0 wrong; an old wrong "speed increase to escape from an orbit" is now right),
+13/24 (1 wrong, an old sheet answer); the charged-sheet questions (Gauss's law, off-syllabus) are left. Saved as
+exam_style R77–U80. Also `threadSheet` (a charged ball on a thread beside a vertical sheet: T = √((qE)² + (mg)²)), which
+replaced a wrong vertical-field tool match. exam_style 1532 of 1906 right, 0 wrong; real exams, figures, benchmarks
+(65/3, 32/2), statements, real-exam variants and figure picker unchanged; boxes 133/133, workflow 13/13.
 
 **Read a pV diagram by hand** (2026-12-21). Every pV or cycle question (with a diagram, a figure or named states;
 not T–S diagrams) gets a folded "Read it by hand" box under the answer on the Home page, with the rules that fit
