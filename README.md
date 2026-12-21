@@ -681,6 +681,40 @@ Options written loosely are read as plain values: "r ≈ 0.64 m", "x = about 1.0
 3 s.f.)", "1.50e1 m/s" (of 166 such rewrites that had broken, 32 wrong became 9, mostly hunter artefacts). Options with a
 close wrong value (±4 %, ±8 %) never changed an answer in about 2,000 runs.
 
+**Figure forms filled by an outside reader** (2026-12-21, night). The 262 written-out figure questions
+(`tests/figure_text.json`) were given to four separate readers that saw only the figure description, the question and
+a list of the input forms, never the key or the app. They filled in the forms (graph points, values, describe-panel
+kinds, ready-made sentences) the way a student would, or said what the forms could not express. The app was then run
+on what the forms produce. First result: 64 right and 20 wrong. The wrong answers came from bugs and missing guards:
+- an incline angle typed with its degree sign ("30°") was not read in the arrow picker;
+- a pV graph read in atm and L was mixed with the same corners in SI; the graph reader's own points and units now
+  win over other number pairs in the text;
+- a graph read in m/s next to a value given in km/h (252 km/h on the axis typed as 252 m/s) is no longer answered;
+- a v–t graph with x₀ given twice (in the question and in the values box) took x₀ as 0;
+- a plain "y against x" graph now takes its axes from the question ("they plot v² against h") and otherwise gives
+  only a slope that is asked for;
+- values typed into "Values you know" that the question already states (same number, same unit) are left out:
+  written twice they turned a right answer into a wrong one;
+- three or more numbered resistors or capacitors with no word on how they are joined now need the figure;
+- two-part answers from a tool (a and T) need the tool to use the given angle, and not be a flat-table tool on an
+  incline;
+- with two or more charges given, a tool for one charge is not offered;
+- the heat-engine claim rule reads each energy by its own symbol (Qh next to "W =" was read as the work).
+New: wires perpendicular to the page (currents into or out of the page) give the field at the point between them
+with its direction up or down, or where on the line the field is zero (`wiresPerp`). Charges placed by distance from
+P ("Q1 is 0.30 m to the left of P") are read. Ready-made sentences added for an incline with a hanging block over a
+pulley, stacked blocks, a hinged beam with a cable and a load, two wires through the page, the direction of a field,
+a semicircle in a magnetic field and a distance from a point; they are tested in `tests/figdescribe.js` (18 checks).
+After the fixes: 70 right and 2 wrong (both on questions that never mention their figure, so nothing tells the app
+that the typed values are not the whole set-up); 34 set-ups the forms could not express, mostly circuits. Real exams, real figures, exam-style, benchmarks and the
+other suites are unchanged question by question, except one exam-style question (C35:7, now unanswered) that was
+right only by chance: a one-charge tool on three charges, equal to the total because the third charge sits where V = 0.
+A question asking how long a charge spends in a magnetic field is not answered from a tool's full period unless the
+text names the arc (a semicircle, a quarter circle).
+When a worked set-up gives the answer, the formula card whose own result gives that option is listed first, so the
+cards below the answer agree with it. The orbit tool is found from "space station", "ISS", "rumstation" and "kredser om jorden" as
+well (wider words such as "around the Earth" pushed it ahead of the orbit-change tool and were dropped).
+
 **Figure wording and pick-list forms** (2026-12-21). Test first: the 50 figure descriptions of the real exams were
 retold in four ways with the same facts (quick notes, own full sentences, simple non-native English, one item per
 line; `tests/figwords.json`, written by a separate writer that saw only the descriptions). Typed freely they were read

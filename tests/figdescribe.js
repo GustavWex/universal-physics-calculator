@@ -191,6 +191,31 @@ for(const [ex, n, kind, d, extra] of EXAM2){
   const stem = prev && !prev.cont ? app.splitOptions(app.cleanPaste(prev.text)).stem + "\n" : "";
   check(ex + " Q" + n + " " + kind, (extra ? extra + "\n" : "") + app.figDescText(kind, d) + "\n" + stem + q.text, q.key, q.type);
 }
+/* written-out figure questions (tests/figure_text.json) whose set-up no form could say before: rebuilt from the
+   ready-made sentences, each with its values as typed; [id, sentence text] */
+const FT = require("./figure_text.json"), ftBy = Object.fromEntries(FT.map(r => [r.id, r]));
+const GEN = [
+  ["19-37 Q4", P("inclp", "m1 = 3.00 kg", "rough", "30°", "m2 = 5.00 kg")],
+  ["20-02 Q6", P("inclp", "m1 = 4.0 kg", "frictionless", "30°", "m2 = 3.0 kg")],
+  ["r10-B Q4", P("inclp", "A", "frictionless", "30°", "B")],
+  ["r11-B Q2", P("inclp", "m1", "frictionless", "30°", "m2")],
+  ["r11-M Q6", P("inclp", "m1 = 5.0 kg", "frictionless", "30°", "m2 = 2.0 kg")],
+  ["19-33 Q11", T(P("beam", "L = 3.00 m, m = 20.0 kg"), P("cable1", "θ = 30°"), P("load", "M = 50.0 kg", "from the right end"))],
+  ["20-02 Q20", T(P("beam", "L = 1.2 m, m = 2.0 kg"), P("cable2", "0.80 m from the hinge"), P("load", "M = 5.0 kg", "from the right end"))],
+  ["r10-B Q7", T(P("beam", "L = 4.00 m, m = 20.0 kg"), P("cable2", "at the right end"), P("load", "M = 10.0 kg", "3.00 m from the hinge"))],
+  ["19-33 Q19", T(P("stack", "A", "m = 2.00 kg", "B", "M = 4.00 kg", "frictionless", "bottom"), "μs = 0.300 between the blocks.")],
+  ["18-57 Q13", P("wires2", "4.00 cm", "I1 = 3.00 A", "up", "I2 = 5.00 A", "down", "halfway between them")],
+  ["r10-M Q20", P("wires2", "0.20 m", "I1 = 6.0 A", "out of the page", "I2 = 2.0 A", "out of the page", "halfway between them")],
+  ["r11-M Q23", P("wires2", "0.20 m", "5.0 A", "out of the page", "5.0 A", "into the page", "halfway between them")],
+  ["r11-A Q16", P("wires2", "10.0 cm", "5.0 A", "out of the page", "5.0 A", "into the page", "halfway between them")],
+  ["r10-A Q10", P("wires2", "0.30 m", "I1 = 6.0 A", "out of the page", "I2 = 3.0 A", "out of the page", "")],
+  ["20-02 Q14", T(P("semi", "electron", "D = 0.10 m"), "B = 2.0 mT.")],
+  ["19-33 Q20", T(P("field", "electric", "down"), "h = 2.00 m, t = 0.850 s, m = 4.50 g, q = -1.20 μC.")],
+  ["r11-M Q18", T("Q1 = 2.0 μC, Q2 = -4.0 μC.", P("dist", "Q1", "0.30 m", "to the left of", "P"), P("dist", "Q2", "0.60 m", "to the right of", "P"))]
+];
+for(const [id, d] of GEN){ const r = ftBy[id]; check("written-out " + id, (d.t || d) + "\n" + r.text, r.key, r.key.length > 1 ? "multiple" : "single"); }
+/* the same wires with the currents turned round: the field must turn round too */
+check("written-out r11-A Q16 reversed", P("wires2", "10.0 cm", "5.0 A", "into the page", "5.0 A", "out of the page", "halfway between them") + "\n" + ftBy["r11-A Q16"].text, ["C", "F"], "multiple");
 /* the shapes moved to other letters: the answer must move with them (the panel is read, not matched) */
 let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
 for(const [ex, n, kind, d, extra] of EXAM2.filter(r => r[2] === "shapes")){
