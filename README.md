@@ -681,6 +681,32 @@ Options written loosely are read as plain values: "r ≈ 0.64 m", "x = about 1.0
 3 s.f.)", "1.50e1 m/s" (of 166 such rewrites that had broken, 32 wrong became 9, mostly hunter artefacts). Options with a
 close wrong value (±4 %, ±8 %) never changed an answer in about 2,000 runs.
 
+**Step 3: what it read, and the theory** (2026-12-21). The Home page has a new step between the values and the
+figure (the figure is now step 4, the answer step 5). It says in one sentence what the app read the question as
+("Read as: Find the pressure p at state c."), built from the box the best tool asks for and the question's own words,
+with the point or state taken from the question sentence; for statement lists "Judge 8 statements"; when no formula
+box matches, it quotes the question sentence and says so. Below that: the given values as the tool uses them, the
+conditions it noticed (from rest, no friction, constant volume, monatomic …), whether the figure is needed, the key
+formulas of that tool (left out while a needed figure is missing), and the closest lines of the Theory card for the
+tool's tab. The "Read it by hand" boxes and "This question looks like" (similar past questions) moved into this step.
+If the sentence or the formulas do not fit the question, the reading is off: check step 2 before trusting the answer.
+Display only: no answer changes (real exams, exam_style, figure sets identical).
+
+**Read a pV diagram by hand** (2026-12-21). Every pV or cycle question (with a diagram, a figure or named states;
+not T–S diagrams) gets a folded "Read it by hand" box under the answer on the Home page, with the rules that fit
+what is asked: T from p·V at the corners, W as the area under a leg, the loop area and direction for a whole cycle,
+the sign of ΔU from the change in pV, quick heat signs per kind of leg, Carnot efficiency from the largest and smallest
+pV, units and grid squares. Once corners are entered, the graph reader also writes one line per leg saying what the
+figure shows (e.g. "A→B: to the right at constant p, so W = pΔV > 0; pV grows, so T rises and ΔU > 0; both ≥ 0, so
+Q > 0") and the p·V of each corner with the hottest and coldest. The same rules are a Theory card. Display only:
+no answer changes.
+The same is done for the other figures (`FIG_HAND`, `figHandKinds`): v–t, a–t, x–t, F–t, F–x, P–t, I–t, heating curves,
+T–S, B–t, trajectories, and set-ups with acceleration arrows, two velocity arrows, free-body diagrams, collisions,
+field lines, induced currents, levers, rotating bodies, circular motion, throws, point charges, wires and solenoids,
+charged particles in a magnetic field and heat-engine diagrams. At most two boxes per question; a motion graph is only
+assumed when the question names a graph or a time. 45 of the 61 real figure questions get rules (checked by hand
+against each set-up); the graph reader shows the box for the graph kind chosen. Two Theory cards collect them.
+
 **More ready-made sentences; the gas heat tool marks the box that applies** (2026-12-21, night). Sentences for a rod
 hit at its end while hanging from a hinge, a plate hanging from a pivot, a U-tube with oil on water, a U-tube
 manometer between the wide and narrow part of a pipe, and a body hanging from a spring scale partly under water

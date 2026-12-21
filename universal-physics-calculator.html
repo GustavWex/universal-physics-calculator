@@ -256,6 +256,8 @@
   .needfig .nt{font-size:16px;font-weight:700;color:var(--amber)}.needfig .nd{font-size:13px;margin-top:4px}
   #symIn.want{outline:2px solid var(--amber);outline-offset:1px}
   .procoff{opacity:.4}
+  .readbox .readas{font-size:1.05em;margin-bottom:4px}
+  .readbox ul{margin:4px 0 6px 18px;padding:0}
   /* the home page as steps, and the saved questions on the left */
   .stepn{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:50%;background:var(--accent);color:var(--card);font-style:normal;text-align:center;font-size:10.5px;letter-spacing:0;margin-right:8px}
   .sol-sec.hstep>.sol-h{display:flex;align-items:center;gap:10px}.sol-sec.hstep>.sol-h .vsum{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400;font-size:12px;color:var(--ink-soft)}
@@ -3323,6 +3325,151 @@ function gArea(P, x1, x2){
   return x2 >= x1 ? s : -s;
 }
 /* kind, points [[x,y],...], options -> {segs, lines, vals} (pure: used by the page and the tests) */
+/* ---- reading a pV diagram by hand: the rules, and what each leg of a drawn cycle shows ---- */
+var PV_HAND = [
+  ["T", null, "Temperature: T = pV/(nR), so multiply p·V at each corner. The largest pV is the hottest state, the smallest the coldest; equal pV means the same temperature (both on one isotherm)."],
+  ["W", /work|\bW\b|W_?[a-dA-D]|arbejd/i, "Work by the gas on a leg = the area under that leg down to the V axis. Moving right (V grows): W &gt; 0; moving left: W &lt; 0; straight up or down: W = 0. Horizontal leg: W = pΔV; straight sloped leg: W = ½(p₁ + p₂)(V₂ − V₁)."],
+  ["C", /cycle|cyclic|kredsproces|net|netto|engine|maskine|refrigerator|heat pump|clockwise|uret/i, "Whole cycle: W<sub>net</sub> = the area inside the loop; clockwise → W<sub>net</sub> &gt; 0 (engine), counter-clockwise → W<sub>net</sub> &lt; 0. ΔU = 0 around a full cycle, so Q<sub>net</sub> = W<sub>net</sub>."],
+  ["U", /internal energy|ΔU|\bdU\b|indre energi|temperature|temperatur|\bT_?[a-dA-D1-4]\b/i, "ΔU = (f/2)(p₂V₂ − p₁V₁) with f = 3 (monatomic) or 5 (diatomic): ΔU has the sign of the change in pV, the same as the change in T."],
+  ["Q", /heat|\bQ\b|Q_?[a-dA-D]|varme|added|removed|tilføres|fjernes|afgiver/i, "Heat on a leg: Q = ΔU + W. Quick signs: up at constant V, or right at constant p → Q &gt; 0; down at constant V, or left at constant p → Q &lt; 0. Adiabatic: Q = 0, so ΔU = −W. Isothermal: ΔU = 0, so Q = W = nRT ln(V₂/V₁)."],
+  ["E", /efficien|virkningsgrad|effektiv|carnot|optimal|ideal engine|theoretical/i, "Efficiency: e = W<sub>net</sub>/Q<sub>in</sub>, where Q<sub>in</sub> adds only the legs with Q &gt; 0. Best possible between the hottest and coldest corner (Carnot): e = 1 − T<sub>min</sub>/T<sub>max</sub> = 1 − (pV)<sub>min</sub>/(pV)<sub>max</sub>."],
+  ["G", null, "Units and grids: kPa·L = J, atm·L ≈ 101.3 J, 1 L = 10⁻³ m³. On a grid, W = (number of squares) × (p per square) × (V per square)."]];
+/* the rules that fit what the question asks (all of them for a statement list or when nothing specific is asked) */
+function pvHandHTML(text, open){
+  text = String(text || "");
+  var picked = PV_HAND.filter(function(r){ return r[1] && r[1].test(text); });
+  var rows = picked.length && picked.length < 4 ? PV_HAND.filter(function(r){ return !r[1] || picked.indexOf(r) > -1; }) : PV_HAND;
+  return "<details class='fold pvhand'" + (open ? " open" : "") + "><summary><b>Read it by hand</b> (how to see it in the pV diagram without the app)</summary><ul>" +
+    rows.map(function(r){ return "<li>" + r[2] + "</li>"; }).join("") + "</ul></details>";
+}
+function pvHandQuestion(text){
+  text = String(text || "");
+  /* a T–S diagram (temperature and entropy) is read differently */
+  if(/entrop|\bT\s*[-–]\s*S\b|temperature and entropy|temperatur og entropi/i.test(text) && !/p\s*[-–]?\s*V[- ]?diagram/i.test(text)) return false;
+  return graphKind(text) === "pV" || /\b(cycle|cyclic|kredsproces|pV[- ]?diagram(m(et)?)?)\b/i.test(text) &&
+    /diagram|figure|figur|shown|vist|graph|graf|\b(state|point|tilstand|punkt)\s+[a-dA-D1-4]\b|\b[a-dA-D]\s*(→|->)\s*[a-dA-D]\b/i.test(text);
+}
+/* ---- the same for other figures: one set of rules per graph kind (GKINDS id) or set-up ----
+   [id, title, test on the question (set-ups only; graphs use graphKind), rules] */
+var FIG_HAND = [
+  ["vt", "a v–t graph", null, ["Slope = acceleration: steeper means a larger |a|, a flat part means constant velocity, and a line going down means slowing (or speeding up backwards).",
+    "Area between the graph and the t axis = displacement: above the axis counts +, below counts −. Distance travelled = the total area, all counted +.",
+    "Where the graph crosses v = 0 the body stops and turns. Shapes: triangle ½·base·height, rectangle base·height, trapezoid ½(v₁ + v₂)Δt.",
+    "Position at a time t = start position + the area up to t. Average velocity = total displacement / total time."]],
+  ["at", "an a–t graph", null, ["Area under the graph = change of velocity Δv (above the axis +, below −). v(t) = v₀ + the area up to t.",
+    "a = 0 means constant velocity, not rest. Where a changes sign the speed is largest or smallest (if the motion is one way)."]],
+  ["xt", "an x–t graph", null, ["Slope = velocity: steeper means faster, a flat part means at rest, a falling line means moving backwards.",
+    "Curving upwards (getting steeper) = accelerating in +x; curving downwards = decelerating. The top or bottom of a curve is where it turns (v = 0).",
+    "Average velocity between two times = (x₂ − x₁)/(t₂ − t₁), the slope of the straight line between the two points."]],
+  ["Ft", "an F–t graph", null, ["Area under the graph = impulse J = Δp, so Δv = area/m. A triangle: J = ½·F<sub>max</sub>·Δt.",
+    "Average force = area/Δt. Areas below the axis push the other way (a bounce reverses the momentum)."]],
+  ["Fx", "an F–x graph", null, ["Area under the graph = work done by the force W = ΔK when it is the only force doing work: ½mv₂² = ½mv₁² + area.",
+    "A straight line through the origin is a spring: slope = k, area = ½kx²."]],
+  ["Pt", "a P–t graph", null, ["Area under the graph = energy (work) E. Average power = area/Δt. 1 kWh = 3.6 MJ."]],
+  ["It", "an I–t graph", null, ["Area under the graph = charge q that has passed. Average current = q/Δt."]],
+  ["Tt", "a heating curve (T against t)", null, ["A flat part = a phase change (melting or boiling): the heat goes into Q = mL and the temperature stays put.",
+    "Slope on a sloped part = P/(mc), so c = P/(m·slope): the less steep part belongs to the larger heat capacity.",
+    "Heat in during an interval = power × time, if the power is constant."]],
+  ["TS", "a T–S diagram", null, ["Area under a leg = heat Q to the gas (S grows → Q &gt; 0). Area inside the loop = net work; clockwise = engine.",
+    "A vertical leg (constant S) is adiabatic, Q = 0. A horizontal leg (constant T) is isothermal, Q = TΔS.",
+    "A rectangle in a T–S diagram is a Carnot cycle: e = 1 − T<sub>c</sub>/T<sub>h</sub>."]],
+  ["Bt", "a B–t graph (induction)", null, ["Induced emf = N·A·|slope| (the rate of change of the flux Φ = BA). A flat part gives no current, however large B is.",
+    "The steepest part gives the largest current. Where the slope changes sign, the current changes direction.",
+    "Direction (Lenz): the induced current makes a field that opposes the change, so a growing field into the page gives a field out of the page inside the loop, i.e. a counter-clockwise current seen from the front."]],
+  ["traj", "a trajectory (y against x)", null, ["The horizontal velocity is constant; at the top only the vertical velocity is zero.",
+    "Same launch and landing height: tan θ = 4H/R (H top height, R range); time to fall from height h: t = √(2h/g)."]],
+  ["gen", "a graph", null, ["Slope = (y unit)/(x unit) and area = (y unit)·(x unit): the units tell you what they mean (m/s ÷ s = acceleration, N·s = impulse, W·s = energy)."]],
+  ["acc", "acceleration arrows", /(which|hvilken|hvilke)[^.?]{0,60}(arrow|vector|pil)|direction of (the )?(acceleration|net force)|accelerationens retning|retning(en)? af accelerationen|(does|is) the (car|body|object) turn/i,
+    ["The acceleration points along the net force.",
+     "Constant speed on a curve: the acceleration points straight to the centre of the curve. Speeding up adds a forward part along the velocity, braking a backward part.",
+     "Straight line: the acceleration is along the velocity when speeding up and opposite when braking. At the top of a throw: a = g straight down."]],
+  ["dv", "velocity change arrows", /change (in|of) (the )?velocity|Δv|hastighedsændring|ændring(en)? (i|af) hastighed|average acceleration|gennemsnitlig(e)? acceleration|velocities are shown/i,
+    ["Δv = v₂ − v₁: draw v₁ and v₂ from the same point; Δv is the arrow from the tip of v₁ to the tip of v₂. The average acceleration has the direction of Δv."]],
+  ["fbd", "a free-body diagram", /free[- ]body|forces (acting|that act) on|kræfter(ne)? der virker|kraftdiagram/i,
+    ["Gravity mg straight down, always. The normal force perpendicular to the surface, pushing away from it.",
+     "Friction along the surface, against the sliding (or the way it would slide). Tension along the string, pulling away from the body.",
+     "There is no separate “force of motion”: a body moving at constant velocity has net force zero. On an incline: mg sin θ down the slope, N = mg cos θ (no other pulls)."]],
+  ["coll", "momentum arrows (collision)", /collid|collision|kollision|støder sammen/i,
+    ["Momentum is conserved as an arrow: add p₁ and p₂ tip to tail; the total before = the total after.",
+     "Sticking together: they move off along the total momentum. Kinetic energy is conserved only in an elastic collision."]],
+  ["field", "field lines", /field lines|feltlinjer|equipotential|ækvipotential/i,
+    ["E lines run from + to −; B lines outside a magnet from N to S. The field is along the line (tangent), stronger where the lines are closer; lines never cross.",
+     "Force on a + charge along E, on a − charge against it. Equipotential lines cross field lines at right angles, and E points towards lower potential."]],
+  ["lenz", "induced current direction", /induced current|induceret strøm|induction|induktion|(varying|changing|increasing|decreasing) (in time )?magnetic field|temporally varying|tidsligt varierende|magnetfelt(et)? (øges|aftager|ændres)/i,
+    ["Lenz: the induced current opposes the change in flux. Flux into the loop growing → induced field out of it; shrinking → induced field along it.",
+     "Right hand: thumb along the induced field, the fingers curl the way the current runs. A magnet approaching is pushed away; leaving, it is pulled back."]],
+  ["rot", "rotating bodies", /moment of inertia|inertimoment|rotating bodies|angular momentum|impulsmoment|angular velocity|vinkelhastighed/i,
+    ["Moment of inertia I = Σ m r², with r the distance from the axis: the same mass farther out gives a larger I. Rod about its centre mL²/12, about its end mL²/3; disk ½MR²; ring MR².",
+     "Parallel axis: I = I<sub>cm</sub> + Md², with d the distance from the centre of mass to the axis.",
+     "Angular momentum of a moving particle about a point: L = m·v·r<sub>⊥</sub>, with r<sub>⊥</sub> the perpendicular distance from the point to the line of the velocity (0 when it moves straight at or away from the point).",
+     "Something sticking to a body on an axle: angular momentum about the axle is conserved, linear momentum is not (the axle pushes)."]],
+  ["circ", "circular motion", /pendulum|pendul|swing|gynge|circular (motion|road|path|track|orbit|bend)|cirkulær (bevægelse|vej|bane)|cirkelbevægelse|string is horizontal|loop the loop|vertical circle/i,
+    ["The net force points to the centre and has size mv²/r. At the bottom of a swing: T − mg = mv²/r; at the top: T + mg = mv²/r.",
+     "With the string horizontal only the string pulls towards the centre: T = mv²/r; gravity gives the tangential acceleration g.",
+     "The speed at each height comes from energy: ½mv² = ½mv₀² + mg(h₀ − h)."]],
+  ["proj", "a throw", /projectile|thrown|throw|launched horizontally|kast(et)?\b|skråt kast|vandret kast/i,
+    ["Split the motion: horizontally v<sub>x</sub> = v₀ cos θ stays constant, vertically v<sub>y</sub> = v₀ sin θ − gt. At the top only v<sub>y</sub> = 0.",
+     "Time in the air depends only on the vertical motion. Same launch and landing height: range R = v₀² sin 2θ/g, top height H = (v₀ sin θ)²/(2g), tan θ = 4H/R.",
+     "Launched horizontally from height h: t = √(2h/g), distance x = v₀t."]],
+  ["charges", "point charges", /point charges?|punktladning|charges? (are )?(placed|fixed|located)|ladninger(ne)? (er )?(placeret|anbragt)/i,
+    ["Add the field arrows from each charge: E points away from +, towards −, size kq/r². Equal charges at equal distances in a symmetric figure cancel at the centre.",
+     "The potential is a number, not an arrow: V = Σ kq/r with the signs. The field can be zero where V is not, and the other way round.",
+     "Force on a charge q: F = qE (against E for a negative charge)."]],
+  ["wires", "currents and their magnetic fields", /long straight wires?|wires? (carry|carrying)|solenoid|current loop|strømsløjfe|lange? lige ledere?|leder(ne)? fører/i,
+    ["Right hand: thumb along the current, the fingers curl the way B runs around the wire, B = μ₀I/(2πr). Add the arrows from each wire.",
+     "Parallel currents attract, opposite currents repel: F/L = μ₀I₁I₂/(2πd). A solenoid's field inside runs along the axis (right hand: fingers along the current, thumb gives B), B = μ₀nI."]],
+  ["magforce", "a charged particle in a magnetic field", /(charged particle|proton|electron|\bion\b|\b[A-Z][a-z]?-?ion\b|ladet partikel|elektron)[^?]{0,200}(magnetic|B[- ]field|magnetfelt)|(magnetic|magnetfelt)[^?]{0,200}(charged particle|proton|electron|\bion\b)|circular motion around/i,
+    ["F = qv × B: perpendicular to both v and B, so the speed stays the same and the path bends into a circle r = mv/(|q|B). Right hand for a + charge; an electron turns the other way.",
+     "Straight through crossed fields: qE = qvB, so v = E/B.",
+     "A field along the velocity gives no force. An electric field pushes along E (+) or against it (−) and changes the speed."]],
+  ["eng", "a heat engine diagram", /heat engine|varmekraftmaskine|engine|refrigerator|heat pump|køleskab|varmepumpe/i,
+    ["Energy arrows: Q<sub>h</sub> in = W out + Q<sub>c</sub> out (refrigerator: Q<sub>c</sub> in + W in = Q<sub>h</sub> out).",
+     "e = W/Q<sub>h</sub>; never above Carnot 1 − T<sub>c</sub>/T<sub>h</sub>. Two engines in a row: the second runs on the first's Q<sub>c</sub>, and the total efficiency = (W₁ + W₂)/Q<sub>h1</sub>."]],
+  ["lever", "a lever or a beam in balance", /torque|lever|beam|pivot|hinge|bearing|kraftmoment|vægtstang|bjælke|omdrejningspunkt|leje/i,
+    ["Torque = force × lever arm, the perpendicular distance from the pivot to the line of the force.",
+     "In balance the torques clockwise = the torques counter-clockwise about any point (pick the pivot or an unknown force's point to drop it). A uniform beam's weight acts at its middle."]]];
+var FIG_WORD = /figure|figur|shown|vist|diagram|drawing|tegning|sketch|skitse|graph|graf|below|nedenfor|to the right|til højre/i;
+/* the rules for the figure a question shows (pV has its own picker) */
+function figHandKinds(text){
+  text = String(text || "");
+  var out = [], g = graphKind(text);
+  /* "the velocity is shown" is also said of arrows: a motion graph needs a graph word or a time value */
+  if(/temperature and entropy|temperatur og entropi|\bT\s*[-–]\s*S\b/i.test(text)) g = "TS";
+  if(/^(vt|at|xt)$/.test(g) && !/graph|graf|function of time|against time|funktion af tiden|\bcurves?\b|\bkurven?\b|plot|\b[vax]\s*[-–(]\s*t\b|\bt\s*=\s*\d+(\.\d+)?\s*s\b/i.test(text)) g = null;
+  if(g && g !== "pV") out.push(g);
+  if(!FIG_WORD.test(text)) return out;
+  var rot = /bearing|axle|pivot|hinge|rotat|angular|disk|disc|cylinder|rod\b|stang|leje|aksel/i.test(text);
+  FIG_HAND.forEach(function(r){ if(r[2] && out.length < 2 && r[2].test(text) && !((r[0] === "lenz" || r[0] === "wires") && g === "Bt") && !(r[0] === "wires" && out.indexOf("lenz") > -1) && !(r[0] === "coll" && rot) &&
+    !(r[0] === "circ" && /period|oscillat|svingningstid|frequenc|frekvens/i.test(text)) &&
+    !(r[0] === "lenz" && !/loop|ring|coil|spole|sløjfe|conductor|leder|rectangle|rektangel|rod\b|stang|frame|ramme|wire|tråd/i.test(text))) out.push(r[0]); });
+  return out;
+}
+function figHandHTML(kinds, open){
+  return kinds.map(function(k){ var r = FIG_HAND.filter(function(x){ return x[0] === k; })[0]; if(!r) return "";
+    return "<details class='fold pvhand'" + (open ? " open" : "") + "><summary><b>Read it by hand</b> (how to read " + r[1] + " without the app)</summary><ul>" +
+      r[3].map(function(x){ return "<li>" + x + "</li>"; }).join("") + "</ul></details>"; }).join("");
+}
+/* what each leg of a drawn cycle shows, in words a student can check on the figure (P = [[V, p], ...]) */
+function pvHandLegs(P, n, L){
+  function sg(v, eps){ return Math.abs(v) <= eps ? 0 : v > 0 ? 1 : -1; }
+  var pvs = P.map(function(p){ return p[0] * p[1]; }), big = Math.max.apply(null, pvs.map(Math.abs)) || 1, out = [];
+  var r3 = function(v){ return +(+v).toPrecision(3); };
+  out.push("p·V at the corners (in the units of the axes): " + P.map(function(p, i){ return L(i) + " " + r3(pvs[i]); }).join(", ") +
+    ". Hottest: " + L(pvs.indexOf(Math.max.apply(null, pvs))) + ", coldest: " + L(pvs.indexOf(Math.min.apply(null, pvs))) + "." +
+    (Math.min.apply(null, pvs) > 0 ? " Best possible efficiency between them: 1 − " + r3(Math.min.apply(null, pvs)) + "/" + r3(Math.max.apply(null, pvs)) + " = " + r3(1 - Math.min.apply(null, pvs) / Math.max.apply(null, pvs)) + "." : ""));
+  for(var i = 0; i < n; i++){
+    var a = P[i], b = P[(i + 1) % P.length], dV = b[0] - a[0], dp = b[1] - a[1];
+    var sV = sg(dV, 1e-9 * Math.max(Math.abs(a[0]), 1)), sp = sg(dp, 1e-9 * Math.max(Math.abs(a[1]), 1)), sU = sg(pvs[(i + 1) % P.length] - pvs[i], 1e-3 * big);
+    var w = sV === 0 ? "straight " + (sp > 0 ? "up" : "down") + " at constant V, so W = 0" :
+      sp === 0 ? (sV > 0 ? "to the right" : "to the left") + " at constant p, so W = pΔV " + (sV > 0 ? "&gt; 0" : "&lt; 0") :
+      (sV > 0 ? "to the right" : "to the left") + " on a sloped line, so W = the area under it " + (sV > 0 ? "&gt; 0" : "&lt; 0");
+    var u = sU === 0 ? "pV is the same at both ends, so T is the same and ΔU = 0" : "pV " + (sU > 0 ? "grows" : "shrinks") + ", so T " + (sU > 0 ? "rises" : "falls") + " and ΔU " + (sU > 0 ? "&gt; 0" : "&lt; 0");
+    var q = sV >= 0 && sU >= 0 && (sV || sU) ? "both W and ΔU ≥ 0, so Q &gt; 0" : sV <= 0 && sU <= 0 && (sV || sU) ? "both W and ΔU ≤ 0, so Q &lt; 0" :
+      sV === 0 && sU === 0 ? "Q = 0" : "W and ΔU have opposite signs: add them (Q = ΔU + W) to get the sign of Q";
+    out.push("<b>" + L(i) + "→" + L((i + 1) % P.length) + "</b>: " + w + "; " + u + "; " + q + ".");
+  }
+  return out;
+}
 function graphCalc(kind, pts, o){
   o = o || {};
   var out = {segs:[], lines:[], vals:{}}, K = gk(kind);
@@ -3349,6 +3496,7 @@ function graphCalc(kind, pts, o){
       if(Qin) out.vals.e = Wt / Qin;
     }
     out.lines.push("Sign rules: W > 0 when the volume grows; ΔU = (f/2)·Δ(pV) with f = " + f + "; Q = ΔU + W. With p and V in the units chosen above the energies are in J.");
+    out.hand = pvHandLegs(P, n, L);
     return out;
   }
   if(kind === "traj"){
@@ -3682,7 +3830,8 @@ CUSTOM({id:"graph", tab:"home", name:"Graph reader (v–t, a–t, F–t, F–x, 
         return "<tr><td>" + s.name + "</td><td>" + s.type + "</td><td>" + sg(s.W) + "</td><td>" + sg(s.dU) + "</td><td>" + sg(s.Q) + "</td></tr>"; }).join("") + "</table>";
       else if(kind !== "traj") html += "<table class='dt'><tr><th>" + K2[3] + " interval</th><th>" + K2[4] + "</th><th>" + K2[5] + "</th></tr>" + r.segs.map(function(s){
         return "<tr><td>" + s.name + "</td><td>" + (isFinite(s.slope) ? sciHTML(s.slope, 4) : "vertical") + "</td><td>" + sciHTML(s.area, 4) + "</td></tr>"; }).join("") + "</table>";
-      w.innerHTML = html + r.lines.map(function(l){ return "<div>" + l + "</div>"; }).join("");
+      if(kind === "pV" && r.hand) html += "<details class='fold pvhand'><summary><b>Read it by hand</b> (what each leg shows in the figure)</summary><ul>" + r.hand.map(function(l){ return "<li>" + l + "</li>"; }).join("") + "</ul></details>";
+      w.innerHTML = html + r.lines.map(function(l){ return "<div>" + l + "</div>"; }).join("") + (kind === "pV" ? pvHandHTML(Q_STATE && Q_STATE.text || "") : figHandHTML([kind]));
     }
     onAll(["gr_k","gr_pts","gr_x0","gr_vk","gr_tk","gr_qa","gr_qb","gr_lab","gr_pu","gr_vu","gr_f","gr_c"], calc);
     onAll(["gr_x1","gr_x2","gr_y1","gr_y2","gr_snap"], function(){ if(pix.length) syncPts(); setStep(); });
@@ -19157,11 +19306,85 @@ function formulaChoiceHTML(rows, pickLabels){
     other.map(function(r){ return "<button type='button' class='tbtn fpick' data-ftool='" + r.t.id + "'><b>" + r.labels.join(", ") + ")</b> " + line(r) + "</button>"; }).join("");
   return html + "</div>";
 }
+/* ---- "What it read": the question in one sentence, the formulas and theory behind it ---- */
+var READ_COND = [[/from rest|starts? at rest|released|fra hvile/i, "starts from rest"], [/frictionless|smooth (surface|table|incline|track)|no friction|gnidningsfri|uden gnidning/i, "no friction"],
+  [/\brough\b|coefficient of (kinetic |static )?friction|gnidningskoefficient/i, "with friction"], [/no air resistance|neglect air|uden luftmodstand/i, "no air resistance"],
+  [/constant (velocity|speed)|konstant (hastighed|fart)/i, "constant velocity"], [/constant acceleration|konstant acceleration/i, "constant acceleration"],
+  [/isotherm|constant temperature|konstant temperatur/i, "isothermal"], [/isobar|constant pressure|konstant tryk/i, "constant pressure"],
+  [/isochor|isokor|constant volume|rigid (container|tank|vessel)|konstant volumen/i, "constant volume"], [/adiabat|no heat (is )?exchanged|insulated|isoleret/i, "adiabatic (Q = 0)"],
+  [/monatomic|monoatomic|enatomig|\b(helium|neon|argon)\b/i, "monatomic (f = 3)"], [/diatomic|to-?atomig|\b(air|nitrogen|oxygen)\b|\bluft\b/i, "diatomic (f = 5)"],
+  [/perfectly inelastic|stick(s)? together|sidder fast|hænger sammen/i, "they stick together"], [/\belastic collision|elastisk stød/i, "elastic"],
+  [/roll(s|ing)? without slipping|ruller uden at glide/i, "rolls without slipping"], [/highest point|maximum height|the top\b|toppen|højeste punkt/i, "at the top"],
+  [/\buniform(ly)?\b|homogen/i, "uniform body"], [/massless|masseløs/i, "massless string or pulley"]];
+function readAsHTML(c){
+  var text = String(c.text || ""), opts = c.opts || [], h = [];
+  /* the tool that answered (or the best one), and the box it asks for */
+  var t = null, af = null;
+  for(var i = 0; i < Math.min(3, (c.hits || []).length) && !t; i++){ var ti = c.hits[i].t; if(ti.custom) continue; var a = autoFill(ti, c.qty, text); if(a && a.ask){ t = ti; af = a; } }
+  if(!t && c.hits && c.hits[0] && !c.hits[0].t.custom){ t = c.hits[0].t; af = autoFill(t, c.qty, text); }
+  var ask = af && af.ask && t.vmap[af.ask] ? t.vmap[af.ask] : null;
+  /* the question sentence (the last one with a question mark, else the last sentence before the options) */
+  var body = text.replace(/\n\s*[A-J]\)[\s\S]*$/, "").replace(/(\d)\.(\d)/g, "$1\u2024$2"), qs = body.match(/[^.?!\n]*\?/g);
+  var last = ((qs && qs.length ? qs : (body.match(/[^.!?\n]+[.!?]?/g) || []).filter(function(x){ return /^\s*(what|which|find|calculate|determine|how|hvad|hvilke|hvilken|beregn|bestem|hvor)\b/i.test(x); })).pop() || "").trim().replace(/\u2024/g, ".");
+  var m = /\b(?:what|find|calculate|determine|hvad|hvor stor|beregn|bestem)\b\s+(?:is|was|are|will be|er|var|bliver)?\s*(?:then\s+|så\s+)?(?:(?:the|den|det|de)\b)?\s*([a-zæøå][a-zæøå \-]{2,40}?)\s*(?=\b(?:of(?! (?:inertia|friction|motion|gravity|state|restitution|elasticity))|at|in|on|for|when|if|after|that|between|from|during|do|does|did|is|are|was|were|will|can|must|should|has|have|the|a|an|af|ved|i|når|hvis|efter|under)\b|[?,]|$)/i.exec(last);
+  var where = (last.slice(m ? m.index : 0).match(/\b(?:at|in|of|i|ved)\s+(?:the\s+)?(point|state|position|punkt(?:et)?|tilstand(?:en)?)\s+([A-Da-d1-4])\b/i) || []);
+  var loc = where[2] ? " at " + (/^(state|tilstand)/i.test(where[1]) ? "state " : "point ") + where[2] : "";
+  var phrase = m && !/^(of|following|statements?|options?|følgende|udsagn|is|are)\b/i.test(m[1]) ? m[1].trim().toLowerCase() : "";
+  function words(x){ var o = {}; String(x).toLowerCase().split(/[^a-zæøå]+/).forEach(function(w){ if(w.length > 3) o[w.replace(/s$/, "")] = 1; }); return o; }
+  var boxName = ask ? ask.name.replace(/\s*\([^)]*\)/g, "").replace(/\s+(after|at|of what)\b.*$/i, "").trim() : "";
+  if(ask && !/[A-Z]{2}/.test(boxName)) boxName = boxName.replace(/\b([A-Za-zÆØÅæøå]{2,})\b/g, function(w){ return w.toLowerCase(); });
+  if(/^(change|value|magnitude|size|amount|total|ratio)$/.test(phrase)) phrase = "";
+  var shared = phrase && ask && Object.keys(words(phrase)).some(function(w){ return words(ask.name)[w]; });
+  var wordOpts = opts.filter(function(o){ return /[a-zæøå]{4,}\s+[a-zæøå]{3,}\s+[a-zæøå]{3,}/i.test(o.text); }).length;
+  var symOpts = opts.filter(function(o){ return !/\d/.test(o.text) && /[=\/√²]|\b[a-zA-Z]\s*[·*]\s*[a-zA-Z]\b/.test(o.text) && !/[a-zæøå]{5,}\s+[a-zæøå]{4,}/i.test(o.text); }).length;
+  var several = false; try { several = examType(text) === "multiple"; } catch(e){}
+  var what;
+  if(opts.length && wordOpts >= Math.max(2, opts.length / 2)) what = "Judge " + opts.length + " statements" + (several ? "; several can be true" : "") + ".";
+  else if(ask && opts.length && symOpts >= Math.max(2, opts.length / 2)) what = "Pick the expression for the " + (shared ? phrase : boxName) + " " + ask.d + loc + ".";
+  else if(ask) what = "Find the " + (shared ? phrase : boxName) + " " + ask.d + loc + (several ? " (several answers can be right)" : "") + ".";
+  else if(last) what = "“" + esc(last) + "” <span class='alt'>(no formula box matches what is asked; the answer, if any, comes from the worked rules)</span>";
+  else what = "Not sure what is asked. Check the question's last sentence and the values in step 2.";
+  h.push("<div class='readas'><b>Read as:</b> " + what + "</div>");
+  /* the given values, as the tool would use them */
+  if(af){ var giv = Object.keys(af.fills).filter(function(k){ return af.fills[k] && af.fills[k].q && t.vmap[k]; }).slice(0, 7).map(function(k){ var q = af.fills[k].q; return t.vmap[k].d + " = " + esc(q.v + (q.u ? " " + q.u : "")); });
+    if(giv.length) h.push("<div class='hs'><b>Given:</b> " + giv.join(", ") + ".</div>"); }
+  var cond = READ_COND.filter(function(r){ return r[0].test(text); }).map(function(r){ return r[1]; });
+  if(cond.length) h.push("<div class='hs'><b>Conditions:</b> " + cond.join(", ") + ".</div>");
+  if(c.fig && !c.extra && !c.figSoft && c.fig.kind === "figure") h.push("<div class='hs'><b>Figure:</b> needed (step 4). " + esc(c.fig.why || "") + "</div>");
+  /* key formulas: the tool's equations, the ones with the asked box first */
+  var fx = "";
+  var figWait = c.fig && !c.extra && !c.figSoft && c.fig.kind === "figure" && !c.head;
+  if(t && t.eqs && t.eqs.length && !figWait){ var eq = t.eqs.map(function(e, i){ return {e:e, i:i, a:ask && e.vars && e.vars.indexOf(ask.k) > -1 ? 0 : 1}; }).sort(function(x, y){ return x.a - y.a || x.i - y.i; }).slice(0, 4);
+    fx = "<div><b>Key formulas</b> <span class='alt'>(" + esc(t.name) + ")</span></div><ul>" + eq.map(function(x){ return "<li><span class='fx'>" + prettyEq(x.e.src, t) + "</span></li>"; }).join("") + "</ul>" + (t.lead ? "<div class='hs'>" + t.lead + "</div>" : ""); }
+  /* theory: the card that shares most words with the question, and its three closest lines */
+  var thx = ""; try {
+    var tw = {}; normText(text).split(/[^a-z0-9æøå]+/).forEach(function(w){ if(w.length > 3) tw[w] = 1; });
+    var best = null;
+    /* the card for the tab of the tool that answered (or the best tool) */
+    var TAB_CARD = {kin:"Kinematics", force:"Forces", energy:"Work, energy", mom:"Momentum", rot:"Rotation", osc:"Oscillations", grav:"Circular motion", heat:"Temperature",
+      gas:"Ideal gas", eng:"Heat engines", elec:"Electric", circ:"Circuits", mag:"Magnetic", ind:"Induction"};
+    var tt = t || (c.hits && c.hits[0] ? c.hits[0].t : null), pre = tt ? TAB_CARD[tt.tab] : null;
+    if(tt && tt.tab === "osc" && /fluid|buoy|float|pressure|flow|bernoulli|torricelli|hole|pipe|density|archimed|tube|manometer|submerged/i.test(tt.name + " " + tt.kw)) pre = "Fluids";
+    if(tt && /circular|centripetal|conical|banked|loop/i.test(tt.name)) pre = "Circular motion";
+    if(pre) THEORY.forEach(function(cd){ if(!best && cd.t.indexOf(pre) === 0) best = {c:cd, sc:99}; });
+    var tn = {}; if(t) t.name.toLowerCase().split(/[^a-z0-9æøå]+/).forEach(function(w){ if(w.length > 2) tn[w.replace(/s$/, "")] = 1; });
+    if(!best) THEORY.forEach(function(cd){ if(/^Reading /.test(cd.t)) return; var sc = 0, kw = (cd.k + " " + cd.t.toLowerCase()).split(/[^a-z0-9æøå]+/).filter(function(w){ return w.length > 3; });
+      kw.forEach(function(w){ if(tw[w]) sc++; }); sc = sc / Math.sqrt(Math.max(8, kw.length) / 8);
+      var tb = cd.t.toLowerCase().split(/[^a-z0-9æøå]+/).filter(function(w){ return w.length > 2 && tn[w.replace(/s$/, "")]; }).length; sc += 1.5 * tb;
+      if(!best || sc > best.sc) best = {c:cd, sc:sc}; });
+    if(best && best.sc >= 2){ var lines = best.c.f.map(function(l, i){ var sc = 0; normText(l).split(/[^a-z0-9æøå]+/).forEach(function(w){ if(w.length > 3 && tw[w]) sc++; }); return {l:l, i:i, sc:sc}; })
+        .filter(function(x){ return x.sc > 0; }).sort(function(x, y){ return y.sc - x.sc || x.i - y.i; }).slice(0, 3).sort(function(x, y){ return x.i - y.i; });
+      if(!lines.length) lines = best.c.f.slice(0, 2).map(function(l, i){ return {l:l, i:i}; });
+      if(lines.length) thx = "<div style='margin-top:6px'><b>Theory</b> <span class='alt'>(" + esc(best.c.t) + ", more in the Theory tab)</span></div><ul>" + lines.map(function(x){ return "<li>" + esc(x.l) + "</li>"; }).join("") + "</ul>"; }
+  } catch(e){}
+  if(fx || thx) h.push("<details class='fold' open><summary><b>Formulas and theory</b></summary>" + fx + thx + "</details>");
+  return "<div class='readbox'>" + h.join("") + "</div>";
+}
 function runQuestion(){
   var full = $("qText").value, out = $("qOut"), vbox = $("qVals"), sbox = $("qSim"), fbox = $("qFig");
   homeShape(); Q_ANS = null; Q_NEED = "noans";
   var qn0 = qNumRead(full); if(qn0.n && qn0.n !== Q_NUM){ Q_NUM = qn0.n; Q_NUMG = false; } if(qn0.cont) Q_CONT = true;
-  if(!full.trim()){ Q_NUM = null; Q_CONT = false; Q_PREVOFF = false; out.innerHTML = ""; vbox.innerHTML = valRowsHTML(); sbox.innerHTML = ""; fbox.innerHTML = ""; Q_MFLAGS = []; valsSum(null); qSaveSoon(); return; }
+  if(!full.trim()){ Q_NUM = null; Q_CONT = false; Q_PREVOFF = false; out.innerHTML = ""; if($("qRead")) $("qRead").innerHTML = ""; vbox.innerHTML = valRowsHTML(); sbox.innerHTML = ""; fbox.innerHTML = ""; Q_MFLAGS = []; valsSum(null); qSaveSoon(); return; }
   /* values typed in the box below come first, so they count as part of the question */
   var vt = valuesText(); if(vt) full = vt + full;
   full = applyNumFixes(full);
@@ -19233,7 +19456,6 @@ function runQuestion(){
   Q_NEED = head ? null : fig && !extra && !figSoft && /figure|table|previous/.test(fig.kind) && !prevQ ? fig.kind : "noans";
   if(head) Q_ANS = {l:head.opts.map(function(g){ return g.o.label; }).join(""), c:Math.round(100 * Math.min(1, head.conf))};
   if(head) html = "<div class='anshead'><span class='al'>Answer</span> " + head.opts.map(function(g){ var ot = mathToAscii(g.o.text).slice(0, 60); return "<b>" + g.o.label + ")</b> " + (/√|\/\(|\)\/|[A-Za-z²]\/[A-Za-z(]/.test(ot) && !/[a-z]{4,}/i.test(ot) ? mathHTML(ot) : esc(ot)); }).join(" · ") + " <span class='alt'>" + Math.round(100 * Math.min(1, head.conf)) + " % · " + head.how + (GRAPH_FEED ? " with the graph you read" : "") + "</span></div>" + html;
-  hs += similarHTML(simList.filter(function(r){ return !r.twin; }));
   Q_LAST = {extra:extra, fig:fig};
   /* a worked answer: the formula card whose own result gives that option goes first, so the cards and the answer agree */
   if(head && head.how === "worked out" && hits.length > 1){ var ac = -1; try { ac = answerCard(hits, head.opts.map(function(g){ return g.o; }), qty, text); } catch(err){ ac = -1; }
@@ -19266,7 +19488,9 @@ function runQuestion(){
   /* a cycle question about engine or refrigerator, or the sign of the net work or heat: the rule, next to the answer */
   if(/\b(cycle|cyclic|kredsproces|kredsløb|pV[- ]?diagram)\b/i.test(text) && /heat engine|refrigerator|heat pump|net work|net heat|varmekraftmaskine|køleskab|varmepumpe|nettoarbejde|clockwise|med uret|mod uret/i.test(text))
     html += "<div class='hint'><b>Rule:</b> clockwise in a pV diagram → heat engine (W<sub>net</sub> &gt; 0, net heat in); counter-clockwise → refrigerator or heat pump (W<sub>net</sub> &lt; 0, work done on the gas). W<sub>net</sub> = the enclosed area, ΔU over a whole cycle = 0, so Q<sub>net</sub> = W<sub>net</sub>.</div>";
-  if(!head && sp.opts.length) html = "<div class='hint noans'>No answer option stands out yet. Check what was read in step 2, or read the figure in step 3.</div>" + html;
+  var hand = ""; try { var hText = $("qText").value + " " + text; hand = pvHandQuestion(hText) ? pvHandHTML(hText) : figHandHTML(figHandKinds(hText)); } catch(err){ console.error(err); }
+  try { var rb = $("qRead"); if(rb) rb.innerHTML = readAsHTML({text:text, stem:plainStem, qty:qty, hits:hits, extra:extra, head:head, opts:sp.opts, fig:fig, figSoft:figSoft}) + hand + similarHTML(simList.filter(function(r){ return !r.twin; })); } catch(err){ console.error(err); if($("qRead")) $("qRead").innerHTML = hand; }
+  if(!head && sp.opts.length) html = "<div class='hint noans'>No answer option stands out yet. Check what was read in steps 2 and 3, or read the figure in step 4.</div>" + html;
   out.innerHTML = html; vbox.innerHTML = hv; sbox.innerHTML = hs; fbox.innerHTML = hf; valsSum(extractQty(stem0).filter(function(q){ return !q.bare; }), optsRaw);
   if(Q_MFLAGS.length) homeOpen("vals");
   qSaveSoon();
@@ -19481,11 +19705,12 @@ function homeHTML(){
     "<div class='sympal' id='symPal' aria-label='Insert a symbol'>" + SYM_PAL.map(function(p){ return "<button type='button' data-ins='" + esc(p[0]) + "' title='" + esc(p[1]) + "'>" + esc(p[2] || p[0]) + "</button>"; }).join("") + "</div>" +
     "<p class='hint'>The symbol row types into the box you used last. In a value write the number and unit (<span class='mono'>400 kN</span>), <span class='mono'>?</span> for the unknown, or a data list (<span class='mono'>[0.2, 0.4, 0.6]</span>). Greek letters can also be typed as names (theta, omega, mu) and subscripts plainly (v0, T1).</p>" +
     "<div id='symOut'></div></section>" +
-    "<section class='sol-sec hstep step3' id='h_fig'><div class='sol-h' id='homeGraphH'><span><i class='stepn'>3</i>Figure in the question</span></div><div id='qFig'></div></section>";
+    "<section class='sol-sec hstep step3' id='h_read'><div class='sol-h'><span><i class='stepn'>3</i>What it read, and the theory</span></div><div id='qRead'></div></section>" +
+    "<section class='sol-sec hstep step3' id='h_fig'><div class='sol-h' id='homeGraphH'><span><i class='stepn'>4</i>Figure in the question</span></div><div id='qFig'></div></section>";
 }
 /* after the figure tools: the answer, and on to the next question */
 function homeTailHTML(){
-  return "<section class='sol-sec hstep step4' id='h_ans'><div class='sol-h'><span><i class='stepn'>4</i>Answer</span></div><div id='qOut'></div>" +
+  return "<section class='sol-sec hstep step4' id='h_ans'><div class='sol-h'><span><i class='stepn'>5</i>Answer</span></div><div id='qOut'></div>" +
     "<div class='rowb qnextrow'><button type='button' class='tbtn pri' data-qnext='1'>Next question →</button><span class='hint' id='qNextHint'>This question is kept in the list on the left.</span></div></section>";
 }
 function indexHTML(){
@@ -19640,6 +19865,12 @@ var THEORY = [
     "Adiabatic: Q = 0, ΔU = −W, W = n C_V (T₁ − T₂) = (p₁V₁ − p₂V₂)/(γ − 1). Compressed adiabatically, the temperature and pressure rise; expanded, the gas cools. pV^γ and TV^(γ−1) are constant.",
     "Free expansion into vacuum: Q = 0, W = 0, ΔU = 0, the temperature is unchanged and the entropy increases (irreversible).",
     "Mean kinetic energy per molecule (3/2) k_B T; the rms speed √(3RT/M) rises with temperature and is larger for lighter molecules."]},
+  {t:"Reading a pV diagram by hand", fig:theoPVFigs, k:"pv diagram read graph by hand corner area loop clockwise sign work heat internal energy temperature efficiency grid squares cycle kredsproces aflæs diagram areal", f:
+    PV_HAND.map(function(r){ return r[2].replace(/<sub>(.*?)<\/sub>/g, "_$1").replace(/&gt;/g, ">").replace(/&lt;/g, "<"); })},
+  {t:"Reading graphs by hand (v–t, x–t, a–t, F–t, F–x, heating curve, T–S, B–t)", k:"graph read slope area by hand v-t x-t a-t f-t f-x heating curve t-s b-t impulse displacement graf hældning areal aflæs", f:
+    FIG_HAND.filter(function(r){ return !r[2]; }).map(function(r){ return r[1].replace(/^an? /, "") + ": " + r[3].join(" ").replace(/<sub>(.*?)<\/sub>/g, "_$1").replace(/&gt;/g, ">").replace(/&lt;/g, "<"); })},
+  {t:"Reading set-up figures by hand (arrows, forces, fields, rotation)", k:"arrow vector acceleration direction free body force collision field lines induced current lenz torque lever moment of inertia circular pendulum throw charges wires magnetic force engine pil retning kraft", f:
+    FIG_HAND.filter(function(r){ return r[2]; }).map(function(r){ return r[1].replace(/^an? /, "") + ": " + r[3].join(" ").replace(/<sub>(.*?)<\/sub>/g, "_$1").replace(/&gt;/g, ">").replace(/&lt;/g, "<"); })},
   {t:"Heat engines, refrigerators and entropy", k:"engine efficiency carnot refrigerator heat pump cop entropy second law reservoir varmekraftmaskine virkningsgrad entropi køleskab varmepumpe",  f:[
     "Engine: W = Q_h − Q_c, efficiency e = W/Q_h < 1. Carnot (reversible) e = 1 − T_c/T_h is the largest possible between those temperatures, independent of the working substance.",
     "After a full cycle the working substance is back in its start state: ΔU = 0 and its entropy change is 0.",
