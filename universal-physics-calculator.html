@@ -1261,7 +1261,7 @@ function TOOLDEF(spec){
 }
 function CUSTOM(spec){
   var t = {id:spec.id, tab:spec.tab, name:spec.name, lead:spec.lead || "", kw:spec.kw || "", da:spec.da || "",
-    hint:spec.hint || "", custom:true, html:spec.html, init:spec.init, vars:[], names:[], vmap:{}, eqs:[]};
+    hint:spec.hint || "", custom:true, html:spec.html, init:spec.init, fillFrom:spec.fillFrom || null, vars:[], names:[], vmap:{}, eqs:[]};
   TOOLS.push(t); TOOL[t.id] = t;
   return t;
 }
@@ -4187,6 +4187,7 @@ var FD_PHRASES = [
   ["load", "Blocks, beams and levers", "A load of {M = 10.0 kg} hangs {from the right end}."],
   ["wires2", "Fields, wires and charges", "Two long straight parallel wires are {0.20 m} apart. The left wire carries {I1 = 6.0 A} pointing {out of the page|into the page|up|down}; the right wire carries {I2 = 2.0 A} pointing {out of the page|into the page|up|down}. The point P is {halfway between them}."],
   ["field", "Fields, wires and charges", "The {magnetic|electric} field points {into the page|out of the page|up|down|to the right|to the left}."],
+  ["swing", "Fields, wires and charges", "The string starts {perpendicular to|parallel to} the field E with the block at rest, and the block swings {90°} about O until the string is parallel to E."],
   ["semi", "Fields, wires and charges", "The {electron} moves on a semicircle of diameter {D = 0.10 m} in the field and leaves it moving back the way it came."],
   ["rodhit", "Rods, angles and contacts", "The {clay} flies horizontally and hits the {bottom end} of the {rod}, which hangs from a hinge at its top end."],
   ["plate", "Rods, angles and contacts", "The plate ({W = 0.600 m} wide, {H = 0.800 m} high, {M = 4.00 kg}) hangs from a pivot at its {top-left corner}."],
@@ -4483,14 +4484,20 @@ function drawText(items){
     [[0, 1], [P.length - 1, P.length - 2]].forEach(function(e){ var b = P[e[0]], p = P[e[1]]; if(b.t !== "block" || p.t !== "pulley" || !by[b.sup] || Math.abs(p.x - b.x) < 20) return;
       var side = p.x < b.x ? "left" : "right", sl = by[b.sup].t === "surf" && drUphill(by[b.sup]) !== null;
       out.push("The pulley at the " + side + (sl ? " end of the incline" : " end of the surface") + " pulls " + bname(b) + " toward the " + side + "."); }); });
-  /* charges: ±q in units of d (charge 1 (+q) at (-d, 0)); particles in grid numbers (the proton (+e) at (0, 0)) */
-  var cq = charges.map(function(c){ var p = drXY(c);
+  /* charges: ±q in units of d (charge 1 (+q) at (-d, 0)); particles in grid numbers (the proton (+e) at (0, 0)).
+     With ±q charges the origin is a point named O if there is one, else the centre of the charges (so "E is zero at
+     (0, 0)" means the middle of the drawing), and the points are written in d as well */
+  var sq = charges.filter(function(c){ return c.kind === "+q" || c.kind === "-q"; }), o0 = [0, 0], ou = sq.length ? "d" : null;
+  if(sq.length){ var pO = points.filter(function(p){ return p.name === "O"; })[0];
+    if(pO) o0 = drXY(pO); else { var xs = sq.map(function(c){ return drXY(c)[0]; }), ys = sq.map(function(c){ return drXY(c)[1]; }); o0 = [Math.round((Math.min.apply(null, xs) + Math.max.apply(null, xs))) / 2, Math.round((Math.min.apply(null, ys) + Math.max.apply(null, ys))) / 2]; } }
+  var rXY = function(p){ var q = drXY(p); return [q[0] - o0[0], q[1] - o0[1]]; };
+  var cq = charges.map(function(c){ var p = sq.length ? rXY(c) : drXY(c);
     if(c.kind === "+q" || c.kind === "-q") return "charge " + c.name + " (" + (c.kind === "+q" ? "+" : "-") + "q) at (" + drFmt(p[0], "d") + ", " + drFmt(p[1], "d") + ")";
     return "the " + (c.kind === "unknown" ? "unknown particle" : c.kind + (c.kind === "proton" ? " (+e)" : c.kind === "electron" ? " (-e)" : "")) + " at (" + p[0] + ", " + p[1] + ")"; });
   if(cq.length) out.push("Figure: " + cq.join(", ") + ".");
   /* points; a point with an arrow from it is a moving particle (A at (-1, 1) moves up with speed v) */
   var from = function(o){ return arrows.filter(function(a){ return Math.hypot(a.x1 - o.x, a.y1 - o.y) < 14; }); };
-  points.forEach(function(p){ var xy = drXY(p), f = from(p)[0];
+  points.forEach(function(p){ var xy = ou ? rXY(p).map(function(v){ return drFmt(v, ou); }) : drXY(p), f = from(p)[0];
     if(f){ var len = Math.round(Math.hypot(f.x2 - f.x1, f.y2 - f.y1) / DR_G * 2) / 2 || 1; out.push(p.name + " at (" + xy[0] + ", " + xy[1] + ") moves " + drDirWord(drAng(f.x1, f.y1, f.x2, f.y2), null) + " with speed " + (len === 1 ? "" : len) + "v."); }
     else out.push("Point " + p.name + " is at (" + xy[0] + ", " + xy[1] + ")."); });
   /* lettered arrows */
@@ -4974,7 +4981,8 @@ CUSTOM({id:"qpts", tab:"elec", name:"Point charges: field, potential, force and 
   html:"<div class='picks'><label>Preset <select class='pick' id='qp_pre'><option value=''>—</option><option value='tri'>three charges on an equilateral triangle, point at the centre</option><option value='sq'>four charges on a square, point at the centre</option><option value='two'>two charges on the x-axis, point above the middle</option></select></label>" +
        "<label>charge unit " + unitSelect("qp_qu", "charge", "µC") + "</label><label>length unit " + unitSelect("qp_lu", "len", "m") + "</label></div>" +
        "<div class='tscroll'><table class='dt'><tr><th>#</th><th>q</th><th>x</th><th>y</th></tr>" + [0,1,2,3,4,5].map(function(i){ return "<tr><td>" + (i + 1) + "</td><td>" + inp("qp_q" + i) + "</td><td>" + inp("qp_x" + i) + "</td><td>" + inp("qp_y" + i) + "</td></tr>"; }).join("") + "</table></div>" +
-       "<div class='sol-grid' style='margin-top:10px'>" + cell("Field point x", inp("qp_px", "0")) + cell("Field point y", inp("qp_py", "0")) + cell("Test charge at the point (same unit as q)", inp("qp_tq", "")) + "</div><div class='worked' id='qp_w'></div>",
+       "<div class='sol-grid' style='margin-top:10px'>" + cell("Field point x", inp("qp_px", "0")) + cell("Field point y", inp("qp_py", "0")) + cell("Test charge at the point (same unit as q)", inp("qp_tq", "")) + "</div>" +
+       "<div class='sol-grid' style='margin-top:6px'><label style='grid-column:1/-1'>More named points (V and E at each, and their order): <input type='text' id='qp_pts' placeholder='P (0, 0.5); Q (1, 0.5); R (0.5, 0.5)' style='width:100%'></label></div><div class='worked' id='qp_w'></div>",
   init:function(){
     function preset(){
       var p = $("qp_pre").value, s3 = Math.sqrt(3);
@@ -5000,6 +5008,14 @@ CUSTOM({id:"qpts", tab:"elec", name:"Point charges: field, potential, force and 
         q0 *= qf;
         html += "<div class='st'>Test charge " + sciHTML(q0, 4) + " C: force " + sciHTML(Math.abs(q0) * E, 4) + " N toward " + (E ? compass(Math.atan2(q0 * Ey, q0 * Ex)) : "–") + "; its potential energy U = qV = " + sciHTML(q0 * V, 4) + " J, so bringing it from far away takes external work W = " + sciHTML(q0 * V, 4) + " J (" + (q0 * V > 0 ? "positive" : "negative") + ").</div>";
       }
+      /* each charge's part of the field at the point, before the sum */
+      if(Q.length > 1 && !onCharge) html += "<details class='qp_parts'><summary>Each charge's field at the point</summary>" + Q.map(function(c){ var dx = px - c.x, dy = py - c.y, r = Math.hypot(dx, dy), e = ke * c.q / (r * r); return "<div>charge " + c.i + ": |E| = " + sciHTML(Math.abs(e), 3) + " V/m toward " + compass(Math.atan2(e * dy / r, e * dx / r)) + ", V = " + sciHTML(ke * c.q / r, 3) + " V</div>"; }).join("") + "</details>";
+      /* more named points: V and E at each, and the order of V */
+      var pts = qpParsePts($("qp_pts") ? $("qp_pts").value : "");
+      if(pts.length){ var rows = pts.map(function(p){ var x = p.x * lf, y = p.y * lf, ex = 0, ey = 0, v = 0, on = false; Q.forEach(function(c){ var dx = x - c.x, dy = y - c.y, r = Math.hypot(dx, dy); if(r < 1e-15){ on = true; return; } var e = ke * c.q / (r * r); ex += e * dx / r; ey += e * dy / r; v += ke * c.q / r; }); return {n:p.n, V:v, E:Math.hypot(ex, ey), a:Math.atan2(ey, ex), on:on}; });
+        var big = Math.max.apply(null, rows.map(function(r){ return Math.abs(r.V); }).concat([1e-300])), srt = rows.filter(function(r){ return !r.on; }).sort(function(a, b){ return b.V - a.V; }), ord = srt.map(function(r, i){ return (i ? (Math.abs(srt[i - 1].V - r.V) <= 1e-9 * big ? " = " : " > ") : "") + "V<sub>" + esc(r.n) + "</sub>"; }).join("");
+        html += "<div class='st'><table class='dt'><tr><th>point</th><th>V (V)</th><th>|E| (V/m)</th><th>E points</th></tr>" + rows.map(function(r){ return "<tr><td>" + esc(r.n) + "</td><td>" + (r.on ? "on a charge" : sciHTML(Math.abs(r.V) <= 1e-9 * big ? 0 : r.V, 4)) + "</td><td>" + (r.on ? "–" : sciHTML(r.E, 4)) + "</td><td>" + (r.on || r.E <= 1e-9 * (Math.abs(r.V) + 1) ? "–" : compass(r.a)) + "</td></tr>"; }).join("") + "</table></div>";
+        if(srt.length > 1) html += "<div class='st'>Order of the potentials: <b>" + ord + "</b></div>"; }
       var U = 0, fr = [];
       Q.forEach(function(a, i){ var fx = 0, fy = 0; Q.forEach(function(b, j){ if(i === j) return; var dx = a.x - b.x, dy = a.y - b.y, r = Math.hypot(dx, dy); if(r < 1e-15) return; var F = ke * a.q * b.q / (r * r); fx += F * dx / r; fy += F * dy / r; if(j > i) U += ke * a.q * b.q / r; }); fr.push("#" + a.i + ": " + sciHTML(Math.hypot(fx, fy), 4) + " N, " + compass(Math.atan2(fy, fx))); });
       html += "<div class='st'>System potential energy (work to assemble) U = <b>" + sciHTML(U, 4) + " J</b>. Net force on each charge: " + fr.join("; ") + ".</div>";
@@ -5014,12 +5030,25 @@ CUSTOM({id:"qpts", tab:"elec", name:"Point charges: field, potential, force and 
       w.innerHTML = html;
     }
     $("qp_pre").addEventListener("change", preset);
-    var ids = ["qp_qu","qp_lu","qp_px","qp_py","qp_tq"]; for(var i = 0; i < 6; i++) ids.push("qp_q" + i, "qp_x" + i, "qp_y" + i);
+    var ids = ["qp_qu","qp_lu","qp_px","qp_py","qp_tq","qp_pts"]; for(var i = 0; i < 6; i++) ids.push("qp_q" + i, "qp_x" + i, "qp_y" + i);
     onAll(ids, calc); calc();
   },
   kw:"point charges, superposition, electric field at the center, triangle of charges, square of charges, potential at the point, net force on the electron, possible directions of the total force, gradient of the electric potential, zero point at infinity, work to place a charge",
   da:"punktladninger, superposition, elektrisk felt i centrum, ligesidet trekant, kvadrat, potentialet i punktet, samlet kraft på elektronen, gradienten af det elektriske potential, nulpunkt uendelig langt væk, arbejde at placere",
-  hint:"E, V, F and U from several charges"});
+  hint:"E, V, F and U from several charges",
+  /* "Open and fill": the charges and named points read from the question (words, coordinates or a Figure line) */
+  fillFrom:function(text, dry){ var sp = splitOptions(canonText(text)), S = null; try { S = scScene(sp.stem); } catch(e){ S = null; }
+    if(!S || !S.Q.length || S.Q.length > 6) return false; if(dry) return true;
+    var sym = S.Q.some(function(c){ return c.sym; }) || !!S.symL, qs = $("qp_qu"), ls = $("qp_lu");
+    if(qs) qs.value = sym ? qs.value : "C"; if(ls) ls.value = "m";
+    for(var i = 0; i < 6; i++){ var c = S.Q[i]; $("qp_q" + i).value = c ? sci(c.q, 6) : ""; $("qp_x" + i).value = c ? sci(c.x, 6) : ""; $("qp_y" + i).value = c ? sci(c.y, 6) : ""; }
+    var ks = Object.keys(S.P), first = ks[0] ? S.P[ks[0]] : S.cen; $("qp_px").value = sci(first[0], 6); $("qp_py").value = sci(first[1], 6);
+    $("qp_pts").value = ks.map(function(k){ return k + " (" + sci(S.P[k][0], 6) + ", " + sci(S.P[k][1], 6) + ")"; }).join("; ");
+    var w = $("qp_w"); ["qp_q0", "qp_pts"].forEach(function(id){ var el = $(id); if(el) el.dispatchEvent(new Event("input", {bubbles:true})); });
+    var old = document.getElementById("qp_note"); if(old) old.remove();
+    if(sym && w){ var nt = document.createElement("div"); nt.id = "qp_note"; nt.className = "hint"; nt.textContent = "Filled from the question with the symbols set to 1 (q = 1, " + (S.symL || "d") + " = 1): the order and directions are right, the sizes are in units of kq/" + (S.symL || "d") + "² and kq/" + (S.symL || "d") + "."; w.parentNode.insertBefore(nt, w); }
+    return true; }});
+function qpParsePts(t){ var out = [], m, rx = /([A-Za-z]\w{0,2})\s*[:=]?\s*\(\s*([-+]?\d*\.?\d+(?:e[-+]?\d+)?)\s*[,;]\s*([-+]?\d*\.?\d+(?:e[-+]?\d+)?)\s*\)/gi; while((m = rx.exec(String(t)))) out.push({n:m[1], x:+m[2], y:+m[3]}); return out; }
 
 /* ---------- Magnetism: superposition of wires ---------- */
 CUSTOM({id:"wires", tab:"mag", name:"Several long straight wires: total B at a point (and the current that cancels it)",
@@ -5243,8 +5272,15 @@ var CANON = [
   [/\b(speeds up|picks up speed|gains speed)\b/g, "accelerates"], [/\b(leaps|hops)\b/g, "jumps"], [/\b(leapt|leaped|hopped)\b/g, "jumped"],
   [/\b(fired|shot) (out|off|away)\b/g, "launched"], [/\btravels? (at|with)\b/g, "moves $1"], [/\bwhizzes\b/g, "moves"],
 ];
+/* a "Figure: …" line typed after the question (the positions read off the figure) goes in front, where a described
+   figure is put, so the question stays the last sentence */
+function figLineFirst(t){
+  var lines = String(t).split("\n"), fi = -1, qi = -1;
+  lines.forEach(function(l, i){ if(fi < 0 && /^\s*(?:figure|figur|positions?|placering(?:er)?)\s*:/i.test(l)) fi = i; if(qi < 0 && /\?\s*$/.test(l.trim()) && !/^\s*[A-L]\s*[).]/.test(l)) qi = i; });
+  if(fi > 0 && qi > -1 && qi < fi){ var f = lines.splice(fi, 1)[0]; lines.unshift(f.trim()); }
+  return lines.join("\n"); }
 function canonText(s){
-  var t = String(s);
+  var t = figLineFirst(String(s));
   if(typeof TAUGHT !== "undefined" && TAUGHT){
     Object.keys(TAUGHT.ign).forEach(function(p){ t = t.replace(taughtRe(p, "gi"), " "); });
     Object.keys(TAUGHT.syn).forEach(function(p){ t = t.replace(taughtRe(p, "gi"), TAUGHT.syn[p]); });
@@ -6109,6 +6145,8 @@ function scoreOptions(opts, hits, qty, stem){
       var ov = q.u ? siOf(q, v) : (v.kind === "angle" ? q.v * (/revolution|rotations|turns|omdrejning|omgange/i.test(stem) ? 2 * Math.PI : Math.PI / 180) : q.v);
       if(!q.u && v.kind === "ratio" && Math.abs(q.v) > 1 && Math.abs(c.v) <= 1) ov = q.v / 100;
       if(!isFinite(ov)) return;
+      /* an option of exactly 0 ("F = 0 N") matches only a computed value that is zero next to the other options' sizes, not a tiny force in SI */
+      if(ov === 0 && c.v !== 0){ var zs = 0; opts.forEach(function(o2){ if(o2 !== o && o2.q && o2.q.u && isFinite(o2.q.v) && o2.q.v !== 0 && qtyFits(o2.q, v)){ var s2 = Math.abs(siOf(o2.q, v)); if(isFinite(s2)) zs = Math.max(zs, s2); } }); if(Math.abs(c.v) > (zs ? 1e-6 * zs : 1e-12)) return; }
       var rel = Math.abs(ov - c.v) / Math.max(Math.abs(c.v), 1e-300), tol = optTol(q.raw || q.v, Math.max(Math.abs(num(q.raw || q.v) || q.v), Math.abs(c.v))), m = Math.exp(-0.5 * Math.pow(rel / tol, 2));
       var flip = Math.abs(ov + c.v) / Math.max(Math.abs(c.v), 1e-300);
       var note = "";
@@ -6154,7 +6192,11 @@ function optionsHTML(scored){
   html += "<div class='hs'>Confidence = how closely each option matches a value the top tools compute from the question (allowing for the option's rounding), weighted by how sure the tool match is. Several high scores can mean a multiple-answer question.</div>";
   var askR = numeric.filter(function(r){ return r.asked; })[0];
   if(askR) html += "<div class='hs'><b>Computed for what is asked:</b> " + askR.asked.t.vmap[askR.asked.k].d + " = " + fmtSI(askR.asked.t, askR.asked.k, askR.asked.v) + " <span class='alt'>(" + esc(askR.asked.t.vmap[askR.asked.k].name) + ", " + esc(askR.asked.t.name) + ")</span></div>";
-  html += "<table class='dt'><tr><th>Option</th><th>Says</th><th>Closest computed value</th><th style='width:32%'>Confidence</th></tr>" + scored.map(function(r){
+  /* a worked answer: its value once above the table, and each option's difference from it in the column */
+  var wv = numeric.filter(function(r){ return typeof r.worked === "number"; }).map(function(r){ return r.worked; })[0];
+  if(wv !== undefined) html += "<div class='hs'><b>Worked out:</b> " + sciHTML(wv, 4) + " <span class='alt'>(SI unit; the worked answer above, found step by step)</span></div>";
+  var wDiff = function(o){ if(wv === undefined || !o.q || !isFinite(o.q.v)) return null; var f = o.q.p && isFinite(o.q.p.f) ? o.q.p.f : (o.q.u ? null : 1); if(f === null) return null; var ov = o.q.v * f + (o.q.p && o.q.p.off ? o.q.p.off : 0); if(!wv) return ov === 0 ? "exact" : null; var d = (ov - wv) / Math.abs(wv); return Math.abs(d) < 5e-4 ? "matches" : (d > 0 ? "+" : "−") + sciHTML(Math.abs(100 * d), 2) + " %"; };
+  html += "<table class='dt'><tr><th>Option</th><th>Says</th><th>" + (wv !== undefined ? "Against the worked value" : "Closest computed value") + "</th><th style='width:32%'>Confidence</th></tr>" + scored.map(function(r){
     var o = r.o, b = r.best, pc = r.conf === null ? null : Math.round(100 * r.conf);
     var top = r.conf !== null && r.conf === mx && r.conf > 0.3;
     /* the option against the asked value, and a note when its match is another box */
@@ -6162,7 +6204,7 @@ function optionsHTML(scored){
     if(aC && r.worked === undefined){ var av = aC.t.vmap[aC.k], oq = o.q && (o.q.u ? qtyFits(o.q, av) : av.kind === "count" || av.kind === "ratio") ? (o.q.u ? siOf(o.q, av) : o.q.v) : null;
       if(oq !== null && isFinite(oq) && !(b && b.c.t === aC.t && b.c.k === aC.k)){ var rel0 = Math.abs(oq - aC.v) / Math.max(Math.abs(aC.v), 1e-300); aNote += "<br><span class='alt'>vs asked " + av.d + ": " + (rel0 < 1e-9 ? "exact" : "off by " + sciHTML(100 * rel0, 2) + " %") + "</span>"; }
       if(b && (b.c.t !== aC.t || b.c.k !== aC.k) && r.conf > 0.1) aNote += "<br><span class='warn'>= " + b.c.t.vmap[b.c.k].d + " (" + esc(b.c.t.vmap[b.c.k].name) + "), not what is asked</span>"; }
-    var comp = r.worked !== undefined ? "worked out: " + (typeof r.worked === "number" ? sciHTML(r.worked, 3) : "") + " <span class='alt'>(worked answer above)</span>" : b ? b.c.t.vmap[b.c.k].d + " = " + fmtSI(b.c.t, b.c.k, b.c.v) + (b.c.alt ? " (other root)" : "") + (b.c.round ? " (" + b.c.round + ")" : "") + (b.note ? " <span class='warn'>(" + b.note + ")</span>" : "") +
+    var comp = r.worked !== undefined ? (wDiff(o) || "<span class='alt'>judged by the worked answer</span>") : b ? b.c.t.vmap[b.c.k].d + " = " + fmtSI(b.c.t, b.c.k, b.c.v) + (b.c.alt ? " (other root)" : "") + (b.c.round ? " (" + b.c.round + ")" : "") + (b.note ? " <span class='warn'>(" + b.note + ")</span>" : "") +
       " <span class='alt'>" + (b.rel < 1e-9 ? "exact" : "off by " + sciHTML(100 * b.rel, 2) + " %") + "</span>" : (r.conf === null ? "<span class='alt'>no number</span>" : "<span class='alt'>nothing comparable</span>");
     return "<tr" + (top ? " class='best'" : "") + "><td><b>" + o.label + "</b></td><td style='font-family:inherit'>" + esc(mathToAscii(o.text).slice(0, 60)) + "</td><td>" + comp + aNote + "</td><td>" +
       (pc === null ? "\u2013" : "<div class='cbar" + (/not what is asked/.test(aNote) ? " other" : "") + "'><span style='width:" + pc + "%'></span></div> " + pc + " %") + "</td></tr>";
@@ -9364,6 +9406,8 @@ var RECIPES = [
   /* charges at the corners of a square or at stated distances, charges on a line in equilibrium */
   {id:"chargeLayout", test:/\bsquare\b|\bpoint\s+[A-Z]\d?\b[^.]*\bfrom\b[^.]*\bcharge|^(?=[\s\S]*\bat x\s*=)(?=[\s\S]*(equilibrium|ligevægt))/i, run:function(c){
     return lineEquil(c) || lineSym(c) || chargeLayout(c); }},
+  {id:"sceneSolve", test:/\bcharges?\b|\d\s*[nµμp]C\b|proton|electron/i, run:function(c){ return sceneSolve(c); }},
+  {id:"plateBody", test:/charge density|ladningstæthed|σ/i, run:function(c){ return plateBody(c); }},
   {id:"chargeRelease", test:/released from rest(?:[^.]|\.\d)*from a fixed (?:point )?charge|fixed (?:point )?charge(?:[^.]|\.\d)*released from rest|floats? (?:at rest )?(?:directly )?above a fixed (?:point )?charge/i, run:function(c){
     var s = clNorm(c.stem), tk = clTokens(s).map(function(t){ return clCharge(t.t, {}); }).filter(function(q){ return q && !q.sym && !q.e; }); if(tk.length !== 2) return null;
     var m = c.qty.filter(function(q){ return isFinite(qKindSI(q, "mass")); }), L = c.qty.filter(function(q){ return isFinite(qKindSI(q, "len")); }); if(m.length !== 1) return null; var M = qKindSI(m[0], "mass"), kq = 8.99e9 * tk[0].v * tk[1].v;
@@ -13746,6 +13790,29 @@ var RECIPES = [
     return {values:byF ? [-W, W] : [W], kind:"energy", how:"at constant speed the push equals the friction μmg, so W = μmgd = " + sciHTML(W, 3) + " J" + (byF ? " (friction does −μmgd)" : "")};
   }},
   /* dropped or falling through a height: K = mgh (no air resistance) */
+  /* a charged particle released between gravity and a uniform vertical field (a charged floor or plate, or E given):
+     net force mg − qE decides whether it falls, rises or hangs; K at the floor or ceiling = |net force| × distance */
+  {id:"chargedFall", test:/(released|let go|from rest|slippes|falls?)/i, run:function(c){ var s = c.stem;
+    if(!/(charge density|ladningstæthed|σ|electric field|elektrisk felt)/i.test(s)) return null;
+    var get = function(k){ var a = c.qty.filter(function(q){ return isFinite(qKindSI(q, k)); }); return a.length === 1 ? qKindSI(a[0], k) : (a.length ? NaN : undefined); };
+    var m = get("mass"), q = get("charge"), sg = get("sigq"), E0 = get("efield"); if(!(m > 0) || !isFinite(q) || q === 0) return null;
+    var E; if(isFinite(sg) && E0 === undefined){ if(!/(floor|ground|gulv|below|beneath|under|horizontal (?:sheet|plate|plane))/i.test(s)) return null; var neg = sg < 0 || /negative(?:ly)?\s+(?:surface\s+)?charge/i.test(s); E = (neg ? -1 : 1) * Math.abs(sg) / (2 * 8.854e-12); }
+    else if(isFinite(E0) && sg === undefined){ if(/\b(?:up(?:ward)?s?|opad)\b/i.test(s)) E = Math.abs(E0); else if(/\b(?:down(?:ward)?s?|nedad)\b/i.test(s)) E = -Math.abs(E0); else return null; }
+    else return null;
+    if(/negative(?:ly)? charged (?:particle|ball|sphere|body|drop)|charge (?:of )?[-−]/i.test(s)) q = -Math.abs(q);
+    var lens = c.qty.filter(function(x){ return isFinite(qKindSI(x, "len")); }); if(lens.length !== 1) return null; var L = qKindSI(lens[0], "len");
+    var half = /halfway|half way|midway|in the middle|midt/i.test(s), down, up;
+    if(half && /(room|ceiling|loft|between)/i.test(s)){ var hv = /halfway|midway/i.test(lens[0].txt || "") ; down = hv ? L : L / 2; up = down; } else if(!half && /(above|over)\s+(?:the\s+)?(?:floor|ground|plate|sheet|gulv)/i.test(s)){ down = L; up = NaN; } else return null;
+    var Fnet = m * c.g - q * E, how = "qE = " + sciHTML(q * E, 3) + " N up, mg = " + sciHTML(m * c.g, 3) + " N down";
+    var res = Math.abs(Fnet) < 1e-9 * m * c.g ? {where:"hang", K:0} : Fnet > 0 ? {where:"floor", K:Fnet * down} : {where:"ceiling", K:-Fnet * up};
+    how += res.where === "hang" ? ": the forces balance, it stays at rest" : ": net " + sciHTML(Math.abs(Fnet), 3) + " N " + (res.where === "floor" ? "down over " : "up over ") + sciHTML(res.where === "floor" ? down : up, 3) + " m, K = " + sciHTML(res.K, 3) + " J at the " + res.where;
+    var wantsWhere = c.opts && c.opts.some(function(o){ return /(floor|ceiling|hangs|at rest|deflect|gulv|loft)/i.test(o.text); });
+    if(!wantsWhere) return isFinite(res.K) ? {values:[res.K], kind:"energy", how:how} : null;
+    var gr = c.opts.map(function(o){ var t = o.text; if(/don.?t know|ved ikke/i.test(t)) return {o:o, conf:0};
+      var w = /ceiling|loft/i.test(t) ? "ceiling" : /floor|ground|gulv/i.test(t) ? "floor" : /hangs|at rest|stays|hænger/i.test(t) ? "hang" : /deflect|afbøj/i.test(t) ? "defl" : null; if(!w) return {o:o, conf:null};
+      if(w !== res.where) return {o:o, conf:0}; var mm = /K\s*=\s*([\d.,]+)\s*(m?J)/.exec(t); if(!mm) return {o:o, conf:w === "hang" ? 0.95 : null};
+      var v = parseFloat(mm[1].replace(",", ".")) * (mm[2] === "mJ" ? 1e-3 : 1); return {o:o, conf:Math.abs(v - res.K) <= 0.03 * res.K ? 0.95 : 0}; });
+    if(!gr.some(function(g){ return g.conf > 0.5; })) return null; return {grades:gr, how:how}; }},
   {id:"fallK", test:/(falls?|dropped|released|falder|slippes|tabes)/i, run:function(c){
     if(!/(kinetic energy|kinetiske energi|kinetisk energi)/i.test(c.ask) || /(friction|air resistance|luftmodstand)(?! (can be|is) (ignored|neglected))/i.test(c.stem.replace(/se bort fra luftmodstand|ignore air resistance|neglect air resistance/gi, ""))) return null;
     var m = qWith(c.qty, /^(kg|g)$/), h = qWith(c.qty, /^(m|cm|km)$/), v = qWith(c.qty, /^(m\/s|km\/h)$/);
@@ -17902,6 +17969,11 @@ function chargeLayout(c){
 }
 /* charges on a line at stated x: every "at x = …" goes with the charge just before it */
 function clLine(s0){
+  var Ls = null; try { Ls = scList(s0); } catch(e){ Ls = null; }
+  if(Ls && Ls.items.every(function(it){ return it.kind === "q" && Math.abs(it.y.v) < 1e-15; })){ var dfs = clDefs(clNorm(s0)), freeRx = /\b(\w+(?:\s+\d)?)\s+(?:is|are)\s+(?:free|free to move|not fixed|released)\b/i.exec(clNorm(s0)), freeNm = freeRx ? freeRx[1].toLowerCase() : null;
+    return Ls.items.map(function(it){ var q = it.q, nm = it.unknown ? it.name : (q && q.name) || it.name;
+      var isFree = !!(q && q.e) || (freeNm && it.obj && freeNm.indexOf(it.obj) > -1 && (!it.label || freeNm.indexOf(it.label) > -1));
+      return {x:it.x.v, q:q, unknown:!!(it.unknown || (q && q.sym && nm && !/^[qQ]$/.test(nm) && !(nm in dfs))), sym:!!(q && q.sym), name:nm, el:isFree, tok:it.obj || nm, symPos:!!it.x.sym, unit:!!it.x.unit}; }); }
   var s = clNorm(s0), defs = clDefs(s), out = [], m, rx = /\bat\s+x\s*=\s*([+-]?\s*\d*(?:[.,]\d+)?\s*(?:\/\s*\d+\s*)?(?:[dLa]\b)?(?:\s*\/\s*\d+)?)\s*(cm|mm|m\b)?/g;
   var toks = clTokens(s);
   while((m = rx.exec(s))){ var tk = toks.filter(function(t){ return t.i < m.index && m.index - t.i < 40; }).pop(); if(!tk) return null;
@@ -17936,13 +18008,19 @@ function lineSym(c){
   var edges = [lo].concat(xs).concat([hi]);
   for(var i = 0; i + 1 < edges.length; i++){ var N = 4000, a0 = edges[i], b0 = edges[i + 1], prev = null, px = null;
     for(var j = 1; j < N; j++){ var X = a0 + (b0 - a0) * j / N, v = Vf(X); if(prev !== null && Math.sign(v) !== Math.sign(prev)){ var u = px, w2 = X; for(var it = 0; it < 60; it++){ var mid = (u + w2) / 2; if(Math.sign(Vf(mid)) === Math.sign(Vf(u))) u = mid; else w2 = mid; } roots.push((u + w2) / 2); } prev = v; px = X; } }
-  var num2 = function(t){ var m = /x\s*=\s*([+-]?\d*(?:[.,]\d+)?)\s*([dLa])?\s*(?:\/\s*(\d+))?/.exec(t); if(!m) return null; return (m[1] ? clNum(m[1]) : 1) / (m[3] ? +m[3] : 1); };
+  var num2 = function(t){ var m = /x\s*(=|≈|~|≅)\s*([+-]?\d*(?:[.,]\d+)?)\s*([dLa])?\s*(?:\/\s*(\d+))?/.exec(t); if(!m) return null; var v = (m[2] ? clNum(m[2]) : 1) / (m[4] ? +m[4] : 1); return m[1] === "=" ? v : {v:v, approx:true}; };
   var cnt = {one:1, two:2, three:3, four:4, no:0, zero:0}, nz = function(x){ return Math.abs(Vf(x)) < 1e-6 * Math.abs(Vf(x + 0.37)) + 1e-9; };
   var gr = c.opts.map(function(o){ var t = clNorm(o.text); if(/know|ved ikke/i.test(t)) return {o:o, conf:0};
     var rm = new RegExp("\\b" + big + "\\s*=\\s*(\\d+(?:[.,]\\d+)?)\\s*" + sml + "\\b").exec(t); if(rm) return {o:o, conf:Math.abs(clNum(rm[1]) - ratio) < 0.01 * ratio ? 1 : 0};
     if(/force|kraft/i.test(t) && /zero point|zero of the potential|where the potential is zero/i.test(t)){ var noF = /not|no\b|ingen|ikke/i.test(t); return {o:o, conf:(roots.every(function(r){ return Math.abs(Ef(r)) < 1e-6; }) === noF) ? 1 : 0}; }
     var cm = /\b(exactly|precisely|only)?\s*(one|two|three|four|no|zero|\d)\s+zero points?/i.exec(t); if(cm){ var n = /\d/.test(cm[2]) ? +cm[2] : cnt[cm[2].toLowerCase()]; return {o:o, conf:roots.length === n ? 1 : 0}; }
-    if(/zero point|potential is zero|nulpunkt/i.test(t)){ var X = num2(t); if(X === null) return {o:o, conf:null}; return {o:o, conf:roots.some(function(r){ return Math.abs(r - X) < 1e-4; }) ? 1 : 0}; }
+    if(/zero point|potential is zero|nulpunkt/i.test(t)){ var X = num2(t); if(X === null) return {o:o, conf:null}; var ap = typeof X === "object", Xv = ap ? X.v : X, dig = ap ? (String(Xv).split(".")[1] || "").length : 0;
+      return {o:o, conf:roots.some(function(r){ return Math.abs(r - Xv) < (ap ? 0.6 * Math.pow(10, -dig) + 1e-9 : 1e-4); }) ? 1 : 0}; }
+    /* "the middle charge feels no net force (for any value of q)": the field of the others is zero where it sits */
+    var mc = /\b(middle|centre|center|midterste|q)\b[^.]*\b(?:charge|ladning)?[^.]*\b(no|zero)\s+(?:net\s+)?(?:electric\s+)?force|\b(middle|centre|center)\s+charge[^.]*\bforce\b[^.]*\b(?:is\s+)?zero/i.exec(t);
+    if(mc && !/zero point|test charge/i.test(t)){ var sx2 = L.slice().sort(function(p, q){ return p.x - q.x; }), mid = /\bq\b/.test(mc[1] || "") ? L.filter(function(x){ return x.name === sml; })[0] : sx2[1]; if(!mid || L.length !== 3) return {o:o, conf:null};
+      var e0 = 0; L.forEach(function(x){ if(x === mid) return; var d = mid.x - x.x; e0 += qv(x) * Math.sign(d) / (d * d); }); var sc0 = L.reduce(function(a, x){ return a + Math.abs(qv(x)); }, 0);
+      return {o:o, conf:Math.abs(e0) < 1e-9 * sc0 ? 1 : 0}; }
     return {o:o, conf:null}; });
   if(gr.some(function(g){ return g.conf === null; }) || !gr.some(function(g){ return g.conf > 0; })) return null;
   return {grades:gr, how:"equilibrium of the end charge gives " + big + " = " + +ratio.toPrecision(4) + " " + sml + "; V(x) = Σ kq/|x − x<sub>i</sub>| is zero at x = " + roots.map(function(r){ return +r.toPrecision(3) + " d"; }).join(", ")};
@@ -17955,7 +18033,105 @@ function scLen(t){ t = String(t).replace(/\s/g, "").replace(",", ".");
   var m = /^([+-]?\d+(?:\.\d+)?)(m|cm|mm)?$/.exec(t); if(m) return {v:+m[1] * CL_UL[m[2] || "m"], sym:false};
   m = /^([+-])?(\d+(?:\.\d+)?)?([da])$/.exec(t); if(m && !/^[+-]?\d*[da]$/.test(t)) m = null; if(m) return {v:(m[1] === "-" ? -1 : 1) * (m[2] ? +m[2] : 1), sym:m[3]};
   return null; }
+/* ---- one reader for placements written out: "+q at (0, 0) and (0, a)", "charge 1 (-q) at (3d, 3d)", "+3.0 nC at (0, 0)",
+   "proton at x = 0, sphere 1 at x = 2.0 cm", "P at (0, a/2)", "Point A is at (4.0 cm, 3.0 cm), point B at (2.0 cm, 0)".
+   Each place found is given to what is named just before it (a charge, a named object or a point letter); a place with
+   nothing named before it ("and (0, a)") belongs to the same charge as the place before. Lengths are SI with a unit, a
+   multiple of one symbol (a, d, 3d, a/2), or bare numbers (in units of that symbol when there is one) ---- */
+function scCoord(t){ t = String(t).replace(/\s/g, "").replace(",", ".");
+  if(/^[+-]?0(?:\.0+)?(?:m|cm|mm)?$/.test(t)) return {v:0, sym:null, bare:!/[a-z]/.test(t)};
+  var m = /^([+-]?\d+(?:\.\d+)?)(m|cm|mm)$/.exec(t); if(m) return {v:+m[1] * CL_UL[m[2]], sym:null, unit:true};
+  m = /^([+-]?\d+(?:\.\d+)?)$/.exec(t); if(m) return {v:+m[1], sym:null, bare:true};
+  m = /^([+-])?(\d+(?:\.\d+)?)?\*?([adLsrR])(?:\/(\d+(?:\.\d+)?))?$/.exec(t); if(m) return {v:(m[1] === "-" ? -1 : 1) * (m[2] ? +m[2] : 1) / (m[4] ? +m[4] : 1), sym:m[3]};
+  m = /^([+-])?\(?(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)\)?\*?([adLsrR])$/.exec(t); if(m) return {v:(m[1] === "-" ? -1 : 1) * +m[2] / +m[3], sym:m[4]};
+  return null; }
+var SC_OBJ = /\b(proton|electron|positron|alpha particle|test charge|sphere|ball|bead|ion|droplet|grain|particle|object|body|charge|kugle|partikel|ladning)\s*(\d)?\b/i;
+function scList(s0){
+  var s = clNorm(s0).replace(/\s+/g, " "), defs = clDefs(s), items = [], syms = {}, anyUnit = false, test = null, free = [];
+  /* "sphere 1 carries +2.0 nC", "Charge 1 = +18 nC", "particle 2 (−q)": the value of a numbered object */
+  var byNo = {}, mn, rn = new RegExp("\\b(?:sphere|ball|bead|ion|particle|object|body|charge|kugle|partikel|ladning)\\s*(\\d)\\s*(?:\\(|=|:|is|has|carries|holds|with|of|the|a|charge|q_?\\d?|\\s)*\\s*(" + CL_TOK.source.replace(/^\(\?:[^)]*\)/, "").replace(/^\(/, "").replace(/\)$/, "") + ")", "gi");
+  while((mn = rn.exec(s))){ var qn1 = clCharge(mn[2].replace(/^(an?)\s+/i, ""), defs); if(qn1 && !(mn[1] in byNo) && !(qn1.sym && qn1.name === "q" + mn[1])) byNo[mn[1]] = qn1; }
+  var LEN = "[+-]?\\s*(?:\\d+(?:[.,]\\d+)?\\s*(?:cm|mm|m)\\b|\\(?\\d*(?:[.,]\\d+)?\\s*(?:\\/\\s*\\d+\\s*\\)?\\s*)?[adLsrR]\\b(?:\\s*\\/\\s*\\d+)?|\\d+(?:[.,]\\d+)?)";
+  var rx = new RegExp("\\(\\s*(" + LEN + ")\\s*,\\s*(" + LEN + ")\\s*\\)|\\bx\\s*=\\s*(" + LEN + ")|\\bthe origin\\b", "g");
+  s.split(/(?:\.(?!\d)|;|\n)\s*/).forEach(function(sen){
+    var m, last = 0, prev = null;
+    while((m = rx.exec(sen))){
+      var subj = sen.slice(last, m.index); last = m.index + m[0].length;
+      var x, y; if(m[1] !== undefined){ x = scCoord(m[1]); y = scCoord(m[2]); } else if(m[3] !== undefined){ x = scCoord(m[3]); y = {v:0, sym:null, bare:true}; } else { x = {v:0, sym:null, bare:true}; y = {v:0, sym:null, bare:true}; }
+      if(!x || !y){ prev = null; continue; }
+      /* "at x = 2.0 cm" read as a place only after "at"/"is"/a name, not inside a sentence like "the field at x = …?" */
+      var sj = subj.replace(/^\s*(?:,|and|og)\s*/i, "").replace(/[\s,]*\b(?:at|in|på|i)\s*$/i, "").replace(/,\s*$/, "").replace(/\b(?:is|are|lies|lie|sits|sit|placed|fixed|held|located|situated|ligger|sidder|er)\b/gi, " ").replace(/\b(?:at|in|på|i)\s*$/i, "").replace(/\s+/g, " ").trim();
+      sj = sj.replace(/^\s*(?:figure|figur|positions?)\s*:\s*/i, "");
+      /* the charge named after its place: "A = (0, 0) holds +q, B = …" */
+      var aft = /^\s*(?:holds|carries|carrying|holding|has|with|contains)\s+(?:the\s+|a\s+)?(?:charge\s+)?([^\s,]+(?:\s*[nµμmp]C\b)?)\s*(?:,|and|;|$)\s*/i.exec(sj), aq = aft && prev ? clCharge(aft[1], defs) : null;
+      if(aq){ if(prev.kind === "pt") items.push({kind:"q", q:aq, name:aq.name || null, obj:null, label:null, x:prev.x, y:prev.y}); sj = sj.slice(aft[0].length).trim(); }
+      /* "the test charge +q sits at C = (a, a)", "P (x = 10 cm)": the label just before the place */
+      var lb = /(?:^|\s)(?:point\s+)?([A-Z])\s*(?:=\s*|\(\s*)$/.exec(sj);
+      if(lb){ var pre = sj.slice(0, lb.index).trim(), tkl = clTokens(" " + pre).pop(), ql = tkl ? clCharge(tkl.t.replace(/^(an?)\s+/i, ""), defs) : null, itp = {kind:"pt", name:lb[1], x:x, y:y};
+        [x, y].forEach(function(c){ if(c.sym) syms[c.sym] = 1; if(c.unit) anyUnit = true; });
+        if(ql && /test charge/i.test(pre)) test = ql; else if(ql && !/\b(?:from|to|moved)\b/i.test(pre)) items.push({kind:"q", q:ql, name:ql.name || null, obj:null, label:null, x:x, y:y});
+        items.push(itp); prev = itp; continue; }
+      if(/\b(?:moved|brought|carried|taken|transported|goes|moves|to move)\b/i.test(sj)){ prev = null; continue; }
+      var it = null, tk = clTokens(" " + sj).pop(), ob = (function(){ var r = null, g = new RegExp(SC_OBJ.source, "gi"), z; while((z = g.exec(sj))) r = z; return r; })(), pl = /\b(?:point|punkt(?:et)?)\s+([A-Z]\d?)\s*$/i.exec(sj) || /(?:^|\b(?:with|and|corners?|points|where)\s+)(?:the\s+)?(?:point\s+)?([A-Z])\d?\s*$/.exec(sj);
+      if(pl && /^[qQ]$/.test(pl[1]) && !/\bpoints?\b[^.]*\bQ\b|\bV_?\(?Q\b|\bE_?\(?Q\b/.test(s) && !/^(?:the\s+)?point/i.test(sj)) pl = null;
+      if(pl) it = {kind:"pt", name:pl[1]};
+      else if(tk && sj.length - tk.i < 25){ var q = clCharge(tk.t.replace(/^(an?)\s+/i, ""), defs); if(q) it = {kind:"q", q:q, name:q.name || (ob && ob[2] ? "q" + ob[2] : null), obj:ob ? ob[1].toLowerCase() : null, label:ob && ob[2] ? ob[2] : null}; }
+      else if(ob){ var on = ob[1].toLowerCase(), qn = ob[2] ? "q" + ob[2] : null, q2 = /proton|electron|positron|alpha/.test(on) ? clCharge(on === "positron" ? "proton" : on === "alpha particle" ? "proton" : on, defs) : qn && (qn in defs) ? {v:defs[qn], name:qn} : ob[2] && byNo[ob[2]] ? byNo[ob[2]] : null;
+        if(on === "alpha particle" && q2) q2 = {v:2 * q2.v, e:1};
+        it = {kind:"q", q:q2, name:qn || on, obj:on, unknown:!q2, label:ob[2] || null}; }
+      else if(!sj && prev) it = prev.kind === "q" ? {kind:"q", q:prev.q, name:prev.name, obj:prev.obj, unknown:prev.unknown, again:true} : null;
+      if(!it && m[1] !== undefined && /\bthe\s+(?:field\s+)?point$|\bcent(?:re|er)$/i.test(sj)) it = {kind:"pt", name:"X"};
+      if(!it){ free.push({x:x, y:y}); prev = null; continue; }
+      [x, y].forEach(function(c){ if(c.sym) syms[c.sym] = 1; if(c.unit) anyUnit = true; });
+      it.x = x; it.y = y; items.push(it); prev = it; }
+    if(prev && prev.kind === "pt"){ var af2 = /^\s*(?:holds|carries|carrying|holding|has|with|contains)\s+(?:the\s+|a\s+)?(?:charge\s+)?([^\s,]+(?:\s*[nµμmp]C\b)?)/i.exec(sen.slice(last)), a2q = af2 ? clCharge(af2[1], defs) : null; if(a2q) items.push({kind:"q", q:a2q, name:a2q.name || null, obj:null, label:null, x:prev.x, y:prev.y}); }
+    rx.lastIndex = 0; });
+  /* "+3.0 nC at A, +3.0 nC at B and −3.0 nC at C" with A, B, C given as places */
+  var lost = false, lbl = {}; items.forEach(function(i){ if(i.kind === "pt") lbl[i.name] = i; });
+  clTokens(s).forEach(function(t){ var ma = /^\s*\)?\s*(?:is\s+|sits\s+|placed\s+|fixed\s+|held\s+)*at\s+(?:corner\s+|point\s+)?([A-Z])\b(?!\s*=)/.exec(s.slice(t.i + t.t.length)); if(ma && !lbl[ma[1]] && Object.keys(lbl).length) lost = true; if(!ma || !lbl[ma[1]] || /\b(?:test charge)\s*(?:of\s*)?$/i.test(s.slice(0, t.i))) return; var qa = clCharge(t.t.replace(/^(an?)\s+/i, ""), defs); if(qa) items.push({kind:"q", q:qa, name:qa.name || null, obj:null, label:null, x:lbl[ma[1]].x, y:lbl[ma[1]].y}); });
+  if(lost) return null;   /* a charge at a letter with no known place: better no scene than one with a charge missing */
+  /* a place told twice (in the text and on the Figure line) is one charge; the entry with its value is kept */
+  items = items.filter(function(i, n){ if(i.kind !== "q") return true; return !items.some(function(j, k){ return k !== n && j.kind === "q" && Math.abs(i.x.v - j.x.v) + Math.abs(i.y.v - j.y.v) < 1e-12 && (!i.q && j.q || !!i.q === !!j.q && (k < n && !(i.label && !j.label) || k > n && j.label && !i.label)); }); });
+  /* "Charge 1 has +2Q and charge 2 has -Q; they lie at x = 0 and x = d": places without a name go to the numbered charges in order */
+  var nos = Object.keys(byNo).sort(); if(nos.length >= 2 && free.length === nos.length && !items.some(function(i){ return i.kind === "q"; })) nos.forEach(function(k, i){ var fr = free[i]; [fr.x, fr.y].forEach(function(c){ if(c.sym) syms[c.sym] = 1; if(c.unit) anyUnit = true; }); items.push({kind:"q", q:byNo[k], name:byNo[k].name || "q" + k, obj:"charge", label:k, x:fr.x, y:fr.y}); });
+  /* "both +3.0 nC", "the same charge +3.0 nC", "each carries +2.0 µC": one value for every charge that has none */
+  var un = items.filter(function(i){ return i.kind === "q" && !i.q && !(i.name in defs); }), sv = /\b(?:both|each|all|same charge|equal(?:ly)?(?: \w+)? charges?|identical(?: \w+)? charges?)\b([^.;]{0,40})/gi, ms2;
+  if(un.length >= 2 && un.length === items.filter(function(i){ return i.kind === "q"; }).length) while((ms2 = sv.exec(s))){ var ts = clTokens(" " + ms2[1] + (s.slice(sv.lastIndex, sv.lastIndex + 12)))[0], qs1 = ts ? clCharge(ts.t.replace(/^(an?)\s+/i, ""), defs) : null; if(qs1){ un.forEach(function(i){ i.q = qs1; i.unknown = false; }); break; } }
+  var sl = Object.keys(syms); if(sl.length > 1) return null;
+  /* a charge named once with its value elsewhere ("Sphere 1 has the charge q1 = -2.0 nC") */
+  items.forEach(function(it){ if(it.kind === "q" && !it.q && it.name && it.name in defs){ it.q = {v:defs[it.name], name:it.name}; it.unknown = false; } });
+  var qs = items.filter(function(it){ return it.kind === "q"; }); if(qs.length < 2 && !(qs.length === 1 && items.length >= 3)) return null;
+  /* units: bare numbers next to a symbol are in units of it; bare numbers next to SI lengths are metres only when 0 */
+  var bad = false; items.forEach(function(it){ [it.x, it.y].forEach(function(c){ if(c.bare && c.v !== 0 && anyUnit) bad = true; }); }); if(bad) return null;
+  return {items:items, symL:sl[0] || (anyUnit ? null : "d"), unit:anyUnit, test:test};
+}
 function scScene(s0){
+  var Ls = null; try { Ls = scList(s0); } catch(e){ Ls = null; }
+  if(Ls && !Ls.items.some(function(it){ return it.kind === "q" && (it.unknown || !it.q); })){
+    var s1 = clNorm(s0).replace(/\s+/g, " "), Q1 = [], P1 = {}, sc = Ls.unit ? 1 : 1;
+    Ls.items.forEach(function(it){ var xy = [it.x.v * sc, it.y.v * sc];
+      if(it.kind === "pt"){ P1[it.name] = xy; return; }
+      for(var i = 0; i < Q1.length; i++) if(Math.abs(Q1[i].x - xy[0]) < 1e-12 && Math.abs(Q1[i].y - xy[1]) < 1e-12) return;
+      Q1.push({q:it.q.v, sym:it.q.sym, name:it.q.name || it.name, label:it.label, obj:it.obj, x:xy[0], y:xy[1], src:"list"}); });
+    if(Q1.length >= 2 || (Q1.length === 1 && Object.keys(P1).length >= 2)){
+      var cen1 = [0, 0]; Q1.forEach(function(c){ cen1[0] += c.x / Q1.length; cen1[1] += c.y / Q1.length; });
+      var rp1 = /\b([A-Z])\s+is\s+(?:the|at the|in the)\s+(?:cent(?:re|er)|centroid)\b/g, mp1; while((mp1 = rp1.exec(s1))) if(!(mp1[1] in P1)) P1[mp1[1]] = cen1.slice();
+      if(/\borigin\b/i.test(s1) && /\bO\b/.test(s1) && !("O" in P1)) P1.O = [0, 0];
+      var S1 = {Q:Q1, P:P1, corners:{}, cen:cen1, symL:Ls.symL, sym:Q1.some(function(c){ return c.sym; }), geo:null, s:s1, list:true, test:Ls.test}, S2 = null;
+      /* points named in words ("the midpoint", "corner B") are added when the words give the same charges in the same places */
+      try { S2 = scSceneWords(s0); } catch(e){ S2 = null; }
+      if(S2 && S2.Q.length === Q1.length && Q1.every(function(a){ return S2.Q.some(function(b){ return Math.abs(a.x - b.x) + Math.abs(a.y - b.y) < 1e-9 && Math.abs(a.q - b.q) <= 1e-9 * Math.abs(a.q); }); })){
+        for(var k2 in S2.P) if(!(k2 in P1)) P1[k2] = S2.P[k2];
+        S1.corners = S2.corners; S1.geo = S2.geo; S1.cen = S2.cen; }
+      return S1; } }
+  /* places in two different length symbols ("x = 3d" and "x = a"): not one scene */
+  var ss = {}, sm1, rs = /\bx\s*=\s*[+-]?\d*(?:\.\d+)?\s*([adL])\b/g, sn = clNorm(s0); while((sm1 = rs.exec(sn))) ss[sm1[1]] = 1; if(Object.keys(ss).length > 1) return null;
+  var W = scSceneWords(s0), nW = /\b(three|four|five|six)\s+(?:\w+\s+){0,3}(?:charges|spheres|particles|ions|beads)\b/i.exec(sn);
+  /* "Four point charges …" but another number was read: something was missed, so no answer from this scene */
+  if(W && nW && !/\b(fourth|third|another)\b/i.test(sn) && W.Q.length < {three:3, four:4, five:5, six:6}[nW[1].toLowerCase()]) return null;
+  return W;
+}
+function scSceneWords(s0){
   var s = clNorm(s0).replace(/\s+/g, " "), defs = clDefs(s), Q = [], P = {}, corners = {}, geo = null, symL = null, cen = null;
   var tok = function(x){ var c = clCharge(String(x).replace(/^(an?|the)\s+/i, ""), defs); return c; };
   var TK = "((?:[+-]\\s*)?(?:\\d+(?:[.,]\\d+)?\\s*)?[qQ]_?\\d?(?![A-Za-z\\d])|[+-]?\\d+(?:[.,]\\d+)?\\s*(?:nC|µC|μC|uC|mC|pC)\\b)";
@@ -17978,6 +18154,9 @@ function scScene(s0){
     var toks = clTokens(x), m, rc = /\b(top|upper|bottom|lower)[ -](left|right)\b(?!\s+(?:corner\s+)?(?:is|of)\b)|\b(?:two|both)\s+(top|upper|bottom|lower|left|right)(?:[ -]hand)?\s+corners?/gi;
     while((m = rc.exec(x))){ var ks = m[1] ? [(/top|upper/i.test(m[1]) ? "T" : "B") + (/left/i.test(m[2]) ? "L" : "R")] : /top|upper/i.test(m[3]) ? ["TL", "TR"] : /bottom|lower/i.test(m[3]) ? ["BL", "BR"] : /left/i.test(m[3]) ? ["TL", "BL"] : ["TR", "BR"];
       var tk = toks.filter(function(t){ return t.i < m.index; }).pop(); if(!tk) continue; var q = tok(tk.t); ks.forEach(function(k){ putQ(q, geo.pos[k], "word"); }); } });
+  /* the corner first, then its charge: "the upper left corner has +2q, the upper right corner +q" (read instead of the line above, which takes the charge before a corner) */
+  if(geo && geo.pos){ var cf = [], mc1, rcf = new RegExp("\\b(top|upper|bottom|lower)[ -](left|right)(?:[ -]hand)?(?:\\s+corner)?\\s*(?:has|carries|holds|is|with|:|=|\\(|the|a|charge|of|\\s)*\\s*" + TK, "gi"); while((mc1 = rcf.exec(s))) cf.push(mc1);
+    if(cf.length >= 2){ Q.length = 0; cf.forEach(function(m){ putQ(tok(m[3]), geo.pos[(/top|upper/i.test(m[1]) ? "T" : "B") + (/left/i.test(m[2]) ? "L" : "R")], "word"); }); } }
   /* corners by letter: "+q at A", "-2.0 nC is fixed at A", "the charges at A and B are +q", "at two corners A and B" */
   if(Object.keys(corners).length){ var m2, r2 = new RegExp("charges? at ([A-D])(?: and ([A-D]))? (?:is|are) " + TK, "g"); while((m2 = r2.exec(s))){ var q2 = tok(m2[3]); [m2[1], m2[2]].forEach(function(L2){ if(L2) putQ(q2, cornerOf(L2), "letter"); }); }
     var r1 = new RegExp(TK + "[^.;,]{0,40}?\\bat\\s+(?:each of\\s+)?(?:the\\s+)?(?:two\\s+)?(?:corners?\\s+)?([A-D])\\b(?:\\s*(?:,|and)\\s*(?:corner\\s+)?([A-D])\\b)?", "g");
@@ -18003,7 +18182,7 @@ function scScene(s0){
     if(m3[1] === "and"){ if(lastQ && (!tk || tk.i <= lastQ.i)) putQ(lastQ.q, XY, "xy"); else if(tk){ var q6 = tok(tk.t); if(q6){ putQ(q6, XY, "xy"); lastQ = {q:q6, i:tk.i}; } } continue; }
     if(!tk) continue; var q4 = tok(tk.t); if(q4){ putQ(q4, XY, "xy"); lastQ = {q:q4, i:tk.i}; } }
   /* two charges "on a line 0.80 m apart" */
-  var ap = /(?:two|2)\s+(?:identical\s+)?(?:point\s+)?charges?\s+(?:of\s+|each of\s+)?((?:[^.]|\.(?=\d)){0,25}?)\s+(?:are\s+)?(?:fixed|placed|held)?(?:[^.]|\.(?=\d)){0,40}?(\d+(?:[.,]\d+)?\s*(?:m|cm|mm)) apart/i.exec(s);
+  var ap = /(?:two|2)\s+(?:(?:identical|fixed|small|equal|point|charged)\s+)*(?:charges?|spheres?|particles?|ions?|beads?|balls?)\s+(?:with\s+(?:a\s+|the\s+)?charges?\s+)?(?:of\s+|each of\s+)?((?:[^.]|\.(?=\d)){0,25}?)\s+(?:are\s+)?(?:fixed|placed|held)?(?:[^.]|\.(?=\d)){0,40}?(\d+(?:[.,]\d+)?\s*(?:m|cm|mm)) apart/i.exec(s);
   if(ap && !Q.length){ var L4 = scLen(ap[2]), tk5 = clTokens(ap[0])[0], q5 = tk5 ? tok(tk5.t) : null; if(L4 && q5){ putQ(q5, [-L4.v / 2, 0], "apart"); putQ(q5, [L4.v / 2, 0], "apart"); cen = [0, 0]; } }
   var m9, r9 = /\b[Pp]oint ([A-Z])\s+is (?:at )?a distance (?:of )?(\d+(?:[.,]\d+)?\s*(?:m|cm|mm)|\d*\s*[Rrda])\s+from the origin on the (positive|negative) ([xy])[- ]axis/g;
   while((m9 = r9.exec(s))){ var L9 = scLen(m9[2].replace(/\s/g, "").replace(/^(\d*)[Rr]$/, "$1d")), sg9 = m9[3] === "negative" ? -1 : 1; if(L9) P[m9[1]] = m9[4] === "x" ? [sg9 * L9.v, 0] : [0, sg9 * L9.v]; }
@@ -18039,6 +18218,7 @@ function scDir(t, S, xy){
   if((m = /direction of \(\s*([+-]?\d*(?:\.\d+)?)\s*,\s*([+-]?\d*(?:\.\d+)?)\s*\)/.exec(t))){ var cx = m[1] === "+" || m[1] === "" ? 1 : m[1] === "-" ? -1 : parseFloat(m[1]), cy = m[2] === "+" || m[2] === "" ? 1 : m[2] === "-" ? -1 : parseFloat(m[2]); return n([cx, cy]); }
   if((m = /from side ([A-D])([A-D]) towards side ([A-D])([A-D])/i.exec(t))){ var s1 = [(pt(m[1])[0] + pt(m[2])[0]) / 2, (pt(m[1])[1] + pt(m[2])[1]) / 2], s2 = [(pt(m[3])[0] + pt(m[4])[0]) / 2, (pt(m[3])[1] + pt(m[4])[1]) / 2]; return n([s2[0] - s1[0], s2[1] - s1[1]]); }
   if((m = /towards side ([A-D])([A-D])/i.exec(t))){ var s3 = [(pt(m[1])[0] + pt(m[2])[0]) / 2, (pt(m[1])[1] + pt(m[2])[1]) / 2], o3 = [s3[0] - xy[0], s3[1] - xy[1]], ab = [pt(m[2])[0] - pt(m[1])[0], pt(m[2])[1] - pt(m[1])[1]], L3 = Math.hypot(ab[0], ab[1]), pr3 = (o3[0] * ab[0] + o3[1] * ab[1]) / (L3 * L3); return n([o3[0] - pr3 * ab[0], o3[1] - pr3 * ab[1]]); }
+  if((m = /(towards?|away from)\s+(?:the\s+)?(?:charge|sphere|particle|bead|ball|ion)\s*(\d)/i.exec(t)) && !/°/.test(t)){ var tq = S.Q.filter(function(q){ return q.label === m[2] || q.name === "q" + m[2]; })[0]; if(!tq) return null; var sg0 = /away/i.test(m[1]) ? -1 : 1; return n([sg0 * (tq.x - xy[0]), sg0 * (tq.y - xy[1])]); }
   if(/towards the origin/i.test(t)) return n([-xy[0], -xy[1]]); if(/away from the origin/i.test(t)) return n([xy[0], xy[1]]);
   if((m = /parallel to ([A-D])([A-D]),?\s*pointing towards ([A-D])/i.exec(t))){ var o = m[3] === m[1] ? m[2] : m[1]; return n([pt(m[3])[0] - pt(o)[0], pt(m[3])[1] - pt(o)[1]]); }
   if((m = /perpendicular to ([A-D])([A-D]),?\s*(towards|away from) the line/i.exec(t))){ var p1 = pt(m[1]), p2 = pt(m[2]), ux = n([p2[0] - p1[0], p2[1] - p1[1]]), wv = [xy[0] - p1[0], xy[1] - p1[1]], pr = wv[0] * ux[0] + wv[1] * ux[1], ft = [p1[0] + pr * ux[0], p1[1] + pr * ux[1]], to = n([ft[0] - xy[0], ft[1] - xy[1]]); return to && (m[3] === "towards" ? to : [-to[0], -to[1]]); }
@@ -18053,11 +18233,13 @@ function scSame(u, F){ return u && F.m > 0 && Math.abs(u[0] * F.x / F.m + u[1] *
 /* statements and relations about the scene */
 function sceneClaim(t, S){
   var P = S.P, pt = function(k){ return P[k] || S.corners[k] || null; }, m, F;
-  var ch = t.replace(/[.]$/, "").split(/\s*([<>])\s*/); if(ch.length >= 5 && ch.every(function(x, i){ return i % 2 ? /[<>]/.test(x) : /^[VE]\s*_?[A-Z]$/.test(x.trim()); })){ var ok = true; for(var ci = 0; ci + 2 < ch.length; ci += 2){ var r1 = sceneClaim(ch[ci] + " " + ch[ci + 1] + " " + ch[ci + 2], S); if(r1 === null) return null; ok = ok && r1; } return ok; }
-  var rel = /^\s*([VE])\s*_?([A-Z])\s*([<>=])\s*(-)?\s*([VE])?\s*_?([A-Z0-9]+)\s*$/.exec(t.replace(/[.]$/, ""));
+  var ch = t.replace(/[.]$/, "").replace(/\b([VE])\s*\(\s*([A-Z])\s*\)/g, "$1$2").split(/\s*([<>=])\s*/); if(ch.length >= 5 && ch.every(function(x, i){ return i % 2 ? /[<>=]/.test(x) : /^[VE]\s*_?[A-Z]$/.test(x.trim()); })){ var ok = true; for(var ci = 0; ci + 2 < ch.length; ci += 2){ var r1 = sceneClaim(ch[ci] + " " + ch[ci + 1] + " " + ch[ci + 2], S); if(r1 === null) return null; ok = ok && r1; } return ok; }
+  var rel = /^\s*([VE])\s*_?([A-Z])\s*([<>=])\s*(-)?\s*([VE])?\s*_?([A-Z0-9]+)\s*$/.exec(t.replace(/[.]$/, "").replace(/\b([VE])\s*\(\s*([A-Z0-9])\s*\)/g, "$1$2"));
   if(rel){ var A = pt(rel[2]); if(!A) return null; var fa = scField(S, A), ga = rel[1] === "V" ? fa.V : fa.m, gb;
     if(rel[6] === "0") gb = 0; else { var B = pt(rel[6]); if(!B) return null; var fb = scField(S, B); gb = (rel[5] || rel[1]) === "V" ? fb.V : fb.m; }
-    if(rel[4]) gb = -gb; var tol = 1e-6 * Math.max(Math.abs(ga), Math.abs(gb), 1e-30); return rel[3] === ">" ? ga > gb + tol : rel[3] === "<" ? ga < gb - tol : Math.abs(ga - gb) <= tol; }
+    /* equal within a millionth of the largest value at the scene's points (a zero next to round-off is a zero) */
+    var scl = 0; Object.keys(P).forEach(function(k){ var f = scField(S, P[k]); if(!f.big) scl = Math.max(scl, Math.abs(rel[1] === "V" ? f.V : f.m)); });
+    if(rel[4]) gb = -gb; var tol = 1e-6 * Math.max(Math.abs(ga), Math.abs(gb), scl, 1e-30); return rel[3] === ">" ? ga > gb + tol : rel[3] === "<" ? ga < gb - tol : Math.abs(ga - gb) <= tol; }
   if((m = /(positive|negative) (?:test )?charge(?: placed)? at ([A-Z])\b[^.]*?\bis in (stable |unstable )?equilibrium(?: for (?:small )?displacements along the ([xy])[- ]axis)?/i.exec(t))){ var pe = pt(m[2]); if(!pe) return null; var F0 = scField(S, pe); if(!scZero(F0)) return false; if(!m[3]) return true; if(!m[4]) return null;
     var hh = 1e-3 * (Math.max.apply(null, S.Q.map(function(c){ return Math.hypot(c.x - pe[0], c.y - pe[1]); })) || 1), sg = m[1] === "negative" ? -1 : 1, U0 = sg * F0.V, ax = m[4] === "x" ? [1, 0] : [0, 1];
     var Up = sg * scField(S, [pe[0] + hh * ax[0], pe[1] + hh * ax[1]]).V, Um = sg * scField(S, [pe[0] - hh * ax[0], pe[1] - hh * ax[1]]).V, st = Up > U0 && Um > U0; return /unstable/i.test(m[3]) ? !st : st; }
@@ -18089,6 +18271,170 @@ function sceneClaim(t, S){
   if((m = /(?:electric )?field at ([A-Z])\b\s+points\s+(.*)$/i.exec(t))){ var p3 = pt(m[1]); if(!p3) return null; F = scField(S, p3); if(scZero(F)) return false; var u3 = scDir(m[2], S, p3); return u3 ? scSame(u3, F) : null; }
   if((m = /(positive|negative) (?:test )?charge placed at ([A-Z])\b[^.]*?force\s+(.*)$/i.exec(t))){ var p4 = pt(m[2]); if(!p4) return null; F = scField(S, p4); if(scZero(F)) return false; var u4 = scDir(m[3], S, p4); if(!u4) return null; return scSame(m[1] === "negative" ? [-u4[0], -u4[1]] : u4, F); }
   return null; }
+/* ---- the scene solver: a read scene, what is asked, and options that may join a size and a direction
+   ("E = 9.0·10⁴ N/C, to the right", "F = 1.50 kq²/a², 25.5° below the +x direction") ---- */
+function svOpt(o, kind){
+  var t = clNorm(o.text), r = {o:o, dk:/don.?t know|ved ikke/i.test(t), zero:false, val:null, coef:null, tol:0, dir:null};
+  if(r.dk) return r;
+  var cut = /^([^,]*?(?:\d|[a-zA-Z²])[^,]*?)(?:,\s+|\s+(?=(?:to the|straight|pointing|directed|towards?|away|up(?:ward)?s?|down(?:ward)?s?|left|right|in the)\b)|\s*\((?=[a-z]))([\s\S]*)$/.exec(t), head = cut ? cut[1] : t, tail = cut ? cut[2].replace(/\)$/, "") : "";
+  if(!/\d|=/.test(head)){ tail = t; head = ""; }
+  if(/^\s*(?:[A-Za-z]\w*\s*=\s*)?0(?:\.0+)?\s*(?:[A-Za-z\/²]*)?\s*(?:\(.*\))?$/.test(head) || (!head && /\b(?:is|force) zero\b|^zero\b|no (?:net )?force/i.test(t))){ r.zero = true; return r; }
+  var m = /(?:=|^)\s*([+-]?\d+(?:\.\d+)?)?\s*(?:√\(?(\d+)\)?\s*)?(?:\(?\s*)k\s*[·*]?\s*([qQ](?:_?\d)?(?:²|\s*[·*]?\s*[qQ](?:_?\d)?)?)\s*\/\s*\(?\s*(\d+)?\s*([adLsrR])\s*([²2])?\)?/.exec(head);
+  if(m){ r.coef = (m[1] ? +m[1] : 1) * (m[2] ? Math.sqrt(+m[2]) : 1) / (m[4] ? +m[4] * (m[6] ? +m[4] : 1) : 1); r.tol = m[1] && !m[2] && !m[4] && m[1].indexOf(".") > -1 ? 0.6 * Math.pow(10, -((m[1].split(".")[1] || "").length)) : 1e-6; }
+  else if(o.q){ var v = qKindSI(o.q, kind); if(isFinite(v)) r.val = v; }
+  if(tail || !head) r.dir = tail || t;
+  return r; }
+/* every option judged on its size and its direction; null when one cannot be read or none fits */
+function svGrade(opts, kind, want, S, xy, signed){
+  var ok = true, gr = opts.map(function(o){ var p = svOpt(o, kind); if(p.dk) return {o:o, conf:0};
+    if(want.zero) return {o:o, conf:p.zero ? 0.95 : 0}; if(p.zero) return {o:o, conf:0};
+    var good = true, read = false;
+    if(p.coef !== null){ if(want.coef === undefined) { ok = false; return {o:o, conf:null}; } read = true; good = Math.abs((signed ? p.coef : Math.abs(p.coef)) - (signed ? want.coef : Math.abs(want.coef))) <= Math.max(p.tol, 0.012 * Math.abs(want.coef)); }
+    else if(p.val !== null){ if(want.val === undefined){ ok = false; return {o:o, conf:null}; } read = true; var a = p.val, b = want.val; good = Math.abs((signed ? a : Math.abs(a)) - (signed ? b : Math.abs(b))) <= 0.03 * Math.abs(b); }
+    var qd = p.dir && want.vec && !/°/.test(p.dir) && /\b(up|down)\w*\s*(?:and|,)?\s*(?:to the\s+)?(left|right)\b|\b(left|right)\s*(?:and|,)\s*(up|down)/i.exec(p.dir);
+    if(qd){ var ud = (qd[1] || qd[4]).toLowerCase(), lr = (qd[2] || qd[3]).toLowerCase(), eps = 1e-6 * want.vec.m; read = true; good = good && (ud === "up" ? want.vec.y > eps : want.vec.y < -eps) && (lr === "right" ? want.vec.x > eps : want.vec.x < -eps); }
+    else if(p.dir){ var u = want.dirOf ? want.dirOf(p.dir) : scDir(p.dir, S, xy); if(u !== null && u !== undefined && u !== false){ read = true; good = good && (want.dirOf ? u === "yes" : scSame(u, want.vec)); } else if(!read || want.vec){ ok = false; return {o:o, conf:null}; } }
+    if(!read){ ok = false; return {o:o, conf:null}; }
+    return {o:o, conf:good ? 0.95 : 0}; });
+  return ok && gr.some(function(g){ return g.conf > 0.5; }) ? gr : null; }
+/* "1. … 2. …" in the text with options "1 and 3": each statement judged, then the option with exactly the true ones */
+function svNumbered(c, judge){
+  var st = {}, m, rx = /(?:^|\n)\s*(\d)[.)]\s+([^\n]+)/g; while((m = rx.exec(c.stem))) st[m[1]] = m[2]; var ks = Object.keys(st); if(ks.length < 3) return null;
+  var sets = c.opts.map(function(o){ if(/know|ved ikke/i.test(o.text)) return null; if(/^\s*(?:none|ingen)/i.test(o.text)) return ""; if(!/^[\s\d,]*(?:(?:and|og|only|kun)[\s\d,]*)*\.?$/.test(o.text)) return undefined; return (o.text.match(/\d/g) || []).sort().join(""); });
+  if(sets.some(function(x){ return x === undefined; })) return null;
+  var tr = ""; for(var i = 0; i < ks.length; i++){ var v = null; try { v = judge(st[ks[i]]); } catch(e){ v = null; } if(v === null || v === undefined) return null; if(v) tr += ks[i]; }
+  var gr = c.opts.map(function(o, i){ return {o:o, conf:sets[i] === tr ? 0.95 : 0}; });
+  return gr.some(function(g){ return g.conf > 0; }) ? {grades:gr, how:"true statements: " + (tr.split("").join(", ") || "none")} : null; }
+function svScan(f, a, b){ var r = [], N = 4000, pv = null, px = 0; for(var j = 1; j < N; j++){ var x = a + (b - a) * j / N, v = f(x); if(pv !== null && isFinite(v) && Math.sign(v) !== Math.sign(pv)){ var lo = px, hi = x; for(var k = 0; k < 60; k++){ var md = (lo + hi) / 2; if(Math.sign(f(md)) === Math.sign(f(lo))) lo = md; else hi = md; } r.push((lo + hi) / 2); } pv = v; px = x; } return r; }
+var SV_EQ = /equilibrium|ligevægt|none of [^.?]*\bnet (?:electric |electrostatic )?force|no (?:net |resultant )?(?:electric |electrostatic )?force|(?:force|kraft)[^.?]*\b(?:is|be|er|equals?)\s+(?:zero|nul)\b|(?:stays?|remains?|held|kept|be) at rest|balance|without (?:\w+ )?any (?:net )?(?:electric )?force/i;
+/* sources in symbols with one symbol unknown, all in equilibrium: that symbol in units of the other */
+function svSymEq(S){ var nm = {}; S.Q.forEach(function(q){ if(q.sym) nm[q.name] = 1; }); var ks = Object.keys(nm); if(ks.length !== 2 || S.Q.length !== 3) return null;
+  var un = ks.filter(function(k){ return S.Q.filter(function(q){ return q.name === k; }).length === 1; }); if(un.length !== 1) return null; var ix = S.Q.findIndex(function(q){ return q.name === un[0]; }), on = ks.filter(function(k){ return k !== un[0]; })[0], sol = null;
+  for(var j = 0; j < 3; j++){ if(j === ix) continue; var a = S.Q[j], e0 = [0, 0], e1 = [0, 0]; S.Q.forEach(function(b, i){ if(i === j) return; var dx = a.x - b.x, dy = a.y - b.y, r3 = Math.pow(Math.hypot(dx, dy), 3), t = i === ix ? e1 : e0, w = i === ix ? 1 : b.q; t[0] += w * dx / r3; t[1] += w * dy / r3; });
+    var k = Math.abs(e1[0]) > Math.abs(e1[1]) ? 0 : 1, x = -e0[k] / e1[k]; if(sol === null) sol = x; else if(Math.abs(x - sol) > 1e-6 * Math.abs(sol)) return null; }
+  var sgn = S.Q[ix].q; S.Q[ix].q = sol; return {un:un[0], on:on, r:sol / sgn, ix:ix}; }
+function svJudge(t, S, eq){
+  t = clNorm(t).replace(/[.]\s*$/, ""); var m, all = S.Q.reduce(function(a, q){ return a + Math.abs(q.q); }, 0);
+  var rat = function(x, y){ return eq && x === eq.un && y === eq.on ? eq.r : eq && x === eq.on && y === eq.un ? 1 / eq.r : NaN; };
+  if((m = /^\s*\|?([qQ])\|?\s*\/\s*\|?([qQ])\|?\s*=\s*([+-]?\d+(?:\.\d+)?)(?:\/(\d+))?\s*$/.exec(t))){ var r1 = rat(m[1], m[2]); if(!isFinite(r1)) return null; if(/\|/.test(t)) r1 = Math.abs(r1); return Math.abs(r1 - +m[3] / (+m[4] || 1)) < 0.01 * Math.abs(r1); }
+  if((m = /^\s*([qQ])\s*=\s*([+-])?\s*(?:\(?(\d+(?:\.\d+)?)(?:\/(\d+))?\)?)?\s*([qQ])\s*(?:\/\s*(\d+))?\s*$/.exec(t))){ var r2 = rat(m[1], m[5]); if(!isFinite(r2)) return null; return Math.abs(r2 - (m[2] === "-" ? -1 : 1) * (m[3] ? +m[3] : 1) / (+m[4] || 1) / (+m[6] || 1)) < 0.01 * Math.abs(r2); }
+  if((m = /\b(potential|field)\b[^.]*\b(?:is\s+)?(not\s+)?zero (?:at|in|for)\s+(?:the point\s+)?x\s*(?:=|≈)\s*([+-]?[\w./ ]+)$/i.exec(t)) && S.Q.every(function(q){ return Math.abs(q.y) < 1e-12; })){ var xc = scCoord(m[3]); if(xc){ var f1 = scField(S, [xc.v, 0]); if(f1.at) return !!m[2]; var zr = /field/i.test(m[1]) ? scZero(f1) : Math.abs(f1.V) < 1e-9 * SC_K * all / Math.max(1e-9, Math.min.apply(null, S.Q.map(function(q){ return Math.abs(q.x - xc.v); }))); return zr !== !!m[2]; } }
+  if(/\b(same|opposite|different) signs?\b/i.test(t) && eq && /\bq\b/.test(t) && /\bQ\b/.test(t)){ var same = eq.r > 0; return /\bsame\b/i.test(t) === same !== /\bnot\b|n't\b/i.test(t); }
+  if(/potential energy/i.test(t) && (m = /\b(zero|positive|negative)\b/i.exec(t))){ if(/\bnot\b/.test(t)) return null; var U = scU(S) / SC_K, w = Math.abs(U) < 1e-9 * all * all ? "zero" : U > 0 ? "positive" : "negative"; return w === m[1].toLowerCase(); }
+  var alone = /\balone\b|due to|from the (?:two )?(?:other|outer)/i.test(t) && eq, Sx = alone ? {Q:S.Q.filter(function(q, i){ return i !== eq.ix; }), P:S.P} : S;
+  if(/net (?:electric |electrostatic )?force on q\b|(?:middle|central) (?:charge|particle)[^.]*(?:force|equilibrium)/i.test(t) && /whatever|any value|regardless|independent|no matter|for all/i.test(t) && eq){ var qx = S.Q[eq.ix]; return scZero(scField({Q:S.Q.filter(function(q, i){ return i !== eq.ix; }), P:{}}, [qx.x, qx.y])); }
+  if(/field/i.test(t) && /\bzero\b/i.test(t) && /(?:position|place|location) of q\b|where q (?:is|sits)/i.test(t) && eq){ var qy = S.Q[eq.ix]; return scZero(scField({Q:S.Q.filter(function(q, i){ return i !== eq.ix; }), P:{}}, [qy.x, qy.y])); }
+  if(/potential/i.test(t) && /\bzero\b/i.test(t) && /some point|somewhere|a point|at (?:one|two) points?/i.test(t) && !/\bnot\b|\bno\b/i.test(t)){ var xs = Sx.Q.map(function(q){ return q.x; }), lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs), sp = hi - lo;
+    if(/perpendicular/i.test(t) && eq){ var x0 = S.Q[eq.ix].x; return svScan(function(y){ return scField(Sx, [x0, y]).V; }, 1e-4 * sp, 60 * sp).length > 0; }
+    if(/between/i.test(t) && !/between (?:charge|sphere|particle)/i.test(t)){ var f = function(x){ return scField(Sx, [x, 0]).V; }, ed = xs.slice().sort(function(a, b){ return a - b; }), n = 0; for(var i = 0; i + 1 < ed.length; i++) n += svScan(f, ed[i], ed[i + 1]).length; return n > 0; } }
+  /* "the force on charge 1 …", "E at the centre …": its direction, a component's sign, one component against the other */
+  var sbj = /force on (?:the )?(?:charge|sphere|particle|ion|bead)\s*(\d)/i.exec(t), fe = !sbj && /\b(?:E|field)\b[^.]*\b(?:at|in) (?:the )?(cent(?:re|er)|origin|point\s+[A-Z]|[A-Z]\b)/i.exec(t), vv = !sbj && /\b(?:V|potential)\b[^.]*\b(?:at|in) (?:the )?(cent(?:re|er)|origin)/i.exec(t), at2 = function(w){ return /cent/i.test(w) ? S.cen : /origin/i.test(w) ? [0, 0] : S.P[w.slice(-1)]; };
+  if(vv && /(?:=\s*0\b|\bzero\b)/i.test(t)){ if(/\bnot\b/i.test(t)) return null; return Math.abs(scField(S, at2(vv[1])).V) < 1e-9 * SC_K * all; }
+  if(sbj || fe){ var qj = sbj ? S.Q.filter(function(q){ return q.label === sbj[1] || q.name === "q" + sbj[1]; })[0] : null, xy = sbj ? (qj ? [qj.x, qj.y] : null) : at2(fe[1]); if(!xy) return null; if(/\bnot\b/i.test(t)) return null;
+    var F = scField(S, xy), kf = qj ? qj.q : 1, FV = {x:F.x * kf, y:F.y * kf, m:F.m * Math.abs(kf), big:F.big * Math.abs(kf)}, ep = 1e-9 * FV.big, mk; if(!sbj && F.at) return null;
+    if(/=\s*0\b|\bis zero\b/.test(t)) return scZero(F);
+    if((mk = /([xy])[- ]component[^.]*\b(larger|greater|smaller|less|equal)\b[^.]*\b([xy])[- ]component/i.exec(t))){ var ca = Math.abs(FV[mk[1].toLowerCase()]), cb = Math.abs(FV[mk[3].toLowerCase()]); if(mk[1].toLowerCase() === mk[3].toLowerCase()) return null; return /larger|greater/i.test(mk[2]) ? ca > cb + ep : /equal/i.test(mk[2]) ? Math.abs(ca - cb) <= ep : ca < cb - ep; }
+    if((mk = /\b(positive|negative|no|zero)\s+([xy])[- ]component/i.exec(t))){ var cc = FV[mk[2].toLowerCase()]; return /positive/i.test(mk[1]) ? cc > ep : /negative/i.test(mk[1]) ? cc < -ep : Math.abs(cc) <= ep; }
+    if(/point|direct|toward|away|parallel/i.test(t)){ if(scZero(F)) return false; var ds = t.slice(t.search(/point(?:s|ing)?\b(?!\s+[A-Z]\b)|direct|toward|away|parallel/i)), du = scDir(ds, S, xy); return du ? scSame(du, FV) : null; }
+    return null; }
+  /* a zero of V or E somewhere in a stretch of the axis ("at some point with x < 0", "between the charges") */
+  var wz = /\b(potential|field)\b/i.exec(t);
+  if(wz && /\bzero\b/i.test(t) && /some (?:point|place)|somewhere|a point|nowhere|no point/i.test(t) && S.Q.every(function(q){ return Math.abs(q.y) < 1e-12; })){ var sq = S.Q.slice().sort(function(a, b){ return a.x - b.x; }), w0 = (sq[sq.length - 1].x - sq[0].x) || 1, L0 = sq[0].x - 200 * w0, H0 = sq[sq.length - 1].x + 200 * w0, a = null, b = null, mr;
+    var nq = function(k){ return S.Q.filter(function(q){ return q.label === k; })[0]; };
+    if((mr = /x\s*([<>])\s*([+-]?\d*(?:\.\d+)?\s*(?:cm|mm|m|[adL])?)/.exec(t))){ var cv = scCoord(mr[2]); if(!cv) return null; if(mr[1] === "<"){ a = L0; b = cv.v; } else { a = cv.v; b = H0; } }
+    else if((mr = /between (?:charge|sphere|particle)\s*(\d) and (?:charge|sphere|particle)?\s*(\d)/i.exec(t))){ if(!nq(mr[1]) || !nq(mr[2])) return null; a = Math.min(nq(mr[1]).x, nq(mr[2]).x); b = Math.max(nq(mr[1]).x, nq(mr[2]).x); }
+    else if((mr = /to the (left|right) of (?:the )?(?:charge|sphere|particle)\s*(\d)/i.exec(t))){ var n1 = nq(mr[2]); if(!n1) return null; if(/left/i.test(mr[1])){ a = L0; b = n1.x; } else { a = n1.x; b = H0; } }
+    else if(/between (?:the|them)/i.test(t) && S.Q.length === 2){ a = sq[0].x; b = sq[1].x; } else if(/\bon the (?:x-)?(?:axis|line)/i.test(t)){ a = L0; b = H0; } else return null;
+    var fz = function(x){ var f = scField(S, [x, 0]); return /field/i.test(wz[1]) ? f.x : f.V; }, cut2 = [a].concat(sq.map(function(q){ return q.x; }).filter(function(x){ return x > a && x < b; }), [b]), nr = 0; for(var ii = 0; ii + 1 < cut2.length; ii++) nr += svScan(fz, cut2[ii], cut2[ii + 1]).length;
+    return /nowhere|no point/i.test(t) ? nr === 0 : nr > 0; }
+  if(eq && /net force on (?:each|both|every)[^.]*\b(?:is )?zero/i.test(t) && !/not/i.test(t)) return true;
+  if((m = /\b(potential|field|V)\b[^.]*\bzero\b[^.]*\b(nowhere|(?:exactly|only|precisely) (one|two|three|four)(?: points?)?)\b(?:[^.]*\bon the (?:x-)?(?:axis|line))/i.exec(t)) && S.Q.every(function(q){ return Math.abs(q.y) < 1e-12; })){ var qs3 = S.Q.map(function(q){ return q.x; }).sort(function(a, b){ return a - b; }), w3 = qs3[qs3.length - 1] - qs3[0], e3 = [qs3[0] - 60 * w3].concat(qs3, [qs3[qs3.length - 1] + 60 * w3]), n3 = 0; for(var i3 = 0; i3 + 1 < e3.length; i3++) n3 += svScan(function(x){ var f = scField(S, [x, 0]); return /field/i.test(m[1]) ? f.x : f.V; }, e3[i3], e3[i3 + 1]).length; return n3 === (/nowhere/i.test(m[2]) ? 0 : {one:1, two:2, three:3, four:4}[m[3].toLowerCase()]); }
+  if(eq && /removed|taken away/i.test(t)){ if(!new RegExp("\\bif (?:the charge )?" + eq.un + "\\b", "i").test(t) || !/equilibrium|at rest/i.test(t)) return null; return /not|no longer/i.test(t); }
+  if(eq && /field[^.]*\bzero\b[^.]*(?:at|in)[^.]*(?:place|position|location|site) of (?:the )?(?:charge|sphere|particle)\s*\d/i.test(t)) return true;
+  return sceneClaim(t, S); }
+/* the sentences that ask something (with "?" or an instruction); notes such as "Give size and direction." and "Use k = …" stay out */
+function svAsk(c){ var a = clNorm(c.stem).replace(/^\s*(?:figure|figur|positions?)\s*:.*$/gim, "").split(/[.](?=\s|$)|(?<=\?)|\n/).filter(function(x){ return /\?\s*$/.test(x) || /^\s*(?:find|determine|calculate|compute|it is asked|beregn|bestem|find)\b/i.test(x); }).join(" "); return a.trim() ? a.trim() : clNorm(c.ask || ""); }
+function sceneSolve(c){
+  var L = null, S = null; try { L = scList(c.stem); } catch(e){ L = null; } try { S = scScene(c.stem); } catch(e){ S = null; }
+  var multi = false, ask = svAsk(c), s = clNorm(c.stem).replace(/\s+/g, " "), opts = c.opts, sum = "superposition of the point charges (E = kq/r² as vectors, V = Σkq/r)";
+  var clean = S && S.Q.every(function(q){ return !q.test; });
+  /* numbered statements, or statement options, about charges in equilibrium */
+  if(S && S.sym){ var S0 = {Q:S.Q.map(function(q){ var o = {}; for(var k in q) o[k] = q[k]; return o; }), P:S.P, corners:S.corners, cen:S.cen, sym:true, s:S.s}, eq = SV_EQ.test(s) ? svSymEq(S0) : null, nms = {}; S.Q.forEach(function(q){ nms[q.name] = 1; });
+    if(eq || Object.keys(nms).length === 1){ var jd = function(t){ return svJudge(t, S0, eq); }, nb = svNumbered(c, jd); if(nb){ nb.how = (eq ? "equilibrium gives " + eq.un + " = " + +eq.r.toPrecision(4) + " " + eq.on + "; " : "") + nb.how; return nb; }
+      if(eq && /statements?|which of|correct|true|udsagn/i.test(s)){ var gj = opts.map(function(o){ return {o:o, conf:/know|ved ikke/i.test(o.text) ? 0 : (function(v){ return v === null || v === undefined ? null : v ? 1 : 0; })(jd(o.text))}; }); if(gj.every(function(g){ return g.conf !== null; }) && gj.some(function(g){ return g.conf > 0; })) return {grades:gj, how:"equilibrium gives " + eq.un + " = " + +eq.r.toPrecision(4) + " " + eq.on}; } }
+    multi = Object.keys(nms).length > 1; }
+  /* the unknown charge that keeps one of the charges in equilibrium (numbers) */
+  if(L && L.unit && SV_EQ.test(s) && opts.some(function(o){ return o.q && isFinite(qKindSI(o.q, "charge")); })){
+    var qi = L.items.filter(function(i){ return i.kind === "q" && !i.dup; }), unk = qi.filter(function(i){ if(!i.unknown && i.q && i.q.sym && /\d/.test(i.q.name || "") && !(i.q.name in clDefs(s))) i.unknown = true; if(!i.label && /^[qQ]\d$/.test(i.name || "")) i.label = i.name.slice(1); return i.unknown; });
+    var asked = unk.length === 1 ? unk[0] : unk.filter(function(i){ return i.label && new RegExp("\\b(?:" + (i.obj || "charge") + "|charge|q_?)\\s*" + i.label + "\\b", "i").test(ask); })[0];
+    var rest = qi.filter(function(i){ return i !== asked; }), fr = asked ? (rest.filter(function(i){ return i.unknown; })[0] || rest.filter(function(i){ return i.q && i.q.e; })[0] || rest.filter(function(i){ return i.obj && new RegExp("\\b" + i.obj + (i.label ? "\\s*" + i.label : "") + "\\b[^.]*(?:free|equilibrium|no (?:net )?|at rest)", "i").test(s); })[0]) : null;
+    if(asked && fr && qi.length >= 3){ var a0 = [0, 0], a1 = [0, 0], bad = false; rest.forEach(function(i){ if(i === fr) return; if(!i.q || i.q.sym){ bad = true; return; } var dx = fr.x.v - i.x.v, dy = fr.y.v - i.y.v, r3 = Math.pow(Math.hypot(dx, dy), 3); a0[0] += i.q.v * dx / r3; a0[1] += i.q.v * dy / r3; });
+      var ex = fr.x.v - asked.x.v, ey = fr.y.v - asked.y.v, e3 = Math.pow(Math.hypot(ex, ey), 3); a1 = [ex / e3, ey / e3]; var kk = Math.abs(a1[0]) > Math.abs(a1[1]) ? 0 : 1, qv = -a0[kk] / a1[kk];
+      if(!bad && Math.abs(a0[1 - kk] + qv * a1[1 - kk]) < 1e-6 * Math.abs(a0[kk]) + 1e-30){ var gq = svGrade(opts.filter(function(o){ return o.q; }), "charge", {val:qv}, null, null, true); if(gq) return {grades:opts.map(function(o){ return gq.filter(function(g){ return g.o === o; })[0] || {o:o, conf:0}; }), how:"the net force on the free charge is zero: Σ q/r² with directions gives " + sciHTML(qv, 3) + " C"}; } } }
+  if(!S || !clean) return null;
+  /* two charge symbols of unknown ratio: only the force on the charge that carries the odd one still has a sure direction */
+  if(multi && !/\bforce\b|kraft/i.test(ask)) return null;
+  /* orderings of V or E at the named points, and statement lists every line of which the scene can judge */
+  var real = opts.filter(function(o){ return !/know|ved ikke/i.test(o.text); }), ord = real.every(function(o){ return /^\s*[VE]\s*_?\(?[A-Z]\)?\s*[<>=]/.test(o.text); });
+  if(ord || /statements?|udsagn|which of the following|correct|true/i.test(ask) && real.every(function(o){ return /[a-z]{3,}\s+[a-z]{2,}\s+[a-z]{2,}|^\s*[VE]\s*=/i.test(o.text); })){
+    var go = opts.map(function(o){ if(real.indexOf(o) < 0) return {o:o, conf:0}; var v = null; try { v = ord ? sceneClaim(o.text, S) : svJudge(o.text, S, null); } catch(e){ v = null; } return {o:o, conf:v === null || v === undefined ? null : v ? 1 : 0}; });
+    if(go.every(function(g){ return g.conf !== null; }) && go.some(function(g){ return g.conf > 0; })) return {grades:go, how:sum}; if(ord) return null; }
+  /* where on the line the net force or field is zero */
+  if(/\b(where|position|which point|at what|hvor)\b/i.test(ask) && /force|field|kraft|felt/i.test(ask) && /\bzero\b|no net|nul\b|equilibrium|vanish|without (?:\w+ )?any/i.test(ask) && S.Q.every(function(q){ return Math.abs(q.y) < 1e-12; })){
+    var xs = S.Q.map(function(q){ return q.x; }).sort(function(a, b){ return a - b; }), sp = xs[xs.length - 1] - xs[0], fx = function(x){ return scField(S, [x, 0]).x; }, rt = [], ed = [xs[0] - 30 * sp].concat(xs, [xs[xs.length - 1] + 30 * sp]);
+    for(var i = 0; i + 1 < ed.length; i++) rt = rt.concat(svScan(fx, ed[i], ed[i + 1])); if(/between/i.test(ask)) rt = rt.filter(function(x){ return x > xs[0] && x < xs[xs.length - 1]; });
+    if(rt.length === 1 && !S.sym){ var gz = svGrade(opts, "len", {val:rt[0]}, S, null, true); if(gz) return {grades:gz, how:"Σ kq/r² with directions is zero at x = " + sciHTML(rt[0], 3) + " m"}; } return null; }
+  /* work on a charge moved between two named places, or in from far away */
+  if(/\bwork\b|arbejde/i.test(ask)){
+    var pc = function(x){ var z = /\(\s*([^,()]+?)\s*,\s*([^,()]+?)\s*\)/.exec(x) || /x\s*=\s*([+-]?[\d.]+\s*(?:cm|mm|m)?|[+-]?[\d.]*[adL])/.exec(x); if(!z) return null; var a = scCoord(z[1]), b = z[2] === undefined ? {v:0} : scCoord(z[2]); return a && b ? [a.v, b.v] : null; };
+    var at = function(x){ var xy1 = pc(x); if(xy1) return scField(S, xy1).V; return /infinity|far away|uendelig|langt væk/i.test(x) ? 0 : /midpoint|midway|halfway|cent(re|er)|midtpunkt/i.test(x) ? scField(S, S.cen).V : (function(k){ return k && S.P[k[1]] ? scField(S, S.P[k[1]]).V : NaN; })(/\b([A-Z])\b/.exec(x)); };
+    var PL = "(infinity|(?:very )?far away|(?:the )?(?:point |position )?(?:\\([^()]*\\)|x\\s*=\\s*[+-]?[\\d.]*\\s*(?:cm|mm|m\\b|[adL]\\b)?)|(?:the )?(?:\\w+ )?(?:point |corner )?[A-Z]\\b|(?:the )?(?:midpoint|cent(?:re|er)|point (?:midway|halfway))[^.,]*)", mv = new RegExp("\\bfrom " + PL + "(?:\\s*\\([^)]*\\))?\\s*(?:in )?to " + PL, "i").exec(s);
+    var sm = mv ? s.slice(Math.max(0, s.slice(0, mv.index).lastIndexOf(". ") + 1), mv.index) : "", tk = clTokens(" " + sm).pop() || (mv && clTokens(" " + ask).pop()), qm = tk ? clCharge(tk.t.replace(/^(an?|the)\s+/i, ""), clDefs(s)) : null;
+    if(mv && S.sym){ var oth = {}; S.Q.forEach(function(q){ oth[q.name] = 1; }); if(Object.keys(oth).length > 1) return null; if(!qm){ qm = {v:1, sym:true}; } else if(!qm.sym) return null; else qm = {v:qm.v, sym:true}; } else if(qm && qm.sym) return null;
+    if(mv && qm){ var W = qm.v * (at(mv[1]) - at(mv[2])), ext = /external|outside|agent|\bby you\b|you (?:have to )?do|against the|must be (?:done|supplied)|required|needed|ydre/i.test(ask), fld = /by the (?:electric |electrostatic )?(?:field|force)|does the (?:electric |electrostatic )?(?:field|force)/i.test(ask); if(ext === fld || !isFinite(W)) return null; if(ext) W = -W;
+      var gw = svGrade(opts, "energy", {val:S.sym ? undefined : W, coef:S.sym ? W / SC_K : undefined, zero:Math.abs(W) < 1e-9 * SC_K * Math.abs(qm.v) * S.Q.reduce(function(a, q){ return a + Math.abs(q.q); }, 0)}, S, null, true); if(gw) return {grades:gw, how:(ext ? "W = q(V_end − V_start)" : "W = q(V_start − V_end)") + " with V = Σkq/r: " + (S.sym ? +(W / SC_K).toPrecision(4) + " (in units of k, the charges and " + S.symL + ")" : sciHTML(W, 3) + " J")}; }
+    return null; }
+  /* field, force or potential: size and direction together */
+  var force = /\bforce\b|kraft/i.test(ask), pot = /potential\b(?! energy)|\bV\b/i.test(ask), fld2 = /\bfield\b|felt/i.test(ask), subj = null, xy = null, qf = 1, mm;
+  if((force ? 1 : 0) + (pot ? 1 : 0) + (fld2 ? 1 : 0) !== 1) return null;
+  if(force){ if((mm = /\bon\s+(?:the\s+)?(?:\w+\s+)*?(?:charge|particle|sphere|bead|ball|object|body)\s+(\d)\b|\bq_?(\d)\b/i.exec(ask))) subj = S.Q.filter(function(q){ return q.label === (mm[1] || mm[2]) || q.name === "q" + (mm[1] || mm[2]); })[0];
+    else if(/\b(?:middle|central|midterste)\s+(?:\w+\s+)?(?:charge|particle|sphere|bead|ion|ball|one)/i.test(ask) && S.Q.length === 3 && S.Q.every(function(q){ return Math.abs(q.y - S.Q[0].y) < 1e-12; })) subj = S.Q.slice().sort(function(a, b){ return a.x - b.x; })[1];
+    else if(S.geo && S.geo.pos && (mm = /\b(top|upper|bottom|lower)[ -](left|right)/i.exec(ask))){ var pw = S.geo.pos[(/top|upper/i.test(mm[1]) ? "T" : "B") + (/left/i.test(mm[2]) ? "L" : "R")]; subj = S.Q.filter(function(q){ return Math.hypot(q.x - pw[0], q.y - pw[1]) < 1e-12; })[0] || null; }
+    else if((mm = /\b(?:at|in)\s+(?:the\s+)?(?:corner\s+|point\s+)?([A-Z])\b/.exec(ask)) && S.P[mm[1]]){ var pp = S.P[mm[1]]; subj = S.Q.filter(function(q){ return Math.hypot(q.x - pp[0], q.y - pp[1]) < 1e-12; })[0] || null; if(!subj && S.test) subj = {q:S.test.v, sym:S.test.sym, x:pp[0], y:pp[1]}; }
+    else if((mm = /\bon\s+(?:the\s+)?(proton|electron|bead|sphere|particle|ball)\b/i.exec(ask))){ var hs = S.Q.filter(function(q){ return q.obj === mm[1].toLowerCase(); }); if(hs.length === 1) subj = hs[0]; }
+    if(!subj) return null; xy = [subj.x, subj.y]; qf = subj.q; }
+  else { mm = /\b(?:at|in)\s+(?:the\s+)?(?:\w+\s+)?(?:corner\s+|point\s+|origin\s+)?([A-Z])\b/.exec(ask); if(mm && S.P[mm[1]]) xy = S.P[mm[1]]; else if((mm = /\bat (?:the (?:point|position) )?(\([^()]*\)|x\s*=\s*[+-]?[\d.]*\s*(?:cm|mm|m\b|[adL]\b)?)/i.exec(ask))){ var ma = /\(\s*([^,()]+?)\s*,\s*([^,()]+?)\s*\)/.exec(mm[1]), c1 = scCoord(ma ? ma[1] : mm[1].replace(/^x\s*=\s*/i, "")), c2 = ma ? scCoord(ma[2]) : {v:0}; if(c1 && c2) xy = [c1.v, c2.v]; } else if(S.P.X && /point\s*\(/i.test(ask)) xy = S.P.X; else if(/cent(re|er)|midpoint|midway|midt/i.test(ask)) xy = S.cen; if(!xy) return null; }
+  if(!S.symL && S.sym) return null;
+  var F = scField(S, xy); if(F.at && !subj) return null;
+  var kd = force ? "force" : pot ? "volt" : "efield", mag = pot ? F.V : F.m * Math.abs(qf), z = pot ? Math.abs(F.V) < 1e-9 * SC_K * S.Q.reduce(function(a, q){ return a + Math.abs(q.q); }, 0) : scZero(F), want = {zero:z, vec:pot ? null : {x:F.x * qf, y:F.y * qf, m:F.m * Math.abs(qf), big:F.big * Math.abs(qf)}};
+  var cp = !pot && /\b([xy])[- ]component/i.exec(ask); if(cp){ mag = want.vec[cp[1].toLowerCase()]; want.vec = null; want.zero = Math.abs(mag) < 1e-9 * F.big * Math.abs(qf); }
+  if(multi){ var on2 = {}; S.Q.forEach(function(q){ if(q !== subj) on2[q.name] = 1; }); if(!subj || Object.keys(on2).length > 1) return null; }
+  else if(S.sym) want.coef = mag / SC_K; else want.val = mag;
+  /* two different charge symbols: only a direction can be told, and only when the unlike sizes cannot matter */
+  var g = svGrade(opts, kd, want, S, xy, pot || !!cp); if(!g) return null;
+  var parts = S.Q.filter(function(q){ return q !== subj && Math.hypot(q.x - xy[0], q.y - xy[1]) > 1e-12; }).map(function(q, i){ var dx = xy[0] - q.x, dy = xy[1] - q.y, r = Math.hypot(dx, dy), k = q.q * (S.sym ? 1 : SC_K), e = k * (pot ? 1 : qf) / (pot ? r : r * r); return (q.label ? "charge " + q.label : "charge " + (i + 1)) + ": " + (S.sym ? +(pot ? e : Math.abs(e)).toPrecision(3) : sciHTML(pot ? e : Math.abs(e), 3)) + (pot ? "" : " toward " + compass(Math.atan2(e * dy, e * dx))); }).join("; ");
+  return {grades:g, how:sum + ": " + (S.Q.length <= 6 && !multi ? parts + ". Sum: " : "") + (force ? "|F|" : pot ? "V" : "|E|") + " = " + (S.sym ? +(mag / SC_K).toPrecision(4) + " (in units of k, q and " + S.symL + ")" : sciHTML(mag, 3))}; }
+/* ---- a small charged body near a large horizontal charged plate (or in a given vertical field) with gravity:
+   the charge or density that holds it, its acceleration, the time or speed over a height ---- */
+function plateBody(c){
+  var s = clNorm(c.stem), ask = svAsk(c);
+  if(!/(charge density|ladningstæthed|σ)/i.test(s) || !/\b(plate|sheet|plane|floor|ground|table|surface|plade|gulv)\b/i.test(s) || /vertical (?:charged |flat |large )*(?:plate|sheet|wall)|between (?:two|the) (?:\w+ )*plates|thread|string|friction/i.test(s)) return null;
+  if(!/horizontal|floor|ground|above|below|gulv|vandret/i.test(s)) return null;
+  var get = function(k){ var a = c.qty.filter(function(q){ return isFinite(qKindSI(q, k)); }); return a.length === 1 ? qKindSI(a[0], k) : a.length ? null : undefined; }, m = get("mass"), q = get("charge"), sg = get("sigq"), h = get("len"), t0 = get("time"), v0 = get("speed");
+  if(m === null || q === null || sg === null) return null; var under = /\b(?:below|under|beneath) (?:a|the) (?:\w+ )*(?:plate|sheet|plane)/i.test(s) ? -1 : 1, e2 = 2 * 8.854e-12, g = c.g;
+  if(q !== undefined && q > 0 && /negative(?:ly)?[- ]charged (?:\w+ )?(?:particle|body|bead|droplet|ball|grain)/i.test(s)) return null; if(sg > 0 && /negative (?:uniform )?(?:surface )?charge density|negatively charged (?:\w+ )*(?:plate|sheet|floor)/i.test(s)) sg = -sg;
+  var hang = /motionless|hangs?\b|hover|float|at rest in the air|suspended|levitat|equilibrium|stays? (?:at rest|in place)|svæver/i.test(s) && !/released/i.test(s);
+  if(hang){ var w = m > 0 && sg !== undefined && q === undefined && /charge/i.test(ask) ? ["charge", m * g * e2 / (under * sg)] : m > 0 && q !== undefined && sg === undefined && /density|σ/i.test(ask) ? ["sigq", m * g * e2 / (under * q)] : m === undefined && q !== undefined && sg !== undefined && /mass/i.test(ask) ? ["mass", under * q * sg / e2 / g] : null;
+    if(!w) return null; var gh = svGrade(c.opts, w[0], {val:w[1]}, null, null, c.opts.some(function(o){ return o.q && o.q.v < 0; })); return gh ? {grades:gh, how:"it hangs still: qσ/(2ε₀) = mg gives " + sciHTML(w[1], 3)} : null; }
+  if(!(m > 0) || q === undefined || sg === undefined || v0) return null;
+  var up = under * q * sg / e2 / m - g, how = "a = qσ/(2ε₀m) − g = " + sciHTML(Math.abs(up), 3) + " m/s² " + (up > 0 ? "upward" : "downward"), dirOf = function(d){ return /\bup(?:ward)?s?\b|rises|opad/i.test(d) ? (up > 0 ? "yes" : "no") : /\bdown(?:ward)?s?\b|falls|nedad/i.test(d) ? (up < 0 ? "yes" : "no") : null; }, W2 = null;
+  if(/accelerat/i.test(ask)) W2 = ["acc", Math.abs(up)];
+  else if(h > 0 && /released|from rest|starts/i.test(s)){ if(/\btime\b|how long/i.test(ask)) W2 = ["time", Math.sqrt(2 * h / Math.abs(up))]; else if(/speed|velocity|how fast/i.test(ask)) W2 = ["speed", Math.sqrt(2 * h * Math.abs(up))]; else if(/kinetic/i.test(ask)) W2 = ["energy", m * h * Math.abs(up)]; }
+  if(!W2) return null;
+  /* a worded option that denies the motion ("it does not rise") is false when it moves that way */
+  var num = c.opts.filter(function(o){ return o.q && isFinite(qKindSI(o.q, W2[0])) || /=\s*0/.test(o.text); }), wrd = c.opts.filter(function(o){ return num.indexOf(o) < 0; });
+  if(!wrd.every(function(o){ return /know|ved ikke/i.test(o.text) || (/(?:not|never) (?:rise|move up|leave)|stays/i.test(o.text) && up > 0); })) return null;
+  var ga = svGrade(num, W2[0], {val:W2[1], dirOf:dirOf}, null, null, false); return ga ? {grades:c.opts.map(function(o){ return ga.filter(function(x){ return x.o === o; })[0] || {o:o, conf:0}; }), how:how} : null; }
 function chargeScene(c){
   var S = null; try { S = scScene(c.stem); } catch(e){ S = null; } if(!S) return null;
   var ask = String(c.ask || ""), opts = c.opts, kn = function(o){ return /know|ved ikke/i.test(o.text); }, how = "superposition of the point charges (E = kq/r² as vectors, V = Σkq/r)";
@@ -18715,6 +19061,15 @@ function sciPlain(s){
           /* a speed in km/h: most worked set-ups read m/s ("90 km/h" -> "25 m/s") */
           .replace(/(?<![\d.,±])(\d+(?:[.,]\d+)?)\s*km\s*\/\s*h\b/g, function(m, a){ return String(+(parseFloat(a.replace(",", ".")) / 3.6).toPrecision(6)) + " m/s"; });
 }
+var EX_FIELD_KINDS = ["sigq", "efield", "bfield"], EX_FIELD_HOW = /\bq\b|q[EVB]|qv|σ|electric|elektr|charge|ladning|field|felt|ε₀|eps|coulomb|\bk ?q|\b[EB] ?=|volt|\bV\b|current|strøm|magnet|lorentz|emf|flux/i;
+function exUnusedField(c, r){
+  var how = String(r.how || "").replace(/<[^>]+>/g, "");
+  if(EX_FIELD_HOW.test(how) || EX_FIELD_HOW.test(r.kind || "")) return false;
+  var ks = EX_FIELD_KINDS.filter(function(k){ return c.qty.some(function(q){ return isFinite(qKindSI(q, k)); }); });
+  /* a charge alone counts only with a charged sheet, plate or floor or a field named in the text */
+  if(!ks.length && c.qty.some(function(q){ return isFinite(qKindSI(q, "charge")); }) && /charge density|ladningstæthed|electric field|elektrisk felt|magnetic field|magnetfelt/i.test(c.stem)) ks.push("charge");
+  return ks.length > 0;
+}
 function solveExtra1(stem, opts, qty, hits, sciDone){
   if(!opts.length) return null;
   /* the powers of ten written out first (a recipe reading "4.186" alone would be wrong); a recipe that wants the
@@ -18748,6 +19103,9 @@ function solveExtra1(stem, opts, qty, hits, sciDone){
     if(!R.test.test(stem)) continue;
     var r; try { r = R.run(c); } catch(err){ r = null; }
     if(!r) continue;
+    /* a worked answer that leaves out a given with a clear physical role is incomplete: a charge, field or surface
+       charge density is given but the working has no electric force (a falling charged particle above a charged floor) */
+    if(r.values && exUnusedField(c, r)) continue;
     /* g that the options do not write as a symbol is the number 9.82 in them */
     if(r.truth && sx){ var fx0 = {}; if((r.names || []).indexOf("g") > -1 && !sx.syms.g) fx0.g = c.g; for(var fxk in r.fixed || {}) fx0[fxk] = r.fixed[fxk]; var g = sxGrade(sx, r.truth, r.names, fx0, r.derive); if(g && g.some(function(x){ return x.conf > 0; })) res = {grades:g, how:r.how, method:"formula", id:R.id}; }
     else if(r.grades) res = {grades:r.grades, how:r.how, method:"rule", id:R.id};
@@ -19004,6 +19362,8 @@ function opVector(t){
 function optionPlots(stem, opts){
   var real = opts.filter(function(o){ return o.text && o.text.trim() !== o.label && !/^(don.?t know|ved ikke)/i.test(o.text.trim()); });
   if(real.length < 2) return null;
+  /* orderings and comparisons ("VP > VR = VS > VQ") are no curves: nothing to plot */
+  if(real.filter(function(o){ return /[<>≥≤]/.test(o.text) || /^[^=]*=[^=]*=[^=]*$/.test(o.text); }).length >= real.length / 2) return null;
   var items = [], need = Math.max(2, Math.ceil(real.length * 0.6));
   /* 1. launches: one trajectory each, all on the same scale */
   var L = real.map(function(o){ var l = opLaunch(o.text); return l ? {o:o, l:l} : null; }).filter(Boolean);
@@ -19103,12 +19463,22 @@ function sketchHTML(sk){
     "<div style='display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-top:6px'><div>" + sk.svg + "</div><ul style='margin:0;padding-left:18px;max-width:34em'>" +
     sk.lines.map(function(l){ return "<li>" + esc(l) + "</li>"; }).join("") + "</ul></div><div style='margin-top:4px;font-size:11.5px'>Worked out from the text alone: compare it with the drawings in the figure.</div></div>";
 }
+/* what the answer needs from the figure, one line per kind of question, before the input methods */
+var FIG_NEED = [
+  [/field lines|feltlinjer/i, ["which way the released particle moves (or which way the lines point)", "at which of the compared points (A and B, C and D) the lines are denser", "which of the compared points is further along the lines"]],
+  [/(?:string|snor)[\s\S]*electric field|electric field[\s\S]*(?:string|snor)/i, ["the angle between the string and E at the start", "whether the block starts at rest", "how far it swings (for example 90°)"]],
+  [/point charges?|punktladning|charges? (?:are|is) (?:placed|fixed)|(?:proton|electron)[\s\S]*(?:proton|electron|particle)/i, ["where each charge is and its sign", "where the named points are (and which point is the origin, if an option names (0, 0))", "the directions of the lettered arrows, if there are any"]],
+  [/pV|p-V|p–V|cycle|kredsproces/i, ["the order of the states and which way round the cycle goes", "which legs are constant pressure, constant volume or a curve", "the numbers on the axes, if the options are numbers"]],
+  [/incline|slope|skråplan/i, ["which way the incline rises and its angle", "which way the body moves or is pulled"]],
+  [/pulley|trisse/i, ["which block hangs and which lies on a surface", "how many rope parts carry each block"]],
+  [/graph|curve|graf|kurve/i, ["two numbers on each axis", "the points where the line starts, bends and ends"]]];
+function figNeedHTML(t){ var r = FIG_NEED.filter(function(x){ return x[0].test(t || ""); })[0]; return r ? "<div class='nd'><b>From the figure it needs:</b><ul style='margin:4px 0 0 18px;padding:0'>" + r[1].map(function(x){ return "<li>" + x + "</li>"; }).join("") + "</ul></div>" : ""; }
 function figureHTML(fg){
   var what = fg.kind === "table" ? "data table" : fg.kind === "previous" ? "previous question" : "figure";
   return "<div class='needfig'><div class='nt'>⚠ This question needs its " + what + "</div><div class='nd'>" + esc(fg.why) +
     (fg.kind === "figure" ? "" :
       fg.kind === "table" ? " Type or paste the numbers into the question box (for example l = [0.2, 0.4, 0.6] and T = [0.90, 1.27, 1.55], or a small table)." : "") + "</div>" +
-    (fg.kind === "figure" ? figAskHTML(fg) : "") + "</div>";
+    (fg.kind === "figure" ? figNeedHTML(Q_STATE && Q_STATE.text) + figAskHTML(fg) : "") + "</div>";
 }
 /* the figure step: first what kind of figure it is (in question terms), then only the input methods that fit it,
    the best one first and open */
@@ -19622,6 +19992,8 @@ function condStatements(opts){ var DK = /^\s*((i\s+)?(don[’'`]?t|do not) know|
   return opts.filter(function(o){ var t = o.text || ""; return t.split(/\s+/).length >= 5 && /^\s*(if|hvis|doubling|halving|converting|replacing|fordobl|halver)\b|\b(would|ville)\b/i.test(t); }).length >= 2; }
 function plainStatements(opts){ return opts.filter(function(o){ var t = o.text || ""; return !/\d/.test(t) && t.split(/\s+/).length >= 4 && !/^\s*((i\s+)?(don[’'`]?t|do not) know|ved ikke)\b/i.test(t); }).length >= 2; }
 function groupPick(sc, all){
+  /* orderings ("VB = VD > VA > VC") are whole answers, not one value per symbol */
+  if(all.filter(function(o){ return /^\s*[VEUFK]\s*_?\(?[A-Z0-9]\)?\s*[<>=][^<>]*[<>]|^\s*[VEUFK]\s*_?\(?[A-Z0-9]\)?\s*[<>]/.test(o.text); }).length >= all.length / 2) return undefined;
   /* "In which direction … and what is the radius?": word options and "r = …" options; with the words unread there is no answer */
   if(all){ var dk = function(o){ return /^\s*((i\s+)?(don[’'`]?t|do not) know|ved ikke)\b/i.test(o.text || ""); }, symO = all.filter(function(o){ return !dk(o) && /^\s*[A-Za-zΑ-ωΔ][\w₀-₉ΔΑ-ω]*(?:\s*\/\s*[A-Za-zΑ-ωΔ][\w₀-₉]*)?\s*=/.test(o.text || ""); }), wordO = all.filter(function(o){ return !dk(o) && !/^\s*[A-Za-zΑ-ωΔ][\w₀-₉ΔΑ-ω]*(?:\s*\/\s*[A-Za-zΑ-ωΔ][\w₀-₉]*)?\s*=/.test(o.text || ""); });
     if(symO.length >= 2 && wordO.length >= 2 && !wordO.some(function(o){ return sc.some(function(r){ return r.o === o && r.conf >= 0.45; }); })) return null; }
@@ -19836,6 +20208,13 @@ function arcUnread(stem){
 /* a reason a plain tool match must not answer, or null */
 function toolBlock(stem){ return graphUnread(stem) ? GRAPH_UNREAD : arcUnread(stem) ? ARC_UNREAD : null; }
 /* the first ranked tool whose filled-in result matches one of the answer's options (-1 if none) */
+/* what an unjudged option needs: the points or quantities it compares that the description does not give */
+function unjudgedWhy(unj, text){
+  var t = String(text || ""), need = [];
+  unj.forEach(function(g){ var o = g.o.text, m = /\b([EV])\s*\(?\s*([A-Z])\s*\)?\s*[<>=]\s*\1\s*\(?\s*([A-Z])\s*\)?/.exec(o);
+    if(m){ var w = m[1] === "E" ? "how dense the field lines are at " + m[2] + " against " + m[3] : "which of " + m[2] + " and " + m[3] + " is further along the field lines (or the potential at each)"; if(need.indexOf(w) < 0) need.push(w); return; }
+    var pt = /\(\s*-?\d+\s*,\s*-?\d+\s*\)/.exec(o); if(pt && /drawing board|Figure: charge \d/i.test(t) && need.indexOf("where " + pt[0] + " is") < 0) need.push("where " + pt[0] + " is (the origin) on the drawing"); });
+  return need.length ? "They need " + need.join("; ") + "." : null; }
 function answerCard(hits, opts, qty, text){
   for(var i = 0; i < hits.length; i++){
     var t = hits[i].t; if(t.custom) continue;
@@ -20246,14 +20625,15 @@ function formulaChoices(opts, hits, qty, text){
 }
 /* step 2 ends with the formula tools for this question, best match first: when the first is the wrong set-up, the
    next one is right there to open or to use for the answer */
+function customFills(t){ if(!t.custom || !t.fillFrom) return false; try { return !!t.fillFrom(Q_STATE.text, true); } catch(e){ return false; } }
 function altToolsHTML(hits, top){
-  var hs = hits.filter(function(h){ return !h.t.custom; }); if(!hs.length) return "";
+  var hs = hits.slice(); if(!hs.length) return "";
   return "<div class='vals-h' style='margin-top:14px'>Formula tools for this question <span class='hint' style='font-weight:400'>(best match first; if it is the wrong set-up, use another)</span></div>" +
     hs.map(function(h){ var t = h.t, n = hits.indexOf(h), ask = null; try { ask = autoFill(t, Q_STATE.qty, Q_STATE.text).ask; } catch(e){}
       return "<div class='altrow'><b>" + esc(t.name) + "</b><em>" + TABMAP[t.tab] + "</em><span class='sc'>match " + Math.round(100 * h.s / top) + "%</span>" +
         (ask && t.vmap[ask] ? "<span class='chip'>asks for " + t.vmap[ask].d + "</span>" : "") + "<span class='sp'></span>" +
-        "<button type='button' class='tbtn' data-open='" + t.id + "' data-n='" + n + "'>Open and fill</button>" +
-        (Q_TOOL === t.id ? "<span class='hint'>used for the answer <a href='#' data-ftool=''>undo</a></span>" : "<button type='button' class='tbtn' data-ftool='" + t.id + "'>Use for the answer</button>") + "</div>"; }).join("");
+        "<button type='button' class='tbtn' data-open='" + t.id + "' data-n='" + n + "'>" + (t.custom && !customFills(t) ? "Open" : "Open and fill") + "</button>" +
+        (t.custom ? "<span class='hint'>" + (customFills(t) ? "filled from the question; its result is not used for the answer" : "fill it by hand") + "</span>" : Q_TOOL === t.id ? "<span class='hint'>used for the answer <a href='#' data-ftool=''>undo</a></span>" : "<button type='button' class='tbtn' data-ftool='" + t.id + "'>Use for the answer</button>") + "</div>"; }).join("");
 }
 function formulaChoiceHTML(rows, pickLabels){
   if(!rows.length) return "";
@@ -20323,15 +20703,22 @@ function readAsHTML(c){
   var symOpts = opts.filter(function(o){ return !/\d/.test(o.text) && /[=\/√²]|\b[a-zA-Z]\s*[·*]\s*[a-zA-Z]\b/.test(o.text) && !/[a-zæøå]{5,}\s+[a-zæøå]{4,}/i.test(o.text); }).length;
   var several = false; try { several = examType(text) === "multiple"; } catch(e){}
   var what;
-  if(opts.length && wordOpts >= Math.max(2, opts.length / 2)) what = "Judge " + opts.length + " statements" + (several ? "; several can be true" : "") + ".";
+  /* "VP > VR = VS > VQ", "E(A) < E(B)": a letter for a quantity with a point label after it is that quantity at that point */
+  var ordRx = /^\s*([VEUFK])\s*_?\(?\s*([A-Z0-9])\s*\)?\s*[<>=≥≤]/, ordOpts = opts.filter(function(o){ return ordRx.test(o.text); });
+  if(opts.length && ordOpts.length >= Math.max(2, opts.length / 2)){ var qn = {V:"electric potentials", E:"field strengths", U:"potential energies", F:"forces", K:"kinetic energies"}[ordRx.exec(ordOpts[0].text)[1]], pts = {};
+    ordOpts.forEach(function(o){ (o.text.match(/\b[VEUFK]\s*_?\(?\s*([A-Z0-9])\b/g) || []).forEach(function(z){ pts[z.replace(/[^A-Z0-9]/g, "").slice(-1)] = 1; }); });
+    var pl = Object.keys(pts).sort(); what = "Order the " + qn + " at the points " + (pl.length > 1 ? pl.slice(0, -1).join(", ") + " and " + pl[pl.length - 1] : pl.join("")) + " (" + ordRx.exec(ordOpts[0].text)[1] + "P means " + ordRx.exec(ordOpts[0].text)[1] + " at point P)."; }
+  else if(opts.length && wordOpts >= Math.max(2, opts.length / 2)) what = "Judge " + opts.length + " statements" + (several ? "; several can be true" : "") + ".";
   else if(ask && opts.length && symOpts >= Math.max(2, opts.length / 2)) what = "Pick the expression for the " + (shared ? phrase : boxName) + " " + ask.d + loc + ".";
   else if(ask) what = "Find the " + (shared ? phrase : boxName) + " " + ask.d + loc + (several ? " (several answers can be right)" : "") + ".";
   else if(ra.want && (last || phrase)) what = (last ? "“" + esc(last) + "”" : "Find the " + phrase + loc) + ", given in " + esc(ra.want.u) + " by the options. <span class='alt'>(None of the best formula tools has a box for it: the answer, if any, comes from the worked rules.)</span>";
   else if(last) what = "“" + esc(last) + "” <span class='alt'>(no formula box matches what is asked; the answer, if any, comes from the worked rules)</span>";
   else what = "Not sure what is asked. Check the question's last sentence and the values in step 2.";
   h.push("<div class='readas'><b>Read as:</b> " + what + "</div>");
+  /* a charge scene uses every charge and place, not the boxes of a one-charge tool */
+  var scn = c.extra && /^(sceneSolve|chargeScene|chargeLayout)$/.test(c.extra.id || "");
   /* the given values, as the tool would use them */
-  if(af){ var giv = Object.keys(af.fills).filter(function(k){ return af.fills[k] && af.fills[k].q && t.vmap[k]; }).slice(0, 7).map(function(k){ var q = af.fills[k].q; return t.vmap[k].d + " = " + esc(q.v + (q.u ? " " + q.u : "")); });
+  if(af && !scn){ var giv = Object.keys(af.fills).filter(function(k){ return af.fills[k] && af.fills[k].q && t.vmap[k]; }).slice(0, 7).map(function(k){ var q = af.fills[k].q; return t.vmap[k].d + " = " + esc(q.v + (q.u ? " " + q.u : "")); });
     if(giv.length) h.push("<div class='hs'><b>Given:</b> " + giv.join(", ") + ".</div>"); }
   var cond = READ_COND.filter(function(r){ return r[0].test(text); }).map(function(r){ return r[1]; });
   if(cond.length) h.push("<div class='hs'><b>Conditions:</b> " + cond.join(", ") + ".</div>");
@@ -20339,7 +20726,8 @@ function readAsHTML(c){
   /* key formulas: the tool's equations, the ones with the asked box first */
   var fx = "";
   var figWait = c.fig && !c.extra && !c.figSoft && c.fig.kind === "figure" && !c.head;
-  if(t && t.eqs && t.eqs.length && !figWait){ var eq = t.eqs.map(function(e, i){ return {e:e, i:i, a:ask && e.vars && e.vars.indexOf(ask.k) > -1 ? 0 : 1}; }).sort(function(x, y){ return x.a - y.a || x.i - y.i; }).slice(0, 4);
+  if(scn) fx = "<div><b>Key formulas</b> <span class='alt'>(point charges, added up)</span></div><ul><li>E = kq/r² from each charge: away from +, toward −; add them as vectors</li><li>V = kq/r from each charge, with its sign; add them as numbers</li><li>F = qE on a charge; W by the field = q(V<sub>start</sub> − V<sub>end</sub>)</li></ul>";
+  else if(t && t.eqs && t.eqs.length && !figWait){ var eq = t.eqs.map(function(e, i){ return {e:e, i:i, a:ask && e.vars && e.vars.indexOf(ask.k) > -1 ? 0 : 1}; }).sort(function(x, y){ return x.a - y.a || x.i - y.i; }).slice(0, 4);
     fx = "<div><b>Key formulas</b> <span class='alt'>(" + esc(t.name) + ")</span></div><ul>" + eq.map(function(x){ return "<li><span class='fx'>" + prettyEq(x.e.src, t) + "</span></li>"; }).join("") + "</ul>" + (t.lead ? "<div class='hs'>" + t.lead + "</div>" : ""); }
   /* theory: the card that shares most words with the question, and its three closest lines */
   var thx = ""; try {
@@ -20447,6 +20835,9 @@ function runQuestion(){
   Q_NEED = head ? null : fig && !extra && !figSoft && /figure|table|previous/.test(fig.kind) && !prevQ ? fig.kind : "noans";
   if(head) Q_ANS = {l:head.opts.map(function(g){ return g.o.label; }).join(""), c:Math.round(100 * Math.min(1, head.conf))};
   if(head) html = "<div class='anshead'><span class='al'>Answer</span> " + head.opts.map(function(g){ var ot = mathToAscii(g.o.text).slice(0, 60); return "<b>" + g.o.label + ")</b> " + (/√|\/\(|\)\/|[A-Za-z²]\/[A-Za-z(]/.test(ot) && !/[a-z]{4,}/i.test(ot) ? mathHTML(ot) : esc(ot)); }).join(" · ") + " <span class='alt'>" + Math.round(100 * Math.min(1, head.conf)) + " % · " + head.how + (GRAPH_FEED ? " with the graph you read" : "") + "</span></div>" + html;
+  /* options the worked rule could not judge are named, not dropped without a word */
+  if(head && extra){ var unj = extra.grades.filter(function(g){ return g.conf === null && !/don.?t know|ved ikke/i.test(g.o.text); });
+    if(unj.length) html = html.replace("</div>", "</div><div class='hint warn'>Not judged: " + unj.map(function(g){ return "<b>" + g.o.label + "</b>"; }).join(", ") + ". " + (unjudgedWhy(unj, Q_STATE && Q_STATE.text) || "The rules could not read " + (unj.length > 1 ? "these statements" : "this statement") + ": decide " + (unj.length > 1 ? "them" : "it") + " yourself, or add the missing fact to the figure description.") + "</div>"); }
   /* the working right under the answer: a tool's equations with the read values put in, or the worked rule's steps */
   if(head){ try { var wb = "";
       if(extra) wb = workedBoxHTML([], (extra.method === "rule" ? "Rule: " : extra.method === "formula" ? "Formula check: " : "") + (extra.how || ""));
@@ -20475,7 +20866,7 @@ function runQuestion(){
         if(amb.length) html += "<div class='hint'>Marked ? are guesses by order of appearance. Check them in the tool; the dropdown on each box sets the unit.</div>";
       }
     }
-    html += "<div class='rowb'><button type='button' class='tbtn pri' data-open='" + t.id + "' data-n='" + n + "'>" + (af && Object.keys(af.fills).length ? "Open and fill" : "Open") + "</button>" +
+    html += "<div class='rowb'><button type='button' class='tbtn pri' data-open='" + t.id + "' data-n='" + n + "'>" + ((af && Object.keys(af.fills).length) || customFills(t) ? "Open and fill" : "Open") + "</button>" +
       (t.custom ? "" : Q_TOOL === t.id ? "<span class='hint'>used for the answer (chosen by you) <a href='#' data-ftool=''>undo</a></span>" : "<button type='button' class='tbtn' data-ftool='" + t.id + "' title='Answer the question with this tool: its result is compared with the options'>Use for the answer</button>") + "</div></div>";
   });
   if(hits.length > nFull) html += "</details>";
@@ -20519,6 +20910,7 @@ $("panels").addEventListener("click", function(ev){
   if(b.hasAttribute("data-n")){
     var af = t.custom ? null : autoFill(t, Q_STATE.qty, Q_STATE.text);
     openTool(id, af && Object.keys(af.fills).length ? fillsForOpen(t, af.fills) : null, af ? af.picks : null);
+    if(t.custom && t.fillFrom){ try { t.fillFrom(Q_STATE.text); } catch(e){} }
   } else if(b.hasAttribute("data-sym")){
     openTool(id, SYM_FILLS[+b.getAttribute("data-sym")]);
   } else { openTool(id, null); if(b.hasAttribute("data-gk")) setGraphKind(b.getAttribute("data-gk")); if(b.hasAttribute("data-fk")) FD_SET(b.getAttribute("data-fk")); }

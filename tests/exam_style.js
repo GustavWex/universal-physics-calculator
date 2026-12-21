@@ -14926,11 +14926,525 @@ F) The electric force does positive work on q₀ when it is moved from A to B.
 G) The electric force does positive work on q₀ when it is moved from B to A.
 H) The electric force on q₀ at B is directed towards the origin.`, ["A","B","E","F"]],
 ];
-module.exports = { X, Y, Z, W, V, U, T7, S8, S9, B10, E11, F12, G13, H14, I15, J16, K17, L18, M19, N20, O21, P22, Q23, R24, S25, T26, U27, V28, W29, X30, Y31, Z32, A33, B34, C35, D36, E37, F38, G39, H40, I41, J42, K43, L44, M45, N46, O47, P48, Q49, R50, S51, T52, U53, V54, W55, X56, Y57, Z58, A59, B60, C61, D62, E63, E64, F65, G66, H67, I68, J69, K70, L71, M72, N73, O74, P75, Q76, R77, S78, T79, U80 };
+const V81 = [
+  ["num", "single", `Two small spheres are held fixed in vacuum: sphere 1 carries +2.0 nC and sits at the origin, sphere 2 carries −2.0 nC and sits at (4.0 cm, 0). Use k = 8.99·10⁹ N·m²/C². What are the size and direction of the electric field at the point P = (2.0 cm, 0)?
+A) E = 0
+B) E = 2.2·10⁴ N/C, to the right
+C) E = 4.5·10⁴ N/C, to the right
+D) E = 9.0·10⁴ N/C, to the left
+E) E = 9.0·10⁴ N/C, to the right
+F) E = 1.8·10⁵ N/C, to the right
+G) Don't know`, ["E"]],
+  ["num", "single", `Four point charges sit at the corners of a square of side a (see the figure). Which statement gives the electric field at the centre of the square?
+Figure: Square with corners (0,0), (a,0), (0,a), (a,a); charge +q at (0,0) and (a,0), charge −q at (0,a) and (a,a). The point is the centre (a/2, a/2). y points up.
+A) E = 0
+B) E = 2.8 kq/a², straight up
+C) E = 4.0 kq/a², straight up
+D) E = 5.7 kq/a², straight up
+E) E = 5.7 kq/a², straight down
+F) E = 5.7 kq/a², to the right
+G) E = 8.0 kq/a², straight up`, ["D"]],
+  ["num", "single", `Two particles with charge +4.0 nC are held fixed (see the figure). Use k = 8.99·10⁹ N·m²/C². What is the electric field at the point P?
+Figure: +4.0 nC at (−3.0 cm, 0) and at (3.0 cm, 0); P at (0, 4.0 cm); y points up.
+A) E = 0
+B) E = 1.4·10⁴ N/C, straight up
+C) E = 1.7·10⁴ N/C, straight up
+D) E = 2.3·10⁴ N/C, straight up
+E) E = 2.3·10⁴ N/C, straight down
+F) E = 2.9·10⁴ N/C, straight up
+G) Don't know`, ["D"]],
+  ["num", "single", `Three point charges are placed as in the figure. What is the electric field at the point P?
+Figure: +q at (0, 0), +q at (2a, 0) and −2q at (a, 0); P at (a, a); y points up.
+A) E = 0
+B) E = 0.71 kq/a², straight up
+C) E = 1.3 kq/a², straight down
+D) E = 1.3 kq/a², straight up
+E) E = 2.0 kq/a², straight down
+F) E = 2.7 kq/a², straight down`, ["C"]],
+  ["num", "single", `A charge +Q is fixed at (0, 0) and a charge −Q at (6.0 cm, 0). Four points are marked: A = (3.0 cm, 0), B = (0, 3.0 cm), C = (6.0 cm, 3.0 cm) and D = (0, −3.0 cm). The potential is zero at infinity. How do the potentials compare?
+A) VA > VB = VD > VC
+B) VB = VD > VA > VC
+C) VB = VD > VC > VA
+D) VC > VA > VB = VD
+E) VA = VB = VD > VC
+F) VB = VD > VA = VC
+G) VA = VC > VB = VD
+H) Don't know`, ["B"]],
+  ["num", "single", `Two charges +Q are fixed on the x-axis (see the figure). The potential is zero at infinity. Which ordering of the potentials at S, P, R and T is correct?
+Figure: +Q at (0, 0) and +Q at (4a, 0); S = (a, 0), P = (2a, 0), R = (2a, 2a), T = (2a, −2a).
+A) VS > VP > VR > VT
+B) VP > VS > VR = VT
+C) VS > VP = VR = VT
+D) VS > VP > VR = VT
+E) VR = VT > VP > VS
+F) VS > VR = VT > VP
+G) VP = VS > VR = VT`, ["D"]],
+  ["num", "single", `A charge +3q is fixed at the origin and a charge −q at (4d, 0). The points A = (2d, 0), B = (d, 0), C = (3d, 0) and D = (0, 3d) are marked (see the figure). Which ordering of the potentials is correct (V = 0 at infinity)?
+Figure: +3q at (0, 0), −q at (4d, 0); A = (2d, 0), B = (d, 0), C = (3d, 0), D = (0, 3d).
+A) VA > VB > VC > VD
+B) VB > VA > VC > VD
+C) VB > VA > VD > VC
+D) VB > VD > VA > VC
+E) VA > VB > VD > VC
+F) VC > VD > VA > VB
+G) VB > VA = VD > VC
+H) Don't know`, ["C"]],
+  ["num", "single", `A small bead with charge q0 is held at rest between two fixed spheres on a line (see the figure). The net electric force on the bead must be zero. Which charge must sphere 2 carry?
+Figure: Sphere 1 (+2.0 nC) at x = 0, the bead at x = 3.0 cm, sphere 2 at x = 9.0 cm.
+A) q2 = −8.0 nC
+B) q2 = +0.50 nC
+C) q2 = +4.0 nC
+D) q2 = +8.0 nC
+E) q2 = +16 nC
+F) q2 = +18 nC
+G) Don't know`, ["D"]],
+  ["num", "single", `Charge 1 = +18 nC is fixed at x = 0 and charge 2 is fixed at x = 2.0 cm. A proton at x = 6.0 cm feels no net force. What is charge 2?
+A) q2 = −41 nC
+B) q2 = −18 nC
+C) q2 = −12 nC
+D) q2 = −8.0 nC
+E) q2 = −2.0 nC
+F) q2 = +8.0 nC`, ["D"]],
+  ["num", "single", `Two spheres are fixed on a line: sphere 1 (+8.0 nC) at x = 0 and sphere 2 (+2.0 nC) at x = 15 cm. At what position x between them is the net force on a small charged bead zero (see the figure)?
+Figure: Sphere 1 (+8.0 nC) at x = 0 and sphere 2 (+2.0 nC) at x = 15 cm; the bead can be placed anywhere between them.
+A) x = 3.0 cm
+B) x = 5.0 cm
+C) x = 7.5 cm
+D) x = 10 cm
+E) x = 12 cm
+F) Don't know`, ["D"]],
+  ["num", "single", `Three point charges lie on a line (see the figure): +Q at x = 0, a charge q at x = d and +4Q at x = 3d. All three are in equilibrium. Which of the following statements are correct?
+1. q = −4Q/9.
+2. The field due to Q and 4Q alone is zero at the position of q.
+3. Q and q have the same sign.
+4. The total electric potential energy of the three charges is zero.
+5. The potential due to Q and 4Q alone is zero at some point between them.
+Figure: +Q at x = 0, q at x = d, +4Q at x = 3d.
+A) 1 and 2
+B) 1, 2 and 4
+C) 1, 2 and 3
+D) 2 and 5
+E) 3 and 5
+F) 1, 4 and 5
+G) 1, 2, 4 and 5
+H) Don't know`, ["B"]],
+  ["num", "single", `Three point charges lie on a line: +Q at x = −d, a charge q at x = 0 and +Q at x = +d. The system is in equilibrium. Which statements are correct?
+1. Q/q = −4.
+2. q must have the same sign as Q.
+3. The net force on q is zero whatever the value of q.
+4. The total electric potential energy of the three charges is negative.
+5. The potential is zero at some point on the line through q that is perpendicular to the row of charges.
+A) 1 and 3
+B) 1, 3 and 5
+C) 1, 2 and 3
+D) 1, 3 and 4
+E) 3 and 5
+F) 2 and 4
+G) 1, 3, 4 and 5`, ["B"]],
+  ["num", "single", `Three particles are held at the corners of a square of side 5.0 cm (see the figure): +3.0 nC at A, +3.0 nC at B and −3.0 nC at C. Use k = 8.99·10⁹ N·m²/C². What is the size of the electric force on the particle at A?
+Figure: A = (0, 0), B = (5.0 cm, 0), C = (5.0 cm, 5.0 cm); the fourth corner (0, 5.0 cm) is empty.
+A) F = 1.6·10⁻⁵ N
+B) F = 2.4·10⁻⁵ N
+C) F = 3.2·10⁻⁵ N
+D) F = 3.6·10⁻⁵ N
+E) F = 4.9·10⁻⁵ N`, ["B"]],
+  ["num", "single", `Three charges are placed at corners of a square of side a (see the figure). What is the electric force on a test charge +q at the corner C? Give size and direction.
+Figure: A = (0, 0) holds +q, B = (a, 0) holds −q, D = (0, a) holds +q, the test charge +q sits at C = (a, a); x to the right, y up.
+A) F = 1.41 kq²/a², 45° below the +x direction
+B) F = 1.50 kq²/a², 25.5° below the +x direction
+C) F = 1.50 kq²/a², 25.5° above the +x direction
+D) F = 1.50 kq²/a², 64.5° below the +x direction
+E) F = 1.73 kq²/a², 9.7° below the +x direction
+F) F = 2.50 kq²/a², 25.5° below the +x direction
+G) Don't know`, ["B"]],
+  ["num", "single", `Charge 1 (+2.0 μC) is at (0, 0), charge 2 (−2.0 μC) is at (4.0 cm, 0) and charge 3 (+1.0 μC) is at (2.0 cm, 2.0 cm) (see the figure). In which direction does the net electric force on charge 3 point?
+Figure: Charge 1 at (0, 0), charge 2 at (4.0 cm, 0), charge 3 at (2.0 cm, 2.0 cm); x to the right, y up.
+A) to the left
+B) to the right
+C) straight up
+D) straight down
+E) 45° above the +x axis, away from charge 1
+F) the net force is zero
+G) Don't know`, ["B"]],
+  ["num", "single", `A charge +6.0 nC is fixed at x = 0 and a charge −6.0 nC at x = 30 cm. A test charge +1.0 nC is moved along the line from P (x = 10 cm) to R (x = 20 cm). Use k = 8.99·10⁹ N·m²/C². What work does the electric field do on the test charge?
+A) W = −5.4·10⁻⁷ J
+B) W = −2.7·10⁻⁷ J
+C) W = 0
+D) W = 2.7·10⁻⁷ J
+E) W = 5.4·10⁻⁷ J
+F) W = 1.1·10⁻⁶ J`, ["E"]],
+  ["num", "single", `Two fixed spheres with charge +3.0 nC each are 6.0 cm apart. A proton is brought from far away to the midpoint between them. Use k = 8.99·10⁹ N·m²/C² and e = 1.602·10⁻¹⁹ C. How much work does an external agent do on the proton?
+A) W = −2.9·10⁻¹⁶ J
+B) W = 0
+C) W = 1.4·10⁻¹⁶ J
+D) W = 2.9·10⁻¹⁶ J
+E) W = 5.8·10⁻¹⁶ J
+F) Don't know`, ["D"]],
+  ["num", "single", `A very large horizontal plate carries a uniform surface charge density σ = +3.0 μC/m² (use ε₀ = 8.85·10⁻¹² C²/(N·m²) and g = 9.82 m/s²). A small droplet of mass 0.20 g hangs motionless in the air above the plate. What is the charge of the droplet?
+A) q = −11.6 nC
+B) q = +2.9 nC
+C) q = +5.8 nC
+D) q = +11.6 nC
+E) q = +23.2 nC
+F) Don't know`, ["D"]],
+  ["num", "single", `A droplet of mass 0.50 g and charge +4.0 nC is released from rest above a very large horizontal plate with uniform surface charge density σ = +2.0 μC/m². Use ε₀ = 8.85·10⁻¹² C²/(N·m²) and g = 9.82 m/s². What is its acceleration just after release?
+A) a = 0 (it hangs)
+B) a = 0.90 m/s², downward
+C) a = 8.01 m/s², downward
+D) a = 8.92 m/s², downward
+E) a = 8.92 m/s², upward
+F) a = 9.82 m/s², downward
+G) a = 10.7 m/s², downward
+H) Don't know`, ["D"]],
+  ["num", "single", `A small body of mass 0.10 g and charge +5.0 nC lies on a very large horizontal plate with uniform surface charge density σ = +8.0 μC/m² (use ε₀ = 8.85·10⁻¹² C²/(N·m²) and g = 9.82 m/s²). It is released and moves up. How long does it take to reach a height of 0.50 m above the plate?
+A) t = 0.17 s
+B) t = 0.21 s
+C) t = 0.28 s
+D) t = 0.56 s
+E) It does not rise: it stays on the plate`, ["C"]],
+];
+
+const W82 = [
+  ["num", "single", `Two small spheres carry the same charge +3.0 nC. It is asked the size of the electric field in the point P (see the figure). Use k = 8.99·10⁹ N·m²/C².
+Figure: sphere 1 at (0, 0) and sphere 2 at (10 cm, 0), both +3.0 nC; point P at (5.0 cm, 5.0 cm).
+A) E = 0
+B) E = 3.8 kN/C
+C) E = 5.4 kN/C
+D) E = 7.6 kN/C
+E) E = 10.8 kN/C
+F) E = 15.3 kN/C
+G) Don't know`, ["D"]],
+  ["num", "single", `Charges +Q and −Q are fixed (see the figure). Which statement gives the correct order of the electric potentials in the points A, B, C and D? (V = 0 at infinity.)
+Figure: +Q at (−a, 0), −Q at (a, 0); A at the origin, B at (0, a), C at (2a, 0), D at (−2a, 0).
+A) VD > VA = VB > VC
+B) VC > VA = VB > VD
+C) VD > VB > VA > VC
+D) VD = VC > VA = VB
+E) VD > VA > VB > VC
+F) VA = VB = VC = VD
+G) Don't know`, ["A"]],
+  ["num", "single", `A small bead with charge q0 > 0 can move freely along a line. Sphere 1 has charge +2.0 µC. How must be the charge of sphere 2 so that the bead stay at rest at its place (see the figure)?
+Figure: the bead is at x = 0, sphere 1 at x = 3.0 cm and sphere 2 at x = 9.0 cm.
+A) Q2 = −54 µC
+B) Q2 = −18 µC
+C) Q2 = −6.0 µC
+D) Q2 = −0.22 µC
+E) Q2 = +6.0 µC
+F) Q2 = +18 µC
+G) Don't know`, ["B"]],
+  ["num", "multiple", `Three point charges lie on a straight line and each of them is in equilibrium (see the figure). Which of the statements are correct?
+Figure: charge 1 (Q) at x = 0, charge 2 (q) at x = d, charge 3 (4Q) at x = 3d, with Q > 0.
+A) q = −4Q/9
+B) q = +4Q/9
+C) The electric field is zero at the place of charge 2.
+D) The potential is zero in some point to the left of charge 1.
+E) The potential is zero in some point between charge 1 and charge 2.
+F) If q is removed, charge 1 stays in equilibrium.
+G) Don't know`, ["A","C","E"]],
+  ["num", "single", `Three equal charges q = +2.0 µC are fixed in the corners of an equilateral triangle with side 0.30 m (see the figure). What is the force on charge 3? Use k = 8.99·10⁹ N·m²/C².
+Figure: charge 1 at (−0.15 m, 0), charge 2 at (0.15 m, 0), charge 3 at (0, 0.26 m).
+A) F = 0.40 N, straight up
+B) F = 0.69 N, straight down
+C) F = 0.69 N, straight up
+D) F = 0.69 N, to the left
+E) F = 0.80 N, straight up
+F) F = 1.4 N, straight up
+G) Don't know`, ["C"]],
+  ["num", "single", `A test charge +2.0 nC is moved from the start point S to the end point T (see the figure). How much work does the electric field do on the test charge? k = 8.99·10⁹ N·m²/C².
+Figure: +5.0 nC at (0, 0) and −5.0 nC at (0.40 m, 0); S at (0.20 m, 0), T at (0.40 m, 0.30 m) (0.30 m above the −5.0 nC charge).
+A) W = −1.2·10⁻⁷ J
+B) W = 0
+C) W = 6.0·10⁻⁸ J
+D) W = 1.2·10⁻⁷ J
+E) W = 1.8·10⁻⁷ J
+F) W = 3.0·10⁻⁷ J
+G) Don't know`, ["D"]],
+  ["num", "single", `A droplet of mass 0.50 g and charge +100 nC is released from rest close above a large horizontal plate. The plate is uniformly charged with surface density σ = +6.0·10⁻⁷ C/m², and the droplet is so near that the plate looks infinite. Use ε₀ = 8.85·10⁻¹² C²/(N·m²) and g = 9.82 m/s². What is the acceleration of the droplet?
+A) a = 3.0 m/s² downwards
+B) a = 3.0 m/s² upwards
+C) a = 3.7 m/s² upwards
+D) a = 6.8 m/s² upwards
+E) a = 6.8 m/s² downwards
+F) a = 9.8 m/s² downwards`, ["A"]],
+  ["num", "single", `Charges are put in three corners of a square with side a (see the figure). Find the electric field in the fourth corner P.
+Figure: +q at (0, 0), −q at (a, 0), +q at (a, a); P at (0, a).
+A) E = 0.35 kq/a², down and to the right
+B) E = 0.65 kq/a², up and to the left
+C) E = 0.91 kq/a², up and to the right
+D) E = 0.91 kq/a², up and to the left
+E) E = 1.41 kq/a², up and to the left
+F) E = 1.77 kq/a², up and to the left
+G) Don't know`, ["D"]],
+  ["num", "single", `Three point charges are placed in the xy-plane: 2.0 nC at the origin, −3.0 nC at (6.0 cm, 0) and +4.0 nC at (0, 8.0 cm). How big is the electric potential in the point (6.0 cm, 8.0 cm)? The potential is zero far away. k = 8.99·10⁹ N·m²/C².
+A) V = −0.34 kV
+B) V = 0.18 kV
+C) V = 0.44 kV
+D) V = 0.60 kV
+E) V = 0.78 kV
+F) V = 1.12 kV`, ["C"]],
+  ["num", "single", `A proton stays at rest while it is placed between two fixed spheres (see the figure). What is the charge of sphere 2?
+Figure: the proton is at x = 0, sphere 1 (+3.0 nC) at x = −4.0 cm and sphere 2 at x = +6.0 cm.
+A) Q2 = −6.8 nC
+B) Q2 = 1.3 nC
+C) Q2 = 3.0 nC
+D) Q2 = 4.5 nC
+E) Q2 = 6.8 nC
+F) Q2 = 10 nC
+G) Don't know`, ["E"]],
+  ["num", "multiple", `Four point charges are fixed in the corners of a square with side a (see the figure). The potential is zero at infinity. Which statements are correct?
+Figure: charge 1 (+q) at (0, 0), charge 2 (+q) at (a, 0), charge 3 (−q) at (a, a), charge 4 (−q) at (0, a).
+A) V = 0 at the centre of the square.
+B) E = 0 at the centre of the square.
+C) E at the centre points in the positive y-direction.
+D) The force on charge 1 points along the diagonal towards charge 3.
+E) The force on charge 1 has a negative x-component.
+F) The y-component of the force on charge 1 is larger than the size of its x-component.
+G) Don't know`, ["A","C","E","F"]],
+  ["num", "single", `Two point charges are fixed on the x-axis (see the figure). Which of the following gives the correct order of the potentials in the points P, Q, R and S? The potential is zero far away.
+Figure: +3.0 nC at (0, 0) and −1.0 nC at (6.0 cm, 0); P at (2.0 cm, 0), Q at (−2.0 cm, 0), R at (0, 3.0 cm), S at (9.0 cm, 0).
+A) VQ > VP > VR > VS
+B) VP > VQ > VR > VS
+C) VQ > VP > VS > VR
+D) VQ > VR > VP > VS
+E) VP = VQ > VR > VS
+F) VS > VR > VP > VQ
+G) Don't know`, ["A"]],
+  ["num", "single", `Find the size of the force on the +2.0 nC charge in the corner A of the rectangle (see the figure). k = 8.99·10⁹ N·m²/C².
+Figure: rectangle ABDC with A at (0, 0) carrying +2.0 nC, B at (4.0 cm, 0) carrying +3.0 nC, C at (0, 3.0 cm) carrying −4.0 nC and D at (4.0 cm, 3.0 cm) carrying +5.0 nC.
+A) F = 5.8·10⁻⁵ N
+B) F = 6.2·10⁻⁵ N
+C) F = 8.5·10⁻⁵ N
+D) F = 1.2·10⁻⁴ N
+E) F = 1.7·10⁻⁴ N
+F) Don't know`, ["C"]],
+  ["num", "single", `A small sphere with charge +50 nC and mass 0.20 g hangs motionless in the air some centimetres over a big horizontal plate. The plate carry a uniform charge, so that its surface density is σ. Find σ. Use ε₀ = 8.85·10⁻¹² C²/(N·m²) and g = 9.82 m/s².
+A) σ = 7.1·10⁻⁸ C/m²
+B) σ = 3.5·10⁻⁷ C/m²
+C) σ = 7.0·10⁻⁷ C/m²
+D) σ = 1.4·10⁻⁶ C/m²
+E) σ = 2.8·10⁻⁶ C/m²
+F) Don't know`, ["C"]],
+  ["num", "single", `Three ions are fixed as in the figure. How large and in which direction is the electric field at the origin O? k = 8.99·10⁹ N·m²/C².
+Figure: ion 1 (+3.0 nC) at (3.0 cm, 0), ion 2 (−4.0 nC) at (0, 4.0 cm), ion 3 (+3.0 nC) at (−3.0 cm, 0); O at (0, 0).
+A) E = 0
+B) E = 1.1·10⁴ N/C, in +y direction
+C) E = 2.25·10⁴ N/C, in +y direction
+D) E = 3.0·10⁴ N/C, in −x direction
+E) E = 4.5·10⁴ N/C, in +y direction
+F) E = 8.2·10⁴ N/C, in +y direction
+G) Don't know`, ["C"]],
+  ["num", "multiple", `Charge 1 has +2Q and charge 2 has −Q; they lie on the x-axis at x = 0 and x = d. The potential is zero at infinity. Which statements are correct?
+A) The potential is zero at x = 2d/3.
+B) The potential is zero at x = d/2.
+C) The potential is zero at x = 2d.
+D) The potential is zero at some point with x < 0.
+E) The electric field is zero at some point with x > d.
+F) The electric field is zero at some point between the charges.
+G) Don't know`, ["A","C","E"]],
+  ["num", "multiple", `A little ball with positive charge q and mass m hangs still in the air over a very large horizontal plate which is uniformly charged (see the figure). Which of the statements are correct?
+Figure: a horizontal plate at y = 0; the ball at rest at height y = h above the middle of the plate.
+A) The plate has positive charge.
+B) The electric force on the ball becomes smaller if the ball is placed higher (still close compared to the size of the plate).
+C) If the surface charge density of the plate is doubled, the ball accelerates upwards with a = g.
+D) If the charge of the ball is halved, it falls with the acceleration g/2.
+E) The electric field above the plate is proportional to 1/h².
+F) If the ball is lifted to height 2h and released from rest, it falls back to height h.
+G) Don't know`, ["A","C","D"]],
+  ["num", "single", `An electron is carried from the point M to the point N (see the figure). How much work is done on it by the electric field? k = 8.99·10⁹ N·m²/C², e = 1.602·10⁻¹⁹ C.
+Figure: two fixed charges, each +6.0 nC, at (0, 0) and (20 cm, 0); M at (10 cm, 0), N at (10 cm, 10 cm).
+A) W = −1.7·10⁻¹⁶ J
+B) W = −1.2·10⁻¹⁶ J
+C) W = −5.1·10⁻¹⁷ J
+D) W = 0
+E) W = 5.1·10⁻¹⁷ J
+F) W = 1.2·10⁻¹⁶ J
+G) Don't know`, ["C"]],
+  ["num", "single", `Three small spheres sit on a line (see the figure). What is the net force on sphere 2? k = 8.99·10⁹ N·m²/C².
+Figure: sphere 1 (+3.0 µC) at x = 0, sphere 2 (−2.0 µC) at x = 15 cm, sphere 3 (+4.0 µC) at x = 40 cm.
+A) F = 1.15 N, towards sphere 3
+B) F = 1.25 N, towards sphere 3
+C) F = 1.25 N, towards sphere 1
+D) F = 2.40 N, towards sphere 1
+E) F = 3.55 N, towards sphere 1
+F) Don't know`, ["C"]],
+];
+
+const X83 = [
+  ["num", "single", `Two small charged spheres are fixed at two corners of a rectangle ABCD (see the figure). Determine the size of the electric field at corner C. Use k = 8.99·10⁹ N·m²/C².
+Figure: the rectangle has A at (0, 0), B at (4.0 cm, 0), C at (4.0 cm, 3.0 cm) and D at (0, 3.0 cm); a sphere with charge +3.2 nC sits at B and a sphere with charge −1.8 nC sits at D.
+A) E = 10 kV/m
+B) E = 22 kV/m
+C) E = 25 kV/m
+D) E = 34 kV/m
+E) E = 42 kV/m
+F) E = 67 kV/m
+G) Don't know`, ["D"]],
+  ["num", "single", `Four point charges sit at the corners of a square (see the figure). In which direction does the electric field point at the centre of the square?
+Figure: the upper left corner has charge +2q, the upper right corner +q, the lower right corner −q and the lower left corner −2q.
+A) straight up
+B) straight down
+C) to the left
+D) to the right
+E) down and to the right
+F) down and to the left
+G) the field is zero there
+H) Don't know`, ["B"]],
+  ["num", "single", `Charge 1 (+4.0 nC) is placed at x = 0, charge 2 (−5.0 nC) at x = 6.0 cm and charge 3 (+2.0 nC) at x = 12.0 cm. What is the x component of the electric field at x = 9.0 cm? (k = 8.99·10⁹ N·m²/C²)
+A) Ex = −74 kV/m
+B) Ex = −65 kV/m
+C) Ex = −26 kV/m
+D) Ex = 34 kV/m
+E) Ex = 65 kV/m
+F) Ex = 74 kV/m`, ["B"]],
+  ["num", "single", `A positive and a negative point charge of equal size are held fixed (see the figure). Rank the electric potentials at the points P, R and S, taking V = 0 infinitely far away.
+Figure: +q at (0, 0), −q at (2a, 0); P at (a, a), R at (a/2, 0), S at (3a/2, 0).
+A) VP > VR > VS
+B) VR > VP > VS
+C) VR = VS > VP
+D) VS > VP > VR
+E) VP > VR = VS
+F) VR > VP = VS
+G) VP = VR = VS`, ["B"]],
+  ["num", "single", `Two identical ions, each with charge +q, are fixed at x = −a and x = +a on the x-axis. Compare the potential at the three points M = (0, 0), N = (0, a) and T = (2a, 0).
+A) VM > VN > VT
+B) VM > VT > VN
+C) VN > VM > VT
+D) VT > VM > VN
+E) VM > VN = VT
+F) VT > VN > VM
+G) Don't know`, ["A"]],
+  ["num", "single", `See the figure: two point charges and three points that all lie the same distance from the larger charge. Which ordering of the potentials is right?
+Figure: charge +2q at the origin, charge −q at (3a, 0); point A at (a, 0), point B at (0, a), point C at (−a, 0).
+A) VA = VB = VC
+B) VA > VB > VC
+C) VC > VB > VA
+D) VB > VC > VA
+E) VA > VC > VB
+F) VC > VA = VB
+G) VA = VC > VB`, ["C"]],
+  ["num", "single", `A proton is placed on the x-axis at x = 8.0 cm and is found to stay at rest. One fixed charge, Q1 = +8.0 nC, is at x = 0, and a second fixed charge Q2 is at x = 12.0 cm. No other forces act. Find Q2.
+A) Q2 = −32 nC
+B) Q2 = −4.0 nC
+C) Q2 = −2.0 nC
+D) Q2 = +2.0 nC
+E) Q2 = +4.0 nC
+F) Q2 = +32 nC
+G) Don't know`, ["D"]],
+  ["num", "single", `A small charged bead can slide without friction along a straight insulating rod. It remains at rest in the position shown (see the figure). Sphere 1 carries +9.0 nC. What is the charge of sphere 2?
+Figure: sphere 1 is at x = 0, sphere 2 at x = 5.0 cm and the bead at x = 15.0 cm.
+A) q2 = −20 nC
+B) q2 = −6.0 nC
+C) q2 = −4.0 nC
+D) q2 = −1.0 nC
+E) q2 = +4.0 nC
+F) q2 = +6.0 nC`, ["C"]],
+  ["num", "single", `Two particles are fixed on a line: one with charge +16 nC at x = 0 and one with charge −4.0 nC at x = 3.0 cm. At which finite position on the line can an electron be left without experiencing any net electric force?
+A) x = −3.0 cm
+B) x = 1.0 cm
+C) x = 2.0 cm
+D) x = 2.4 cm
+E) x = 4.0 cm
+F) x = 6.0 cm
+G) Don't know`, ["F"]],
+  ["num", "multiple", `A charge +4Q is located at x = 0 and a charge +Q at x = 3d (Q > 0). A third charge q is placed at x = a on the line between them, such that all three charges are in electrostatic equilibrium. Which of the statements are correct?
+A) q is negative
+B) a = 2d
+C) a = d
+D) |q| = 4Q/9
+E) |q| = Q/4
+F) The force on the charge +4Q from q has the same size as the force on +4Q from +Q
+G) If the sign of q were reversed, q would still be in equilibrium but the other two charges would not`, ["A","B","D","F","G"]],
+  ["num", "multiple", `Three small spheres lie on the x-axis: two with the same positive charge Q at x = −d and x = +d, and one with charge q at x = 0. Every sphere is in equilibrium under the electric forces. Which statements are true? (V = 0 at infinity.)
+A) q = −Q/4
+B) q = −Q/2
+C) The electric field from all three charges is zero nowhere on the x-axis
+D) The potential is zero at exactly two points on the x-axis
+E) The potential is zero at x = 0
+F) The net force on each of the two outer spheres is zero
+G) q = +Q/4`, ["A","C","D","F"]],
+  ["num", "multiple", `Particle 1 has charge −Q and sits at the origin. Particle 3 has charge −4Q and sits at x = 3d. Particle 2, with charge q, sits at x = d, and none of the three particles feels a net electric force (Q > 0). Mark the correct statements.
+A) q = +4Q/9
+B) q = −4Q/9
+C) q = +2Q/3
+D) The force on particle 3 is zero only because particle 2 attracts it as strongly as particle 1 repels it
+E) V = 0 (zero at infinity) at two points between particle 1 and particle 3
+F) The electric field is zero midway between particle 1 and particle 3
+G) V = 0 at x = −d`, ["A","D","E"]],
+  ["num", "single", `Three point charges are placed at the corners of a right-angled triangle (see the figure). How large is the net electric force on the +2.0 μC charge? (k = 8.99·10⁹ N·m²/C²)
+Figure: +2.0 μC at (0, 0), −3.0 μC at (0.30 m, 0), −4.0 μC at (0, 0.40 m).
+A) F = 0.15 N
+B) F = 0.25 N
+C) F = 0.45 N
+D) F = 0.60 N
+E) F = 0.75 N
+F) F = 1.05 N
+G) Don't know`, ["E"]],
+  ["num", "single", `Charges are placed on three corners of a square (see the figure). What is the direction of the electric force on the charge in the lower left corner?
+Figure: the lower left corner has +Q, the lower right corner +q, the upper left corner −q; the upper right corner is empty. Q and q are positive.
+A) straight up
+B) to the left
+C) up and to the right
+D) up and to the left
+E) down and to the right
+F) down and to the left
+G) the force is zero
+H) Don't know`, ["D"]],
+  ["num", "single", `Three charged particles are lined up as in the figure. Find the net force on the middle particle.
+Figure: particle 1 with charge +q at x = 0, particle 2 with charge −2q at x = d, particle 3 with charge +3q at x = 3d.
+A) F = 0.50 kq²/d² to the left
+B) F = 0.50 kq²/d² to the right
+C) F = 1.3 kq²/d² to the left
+D) F = 3.5 kq²/d² to the left
+E) F = 3.5 kq²/d² to the right
+F) F = 4.0 kq²/d² to the right
+G) F = 8.0 kq²/d² to the left`, ["A"]],
+  ["num", "single", `Q1 = +5.0 nC is fixed at (0, 0) and Q2 = −3.0 nC at (8.0 cm, 0). How much work must an external force do to move a test charge of +2.0 nC slowly from the point (2.0 cm, 0) to the point (0, 6.0 cm)? Use k = 8.99·10⁹ N·m²/C².
+A) W = −4.6 μJ
+B) W = −2.6 μJ
+C) W = 0.96 μJ
+D) W = 2.6 μJ
+E) W = 3.6 μJ
+F) W = 4.6 μJ
+G) Don't know`, ["B"]],
+  ["num", "single", `Two equal charges +Q are fixed at two neighbouring corners of a square with side length a (see the figure). A charge q0 > 0 is moved from point P to point R. What work is done on q0 by the external force, when the kinetic energy is unchanged?
+Figure: +Q at (0, 0) and +Q at (a, 0); P at (a/2, 0), R at (a, a).
+A) W = −3.29 k·q0·Q/a
+B) W = −2.29 k·q0·Q/a
+C) W = −1.71 k·q0·Q/a
+D) W = −0.293 k·q0·Q/a
+E) W = 1.71 k·q0·Q/a
+F) W = 2.29 k·q0·Q/a`, ["B"]],
+  ["num", "single", `Two positive point charges, 2.0 nC at x = 0 and 6.0 nC at x = 10.0 cm, are held fixed. An electron is moved from x = 5.0 cm to x = 2.0 cm, starting and ending at rest. Determine the work done by the external force. (e = 1.602·10⁻¹⁹ C, k = 8.99·10⁹ N·m²/C²)
+A) W = −25·10⁻¹⁷ J
+B) W = −23·10⁻¹⁷ J
+C) W = −2.2·10⁻¹⁷ J
+D) W = 2.2·10⁻¹⁷ J
+E) W = 23·10⁻¹⁷ J
+F) W = 25·10⁻¹⁷ J
+G) Don't know`, ["C"]],
+  ["num", "single", `A tiny charged ball is released from rest above a very large horizontal plate (see the figure). Find the size and direction of its acceleration just after release. Neglect air resistance; g = 9.82 m/s², ε₀ = 8.85·10⁻¹² C²/(N·m²).
+Figure: the plate has uniform surface charge density +4.0·10⁻⁸ C/m²; the ball, above the plate, has charge +3.0 nC and mass 1.0 mg.
+A) a = 3.0 m/s² upwards
+B) a = 3.0 m/s² downwards
+C) a = 3.7 m/s² upwards
+D) a = 6.8 m/s² upwards
+E) a = 9.8 m/s² downwards
+F) a = 17 m/s² downwards
+G) Don't know`, ["B"]],
+  ["num", "single", `A droplet of mass 4.0 mg hovers motionless above a large horizontal plate which has the uniform surface charge density −5.0·10⁻⁷ C/m². What is the charge of the droplet? (g = 9.82 m/s², ε₀ = 8.85·10⁻¹² C²/(N·m²))
+A) q = −2.8 nC
+B) q = −1.4 nC
+C) q = −0.7 nC
+D) q = +0.7 nC
+E) q = +1.4 nC
+F) q = +2.8 nC`, ["B"]],
+];
+
+module.exports = { X, Y, Z, W, V, U, T7, S8, S9, B10, E11, F12, G13, H14, I15, J16, K17, L18, M19, N20, O21, P22, Q23, R24, S25, T26, U27, V28, W29, X30, Y31, Z32, A33, B34, C35, D36, E37, F38, G39, H40, I41, J42, K43, L44, M45, N46, O47, P48, Q49, R50, S51, T52, U53, V54, W55, X56, Y57, Z58, A59, B60, C61, D62, E63, E64, F65, G66, H67, I68, J69, K70, L71, M72, N73, O74, P75, Q76, R77, S78, T79, U80, V81, W82, X83 };
 if(require.main === module){
   const v = process.argv.includes("-v"), only = process.argv.find(a => a === "first" || a === "hold-out" || a === "third" || a === "fourth" || a === "fifth" || a === "sixth" || a === "seventh" || a === "eighth" || a === "ninth" || a === "tenth" || a === "eleventh" || a === "twelfth" || a === "thirteenth" || a === "fourteenth" || a === "fifteenth" || a === "sixteenth" || a === "seventeenth" || a === "eighteenth" || a === "nineteenth" || a === "twentieth" || a === "twenty-first" || a === "twenty-second" || a === "twenty-third" || a === "twenty-fourth" || a === "twenty-fifth" || a === "twenty-sixth" || a === "twenty-seventh" || a === "twenty-eighth" || a === "twenty-ninth" || a === "thirtieth" || a === "thirty-first" || a === "thirty-second" || a === "thirty-third" || a === "thirty-fourth" || a === "thirty-fifth" || a === "thirty-sixth" || a === "thirty-seventh" || a === "thirty-eighth" || a === "thirty-ninth" || a === "fortieth" || a === "forty-first" || a === "forty-second" || a === "forty-third" || a === "forty-fourth" || a === "forty-fifth" || a === "forty-sixth" || a === "forty-seventh" || a === "forty-eighth" || a === "forty-ninth" || a === "fiftieth" || a === "fifty-first" || a === "fifty-second" || a === "fifty-third" || a === "fifty-fourth" || a === "fifty-fifth" || a === "fifty-sixth" || a === "fifty-seventh" || a === "fifty-eighth" || a === "fifty-ninth" || a === "sixtieth" || a === "sixty-first" || a === "sixty-second" || a === "sixty-third");
   let wrong = 0, h = 0, n = 0, sj = 0; const parts = [], P = require("../tools/par")(__filename);
-  for(const [set, name, key] of [[X, "Exam-style set", "first"], [Y, "Hold-out set", "hold-out"], [Z, "Third set", "third"], [W, "Fourth set", "fourth"], [V, "Fifth set", "fifth"], [U, "Sixth set", "sixth"], [T7, "Seventh set", "seventh"], [S8, "Eighth set", "eighth"], [S9, "Ninth set", "ninth"], [B10, "Tenth set", "tenth"], [E11, "Eleventh set", "eleventh"], [F12, "Twelfth set", "twelfth"], [G13, "Thirteenth set", "thirteenth"], [H14, "Fourteenth set", "fourteenth"], [I15, "Fifteenth set", "fifteenth"], [J16, "Sixteenth set", "sixteenth"], [K17, "Seventeenth set", "seventeenth"], [L18, "Eighteenth set (hold-out)", "eighteenth"], [M19, "Nineteenth set", "nineteenth"], [N20, "Twentieth set", "twentieth"], [O21, "Twenty-first set", "twenty-first"], [P22, "Twenty-second set (hold-out)", "twenty-second"], [Q23, "Twenty-third set", "twenty-third"], [R24, "Twenty-fourth set", "twenty-fourth"], [S25, "Twenty-fifth set", "twenty-fifth"], [T26, "Twenty-sixth set (hold-out)", "twenty-sixth"], [U27, "Twenty-seventh set", "twenty-seventh"], [V28, "Twenty-eighth set", "twenty-eighth"], [W29, "Twenty-ninth set", "twenty-ninth"], [X30, "Thirtieth set (hold-out)", "thirtieth"], [Y31, "Thirty-first set", "thirty-first"], [Z32, "Thirty-second set", "thirty-second"], [A33, "Thirty-third set", "thirty-third"], [B34, "Thirty-fourth set (hold-out)", "thirty-fourth"], [C35, "Thirty-fifth set", "thirty-fifth"], [D36, "Thirty-sixth set", "thirty-sixth"], [E37, "Thirty-seventh set", "thirty-seventh"], [F38, "Thirty-eighth set (hold-out)", "thirty-eighth"], [G39, "Thirty-ninth set", "thirty-ninth"], [H40, "Fortieth set", "fortieth"], [I41, "Forty-first set", "forty-first"], [J42, "Forty-second set (hold-out)", "forty-second"], [K43, "Forty-third set", "forty-third"], [L44, "Forty-fourth set", "forty-fourth"], [M45, "Forty-fifth set", "forty-fifth"], [N46, "Forty-sixth set (hold-out)", "forty-sixth"], [O47, "Forty-seventh set", "forty-seventh"], [P48, "Forty-eighth set", "forty-eighth"], [Q49, "Forty-ninth set", "forty-ninth"], [R50, "Fiftieth set (hold-out)", "fiftieth"], [S51, "Fifty-first set", "fifty-first"], [T52, "Fifty-second set (hold-out)", "fifty-second"], [U53, "Fifty-third set", "fifty-third"], [V54, "Fifty-fourth set (hold-out)", "fifty-fourth"], [W55, "Fifty-fifth set", "fifty-fifth"], [X56, "Fifty-sixth set", "fifty-sixth"], [Y57, "Fifty-seventh set", "fifty-seventh"], [Z58, "Fifty-eighth set (hold-out)", "fifty-eighth"], [A59, "Fifty-ninth set", "fifty-ninth"], [B60, "Sixtieth set", "sixtieth"], [C61, "Sixty-first set", "sixty-first"], [D62, "Sixty-second set (hold-out)", "sixty-second"], [E63, "Sixty-third set (hold-out)", "sixty-third"], [E64, "Sixty-fourth set (hold-out)", "sixty-fourth"], [F65, "Sixty-fifth set (hold-out)", "sixty-fifth"], [G66, "Sixty-sixth set (hold-out)", "sixty-sixth"], [H67, "Sixty-seventh set", "sixty-seventh"], [I68, "Sixty-eighth set", "sixty-eighth"], [J69, "Sixty-ninth set", "sixty-ninth"], [K70, "Seventieth set (hold-out)", "seventieth"], [L71, "Seventy-first set", "seventy-first"], [M72, "Seventy-second set", "seventy-second"], [N73, "Seventy-third set (Danish)", "seventy-third"], [O74, "Seventy-fourth set (hold-out)", "seventy-fourth"], [P75, "Seventy-fifth set (mechanics statements)", "seventy-fifth"], [Q76, "Seventy-sixth set (hold-out, mechanics statements)", "seventy-sixth"], [R77, "Seventy-seventh set (hold-out, gravity and heat devices)", "seventy-seventh"], [S78, "Seventy-eighth set (hold-out, charges in words)", "seventy-eighth"], [T79, "Seventy-ninth set (hold-out, gravity and heat devices)", "seventy-ninth"], [U80, "Eightieth set (hold-out, charges in words)", "eightieth"]]){
+  for(const [set, name, key] of [[X, "Exam-style set", "first"], [Y, "Hold-out set", "hold-out"], [Z, "Third set", "third"], [W, "Fourth set", "fourth"], [V, "Fifth set", "fifth"], [U, "Sixth set", "sixth"], [T7, "Seventh set", "seventh"], [S8, "Eighth set", "eighth"], [S9, "Ninth set", "ninth"], [B10, "Tenth set", "tenth"], [E11, "Eleventh set", "eleventh"], [F12, "Twelfth set", "twelfth"], [G13, "Thirteenth set", "thirteenth"], [H14, "Fourteenth set", "fourteenth"], [I15, "Fifteenth set", "fifteenth"], [J16, "Sixteenth set", "sixteenth"], [K17, "Seventeenth set", "seventeenth"], [L18, "Eighteenth set (hold-out)", "eighteenth"], [M19, "Nineteenth set", "nineteenth"], [N20, "Twentieth set", "twentieth"], [O21, "Twenty-first set", "twenty-first"], [P22, "Twenty-second set (hold-out)", "twenty-second"], [Q23, "Twenty-third set", "twenty-third"], [R24, "Twenty-fourth set", "twenty-fourth"], [S25, "Twenty-fifth set", "twenty-fifth"], [T26, "Twenty-sixth set (hold-out)", "twenty-sixth"], [U27, "Twenty-seventh set", "twenty-seventh"], [V28, "Twenty-eighth set", "twenty-eighth"], [W29, "Twenty-ninth set", "twenty-ninth"], [X30, "Thirtieth set (hold-out)", "thirtieth"], [Y31, "Thirty-first set", "thirty-first"], [Z32, "Thirty-second set", "thirty-second"], [A33, "Thirty-third set", "thirty-third"], [B34, "Thirty-fourth set (hold-out)", "thirty-fourth"], [C35, "Thirty-fifth set", "thirty-fifth"], [D36, "Thirty-sixth set", "thirty-sixth"], [E37, "Thirty-seventh set", "thirty-seventh"], [F38, "Thirty-eighth set (hold-out)", "thirty-eighth"], [G39, "Thirty-ninth set", "thirty-ninth"], [H40, "Fortieth set", "fortieth"], [I41, "Forty-first set", "forty-first"], [J42, "Forty-second set (hold-out)", "forty-second"], [K43, "Forty-third set", "forty-third"], [L44, "Forty-fourth set", "forty-fourth"], [M45, "Forty-fifth set", "forty-fifth"], [N46, "Forty-sixth set (hold-out)", "forty-sixth"], [O47, "Forty-seventh set", "forty-seventh"], [P48, "Forty-eighth set", "forty-eighth"], [Q49, "Forty-ninth set", "forty-ninth"], [R50, "Fiftieth set (hold-out)", "fiftieth"], [S51, "Fifty-first set", "fifty-first"], [T52, "Fifty-second set (hold-out)", "fifty-second"], [U53, "Fifty-third set", "fifty-third"], [V54, "Fifty-fourth set (hold-out)", "fifty-fourth"], [W55, "Fifty-fifth set", "fifty-fifth"], [X56, "Fifty-sixth set", "fifty-sixth"], [Y57, "Fifty-seventh set", "fifty-seventh"], [Z58, "Fifty-eighth set (hold-out)", "fifty-eighth"], [A59, "Fifty-ninth set", "fifty-ninth"], [B60, "Sixtieth set", "sixtieth"], [C61, "Sixty-first set", "sixty-first"], [D62, "Sixty-second set (hold-out)", "sixty-second"], [E63, "Sixty-third set (hold-out)", "sixty-third"], [E64, "Sixty-fourth set (hold-out)", "sixty-fourth"], [F65, "Sixty-fifth set (hold-out)", "sixty-fifth"], [G66, "Sixty-sixth set (hold-out)", "sixty-sixth"], [H67, "Sixty-seventh set", "sixty-seventh"], [I68, "Sixty-eighth set", "sixty-eighth"], [J69, "Sixty-ninth set", "sixty-ninth"], [K70, "Seventieth set (hold-out)", "seventieth"], [L71, "Seventy-first set", "seventy-first"], [M72, "Seventy-second set", "seventy-second"], [N73, "Seventy-third set (Danish)", "seventy-third"], [O74, "Seventy-fourth set (hold-out)", "seventy-fourth"], [P75, "Seventy-fifth set (mechanics statements)", "seventy-fifth"], [Q76, "Seventy-sixth set (hold-out, mechanics statements)", "seventy-sixth"], [R77, "Seventy-seventh set (hold-out, gravity and heat devices)", "seventy-seventh"], [S78, "Seventy-eighth set (hold-out, charges in words)", "seventy-eighth"], [T79, "Seventy-ninth set (hold-out, gravity and heat devices)", "seventy-ninth"], [U80, "Eightieth set (hold-out, charges in words)", "eightieth"], [V81, "Eighty-first set (point charges with a Figure line)", "V81"], [W82, "Eighty-second set (point charges with a Figure line)", "W82"], [X83, "Eighty-third set (hold-out, point charges with a Figure line)", "X83"]]){
     const j = sj++;
     if(only && only !== key) continue;
     if(!P.take(j)) continue;

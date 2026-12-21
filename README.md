@@ -335,7 +335,7 @@ in the original order, the same output as one process). `-j 1` runs them in one 
 instead of 12, sgen about a third of the time. `node tests/esq.js` prints one line per exam-style question (right, wrong or
 not answered, and the tool or rule used), to diff two versions question by question.
 
-`node tests/exam_style.js` runs 1906 more questions in the exam's own mix, in eighty batches: numbers,
+`node tests/exam_style.js` runs 1965 more questions in the exam's own mix, in eighty-three batches: numbers,
 options with symbols, statements, several correct answers, Danish, uncertainties, and questions that
 need their figure (these count as handled when the app says so and does not guess). Each batch after
 the first was written after the earlier ones were tuned and run once blind, to see how the fixes carry
@@ -764,6 +764,28 @@ one PDF-copied symbolic question unanswered (lost fraction bars), none wrong.
 Those questions now pass the figure gate when every named point is placed in words. The sheet tool fills q = e for
 an electron or proton (force on it), and the wire tool has a resistance-per-metre box (Ω/m). The study session's 8
 E&M exercises: 0 → 8 right, 0 wrong; 5 new variants right.
+
+**Point charges from any route: words, coordinates, a Figure line or the drawing board** (2026-12-21, round 19).
+
+- `scList` reads who sits where: "+q at (0, 0) and (0, a)", "sphere 1 at x = 2.0 cm", "A = (0, 0) holds +q", "the upper left
+  corner has +2q", "P (x = 10 cm)". A "Figure: …" line typed after the question is read as the described figure. When a
+  charge cannot be placed, or fewer charges are read than the text counts, there is no answer instead of a wrong one.
+- `sceneSolve` works from that scene: field, force or potential with size and direction in one option ("E = 9.0·10⁴ N/C, to
+  the right"), orders of V, the charge that keeps another in equilibrium, where the force is zero, work between two places
+  (numbers or symbols), numbered statements ("1 and 3") and statement lists. The working lists each charge's part.
+- `plateBody` and `chargedFall`: a small charged body over a charged plate or floor with gravity (the charge or density that
+  holds it, acceleration, time, speed, K at the floor or ceiling).
+- A worked answer that leaves out a given field or charge density is dropped, and an option of exactly 0 no longer matches
+  a tiny force. Both had given wrong answers at high confidence (June 2025 Q20 in clean text; a proton over a sheet).
+- The drawing board writes charges and points in one unit, with the origin in the middle of the charges (or at a point O).
+- The Point charges tool takes several named points (V and E at each, order of V) and is filled from the question.
+- Home: both tool lists show the same tools, options that were not judged are named, the figure step says what it needs from
+  the figure, and orders such as "VP > VR = VS" are read as potentials at points and are not plotted.
+
+Three fresh sets of 20 (keys checked separately, one ambiguous question left out), unseen score on the pushed version → the
+new version: set 81 0 → 0, set 82 1 → 3 (1 wrong) after the fixes for set 81, set 83 1 → 8 (1 wrong) after the fixes for
+both. After the last fixes 20/20, 18/19 and 18/20, 0 wrong. exam_style 1589 of 1965, 0 wrong; real exams, figures and both
+benchmarks unchanged.
 
 **Charge scenes, gravity states and heat devices** (2026-12-21, hold-out round 17–18). Three general models replace
 set-up-by-set-up recipes:
