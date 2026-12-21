@@ -14,6 +14,10 @@ exams.filter(e => e.id === "2025-12").forEach(e => e.questions.forEach(q => { if
 
 const predict = (text, type) => require("./predict").predict(app, text, type);
 
+/* keys that are probably wrong: the row says so, so a "partly" there is not chased (the count is unchanged) */
+const KEY_DOUBT = { "2017-05:14": "key doubt: H is physically right (linear leg: W = 1.5 p1V1, dU = 10 p1V1, Q = 11.5 p1V1 > 0); neither answer file discusses H" };
+/* -a: also the Home page's own answer (answerOf), which stops at the figure check, where it differs */
+const withApp = process.argv.includes("-a");
 let tot = { n: 0, right: 0, part: 0, wrong: 0, none: 0 };
 for(const ex of exams){
   if(only && ex.id !== only) continue;
@@ -35,6 +39,8 @@ for(const ex of exams){
       else { s.wrong++; res = "WRONG"; }
       res += " picked " + p.pick.join(",") + " key " + q.key.join(",") + " (" + p.tool + ", " + Math.round(100 * p.conf) + " %)";
     }
+    if(KEY_DOUBT[ex.id + ":" + q.n]) res += "  [" + KEY_DOUBT[ex.id + ":" + q.n] + "]";
+    if(withApp){ let a; try { a = app.answerOf(text, q.type); } catch(e){ a = {}; } const ap = a.pick ? a.pick.join(",") : "-"; if(ap !== (p.pick ? p.pick.join(",") : "-")) res += "  [app: " + ap + (a.pick ? "" : ", " + (a.why || "").slice(0, 60)) + "]"; }
     rows.push("  Q" + String(q.n).padEnd(3) + res);
   }
   for(const k in tot) tot[k] += s[k];

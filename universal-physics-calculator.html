@@ -1330,6 +1330,12 @@ function readKnown(t){
   t.vars.forEach(function(v){
     var id = fid(t, v.k);
     if(blank(id)) return;
+    /* a unit typed after the number ("2 cm", "45 °C", "45 C") sets the box's unit menu, so a menu left on m or K
+       cannot turn 2 cm into 2 m */
+    var tu = /^\s*([-−+]?\d[\d.,]*(?:\s*(?:[eE]|[×x·*]\s*10\^?)\s*[-−+]?\d+)?)\s*([^\d\s].{0,12})$/.exec($(id).value), usel = $(fid(t, v.k + "_u"));
+    if(tu && usel){ var ut = tu[2].trim().replace(/^deg\s*C$|^º\s*C$|^C$/i, "°C").replace(/^deg\s*F$|^F$/i, "°F").replace(/^deg$|^degrees?$/i, "°").replace(/^um$/, "µm").replace(/^m2$/, "m²").replace(/^m3$/, "m³").replace(/^cm2$/, "cm²").replace(/^cm3$/, "cm³");
+      var opt = Array.prototype.filter.call(usel.options, function(o){ return o.value === ut || o.value.toLowerCase() === ut.toLowerCase() && !/^(m|mm|ms|mg|mj|mw|mv|ma|mpa|mn)$/i.test(ut); })[0];
+      if(opt){ usel.value = opt.value; $(id).value = tu[1]; } }
     var x = num($(id).value);
     if(isNaN(x)){ bad.push(v.d); return; }
     known[v.k] = toSI(x, unitOf(t, v.k), v.kind);
@@ -1344,6 +1350,21 @@ function fmtVal(t, k, si){
   if(v.kind === "angle"){ s = sciHTML(si * 180 / Math.PI, 5) + "°" + (u !== "°" ? " = " + sciHTML(x, 5) + " " + u : ""); }
   else if(u !== siu && siu !== undefined && (u || siu)) s += " = " + sciHTML(si, 5) + " " + siu;
   return s;
+}
+var MISS_HINTS = [
+  [function(v, t){ return v.k === "f" || /degrees of freedom/i.test(v.name); }, "f: from “monatomic” / “diatomic” or the gas name (He, Ne, Ar, Kr, Xe → 3; air, N₂, O₂, H₂ → 5)."],
+  [function(v){ return /^ga$|^gamma$/.test(v.k) || /adiabatic index/i.test(v.name); }, "γ: 5/3 for a monatomic gas, 7/5 = 1.40 for a diatomic one (air)."],
+  [function(v){ return v.kind === "amount"; }, "n: the mass over the molar mass (He 4.00, N₂ 28.0, O₂ 32.0, air ≈ 29 g/mol), or pV/(RT) at a state where p, V and T are all given."],
+  [function(v, t){ return v.kind === "T" && t.tab === "gas"; }, "T: “from 25 °C to 33 °C”, “heated by 8 K”; in a pV diagram T = pV/(nR) at a corner point. Use kelvin for ratios."],
+  [function(v, t){ return v.kind === "energy" && /work/i.test(v.name) && t.tab === "gas"; }, "W: the area under the path in the pV diagram (a straight line: ½(p₁ + p₂)(V₂ − V₁)); a vertical leg has W = 0."],
+  [function(v){ return /molar mass/i.test(v.name); }, "M: He 4.00, Ne 20.2, Ar 39.9, N₂ 28.0, O₂ 32.0, CO₂ 44.0, H₂O 18.0, air ≈ 29.0 g/mol."],
+  [function(v){ return /specific heat/i.test(v.name); }, "c: water 4186, ice 2090, aluminium 900, copper 387, iron 452 J/(kg·K), unless the question gives its own value."],
+  [function(v){ return /latent|heat of (fusion|vaporization|vaporisation)/i.test(v.name); }, "L: water L_f = 334 kJ/kg, L_v = 2256 kJ/kg, unless the question gives its own (e.g. 2340 kJ/kg)."],
+  [function(v){ return /friction coefficient|coefficient of (kinetic|static)? ?friction|^μ/i.test(v.name + " " + v.d); }, "μ: stated in the text (“the coefficient of kinetic friction is 0.30”); “smooth” or “frictionless” means 0."]];
+function missHints(t, miss){
+  var out = []; if(!miss.length || miss.length === t.vars.length) return out;
+  miss.forEach(function(v){ MISS_HINTS.forEach(function(h){ if(out.length < 3 && h[0](v, t) && out.indexOf(h[1]) < 0) out.push(h[1]); }); });
+  return out;
 }
 function computeTool(t, edited){
   if(edited && t.filled[edited]){ delete t.filled[edited]; $(fid(t, edited)).classList.remove("auto"); }
@@ -1369,6 +1390,9 @@ function computeTool(t, edited){
     if(res2 && !res2.warns.length && !res2.fails.length && res2.steps.length > res.steps.length){ res = res2; defBack.forEach(function(v){ setConstField(t, v); }); }
   }
   var html = "";
+  /* a temperature typed with the menu on K that is far too cold for the set-up was most likely meant in °C */
+  t.vars.forEach(function(v){ if(v.kind !== "T" || blank(fid(t, v.k)) || $(fid(t, v.k)).dataset.cst === "1") return; var u0 = unitOf(t, v.k), x0 = num($(fid(t, v.k)).value);
+    if(u0 === "K" && isFinite(x0) && x0 >= -60 && x0 < 120) html += "<div class='warn'>" + v.d + " = " + x0 + " K is very cold: if you meant " + x0 + " °C, pick °C in its unit menu or type “" + x0 + " °C”.</div>"; });
   var lastSys = "";
   res.steps.forEach(function(s){
     var eq = t.eqs[s.eq], v = t.vmap[s.n];
@@ -1408,6 +1432,9 @@ function computeTool(t, edited){
   } else if(unknown.length && res.steps.length){
     html += "<div class='need alt'>Not determined by these inputs: " + unknown.join(", ") + ".</div>";
   }
+  /* where an empty box's value usually comes from in exam questions */
+  var mh = missHints(t, t.vars.filter(function(v){ return res.vals[v.k] === undefined; }));
+  if(mh.length) html += "<div class='hint'><b>Where to find what is missing:</b><br>" + mh.join("<br>") + "</div>";
   if(t.note){
     var notes;
     try { notes = t.note(res.vals, res); } catch(err){ notes = null; }
@@ -2388,6 +2415,7 @@ TOOLDEF({id:"ehe", tab:"eng", name:"Heat engine and Carnot efficiency",
   hint:"e = W/Q_h ≤ 1 − T_c/T_h"});
 
 TOOLDEF({id:"erf", tab:"eng", name:"Refrigerator and heat pump (COP)",
+  need:/refrigerat|fridge|freezer|heat pump|air.?condition|\bcop\b|coefficient of performance|performance coefficient|cooling|cooler|køle|fryse|varmepumpe|effektfaktor|\bk_?r\b|\bk_?hp\b/i,
   lead:"Q<sub>h</sub> = Q<sub>c</sub> + W. Refrigerator: K<sub>R</sub> = Q<sub>c</sub>/W. Heat pump: K<sub>HP</sub> = Q<sub>h</sub>/W = K<sub>R</sub> + 1. Carnot limits use kelvin. Rates (P) work the same way.",
   v:[["Qh","Heat delivered to hot side","energy",{d:"Q<sub>h</sub>"}],["Qc","Heat taken from cold side","energy",{d:"Q<sub>c</sub>"}],["W","Work in","energy"],
      ["KR","COP as refrigerator","count",{d:"K<sub>R</sub>",al:["COP"]}],["KHP","COP as heat pump","count",{d:"K<sub>HP</sub>",al:["KP"]}],
@@ -3540,12 +3568,14 @@ CUSTOM({id:"graph", tab:"home", name:"Graph reader (v–t, a–t, F–t, F–x, 
       else {
         h += "<div><div class='rh'>Added to your question</div>“" + esc(GRAPH_FEED.text.replace(/ \(read from the figure\)/, "")) + "”</div>";
         var L = Q_LAST || {}, ex = L.extra, best = ex ? ex.grades.filter(function(g){ return g.conf !== null; }).sort(function(a, b){ return b.conf - a.conf; })[0] : null;
-        if(best && best.conf > 0.5) h += "<div><div class='rh'>What the question gave</div><div class='ans'>Option " + best.o.label + ": " + esc(mathToAscii(best.o.text)) + " (" + Math.round(100 * best.conf) + " %)</div><div class='hint'>" + ex.how + "</div></div>";
+        /* the answer as the question area gives it: all picked letters for a question with several answers */
+        if(Q_ANS && Q_ANS.l && Q_ANS.l.length > 1) h += "<div><div class='rh'>What the question gave</div><div class='ans'>Answer: " + Q_ANS.l.split("").join(", ") + " (" + Q_ANS.c + " %)</div><div class='hint'>Several options are right: the answer below lists each one with its reason.</div></div>";
+        else if(best && best.conf > 0.5) h += "<div><div class='rh'>What the question gave</div><div class='ans'>Option " + best.o.label + ": " + esc(mathToAscii(best.o.text)) + " (" + Math.round(100 * best.conf) + " %)</div><div class='hint'>" + ex.how + "</div></div>";
         else h += "<div><div class='rh'>What the question gave</div><div class='noans'>No answer option matched with this graph.</div><div class='hint'>Check that “The graph shows” above is the right kind of graph and that the axis numbers are right (Back). The slopes and areas below can still be compared with the options by hand.</div></div>";
-        h += "<div class='rowb'><button type='button' class='tbtn' id='gr_toq'>↑ See the full answer</button></div>";
+        h += "<div class='rowb'><button type='button' class='tbtn pri' id='gr_toq'>✓ Done: show the full answer</button></div>";
       }
       box.innerHTML = h + "<div class='rh' style='margin-top:4px'>Everything read off the graph</div>";
-      var tq = $("gr_toq"); if(tq) tq.addEventListener("click", function(){ $("qOut").scrollIntoView({block:"start"}); });
+      var tq = $("gr_toq"); if(tq) tq.addEventListener("click", function(){ var top = document.querySelector(".anshead") || $("qOut"); top.scrollIntoView({block:"start", behavior:"smooth"}); });
     };
     function place(p, ev){
       if(mode === "x"){ if(clicks.x.length >= 2) clicks.x = []; clicks.x.push(p); var ix = clicks.x.length - 1; setStep(); if(ev) askTick("x", ix, ev); }
@@ -4425,21 +4455,26 @@ CUSTOM({id:"cyc", tab:"gas", name:"Cyclic process in a pV diagram: W, Q, ΔU, Δ
   html:"<div class='picks'><label>States <select class='pick' id='cy_n'><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>" +
        "<label>Gas <select class='pick' id='cy_f'><option value='3'>monatomic (f = 3)</option><option value='5'>diatomic (f = 5)</option><option value='6'>polyatomic (f = 6)</option></select></label>" +
        "<label><input type='checkbox' id='cy_cl' checked> closed cycle (last → first)</label>" +
+       "<label title='Type the path as the figure names it, e.g. ADB or ADCB: the rows and legs get those names'>Path <input type='text' id='cy_lab' placeholder='ABCD' style='width:70px'></label>" +
        "<label>n (mol) <input type='text' id='cy_mol' style='width:90px'></label>" +
-       "<label>p in " + unitSelect("cy_pu", "pres", "kPa") + "</label><label>V in " + unitSelect("cy_vu", "vol", "L") + "</label><label>T in " + unitSelect("cy_tu", "T", "K") + "</label></div>" +
+       "<label>V in " + unitSelect("cy_vu", "vol", "L") + "</label><label>p in " + unitSelect("cy_pu", "pres", "kPa") + "</label><label>T in " + unitSelect("cy_tu", "T", "K") + "</label></div>" +
        "<div class='tscroll' id='cy_tab'></div><div class='worked' id='cy_w'></div>",
   init:function(){
     var filled = {};
+    /* the state names: the path typed ("ADB") when its letters are all different, else A, B, C … */
+    function cyL(i){ var t = ($("cy_lab") ? $("cy_lab").value : "").replace(/[^A-Za-z]/g, "").toUpperCase(), N0 = +$("cy_n").value;
+      if(t.length === N0 + 1 && t[0] === t[N0]) t = t.slice(0, N0);
+      return t.length === N0 && new Set(t.split("")).size === t.length ? t[i] : String.fromCharCode(65 + i); }
     var EX = [["100","1",""],["200","1",""],["200","2",""],["100","2",""]];
     function build(){
       var N = +$("cy_n").value, keep = {};
       for(var i = 0; i < 6; i++) ["p","V","T"].forEach(function(q){ var el = $("cy_" + q + i); if(el) keep[q + i] = [el.value, filled[q + i]]; });
       var types = []; for(var j = 0; j < 6; j++){ var s = $("cy_l" + j); types.push(s ? s.value : (j % 2 ? "isobaric" : "isochoric")); }
-      var h = "<table class='dt'><tr><th>State</th><th>p</th><th>V</th><th>T</th></tr>";
-      for(var k = 0; k < N; k++) h += "<tr><td>" + String.fromCharCode(65 + k) + "</td>" + ["p","V","T"].map(function(q, qi){ return "<td>" + inp("cy_" + q + k, keep[q + k] ? keep[q + k][0] : (EX[k] ? EX[k][qi] : "")) + "</td>"; }).join("") + "</tr>";
+      var h = "<table class='dt'><tr><th>State</th><th>V</th><th>p</th><th>T</th></tr>";
+      for(var k = 0; k < N; k++) h += "<tr><td>" + cyL(k) + "</td>" + ["V","p","T"].map(function(q){ var qi = {p:0, V:1, T:2}[q]; return "<td>" + inp("cy_" + q + k, keep[q + k] ? keep[q + k][0] : (EX[k] ? EX[k][qi] : "")) + "</td>"; }).join("") + "</tr>";
       h += "</table><table class='dt'><tr><th>Leg</th><th>Type</th></tr>";
       var L = $("cy_cl").checked ? N : N - 1;
-      for(var l = 0; l < L; l++) h += "<tr><td>" + String.fromCharCode(65 + l) + "→" + String.fromCharCode(65 + (l + 1) % N) + "</td><td><select id='cy_l" + l + "'>" + CYC_TYPES.map(function(t){ return "<option value='" + t[0] + "'" + (types[l] === t[0] ? " selected" : "") + ">" + t[1] + "</option>"; }).join("") + "</select></td></tr>";
+      for(var l = 0; l < L; l++) h += "<tr><td>" + cyL(l) + "→" + cyL((l + 1) % N) + "</td><td><select id='cy_l" + l + "'>" + CYC_TYPES.map(function(t){ return "<option value='" + t[0] + "'" + (types[l] === t[0] ? " selected" : "") + ">" + t[1] + "</option>"; }).join("") + "</select></td></tr>";
       h += "</table>";
       $("cy_tab").innerHTML = h;
       filled = {};
@@ -4459,7 +4494,7 @@ CUSTOM({id:"cyc", tab:"gas", name:"Cyclic process in a pV diagram: W, Q, ΔU, Δ
       var names = ["n","ga"], eqs = [], known = {ga:ga};
       var nm = num($("cy_mol").value); if(!isNaN(nm)) known.n = nm;
       for(var i = 0; i < N; i++){
-        var S = String.fromCharCode(65 + i);
+        var S = cyL(i);
         names.push("p" + S, "V" + S, "T" + S);
         eqs.push("p" + S + "*V" + S + " = n*Rg*T" + S);
         [["p", pu, "pres"], ["V", vu, "vol"], ["T", tu, "T"]].forEach(function(a){
@@ -4469,7 +4504,7 @@ CUSTOM({id:"cyc", tab:"gas", name:"Cyclic process in a pV diagram: W, Q, ΔU, Δ
       }
       var legs = [];
       for(var l = 0; l < L; l++){
-        var A = String.fromCharCode(65 + l), B = String.fromCharCode(65 + (l + 1) % N), ty = $("cy_l" + l).value;
+        var A = cyL(l), B = cyL((l + 1) % N), ty = $("cy_l" + l).value;
         legs.push([A, B, ty, l, (l + 1) % N]);
         if(ty === "isobaric") eqs.push("p" + A + " = p" + B, "V" + A + "*T" + B + " = V" + B + "*T" + A);
         if(ty === "isochoric") eqs.push("V" + A + " = V" + B, "p" + A + "*T" + B + " = p" + B + "*T" + A);
@@ -4480,7 +4515,7 @@ CUSTOM({id:"cyc", tab:"gas", name:"Cyclic process in a pV diagram: W, Q, ΔU, Δ
       names.forEach(function(nn){ sys.vmap[nn] = {k:nn, kind:nn.charAt(0) === "T" ? "T" : nn.charAt(0) === "p" ? "pres" : nn.charAt(0) === "V" ? "vol" : "amount", pos:1, d:nn}; });
       var res = propagate(sys, known), V = res.vals;
       for(var j = 0; j < N; j++){
-        var S2 = String.fromCharCode(65 + j);
+        var S2 = cyL(j);
         [["p", pu, "pres"], ["V", vu, "vol"], ["T", tu, "T"]].forEach(function(a){
           var key = a[0] + S2;
           if(known[key] === undefined && V[key] !== undefined){ setField("cy_" + a[0] + j, sci(fromSI(V[key], a[1], a[2]))); $("cy_" + a[0] + j).classList.add("auto"); filled[a[0] + j] = 1; }
@@ -4515,16 +4550,19 @@ CUSTOM({id:"cyc", tab:"gas", name:"Cyclic process in a pV diagram: W, Q, ΔU, Δ
       }).join("") + "</table>";
       if(ok && closed && rows.length){
         html += "<div class='st'>Net work by the gas W = <b>" + sciHTML(Wn, 5) + " J</b>, heat in Q<sub>in</sub> = " + sciHTML(Qin, 5) + " J, heat out " + sciHTML(-Qout, 5) + " J. ΔU over the cycle = 0, so net Q = net W.</div>";
-        if(Wn > 0) html += "<div class='st'>Clockwise in the pV diagram: a <b>heat engine</b>, efficiency e = W/Q<sub>in</sub> = <b>" + sciHTML(Wn / Qin, 4) + "</b>" + (function(){ var Ts = []; for(var q = 0; q < N; q++){ var t = V["T" + String.fromCharCode(65 + q)]; if(t !== undefined) Ts.push(t); } return Ts.length === N ? " (Carnot between the extreme temperatures " + sciHTML(Math.min.apply(null, Ts), 4) + " K and " + sciHTML(Math.max.apply(null, Ts), 4) + " K: " + sciHTML(1 - Math.min.apply(null, Ts) / Math.max.apply(null, Ts), 4) + ")" : ""; })() + ".</div>";
+        if(Wn > 0) html += "<div class='st'>Clockwise in the pV diagram: a <b>heat engine</b>, efficiency e = W/Q<sub>in</sub> = <b>" + sciHTML(Wn / Qin, 4) + "</b>" + (function(){ var Ts = []; for(var q = 0; q < N; q++){ var t = V["T" + cyL(q)]; if(t !== undefined) Ts.push(t); } return Ts.length === N ? " (Carnot between the extreme temperatures " + sciHTML(Math.min.apply(null, Ts), 4) + " K and " + sciHTML(Math.max.apply(null, Ts), 4) + " K: " + sciHTML(1 - Math.min.apply(null, Ts) / Math.max.apply(null, Ts), 4) + ")" : ""; })() + ".</div>";
         else if(Wn < 0) html += "<div class='st'>Counter-clockwise: a <b>refrigerator or heat pump</b>; work in |W| = " + sciHTML(-Wn, 5) + " J, K<sub>R</sub> = Q<sub>c</sub>/|W| = " + sciHTML(Qin / -Wn, 4) + ".</div>";
       }
-      var tlist = []; for(var q2 = 0; q2 < N; q2++){ var S3 = String.fromCharCode(65 + q2); if(V["T" + S3] !== undefined) tlist.push("T<sub>" + S3 + "</sub> = " + sciHTML(V["T" + S3], 5) + " K (" + sciHTML(V["T" + S3] - 273.15, 4) + " °C)"); }
+      var tlist = []; for(var q2 = 0; q2 < N; q2++){ var S3 = cyL(q2); if(V["T" + S3] !== undefined) tlist.push("T<sub>" + S3 + "</sub> = " + sciHTML(V["T" + S3], 5) + " K (" + sciHTML(V["T" + S3] - 273.15, 4) + " °C)"); }
       if(tlist.length) html += "<div class='st alt'>" + tlist.join(", ") + (V.n !== undefined ? "; n = " + sciHTML(V.n, 4) + " mol" : "") + "</div>";
       res.warns.forEach(function(x){ html += "<div class='warn'>Inputs disagree in " + esc(eqs[x.eq]) + ".</div>"; });
       html += "<div class='note'>Isothermal legs: ΔU = 0, Q = W. Adiabatic: Q = 0, ΔS = 0. Isochoric: W = 0. Over a whole cycle ΔU = 0 and ΔS = 0 for the gas.</div>";
       $("cy_w").innerHTML = html;
     }
     $("cy_n").addEventListener("change", build); $("cy_cl").addEventListener("change", build);
+    /* typing a path sets the number of states too ("ADB" = 3 states, open; "ABCDA" = 4 states, closed) */
+    $("cy_lab").addEventListener("input", function(){ var t = this.value.replace(/[^A-Za-z]/g, "").toUpperCase(); if(t.length >= 2){ var cl = t.length > 2 && t[0] === t[t.length - 1], n0 = cl ? t.length - 1 : t.length;
+      if(n0 >= 2 && n0 <= 6){ $("cy_n").value = String(n0); $("cy_cl").checked = cl; } } build(); });
     onAll(["cy_f","cy_mol","cy_pu","cy_vu","cy_tu"], function(){ calc(null); });
     build();
   },
@@ -4860,6 +4898,10 @@ function buildSearchIndex(){
   });
 }
 function idf(w){ return Math.log(1 + SIDX.N / (SIDX.df[w] || 1)); }
+var PROC_TOOL = {giv:/\b(constant volume|isochoric|isochorically|isokor\w*|konstant volumen|rigid (container|tank|vessel|cylinder|box))\b/i,
+  gib:/\b(constant pressure|isobaric|isobarically|isobar\w*|konstant tryk)\b/i,
+  git:/\b(constant temperature|isothermal|isothermally|isoterm\w*|konstant temperatur)\b/i,
+  gad:/\b(adiabatic|adiabatically|adiabatisk\w*)\b/i};
 function rankText(q, qty){
   if(!SIDX) buildSearchIndex();
   q = canonText(q);
@@ -4896,6 +4938,9 @@ function rankText(q, qty){
     if(muGiven && !e.t.custom && !e.t.vars.some(function(v){ return /friction|μ|\bmu\b|friktion/i.test(v.name + " " + (v.d || "") + " " + v.k); })) s *= 0.7;
     /* a narrow tool is offered only when the question has its own words (a piston, a Hall probe …) */
     if(e.t.need && !e.t.need.test(qn)) s = 0;
+    /* a gas process named in the text puts its own tool ahead (heat at constant volume is the isochoric tool, not the
+       heat-capacity table); the heat-capacity tool keeps its place when Cv, Cp or γ is what is asked */
+    if(s > 0 && PROC_TOOL[e.t.id] && PROC_TOOL[e.t.id].test(qn) && /\b(gas|gases|air|mol|moles|helium|argon|neon|xenon|krypton|nitrogen|oxygen|luft|gassen)\b/i.test(qn)) s += 6;
     if(s > 0) out.push({t:e.t, s:s + (e.t.prio || 0), why:why});
   });
   out.sort(function(a, b){ return b.s - a.s; });
@@ -4923,7 +4968,7 @@ function rankText(q, qty){
       var givenQ = qty.filter(function(qq){ return !qq.bare && qq.u; }), seen = {};
       out.slice(0, 14).forEach(function(h){ seen[h.t.id] = 1; });
       if(givenQ.length >= 2 && !out.slice(0, 14).some(function(h){ return h.solves; })) SIDX.tools.forEach(function(e){
-        var t = e.t; if(t.custom || seen[t.id]) return;
+        var t = e.t; if(t.custom || seen[t.id] || t.need && !t.need.test(qn)) return;
         if(!givenQ.every(function(qq){ return t.vars.some(function(v){ return qtyFits(qq, v); }); })) return;
         var af = autoFill(t, qty, q); if(!af.ask || !t.vmap[af.ask]) return;
         var F = af.fills, used = Object.keys(F).filter(function(k){ return F[k] && F[k].q; }).length;
@@ -5173,7 +5218,7 @@ var PICK_RX = [["Parallel","parallel|parallelt|parallelforbund"],["Series","\\bi
   ["Thin rod about its centre","\\brod\\b|stick|ruler|lineal|\\bstang|\\bbar\\b|\\bpind"],["Thin rod about one end","(\\brod\\b|stick|ruler|lineal|\\bstang|\\bbar\\b|\\bpind)(?:[^.]|\\.\\d)*(one end|the end|its end|enden|ene ende)"],
   ["Solid sphere","solid sphere|\\bball\\b|bowling|massiv kugle|\\bkugle\\b|\\bkuglen\\b"],["Thin spherical shell","spherical shell|hollow sphere|hul kugle|kugleskal"],["Hollow cylinder","hollow cylinder|thin-walled cylinder|\\bpipe\\b|\\btube\\b"],
   ["H₂,","\\bh2\\b|hydrogen|brint"],["He,","helium"],["N₂","nitrogen|kvælstof|\\bn2\\b"],["O₂","oxygen|\\bilt\\b|\\bo2\\b"],["Air","\\bair\\b|\\bluft"],["Ar,","argon"],["Ne,","\\bneon"],["CO₂","co2|carbon dioxide|kuldioxid"],
-  ["Monatomic","monatomic|monoatomic|monoatomisk|monatomisk|enatomig|helium|argon|\\bneon"],["Diatomic","diatomic|diatomisk|toatomig|\\bair\\b|\\bluft|\\bn2\\b|\\bo2\\b|\\bh2\\b|nitrogen|oxygen|hydrogen"],["Polyatomic","polyatomic|fleratomig|\\bco2"],
+  ["Monatomic","monatomic|monoatomic|monoatomisk|monatomisk|enatomig|noble gas|ædelgas|helium|argon|\\bneon|krypton|xenon"],["Diatomic","diatomic|diatomisk|toatomig|\\bair\\b|\\bluft|\\bn2\\b|\\bo2\\b|\\bh2\\b|nitrogen|oxygen|hydrogen"],["Polyatomic","polyatomic|fleratomig|\\bco2"],
   ["Silver","silver|\\bsølv"],["Copper","copper|kobber"],["Gold","\\bgold|\\bguld"],["Aluminium","alumin"],["Tungsten","tungsten|wolfram"],["Iron or steel","steel|\\bstål|\\biron|\\bjern"],["Iron","\\biron|\\bjern"],["Steel/iron","steel|\\bstål|\\biron|\\bjern"],
   ["Stainless","stainless|rustfri"],["Platinum","platin"],["Nichrome","nichrom|nikkelkrom"],["Brass","brass|messing"],["Lead,","\\blead\\b|\\bbly\\b"],["Glass","\\bglass|\\bglas\\b"],["Pyrex","pyrex"],["Concrete","concrete|beton"],
   ["Wood","\\bwood|\\btræ\\b"],["Wool","\\bwool|\\buld\\b"],["Mercury","mercury|kviksølv"],["Ethanol","ethanol|alcohol|alkohol"],
@@ -5392,6 +5437,16 @@ function autoFill(t, qty, text, want){
     if(fills.th && fills.th.q && !(fills.phi && fills.phi.q) && /(above|over|below|under) (the )?horizontal|med vandret|over vandret|with the horizontal/i.test(text)){ fills.phi = fills.th; if(/below|under vandret/i.test(text)) fills.phi = {q:fills.th.q, si:-fills.th.si}; fills.th = {q:null, si:0, def:true}; }
     if(fills.N && fills.N.q && !(fills.F && fills.F.q) && !/normal/i.test(String(text).slice(Math.max(0, fills.N.q.pos - 40), fills.N.q.pos))){ fills.F = fills.N; delete fills.N; }
   }
+  /* "the volume is 10 % smaller", "the pressure rises by 25 %": only the ratio matters, so V₁ = 1 and V₂ = 0.9 */
+  [["V", "vol", /volume|volumen|rumfang/], ["p", "pres", /pressure|tryk(ket)?/]].forEach(function(pc){
+    var b1 = t.vmap[pc[0] + "1"], b2 = t.vmap[pc[0] + "2"]; if(!b1 || !b2 || b1.kind !== pc[1] || fills[b1.k] && fills[b1.k].q || fills[b2.k] && fills[b2.k].q) return;
+    var rx = new RegExp("\\b(?:" + pc[2].source + ")\\b[^.?]{0,50}?(?:by |with |med )?(\\d+(?:[.,]\\d+)?)\\s*%\\s*(smaller|less|lower|reduced|decreased|compressed|larger|greater|bigger|higher|more|increased|mindre|lavere|større|højere)|\\b(?:" + pc[2].source + ")\\b[^.?]{0,40}?\\b(decreases|is reduced|drops|falls|increases|rises|grows|falder|stiger|øges|reduceres)\\s+(?:by|with|med)\\s+(\\d+(?:[.,]\\d+)?)\\s*%", "i");
+    var m = rx.exec(String(text)); if(!m) return;
+    var pct = parseFloat((m[1] || m[4]).replace(",", ".")), up = /larger|greater|bigger|higher|more|increase|rises|grows|større|højere|stiger|øges/i.test(m[2] || m[3]);
+    if(!(pct > 0 && pct < 100)) return; var r2 = up ? 1 + pct / 100 : 1 - pct / 100, u = KIND[pc[1]][0];
+    fills[b1.k] = {q:{v:1, u:u, txt:pc[0] + "₁ = 1 (only the ratio matters)", pos:m.index}, si:1 * (toSI(1, u, pc[1]) || 1)};
+    fills[b2.k] = {q:{v:r2, u:u, txt:pc[0] + "₂ = " + r2 + " (" + pct + " % " + (up ? "larger" : "smaller") + ")", pos:m.index}, si:r2 * (toSI(1, u, pc[1]) || 1)};
+  });
   /* the quantity the question asks for must stay empty, even if it has a default */
   var ask = askedVar(t, text) || askedByWords(t, text, want, fills);
   /* a fall to the ground: the time and speed asked for are the ones at the ground */
@@ -7206,7 +7261,9 @@ function circuitFromText(c){
 function cycleFromText(c){
   var s = c.stem.replace(/[−–]/g, "-").replace(/\s*(?:→|->|-->)\s*/g, "→").replace(/\b([A-Fa-f])((?:\s+to\s+[A-Fa-f]\b){2,})(?:\s*,?\s*and\s+back\s+to\s+([A-Fa-f])\b)?/g, function(z, a, rest, back){ return a + rest.replace(/\s+to\s+/g, "→") + (back ? "→" + back : ""); }), R0 = 8.314, m;
   var tsd = /\bT[\s-]*S[\s-]*(diagram|graph)|temperature[\s-]entropy|temperature and entropy/i.test(s);
-  var pvd = /\bp[\s-]*V[\s-]*(diagram|graph)|pressure[\s-]volume/i.test(s);
+  /* legs typed in any form: "a to b", "from a to b", "a-b", "a->b" all become a→b */
+  s = s.replace(/\b(?:from\s+)?([A-Fa-f])\s*(?:-|–|\s+to\s+)\s*([A-Fa-f])\b(?![-–]?\w)/g, function(z, a, b){ return (a === a.toUpperCase()) === (b === b.toUpperCase()) ? a + "→" + b : z; });
+  var pvd = /\bp[\s-]*V[\s-]*(diagram|graph)|pressure[\s-]volume/i.test(s) || /\b(cycle|cyclic|kredsproces|kredsløb)\b/i.test(s) && (s.match(/\b[A-Fa-f]→[A-Fa-f]\b/g) || []).length >= 3;
   if(!tsd && !pvd) return null;
   var lowerCase = !/\b[A-F]\s*\(\s*(?:[A-Za-z]\s*=\s*)?-?\d/.test(s) && !/[A-F]→[A-F]/.test(s), L = function(x){ return lowerCase ? x.toLowerCase() : x.toUpperCase(); };
   var st = {}, order = [], seg = {};
@@ -7218,16 +7275,28 @@ function cycleFromText(c){
   /* the order the cycle runs in */
   if((m = /\b([A-Fa-f])((?:→[A-Fa-f]){2,})/.exec(s))){ var seq = (m[1] + m[2]).split("→").map(L); if(seq[0] === seq[seq.length - 1]) seq.pop(); order = seq; var explicit = true; }
   /* steps typed in words: "a→b goes straight down (constant V, p falls)" */
-  var rxS = /((?:\b[A-Fa-f]→[A-Fa-f]\b(?:\s*(?:,|and)\s*)?)+)\s+(?:is|are|goes|go|runs|run)\s+([^;\n]*?)(?=;|\.(?:\s|$)|$)/g;
+  /* each leg's words run from its arrow to the next leg (or the end of the sentence); no verb needed, and commas,
+     "then" or "and" may separate the legs: "a→b straight down, b→c to the right, c→d up-left" */
+  var legs = [], rxL = /\b([A-Fa-f])→([A-Fa-f])\b(?!→)/g, lm;
+  while((lm = rxL.exec(s))){ if(lm.index > 0 && s[lm.index - 1] === "→") continue; legs.push({i:lm.index, e:lm.index + lm[0].length, pr:lm[1] + "→" + lm[2]}); }
+  var legW = [];
+  legs.forEach(function(l, i){ var end = i + 1 < legs.length ? legs[i + 1].i : s.length, w0 = s.slice(l.e, end), cut = w0.search(/;|\.(?:\s|$)|\n|\?|\s(?=(?!V\b|T\b|S\b)[A-Z][a-z]*\s+[a-z]{2,})/); if(cut >= 0) w0 = w0.slice(0, cut);
+    w0 = w0.replace(/^\s*(?:,|:|\(|-)?\s*(?:is|are|goes|go|runs|run|moves|move)?\s*/i, "").replace(/\s*(?:,|\band\b|\bthen\b)\s*$/i, "");
+    /* a leg followed at once by another ("b→c and c→d go up-left") shares the next leg's words */
+    if(!w0.trim() && i + 1 < legs.length) legW.push({prs:[l.pr], share:true}); else legW.push({prs:[l.pr], w:w0}); });
+  for(var lw = legW.length - 2; lw >= 0; lw--) if(legW[lw].share){ legW[lw].w = legW[lw + 1].w; }
+  var rxS = {exec:function(){ var x = legW.shift(); return x ? [null, x.prs.join(","), x.w || ""] : null; }};
   while((m = rxS.exec(s))){
-    var w = m[2];
+    var w = m[2]; if(!w || !/\w/.test(w)) continue;
     (m[1].match(/[A-Fa-f]→[A-Fa-f]/g) || []).forEach(function(pr){
       var a = L(pr[0]), b = L(pr[2]), k = a + b, g = seg[k] = seg[k] || {a:a, b:b};
       S(a); S(b); if(order.indexOf(a) < 0) order.push(a); if(order.indexOf(b) < 0) order.push(b);
-      if(/constant V|constant volume|straight (down|up)|vertical/i.test(w)) g.type = "isochoric";
-      else if(/constant p|constant pressure|horizontal/i.test(w)) g.type = "isobaric";
-      if(/V grows|to the right|expan/i.test(w)) g.dV = 1; else if(/to the left|V falls|compress/i.test(w)) g.dV = -1;
-      if(/p falls|\bdown\b/i.test(w)) g.dp = -1; else if(/p rises|\bup\b/i.test(w)) g.dp = 1;
+      var upw = /p rises|\bup(wards?)?\b|\bup-|\brises\b/i.test(w), dnw = /p falls|\bdown(wards?)?\b|\bdown-|\bfalls\b/i.test(w), rt = /V grows|to the right|\bright(wards?)?\b|-right\b|expan/i.test(w), lf = /to the left|\bleft(wards?)?\b|-left\b|V falls|compress/i.test(w);
+      if(/constant V|constant volume|straight (down|up)|vertical(ly)?|isochor/i.test(w) || (upw || dnw) && !rt && !lf && !/diagonal|curve|slope|line to|isotherm|adiabat/i.test(w)) g.type = "isochoric";
+      else if(/constant p|constant pressure|horizontal(ly)?|isobar/i.test(w) || (rt || lf) && !upw && !dnw && !/diagonal|curve|slope|isotherm|adiabat/i.test(w)) g.type = "isobaric";
+      if(/isotherm/i.test(w)) g.type = "isothermal"; else if(/adiabat/i.test(w)) g.type = "adiabatic";
+      if(rt) g.dV = 1; else if(lf) g.dV = -1;
+      if(dnw) g.dp = -1; else if(upw) g.dp = 1;
       if(g.type === "isochoric") g.dV = 0; if(g.type === "isobaric") g.dp = 0;
     });
   }
@@ -7243,6 +7312,11 @@ function cycleFromText(c){
   order.forEach(S);
   var n = order.length, steps = [];
   for(var i = 0; i < n; i++){ var a1 = order[i], b1 = order[(i + 1) % n], gg = seg[a1 + b1] || {a:a1, b:b1}; seg[a1 + b1] = gg; steps.push(gg); }
+  /* a closed cycle comes back to its start: when one leg's direction is not given ("b→c is horizontal") and every other
+     leg that moves goes the same way, the missing one goes the other way */
+  ["dV", "dp"].forEach(function(k){ var un = steps.filter(function(g){ return g[k] === undefined && !(k === "dV" && g.type === "isochoric") && !(k === "dp" && g.type === "isobaric"); });
+    if(un.length !== 1) return; var sg = steps.filter(function(g){ return g !== un[0] && g[k]; }).map(function(g){ return g[k]; });
+    if(sg.length && sg.every(function(x){ return x === sg[0]; })) un[0][k] = -sg[0]; });
   /* values typed for the states: "Va = 1.10 L", "Ta = 77.0 °C", "the temperature in state b is 120 °C", "state c has a volume of 2.50 L" */
   function put(k, q, v, u){
     var o = S(k);
@@ -7427,6 +7501,71 @@ function figSet(t){
 /* "uphill" → "up", "rightward" → "right" */
 function figDir(w){ w = String(w || "").toLowerCase().replace(/wards?$/, ""); return w === "uphill" ? "up" : w === "downhill" ? "down" : w; }
 var RECIPES = [
+  /* first law along paths between labelled states: Q and W given on some paths, Q, W or ΔU asked on another. ΔU between
+     two states is the same for every path (ΔU = Q − W, W done by the gas); a closed path has ΔU = 0. "Work done on the
+     gas" is −W, heat released/exhausted is −Q; an isochoric path has W = 0, an adiabatic one Q = 0, an isothermal one ΔU = 0. */
+  {id:"pathLaw", test:/\b(along|path|via|langs|vej)\b|\bfrom [A-E] to [A-E]\b/i, run:function(c){
+    var s = c.stem.replace(/\s+/g, " ").replace(/\b(Along|Path|Via|Langs|By|On|Through|From)\b/g, function(w){ return w.toLowerCase(); }); if(!/\b(gas|system|gassen)\b/i.test(s)) return null;
+    var PR = /\b(?:along|path|via|langs|by|on|through)\s+(?:the\s+)?(?:path\s+|process\s+)?([A-E]{2,5})\b|\bfrom ([A-E]) to ([A-E])\b|\b([A-E])\s*(?:→|->)\s*([A-E])\b/g;
+    var sents = s.split(/(?<=[.?!])\s+/), paths = {}, last = null, ask = null, m;
+    function P(k){ return paths[k] || (paths[k] = {Q:null, W:null, U:null}); }
+    sents.forEach(function(se, si){
+      var isAsk = /\?\s*$/.test(se) || si === sents.length - 1 && /\b(how much|what is|find|calculate|determine|hvor meget|beregn)\b/i.test(se), labs = [];
+      PR.lastIndex = 0; while((m = PR.exec(se))) labs.push({pos:m.index, k:m[1] || (m[2] + m[3]) || (m[4] + m[5])});
+      if(isAsk){ if(labs.length) ask = {k:labs[labs.length - 1].k, t:se}; return; }
+      if(labs.length) last = labs[labs.length - 1].k;
+      var num = /(\d+(?:\.\d+)?)\s*(k?J)\b/g, n;
+      while((n = num.exec(se))){
+        var k = null; labs.forEach(function(l){ if(l.pos < n.index) k = l.k; }); if(!k && labs.length) k = labs[0].k; if(!k) k = last; if(!k) return;
+        var v = +n[1] * (n[2] === "kJ" ? 1000 : 1), bef = se.slice(Math.max(0, n.index - 45), n.index).toLowerCase(), aft = se.slice(n.index, n.index + 45).toLowerCase();
+        var kd = /^\S+\s*k?j\s+of\s+(?:\w+\s+)?(work|heat|energy)\b/.exec(aft), kind = kd ? (kd[1] === "work" ? "W" : "Q") : null;
+        if(!kind){ var lw = bef.lastIndexOf("work"), lh = Math.max(bef.lastIndexOf("heat"), bef.lastIndexOf("internal energy") >= 0 ? -1 : -1), li = bef.lastIndexOf("internal energy");
+          kind = li > Math.max(lw, lh) ? "U" : lw > lh ? "W" : lh > lw ? "Q" : null; }
+        if(kind === "W"){
+          var on = /^[^,;]*?\b(is|are|was|were)\s+done\s+on\b|^[^,;]*?\bdone on\b/.test(aft) || /\bwork done on\b[^,;]*$|\bcompress/.test(bef); P(k).W = on ? -v : v; }
+        else if(kind === "Q"){
+          var out = /\b(releases?|releasing|exhausts?|exhausting|gives? off|giving off|rejects?|rejecting|loses?|losing|expels?|expelling|transfers? (to|out)|emits?|emitting)\b[^,;]*$/.test(bef) || /^[^,;]*?\b(is|are) (released|removed|given off|exhausted|lost)\b/.test(aft);
+          var inn = /\b(absorbs?|absorbing|receives?|receiving|takes? in|taking in|gains?|gaining|is (supplied|added)|adds?|adding)\b[^,;]*$/.test(bef) || /^[^,;]*?\b(is|are) (added|absorbed|supplied)\b/.test(aft);
+          if(out === inn) return null; P(k).Q = out ? -v : v; }
+        else if(kind === "U"){ var dn = /\bdecreas|\bdrops|\bfalls|\bloses\b/.test(bef + aft.slice(0, 15)); P(k).U = dn ? -v : v; }
+      }
+      labs.forEach(function(l){ var t2 = se.slice(l.pos, l.pos + 80);
+        if(/^[^.]*\b(isochoric|constant volume|isokor)/i.test(t2)) P(l.k).W = 0;
+        if(/^[^.]*\badiabatic/i.test(t2)) P(l.k).Q = 0;
+        if(/^[^.]*\bisotherm/i.test(t2)) P(l.k).U = 0; });
+    });
+    if(!ask) return null; var keys = Object.keys(paths); if(keys.length < 2 || keys.indexOf(ask.k) >= 0 && (paths[ask.k].Q !== null || paths[ask.k].W !== null) && ask.k.length < 3) {}
+    var what = /\bheat\b|\bvarme/i.test(ask.t) ? "Q" : /\bwork\b|\barbejde/i.test(ask.t) ? "W" : /internal energy|indre energi/i.test(ask.t) ? "U" : null; if(!what) return null;
+    P(ask.k);
+    /* unknowns: U of every state (first state 0), and for each path Q and W; equations Q − W = U(end) − U(start), plus given values;
+       a path of several legs adds W and Q over its legs when every leg is a known path */
+    var st = {}, keysAll = Object.keys(paths); keysAll.forEach(function(k){ k.split("").forEach(function(x){ st[x] = 1; }); });
+    var stL = Object.keys(st), idx = {}, nv = 0; stL.forEach(function(x){ idx["u" + x] = nv++; }); keysAll.forEach(function(k){ idx["Q" + k] = nv++; idx["W" + k] = nv++; });
+    var rows = [], rhs = [];
+    function eq(co, b){ var r = []; for(var i = 0; i < nv; i++) r.push(0); for(var key in co) r[idx[key]] += co[key]; rows.push(r); rhs.push(b); }
+    var o = {}; o["u" + stL[0]] = 1; eq(o, 0);
+    keysAll.forEach(function(k){ var a = k[0], b = k[k.length - 1], p = paths[k], co = {}; co["Q" + k] = 1; co["W" + k] = -1; if(a !== b){ co["u" + b] = (co["u" + b] || 0) - 1; co["u" + a] = (co["u" + a] || 0) + 1; } eq(co, 0);
+      if(p.Q !== null){ var q = {}; q["Q" + k] = 1; eq(q, p.Q); } if(p.W !== null){ var w = {}; w["W" + k] = 1; eq(w, p.W); }
+      if(p.U !== null){ var u = {}; if(a !== b){ u["u" + b] = 1; u["u" + a] = -1; eq(u, p.U); } }
+      if(k.length > 2){ var legs = []; for(var i = 0; i + 1 < k.length; i++) legs.push(k[i] + k[i + 1]);
+        if(legs.every(function(l){ return paths[l]; })) ["Q", "W"].forEach(function(z){ var cz = {}; cz[z + k] = 1; legs.forEach(function(l){ cz[z + l] = (cz[z + l] || 0) - 1; }); eq(cz, 0); }); } });
+    /* Gauss–Jordan; the asked quantity is known when its row has no free column left */
+    var M = rows.map(function(r, i){ return r.concat([rhs[i]]); }), piv = [], r0 = 0;
+    for(var col = 0; col < nv && r0 < M.length; col++){ var best = r0; for(var i2 = r0; i2 < M.length; i2++) if(Math.abs(M[i2][col]) > Math.abs(M[best][col])) best = i2; if(Math.abs(M[best][col]) < 1e-9) continue;
+      var tmp = M[r0]; M[r0] = M[best]; M[best] = tmp; var pv = M[r0][col]; for(var j = col; j <= nv; j++) M[r0][j] /= pv;
+      for(var i3 = 0; i3 < M.length; i3++) if(i3 !== r0 && Math.abs(M[i3][col]) > 1e-12){ var f = M[i3][col]; for(var j2 = col; j2 <= nv; j2++) M[i3][j2] -= f * M[r0][j2]; }
+      piv.push(col); r0++; }
+    for(var i4 = r0; i4 < M.length; i4++) if(Math.abs(M[i4][nv]) > 1e-6) return null;
+    function value(key){ var col = idx[key], pr = piv.indexOf(col); if(pr < 0) return null; for(var j = 0; j < nv; j++) if(j !== col && Math.abs(M[pr][j]) > 1e-9) return null; return M[pr][nv]; }
+    var a0 = ask.k[0], b0 = ask.k[ask.k.length - 1], v;
+    if(what === "U"){ if(a0 === b0) v = 0; else { var ub = value("u" + b0), ua = value("u" + a0); v = ub === null || ua === null ? null : ub - ua; } } else v = value(what + ask.k);
+    /* the set-up is clear but one value is missing (often W = 0 on a vertical leg, read from the figure): no other tool answers */
+    if(v === null){ if(keysAll.filter(function(k){ return paths[k].Q !== null && paths[k].W !== null; }).length >= 1 && keysAll.length >= 2) EX_MISS.push({id:"pathLaw", values:[], need:"the work or heat on one more path (a vertical leg in the pV diagram has W = 0); say it in the text, e.g. \"BC is isochoric\""}); return null; }
+    var given = keysAll.filter(function(k){ return k !== ask.k || paths[k].Q !== null || paths[k].W !== null; }).length; if(given < 2) return null;
+    var how = "ΔU = Q − W on every path, and ΔU between two states is the same for every path: " + (what === "Q" ? "Q" : what === "W" ? "W" : "ΔU") + "(" + ask.k + ") = " + sciHTML(v, 3) + " J" + (what === "Q" ? (v > 0 ? " (absorbed)" : v < 0 ? " (released)" : "") : what === "W" ? (v > 0 ? " (done by the gas)" : v < 0 ? " (done on the gas)" : "") : "");
+    var signed = (c.opts || []).some(function(op){ return /[−-]\s*\d/.test(op.text || ""); });
+    return {values:[signed ? v : Math.abs(v)], kind:"energy", how:how};
+  }},
   /* ---- figures described in words (the "Describe the figure" panel writes these sentences) ---- */
   /* which arrows are forces on a body on an incline or a level floor: gravity, the normal force,
      a rope or applied pull, and kinetic friction against the motion on a rough surface */
@@ -8218,7 +8357,7 @@ var RECIPES = [
   }},
   /* an ideal gas heated (or cooled) at constant pressure or volume: W, ΔU and Q, each option read by its own symbol */
   {id:"gasProcWUQ", test:/constant (pressure|volume)|isobar|isochor|isokor|konstant (tryk|volumen)|rigid/i, run:function(c){
-    var s = c.stem, a = c.ask, f = /monatomic|enatomig|one.atom|noble gas|ædelgas|helium|argon|neon/i.test(s) ? 3 : /diatomic|toatomig|two.atom|nitrogen|oxygen|\bN2\b|\bO2\b|kvælstof|ilt/i.test(s) ? 5 : null;
+    var s = c.stem, a = c.ask, f = /monatomic|enatomig|one.atom|noble gas|ædelgas|helium|argon|neon|krypton|xenon/i.test(s) ? 3 : /diatomic|toatomig|two.atom|nitrogen|oxygen|\bN2\b|\bO2\b|kvælstof|ilt/i.test(s) ? 5 : null;
     var cv = /C_?v\s*=\s*\(?(\d)\s*\/\s*2\)?\s*R|C_?V\s*=\s*(\d)R\/2/i.exec(s); if(cv) f = +(cv[1] || cv[2]);
     if(!f || /adiabat|isotherm/i.test(s) || /\b(then|next|subsequently|afterwards|followed by|after that|first|derefter|dernæst|bagefter|herefter|først)\b/i.test(s.slice(0, Math.max(0, s.lastIndexOf(a))))) return null;
     var isoP = /constant pressure|isobar|konstant tryk/i.test(s), isoV = /constant volume|isochor|isokor|konstant volumen|rigid/i.test(s); if(isoP === isoV) return null;
@@ -8715,7 +8854,7 @@ var RECIPES = [
     var s = c.stem.slice(0, c.stem.lastIndexOf(c.ask)), a = c.ask;
     var isoP = /(constant|fixed|unchanged) pressure|isobaric|konstant tryk|isobar/i.test(s), isoV = /(constant|fixed|unchanged) volume|isochoric|konstant volumen|isokor/i.test(s);
     if(isoP === isoV) return null;
-    var f = /monatomic|monoatomic|en-?atomig|\bHe\b|helium|argon|neon/i.test(s) ? 3 : /diatomic|to-?atomig|\bN2\b|\bO2\b|nitrogen|oxygen/i.test(s) ? 5 : 0; if(!f) return null;
+    var f = /monatomic|monoatomic|en-?atomig|\bHe\b|helium|argon|neon|krypton|xenon/i.test(s) ? 3 : /diatomic|to-?atomig|\bN2\b|\bO2\b|nitrogen|oxygen/i.test(s) ? 5 : 0; if(!f) return null;
     var n = qWith(c.qty, /^(mol|kmol|mmol)$/), T = qUniq(qWith(c.qty, /^(K|°C|℃)$/), "T"); if(n.length !== 1 || T.length !== 2) return null;
     if(/\b(J|kJ)\b/.test(s.replace(/J\/\(?mol|J\s*\/\s*\(?\s*mol/g, ""))) return null;
     if(/C_?[vVpP]\s*=|molar heat capacity|molære varmekapacitet|heat capacity at constant/i.test(c.stem) || /\b(then|next|subsequently|afterwards|followed by|after that|first|derefter|dernæst|bagefter|herefter|først)\b/i.test(s)) return null;
@@ -14557,7 +14696,9 @@ function needsFigure(stem, opts){
   if(!why && /(two|three|four|several|to|tre|fire|\d)\s+(?:[a-zæøå]+[,\s]+){0,3}(pulleys|trisser)/i.test(s)){ why = "How the pulleys share the load is only in the figure."; hard = true; }
   if(!why && (/situations? A\s*[-–]\s*[C-H]|situation(erne)? A\s*[-–]\s*[C-H]|\((A\s*[-–]\s*[C-H])\)|forces? labelled|kræfter(ne)? \(A/i.test(s) || /[Ff]orces? A\b/.test(s))){ why = "The options are labels in the figure."; hard = true; }
   if(!why && /\b(point|state|punkt(et)?|tilstand(en)?)\s+[a-d]\b/i.test(s) && /\b[TVp][a-d]\s*=\s*\d/.test(sxNorm(s)) && !/isobar|isochor|isokor|isoterm|isotherm|adiabat|constant (pressure|volume|temperature)|konstant (tryk|volumen|temperatur)/i.test(s)){ why = "The processes between the points are only in the diagram."; hard = true; }
-  if(!why && /\b(point|state|punkt(et)?|tilstand(en)?|process(en)?)\s+[A-Da-d](\b|\s*→)/i.test(s) && !/\b[TVp][A-Da-d]\s*=\s*\d/.test(sxNorm(s))
+  /* heat and work given along named paths ("along path ACB … 80 J of heat"): the first law along paths needs no figure */
+  var pathTxt = (/\b(along|path|via)\s+(?:path\s+)?[A-E]{2,5}\b(?:[^.]|\.\d)*\d\s*k?J\b/i.test(s) && (s.match(/\b(along|path|via)\s+(?:path\s+)?[A-E]{2,5}\b/gi) || []).length >= 2);
+  if(!why && !pathTxt && /\b(point|state|punkt(et)?|tilstand(en)?|process(en)?)\s+[A-Da-d](\b|\s*→)/i.test(s) && !/\b[TVp][A-Da-d]\s*=\s*\d/.test(sxNorm(s))
      && !/\b(point|punkt(et)?)\s+[A-D]\b[^.?]*\d[^.?]*\b(point|punkt(et)?)\s+[A-D]\b[^.?]*\d|\b(point|punkt(et)?)\s+[A-D]\b[^.?]*\d[\s\S]*\b(point|punkt(et)?)\s+[A-D]\b[^.?]*\d/i.test(s)){ why = "It names points in a diagram whose values are only in the figure."; hard = true; }
   if(!why) return null;
   var graph = graphKind(s);
@@ -17255,6 +17396,7 @@ var EX_MISS = [];
 function exMissWhy(miss){
   miss = miss || EX_MISS; if(!miss.length) return null;
   var m = miss[0];
+  if(m.need) return "the worked set-up (" + m.id + ") needs " + m.need;
   return "the worked set-up (" + m.id + ") gives " + (m.values || []).slice(0, 2).map(function(v){ return sciHTML(v, 3); }).join(" or ") + ", which no option matches";
 }
 function solveExtra(stem, opts, qty, hits){
@@ -18340,6 +18482,22 @@ function chainSolve(stem, opts, qty, hits, dbg){
   if(!win || tOut) return null;
   return {grades:grades.map(function(g){ return {o:g.o, conf:g === win ? 0.9 : g.conf === null ? null : 0}; }), how:"two tools chained: " + win.how, method:"chain", id:"chain"};
 }
+/* a question that points at a figure but gives every value the asked quantity needs in its own text ("the gas contains
+   1.50 mol … 120 °C … 2.50 L, what is the pressure in state c?"): the top tool works it out from those values, uses all
+   of them, and exactly one option agrees closely */
+function figTextEnough(sp, qty, hits, miss){
+  if(miss.length || !hits.length || sp.opts.length < 3) return null;
+  /* only a question about the states or points of a diagram ("the pressure in state c"), never a rewritten formula question */
+  if(!/\b(state|point|punkt(et)?|tilstand(en)?)\s+[A-Fa-f]\b/i.test(sp.stem) || (typeof S2N_BUSY !== "undefined" && S2N_BUSY)) return null;
+  var given = qty.filter(function(q){ return !q.bare && q.u; }); if(given.length < 3) return null;
+  var t = hits[0].t; if(t.custom) return null; var af = autoFill(t, qty, sp.stem); if(!af.ask || !t.vmap[af.ask]) return null;
+  var F = af.fills, used = Object.keys(F).filter(function(k){ return F[k] && F[k].q && !F[k].phrase; }).length; if(used < given.length) return null;
+  var r = propagate(t, knownFromFill(t, af)), st = r.steps.filter(function(x){ return x.n === af.ask; })[0]; if(!st) return null;
+  var roots = st.roots.filter(isFinite); if(roots.length !== 1) return null;
+  var gr = sxMatchNumeric(sp.opts, {values:roots, kind:t.vmap[af.ask].kind}, sp.stem), good = gr.filter(function(g){ return g.conf !== null && g.conf > 0.9; });
+  if(good.length !== 1 || gr.filter(function(g){ return g.conf !== null && g.conf > 0.3; }).length !== 1) return null;
+  return {pick:[good[0].o.label], conf:good[0].conf, how:t.name + " (every value it needs is in the text)"};
+}
 function answerOf(full, type){
   var clean = canonText(cleanPaste(full)), sp = splitOptions(clean);
   var fig = null; try { fig = needsFigure(sp.stem, sp.opts); } catch(e){}
@@ -18357,7 +18515,7 @@ function answerOf(full, type){
   if(ex){ if(type0 === "auto") type = ex.method === "worked" ? "single" : "multiple"; var p0 = type === "multiple" && unreadOpts(ex.grades) ? null : pick(ex.grades.filter(function(g){ return g.conf !== null; })); type = type0; if(p0 && p0.pick) return {pick:p0.pick, conf:p0.conf, how:ex.method === "formula" ? "formula options" : ex.method === "rule" ? "physics rules" : ex.method === "dimensions" ? "units" : "worked situation"}; }
   if(type !== "single" && !fig){ var sl = null; try { sl = sentListGrades(sp.stem, sp.opts, ex); } catch(e){ sl = null; }
     if(sl){ var ps = pick(sl.grades.filter(function(g){ return g.conf !== null; })); if(ps && ps.pick) return {pick:ps.pick, conf:ps.conf, how:"physics rules"}; } }
-  if(fig) return {why:fig.why, kind:fig.kind};
+  if(fig){ var fe = null; try { fe = figTextEnough(sp, qty, hits, miss); } catch(e){ fe = null; } if(fe) return fe; return {why:fig.why, kind:fig.kind}; }
   if(!hits.length) return {why:"no tool matched", kind:"none"};
   if(type !== "single" && plainStatements(sp.opts)) return {why:"statements without numbers: the tools cannot judge them", kind:"none"};
   if(type !== "single" && claimStatements(sp.opts)) return {why:"statements with relations but no values: the tools cannot judge them", kind:"none"};
@@ -18481,11 +18639,17 @@ var Q_PREVOFFER = null;
 function qPrevFor(full){
   Q_PREVOFFER = null;
   if(Q_PREVOFF || !Q_NUM || Q_NUM < 2) return null;
-  if(!Q_CONT){ var sp0 = splitOptions(canonText(full)), f0 = null; try { f0 = needsFigure(sp0.stem, sp0.opts); } catch(err){} if(!f0 || f0.kind !== "previous") return null; }
   var find = function(n){ return Q_LIST.filter(function(x){ return x.num === n && x.id !== CUR_Q && (x.exam || null) === Q_EXAM && x.q && x.q.trim(); }).sort(function(a, b){ return b.t - a.t; })[0]; };
+  if(!Q_CONT){ var sp0 = splitOptions(canonText(full)), f0 = null; try { f0 = needsFigure(sp0.stem, sp0.opts); } catch(err){}
+    /* a question that needs a figure, right after one whose figure you described with the same point letters
+       ("Va", "point c"), uses that figure: exams print the figure once for several questions */
+    var c0 = f0 && f0.kind !== "previous" ? find(Q_NUM - 1) : null, figPrev = false;
+    if(c0 && c0.figText && !(DESC_FEED || GRAPH_FEED || DRAW_FEED)){ var lt = function(t){ return (String(t).match(/\b(?:point|state|punkt|tilstand)\s+([A-Fa-f])\b|\b[TVp]_?([A-Fa-f])\b|\b([A-Fa-f])\s*(?:→|->)\s*[A-Fa-f]\b/g) || []).map(function(z){ return z.replace(/.*?([A-Fa-f])\W*$/, "$1").toLowerCase(); }); };
+      var mine = lt(full), theirs = lt(c0.figText + " " + c0.q); figPrev = mine.length && mine.some(function(x){ return theirs.indexOf(x) >= 0; }); }
+    if(!f0 || f0.kind !== "previous" && !figPrev) return null; }
   var part = function(x){ var st = splitOptions(x.q).stem.replace(/\s+$/, ""), vt = "";
     if(x.vals){ var A = parseAssign(x.vals).filter(function(a){ return !a.ask && !a.bad; }); if(A.length) vt = A.map(function(a){ return a.sym + " = " + a.v + (a.u ? " " + a.u : ""); }).join(", ") + ". "; }
-    return vt + st; };
+    return (x.figText ? x.figText + "\n" : "") + vt + st; };
   var cand = find(Q_NUM - 1); if(!cand) return null;
   /* a guessed number only offers the question before; the heading, a typed number or a click makes it count */
   if(Q_NUMG && !Q_CONT){ Q_PREVOFFER = cand; return null; }
@@ -18498,7 +18662,7 @@ function qPrevFor(full){
 function qNumHTML(prevQ, fig){
   var h = "<div class='qnum'>Question no. <input type='text' id='qNum' inputmode='numeric' size='3' value='" + (Q_NUM || "") + "' placeholder='?'>" + (Q_NUM && Q_NUMG ? " <span class='hint'>(guessed: the one after the last question)</span>" : "") +
     " <label class='prchk'><input type='checkbox' id='qCont'" + (Q_CONT ? " checked" : "") + "> continues the previous question</label></div>";
-  if(prevQ) h += "<div class='hint twin qprev'><b>Continues question " + prevQ.x.num + "</b> (saved " + qWhen(prevQ.x.t) + "): “" + esc(prevQ.x.title.replace(/^Q\d+ · /, "")) + "”. Its set-up is used with this one. <a href='#' data-prevoff='1'>stop using it</a></div>";
+  if(prevQ) h += "<div class='hint twin qprev'><b>Continues question " + prevQ.x.num + "</b> (saved " + qWhen(prevQ.x.t) + "): “" + esc(prevQ.x.title.replace(/^Q\d+ · /, "")) + "”. Its set-up" + (prevQ.x.figText ? " and the figure you described there are" : " is") + " used with this one. <a href='#' data-prevoff='1'>stop using it</a></div>";
   else if(Q_PREVOFFER) h += "<div class='hint twin qprev'>This seems to continue the question before it. Is that question " + Q_PREVOFFER.num + ", “" + esc(Q_PREVOFFER.title.replace(/^Q\d+ · /, "")) + "”? <a href='#' data-prevuse='1'>yes, use it</a></div>";
   else if(Q_PREVOFF) h += "<div class='hint'>The previous question is not used. <a href='#' data-prevoff='0'>use it again</a></div>";
   else if((Q_CONT || fig && fig.kind === "previous") && Q_NUM > 1) h += "<div class='hint'>Question " + (Q_NUM - 1) + " is not in your list yet. Work it here first (paste it, then <b>Next question</b>), and this one will use it.</div>";
@@ -18617,7 +18781,7 @@ function qTitle(q){
 function qSnapshot(){
   var fig = {}; Object.keys(FIG_STATE).forEach(function(k){ try { fig[k] = FIG_STATE[k].get(); } catch(err){ console.error(err); } });
   return {id:CUR_Q, t:Date.now(), q:$("qText").value, vals:$("symIn").value, title:(Q_NUM ? "Q" + Q_NUM + " · " : "") + qTitle($("qText").value || $("symIn").value).replace(/^Q\d+ · /, ""), ans:Q_ANS,
-    keep:JSON.parse(JSON.stringify(MATH_KEEP)), nums:JSON.parse(JSON.stringify(Q_NUMS)), taught:JSON.parse(JSON.stringify(TAUGHT_Q)), tool:Q_TOOL, fig:fig, num:Q_NUM, numg:Q_NUMG, cont:Q_CONT, prevoff:Q_PREVOFF, need:Q_ANS ? null : Q_NEED || "noans", exam:Q_EXAM};
+    keep:JSON.parse(JSON.stringify(MATH_KEEP)), nums:JSON.parse(JSON.stringify(Q_NUMS)), taught:JSON.parse(JSON.stringify(TAUGHT_Q)), tool:Q_TOOL, fig:fig, figText:[DRAW_FEED, DESC_FEED, GRAPH_FEED].filter(Boolean).map(function(f){ return f.text; }).join("\n") || null, num:Q_NUM, numg:Q_NUMG, cont:Q_CONT, prevoff:Q_PREVOFF, need:Q_ANS ? null : Q_NEED || "noans", exam:Q_EXAM};
 }
 function qHasWork(){ return !!($("qText").value.trim() || $("symIn").value.trim()); }
 function qSaveSoon(){ if(Q_LOADING) return; clearTimeout(QSAVE_T); QSAVE_T = setTimeout(qSaveNow, 700); }
@@ -18831,6 +18995,9 @@ function runQuestion(){
   /* the formula behind an answer from the tools, with the other formulas that give another option */
   if(sp.opts.length && !(extra && head && head.how === "worked out")){ try { var fcHTML = formulaChoiceHTML(formulaChoices(sp.opts, hits, qty, text), head ? head.opts.map(function(g){ return g.o.label; }).join("") : null);
     if(fcHTML) html = html.replace(/(<div class='anshead'>[\s\S]*?<\/div>)/, "$1" + fcHTML), html = /class='anshead'/.test(html) ? html : fcHTML + html; } catch(err){ console.error(err); } }
+  /* a cycle question about engine or refrigerator, or the sign of the net work or heat: the rule, next to the answer */
+  if(/\b(cycle|cyclic|kredsproces|kredsløb|pV[- ]?diagram)\b/i.test(text) && /heat engine|refrigerator|heat pump|net work|net heat|varmekraftmaskine|køleskab|varmepumpe|nettoarbejde|clockwise|med uret|mod uret/i.test(text))
+    html += "<div class='hint'><b>Rule:</b> clockwise in a pV diagram → heat engine (W<sub>net</sub> &gt; 0, net heat in); counter-clockwise → refrigerator or heat pump (W<sub>net</sub> &lt; 0, work done on the gas). W<sub>net</sub> = the enclosed area, ΔU over a whole cycle = 0, so Q<sub>net</sub> = W<sub>net</sub>.</div>";
   if(!head && sp.opts.length) html = "<div class='hint noans'>No answer option stands out yet. Check what was read in step 2, or read the figure in step 3.</div>" + html;
   out.innerHTML = html; vbox.innerHTML = hv; sbox.innerHTML = hs; fbox.innerHTML = hf; valsSum(extractQty(stem0).filter(function(q){ return !q.bare; }), optsRaw);
   if(Q_MFLAGS.length) homeOpen("vals");
@@ -19121,6 +19288,28 @@ function refreshAll(){
    questions without numbers, and a checker that judges each
    statement of a pasted question and says why.
    ================================================================ */
+/* the processes as they look in a pV diagram (V to the right, p up), to recognise them in an exam figure */
+function theoPVFigs(){
+  var W = 150, H = 118, X0 = 22, Y0 = 96, XE = 140, YE = 10;
+  function ax(){ return "<line x1='" + X0 + "' y1='" + Y0 + "' x2='" + XE + "' y2='" + Y0 + "' stroke='currentColor' stroke-width='1'/><line x1='" + X0 + "' y1='" + Y0 + "' x2='" + X0 + "' y2='" + YE + "' stroke='currentColor' stroke-width='1'/>" +
+    "<text x='" + (XE - 4) + "' y='" + (Y0 + 12) + "' font-size='10' fill='currentColor'>V</text><text x='" + (X0 - 12) + "' y='" + (YE + 8) + "' font-size='10' fill='currentColor'>p</text>"; }
+  function arrow(x1, y1, x2, y2){ var a = Math.atan2(y2 - y1, x2 - x1), h = 7;
+    return "<line x1='" + x1 + "' y1='" + y1 + "' x2='" + x2 + "' y2='" + y2 + "' stroke='var(--accent)' stroke-width='2'/><path d='M" + x2 + " " + y2 + " L" + (x2 - h * Math.cos(a - 0.4)) + " " + (y2 - h * Math.sin(a - 0.4)) + " L" + (x2 - h * Math.cos(a + 0.4)) + " " + (y2 - h * Math.sin(a + 0.4)) + " Z' fill='var(--accent)'/>"; }
+  function curve(k, g, v1, v2, col, dash){ var pts = []; for(var i = 0; i <= 24; i++){ var v = v1 + (v2 - v1) * i / 24, pp = k / Math.pow(v, g); pts.push((X0 + v * 1.0).toFixed(1) + "," + (Y0 - pp).toFixed(1)); }
+    return "<polyline points='" + pts.join(" ") + "' fill='none' stroke='" + col + "' stroke-width='2'" + (dash ? " stroke-dasharray='4 3'" : "") + "/>"; }
+  function panel(title, body, txt){ return "<figure style='margin:0;width:" + W + "px'><svg viewBox='0 0 " + W + " " + H + "' width='" + W + "' height='" + H + "' style='color:var(--ink-soft)'>" + ax() + body + "</svg>" +
+    "<figcaption style='font-size:12px;line-height:1.35'><b>" + title + "</b><br>" + txt + "</figcaption></figure>"; }
+  var iso = 30 * 30;
+  var P = [
+    panel("Isochoric", arrow(70, 80, 70, 25), "Vertical line, V constant. W = 0, Q = ΔU. Up = heated (p, T rise); down = cooled."),
+    panel("Isobaric", "<rect x='40' y='45' width='70' height='51' fill='var(--accent)' opacity='0.15'/>" + arrow(40, 45, 110, 45), "Horizontal line, p constant. W = pΔV = shaded area; right = expansion (W > 0, heated)."),
+    panel("Isothermal", curve(2000, 1, 25, 110, "var(--accent)") + arrow(95, Y0 - 2000 / 95, 108, Y0 - 2000 / 108), "Hyperbola pV = constant. ΔU = 0, Q = W = nRT ln(V₂/V₁); right = expansion, heat in."),
+    panel("Adiabatic vs isothermal", curve(2000, 1, 25, 115, "currentColor", true) + curve(2000 * Math.pow(50, 0.67), 1.67, 30, 115, "var(--accent)") + "<circle cx='" + (X0 + 50) + "' cy='" + (Y0 - 40) + "' r='3' fill='currentColor'/>",
+      "Through the same point the adiabat (solid) is steeper than the isotherm (dashed). Q = 0, ΔU = −W; expansion cools."),
+    panel("Cycle", "<path d='M45 80 L45 30 L115 30 L115 80 Z' fill='var(--accent)' opacity='0.12'/>" + arrow(45, 80, 45, 32) + arrow(45, 30, 113, 30) + arrow(115, 30, 115, 78) + arrow(115, 80, 47, 80),
+      "Clockwise: heat engine, W<sub>net</sub> = enclosed area > 0. Counter-clockwise: refrigerator or heat pump. ΔU = 0 per cycle.")];
+  return "<div style='display:flex;flex-wrap:wrap;gap:14px;margin-top:8px'>" + P.join("") + "</div>";
+}
 var THEORY = [
   {t:"Kinematics and projectiles", k:"motion velocity acceleration projectile throw free fall horizontal vertical range height kast bevægelse", f:[
     "Velocity is the slope of x(t); acceleration is the slope of v(t); displacement is the area under v(t).",
@@ -19174,13 +19363,13 @@ var THEORY = [
     "In a calorimeter (insulated) the heat given off by the hot parts equals the heat taken in by the cold parts.",
     "Conduction rate P = kAΔT/L. Radiated power P = eσAT⁴ (T in kelvin): doubling T gives 16 times the power.",
     "Melting ice at 0 °C takes in heat, its temperature is constant and its entropy increases (ΔS = Q/T)."]},
-  {t:"Ideal gas and the first law", k:"gas ideal first law isothermal isobaric isochoric adiabatic internal energy work heat pV process gas indre energi isoterm isobar isokor adiabatisk",  f:[
-    "pV = nRT (T in kelvin). Internal energy of an ideal gas depends only on T: ΔU = n C_V ΔT, with C_V = 3/2 R (monatomic), 5/2 R (diatomic).",
+  {t:"Ideal gas and the first law", fig:theoPVFigs, k:"gas ideal first law isothermal isobaric isochoric adiabatic internal energy work heat pV process gas indre energi isoterm isobar isokor adiabatisk",  f:[
+    "pV = nRT (T in kelvin). Internal energy of an ideal gas depends only on T: ΔU = n C_V ΔT for every process (any path, not only constant volume), with C_V = 3/2 R (monatomic: He, Ne, Ar, Kr, Xe), 5/2 R (diatomic: air, N₂, O₂, H₂). C_p = C_V + R, γ = C_p/C_V = 1 + 2/f.",
     "First law: ΔU = Q − W, with W the work done by the gas (W > 0 when it expands, < 0 when it is compressed).",
     "Isothermal: ΔU = 0, Q = W = nRT ln(V₂/V₁). Compressed: work is done on the gas and it gives off heat; expanded: it takes in heat and does work.",
     "Isobaric: W = pΔV = nRΔT, Q = n C_p ΔT with C_p = C_V + R. Heated at constant pressure the gas expands and its temperature and internal energy rise.",
     "Isochoric: W = 0, Q = ΔU; heating raises the pressure and the temperature.",
-    "Adiabatic: Q = 0, ΔU = −W. Compressed adiabatically, the temperature and pressure rise; expanded, the gas cools. pV^γ is constant.",
+    "Adiabatic: Q = 0, ΔU = −W, W = n C_V (T₁ − T₂) = (p₁V₁ − p₂V₂)/(γ − 1). Compressed adiabatically, the temperature and pressure rise; expanded, the gas cools. pV^γ and TV^(γ−1) are constant.",
     "Free expansion into vacuum: Q = 0, W = 0, ΔU = 0, the temperature is unchanged and the entropy increases (irreversible).",
     "Mean kinetic energy per molecule (3/2) k_B T; the rms speed √(3RT/M) rises with temperature and is larger for lighter molecules."]},
   {t:"Heat engines, refrigerators and entropy", k:"engine efficiency carnot refrigerator heat pump cop entropy second law reservoir varmekraftmaskine virkningsgrad entropi køleskab varmepumpe",  f:[
@@ -19275,7 +19464,7 @@ var THEO_IDX = null;
 function theoIndex(){
   if(THEO_IDX) return THEO_IDX;
   var idx = [];
-  THEORY.forEach(function(c){ idx.push({g:"Theory", title:c.t, html:"<ul class='theoul'>" + c.f.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>", text:c.t + " " + c.k + " " + c.f.join(" "), lines:c.f}); });
+  THEORY.forEach(function(c){ idx.push({g:"Theory", title:c.t, html:"<ul class='theoul'>" + c.f.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" + (c.fig ? c.fig() : ""), text:c.t + " " + c.k + " " + c.f.join(" "), lines:c.f}); });
   theoSits().forEach(function(s){ s.g = "What happens in each situation"; idx.push(s); });
   theoPast().forEach(function(s){ s.g = "Past exam questions without numbers"; idx.push(s); });
   idx.forEach(function(o){ o.norm = normText(o.text); });

@@ -670,6 +670,34 @@ Options written loosely are read as plain values: "r ≈ 0.64 m", "x = about 1.0
 3 s.f.)", "1.50e1 m/s" (of 166 such rewrites that had broken, 32 wrong became 9, mostly hunter artefacts). Options with a
 close wrong value (±4 %, ±8 %) never changed an answer in about 2,000 runs.
 
+**Fixes from the study session's list** (2026-12-21, `Eksamen/Study plans/calculator-suggestions.md`).
+First law along paths: heat and work given on some paths, asked on another ("along AB it does 20 J of work and absorbs
+30 J of heat …, along CDA?"), are worked out from ΔU being the same on every path (ΔU = Q − W, work done on the gas is
+−W, heat released is −Q, an isochoric path has W = 0, an adiabatic one Q = 0, an isothermal one ΔU = 0); when one value
+is missing (often W = 0 on a vertical leg, only in the figure) the app says which and no other tool answers (the
+adiabatic tool used to pick 50 J there). A gas process named in the text (constant volume, isobaric, isothermal,
+adiabatic, rigid container) puts its own tool first; the refrigerator tool is offered only when the text names a
+refrigerator, heat pump or COP; krypton and xenon count as monatomic; "the volume is 10 % smaller" fills V₁ = 1 and
+V₂ = 0.9. Cycle legs can be typed in any form ("a to b goes straight down", "b→c to the right", "c→d up-left", commas or
+semicolons, no verb), the leg's words stop at the next leg or sentence, and a leg with no direction given ("b→c is
+horizontal") gets it from the closed cycle (9 of 9 wordings from the list now right, was 2). A follow-on question uses
+the figure described for the question before it when it names the same points. A question about the states of a
+diagram whose text holds every value needed ("1.50 mol … 120 °C … 2.50 L, the pressure in state c") is answered by the
+top tool when it uses all of them and exactly one option agrees (Aug 2017 Q13, English and Danish). The graph reader
+shows all picked letters for a question with several answers and its button goes to the answer; cycle questions about
+engine/refrigerator or the sign of the net work show the clockwise rule. A unit typed in a tool box ("2 cm", "45 °C")
+sets its unit menu, and a temperature below 120 K warns that °C was probably meant. The cycle tool takes the path's own
+names ("ADB" names the rows A, D, B and the legs A→D, D→B, and sets 3 states, open) and lists V before p. The Theory card
+on gases draws each process in a pV diagram (isochoric, isobaric, isothermal, adiabat against isotherm, a clockwise
+cycle) and states ΔU = nC_VΔT for every process. Under a tool, empty boxes get a line on where their value usually comes
+from (f from the gas name, n = m/M, W as the area under the path, c and L of water). `node tests/run.js -v -a` also shows
+the Home page answer where it differs; May 2017 Q14's "partly" is marked as a key doubt (H is physically right). Not
+done: the pV drawing board, a grid for figures without axis numbers, the path tool read from a drawing.
+Results: real exams and figures identical question by question; on the Home page path (`answerOf`) two more real exam
+questions right (Aug 2017 Q13 en/da), none wrong; exam_style 1451, 0 wrong, only tool labels moved; benchmarks 64/4
+(one wrong became unanswered) and 32/2; paraphrase, pdfstyle, statements, realvar, rewrites unchanged; boxes 132/132
+twice; workflow 13/13.
+
 **Tool-match guard and mechanics statement lists** (2026-12-21). With the right option taken out of every question the
 app answers right, the app picked a wrong option 204 times; 160 of those had a worked set-up as their usual route. The
 set-up was recognised and worked out, its answer was in no option, and the plain tool (a simpler model of the same
