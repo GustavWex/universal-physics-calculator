@@ -21,8 +21,10 @@ function predict(app, text, type){
   const figWhy = fig ? "needs the " + fig.kind + ": " + fig.why : null;
   if(!sp.opts.length) return { why: figWhy || "no options found", figure: !!fig };
   const qty = app.extractQty(sp.stem), hits = app.rankText(sp.stem, qty).slice(0, 7);
+  let miss = [];
   if(app.solveExtra){
     let ex = null; try { ex = app.solveExtra(sp.stem, sp.opts, qty, hits); } catch(e){ ex = null; }
+    miss = (app.EX_MISS || []).slice();
     if(ex){
       const p = type !== "single" && app.unreadOpts && app.unreadOpts(ex.grades) ? null : pickFrom(ex.grades.filter(g => g.conf !== null), type, app, sp.opts);
       if(p && p.pick) return { pick: p.pick, tool: "extra:" + ex.method, conf: p.conf, rid: ex.id, how: ex.how, top: hits[0] ? hits[0].t.id : null };
@@ -37,6 +39,8 @@ function predict(app, text, type){
   if(type !== "single" && app.plainStatements && app.plainStatements(sp.opts)) return { why: figWhy || "statements without numbers", tool: hits[0].t.id, figure: !!fig };
   if(type !== "single" && app.claimStatements && app.claimStatements(sp.opts)) return { why: figWhy || "statements with relations but no values", tool: hits[0].t.id, figure: !!fig };
   if(type !== "single" && app.condStatements && app.condStatements(sp.opts)) return { why: figWhy || "statements about a changed set-up", tool: hits[0].t.id, figure: !!fig };
+  /* a worked set-up recognised the question but matched no option: the plain tool match is not trusted */
+  if(miss.length) return { why: figWhy || (app.exMissWhy ? app.exMissWhy(miss) : "worked set-up matched no option"), tool: hits[0].t.id, figure: !!fig, miss: true };
   const sc = app.scoreOptions(sp.opts, hits, qty, sp.stem).filter(r => r.conf !== null);
   if(!sc.length) return { why: figWhy || "options are not numbers", tool: hits[0].t.id, figure: !!fig };
   const p = pickFrom(sc, type, app, sp.opts);

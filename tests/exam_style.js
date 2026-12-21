@@ -13541,11 +13541,469 @@ G) No current is induced in the tube since copper is not magnetic.
 H) Don't know`, ["B","C","E","F"]],
 ];
 
-module.exports = { X, Y, Z, W, V, U, T7, S8, S9, B10, E11, F12, G13, H14, I15, J16, K17, L18, M19, N20, O21, P22, Q23, R24, S25, T26, U27, V28, W29, X30, Y31, Z32, A33, B34, C35, D36, E37, F38, G39, H40, I41, J42, K43, L44, M45, N46, O47, P48, Q49, R50, S51, T52, U53, V54, W55, X56, Y57, Z58, A59, B60, C61, D62, E63, E64, F65, G66, H67, I68, J69, K70, L71, M72, N73, O74 };
+const P75 = [
+  ["num", "multiple", `A cyclist brakes with constant deceleration from 18 m/s to rest in 6.0 s on a straight road. Which statements are correct?
+A) The average speed during braking is 9.0 m/s.
+B) The deceleration is 3.0 m/s².
+C) The deceleration is 6.0 m/s².
+D) After 3.0 s the cyclist has covered half of the braking distance.
+E) After 3.0 s the speed is 12 m/s.
+F) The cyclist travels 108 m while braking.
+G) The cyclist travels 54 m while braking.
+H) Don't know`, ["A","B","G"]],
+  ["num", "multiple", `A small ball rolls with constant speed 2.0 m/s off the edge of a table that is 0.80 m high and falls freely. Use g = 9.82 m/s². Air resistance is neglected. Which statements are correct?
+A) The ball lands 1.6 m from the foot of the table.
+B) The horizontal velocity component just before landing is 2.0 m/s.
+C) The speed just before landing is 4.4 m/s.
+D) The ball lands 0.81 m from the foot of the table.
+E) The fall time would be shorter if the ball rolled faster off the table.
+F) The ball is in the air for 0.40 s.
+G) The horizontal velocity component just before landing is zero.`, ["B","C","D","F"]],
+  ["num", "multiple", `Two blocks lie in contact on a frictionless horizontal table. The block of mass 3.0 kg is pushed with a horizontal force of 10.0 N and pushes the block of mass 2.0 kg in front of it. Use g = 9.82 m/s². Which statements are correct?
+A) The 3.0 kg block exerts a force of 4.0 N on the 2.0 kg block.
+B) The normal force from the table on the 2.0 kg block is 19.6 N.
+C) The net force on the 3.0 kg block is 10.0 N.
+D) The net force on the 3.0 kg block is 6.0 N.
+E) The 3.0 kg block exerts a larger force on the 2.0 kg block than the 2.0 kg block exerts on the 3.0 kg block.
+F) The 2.0 kg block exerts a force of 6.0 N on the 3.0 kg block.
+G) The acceleration of the blocks is 2.0 m/s².
+H) Don't know`, ["A","B","D","G"]],
+  ["num", "multiple", `A 20 kg box lies on the flat bed of a truck. The coefficient of static friction between the box and the bed is 0.40. The truck accelerates forwards along a straight road with the constant acceleration 3.0 m/s². Use g = 9.82 m/s². Which statements are correct?
+A) The largest acceleration for which the box does not slide depends on the mass of the box.
+B) The friction force on the box is 60 N and points forwards.
+C) The friction force on the box points backwards.
+D) The box does not slide relative to the truck bed.
+E) The friction force on the box is 79 N.
+F) If the truck accelerated at 5.0 m/s², the box would slide backwards relative to the truck bed.
+G) The largest acceleration of the truck for which the box does not slide is 3.9 m/s².
+H) Don't know`, ["B","D","F","G"]],
+  ["num", "multiple", `A Ferris wheel of radius 12 m makes one revolution in 30 s at constant speed. A person of mass 60 kg sits on a seat. Use g = 9.82 m/s². Which statements are correct?
+A) At the bottom the normal force on the person is equal to the weight of the person.
+B) At the top the seat exerts a normal force of 558 N on the person.
+C) The angular speed of the wheel is 0.42 rad/s.
+D) At the bottom the normal force on the person is larger than the weight of the person.
+E) At the top the normal force on the person is larger than the weight of the person.
+F) The centripetal acceleration of the person is 0.53 m/s².
+G) The speed of the person is 2.5 m/s.`, ["B","D","F","G"]],
+  ["num", "multiple", `A 2.0 kg block slides from rest down a frictionless curved track from a height of 1.5 m and continues onto a horizontal rough surface with the coefficient of kinetic friction 0.30, where it comes to rest. Use g = 9.82 m/s². Which statements are correct?
+A) The speed at the bottom of the track is 5.4 m/s.
+B) The mechanical energy of the block is conserved on the rough surface.
+C) The work done by friction on the rough surface is −29.5 J.
+D) The speed at the bottom of the track depends on the mass of the block.
+E) The block stops after 5.0 m on the rough surface.
+F) The friction force on the rough surface is 5.9 N.
+G) The stopping distance would be 10 m if the mass of the block were doubled.
+H) Don't know`, ["A","C","E","F"]],
+  ["num", "multiple", `A 0.16 kg ball hits a wall at right angles with the speed 25 m/s and bounces straight back with the speed 20 m/s. The contact with the wall lasts 5.0 ms. Which statements are correct?
+A) The ball loses 18 J of kinetic energy in the collision.
+B) The momentum of the ball is conserved in the collision.
+C) The magnitude of the impulse on the ball is 0.80 N s.
+D) The impulse on the wall has the same magnitude as the impulse on the ball.
+E) The magnitude of the impulse on the ball is 7.2 N s.
+F) The wall exerts a larger force on the ball than the ball exerts on the wall.
+G) The average force of the wall on the ball is 1.4×10³ N.
+H) Don't know`, ["A","D","E","G"]],
+  ["num", "multiple", `A solid disc flywheel with mass 12 kg and radius 0.40 m rotates at 300 revolutions per minute. A brake presses on its rim with a constant tangential friction force of 15 N until the flywheel stops. Which statements are correct?
+A) The kinetic energy of the flywheel decreases linearly with time.
+B) The moment of inertia of the flywheel is 0.96 kg m².
+C) The initial angular speed is 300 rad/s.
+D) The flywheel stops after 5.0 s.
+E) The angular deceleration is 6.25 rad/s².
+F) The flywheel makes about 13 revolutions before it stops.
+G) The torque from the brake is 15 N m.`, ["B","D","E","F"]],
+  ["num", "multiple", `A planet has a mass 4.0 times the mass of the Earth and a radius 2.0 times the radius of the Earth. For the Earth use g = 9.82 m/s² at the surface and radius 6.37×10⁶ m. Which statements are correct?
+A) The escape speed from the planet is 15.8 km/s.
+B) The acceleration of gravity at the surface of the planet is 19.6 m/s².
+C) The escape speed from the planet is larger than from the Earth.
+D) The period of a circular orbit just above the surface is the same as for the Earth.
+E) The speed of a circular orbit just above the surface of the planet is 11.2 km/s.
+F) The acceleration of gravity at the surface of the planet is 9.82 m/s².
+G) A person weighs four times as much on the planet as on the Earth.
+H) Don't know`, ["A","C","E","F"]],
+  ["num", "multiple", `A block of mass 0.40 kg hangs at rest from a vertical spring, which is then stretched 0.100 m. The block is pulled a further 0.050 m downwards and released, and oscillates vertically. Air resistance is neglected. Use g = 9.82 m/s². Which statements are correct?
+A) The spring constant is 39 N/m.
+B) The maximum speed of the block is 0.99 m/s.
+C) The acceleration of the block is zero when it passes the equilibrium position.
+D) The maximum acceleration of the block is 4.9 m/s².
+E) The period would be longer on the Moon.
+F) The period doubles if the amplitude is doubled.
+G) The period of the oscillation is 0.63 s.`, ["A","C","D","G"]],
+  ["num", "multiple", `A car of mass 1000 kg starts from rest and accelerates with constant acceleration to 20 m/s in 8.0 s along a straight horizontal road. Air resistance and rolling resistance are neglected. Which statements are correct?
+A) The power of the engine at t = 8.0 s is 25 kW.
+B) The engine does 200 kJ of work during the 8.0 s.
+C) The power of the engine is constant during the acceleration.
+D) The power of the engine at t = 4.0 s is 25 kW.
+E) The average power of the engine is 25 kW.
+F) The car travels 160 m during the 8.0 s.
+G) The acceleration is 2.5 m/s².
+H) Don't know`, ["B","D","E","G"]],
+  ["num", "multiple", `A motorboat can move at 4.0 m/s relative to the water. It is steered with its bow pointing straight across a river that is 80 m wide. The river flows at 3.0 m/s relative to the bank. Which statements are correct?
+A) The boat is carried 60 m downstream while crossing.
+B) The crossing time would be longer if the river flowed faster.
+C) The speed of the boat relative to the bank is 7.0 m/s.
+D) To reach the point directly opposite its starting point, the boat must be aimed partly upstream.
+E) With a speed of 2.0 m/s through the water the boat could still reach the point directly opposite its starting point.
+F) The speed of the boat relative to the bank is 5.0 m/s.
+G) The boat reaches the other bank after 20 s.`, ["A","D","F","G"]],
+  ["stat", "multiple", `A horse pulls a cart that accelerates forwards along a level road. Which statements are correct?
+A) The normal force on the cart from the road is the reaction force to the weight of the cart.
+B) The net force on the cart points forwards.
+C) The cart accelerates because the horse pulls harder on the cart than the cart pulls on the horse.
+D) The horse exerts a larger force on the cart than the cart exerts on the horse.
+E) The force of the horse on the cart is equal in magnitude to the force of the cart on the horse.
+F) The force of the horse on the cart and the force of the cart on the horse act on the same object.
+G) The force that accelerates the horse forwards is friction from the ground on its hooves.
+H) Don't know`, ["B","E","G"]],
+  ["stat", "multiple", `A coin lies on a horizontal turntable that rotates at constant angular speed. The coin does not slip. Which statements are correct?
+A) The friction force on the coin points in the direction of its velocity.
+B) The friction force on the coin is kinetic friction.
+C) Whether the coin slips depends on its mass.
+D) A coin placed farther from the axis is more likely to slip.
+E) The friction force on the coin points towards the axis of rotation.
+F) The net force on the coin is zero.
+G) The speed of the coin is constant.`, ["D","E","G"]],
+  ["stat", "multiple", `A bungee jumper jumps from a bridge. The elastic cord becomes taut after some free fall, and the jumper reaches the lowest point before moving up again. Air resistance and the mass of the cord are neglected. Which statements are correct?
+A) The speed of the jumper is largest at the moment the cord becomes taut.
+B) The speed of the jumper is largest when the force from the cord equals the weight of the jumper.
+C) The acceleration of the jumper is zero at the lowest point.
+D) At the lowest point the net force on the jumper points upwards.
+E) The elastic energy of the cord at the lowest point equals the decrease of the gravitational potential energy of the jumper.
+F) The kinetic energy of the jumper is zero at the lowest point.
+G) The mechanical energy of the jumper alone (kinetic plus gravitational) is conserved during the whole jump.
+H) Don't know`, ["B","D","E","F"]],
+  ["stat", "multiple", `A small car and a large truck collide head-on. The collision is short, and friction with the road can be ignored during it. Which statements are correct?
+A) The force on the car is larger because the car has the smaller mass.
+B) The magnitude of the acceleration of the car is larger than that of the truck.
+C) The impulse on the truck is larger than the impulse on the car.
+D) The changes of momentum of the car and the truck have equal magnitudes.
+E) The total momentum of the car and the truck is conserved during the collision.
+F) The change of velocity of the truck is larger than that of the car.
+G) The magnitude of the force on the car is equal to the magnitude of the force on the truck.`, ["B","D","E","G"]],
+  ["stat", "multiple", `A wheel of radius R rolls without slipping along a horizontal road. The centre of the wheel moves with constant speed v. Which statements are correct?
+A) The top of the wheel moves forwards with the speed 2v relative to the road.
+B) The kinetic energy of the wheel is ½mv² + ½Iω².
+C) The bottom point of the wheel moves backwards relative to the road with the speed v.
+D) The angular speed of the wheel is v/R.
+E) The point of the wheel in contact with the road is momentarily at rest relative to the road.
+F) The kinetic energy of the wheel is only translational.
+G) The friction force from the road on the wheel is equal to μk times the normal force.
+H) Don't know`, ["A","B","D","E"]],
+  ["stat", "multiple", `An astronaut orbits the Earth in a space station on a circular orbit 400 km above the surface. The astronaut floats freely inside the station. Which statements are correct?
+A) The astronaut is in free fall.
+B) A heavier station would have to orbit faster at the same altitude.
+C) The gravitational force on the astronaut is nearly as large as on the ground.
+D) The astronaut and the station have the same acceleration towards the Earth.
+E) The gravitational force on the astronaut is zero.
+F) The astronaut floats because there is no net force on the astronaut.
+G) The speed of the station does not depend on the mass of the station.`, ["A","C","D","G"]],
+  ["sym", "multiple", `A car passes a motorcycle that is at rest and drives on with the constant speed v. At the moment the car passes, the motorcycle starts and accelerates with the constant acceleration a in the same direction. Which statements are correct?
+A) The distance between them is largest when their speeds are equal.
+B) The speed of the motorcycle when it catches up with the car is 2v.
+C) The average speed of the motorcycle until it catches up is v/2.
+D) The largest distance between the car and the motorcycle is v²/(2a).
+E) The motorcycle catches up with the car after the time v/a.
+F) The car and the motorcycle have the same speed after the time v/a.
+G) The motorcycle and the car have travelled the same distance when the motorcycle catches up.
+H) Don't know`, ["A","B","D","F","G"]],
+  ["stat", "multiple", `A block is dropped from rest onto a vertical spring that stands on the floor. It compresses the spring to a maximum and is then pushed up again. There is no friction and the mass of the spring is neglected. Which statements are correct?
+A) The sum of the kinetic and gravitational potential energy of the block is constant during the motion.
+B) The speed of the block is largest where the spring force equals the weight of the block.
+C) The net force on the block is zero at maximum compression.
+D) The elastic energy at maximum compression equals the decrease of the gravitational potential energy of the block since it was released.
+E) At maximum compression the acceleration of the block points upwards.
+F) The speed of the block is largest when the spring is compressed the most.
+G) The block returns to the height from which it was dropped.`, ["B","D","E","G"]],
+  ["stat", "multiple", `A stone is whirled at constant speed in a horizontal circle on a string. The string suddenly breaks. Air resistance is neglected. Which statements are correct?
+A) The horizontal speed of the stone is unchanged after the string breaks.
+B) Just before the string breaks, the net force on the stone points towards the centre of the circle.
+C) Seen from above, the stone afterwards moves along a straight line tangent to the circle.
+D) The tension in the string is directed along the tangent of the circle.
+E) The velocity of the stone is constant during the circular motion.
+F) The acceleration of the stone is zero before the string breaks.
+G) After the string breaks, the stone moves radially outwards.
+H) Don't know`, ["A","B","C"]],
+  ["stat", "multiple", `A crate is pulled with constant velocity along a rough horizontal floor by a rope that makes an angle above the horizontal. Which statements are correct?
+A) The rope does no work on the crate.
+B) The vertical component of the tension does not affect the friction force.
+C) The friction force equals the magnitude of the tension in the rope.
+D) The net force on the crate is zero.
+E) The friction force equals the horizontal component of the tension in the rope.
+F) The normal force does positive work on the crate.
+G) The work done by friction is negative.
+H) The normal force on the crate is smaller than its weight.`, ["D","E","G","H"]],
+  ["sym", "multiple", `A uniform rod of mass m and length L is pivoted at one end and held horizontal. It is released from rest and swings down. Which statements are correct?
+A) The initial acceleration of the free end is larger than g.
+B) The angular speed when the rod is vertical is √(3g/L).
+C) The force from the pivot on the rod is zero at the start.
+D) The initial angular acceleration is g/L.
+E) The initial angular acceleration is 3g/(2L).
+F) The initial acceleration of the centre of mass is g downwards.
+G) The initial upward force from the pivot on the rod is mg/4.
+H) Don't know`, ["A","B","E","G"]],
+  ["stat", "multiple", `A block hangs from a spring and oscillates vertically. There is a small air resistance (light damping). Which statements are correct?
+A) The restoring force is largest when the block passes the equilibrium position.
+B) The speed is largest when the block passes the equilibrium position.
+C) The mechanical energy of the oscillator decreases with time.
+D) The oscillation continues forever with constant amplitude.
+E) The period gets noticeably shorter for each cycle.
+F) The amplitude decreases with time.
+G) If a periodic driving force with a frequency equal to the natural frequency of the system is applied, the amplitude becomes larger than for other frequencies.`, ["B","C","F","G"]],
+  ["stat", "multiple", `A box is pulled slowly at constant speed up a smooth ramp by a rope parallel to the ramp. The ramp makes the angle θ with the horizontal and the box is lifted the height h. Which statements are correct?
+A) The work done by the rope equals the increase of the gravitational potential energy of the box.
+B) The kinetic energy of the box increases as it moves up.
+C) The net work done on the box is zero.
+D) The tension in the rope is equal to mg sinθ.
+E) The work done by the rope is larger if the ramp is steeper but the height h is the same.
+F) The tension in the rope is equal to mg.
+G) The normal force does no work on the box.
+H) Don't know`, ["A","C","D","G"]],
+];
+
+const Q76 = [
+  ["stat", "multiple", `A car drives around a frictionless banked curve of radius 80 m. The road is banked at an angle of 20° to the horizontal, and g = 9.82 m/s². The car moves at the speed for which no friction force from the road is needed.
+Which statements are correct?
+A) The normal force from the road is equal to the weight of the car.
+B) The speed of the car is 16.9 m/s.
+C) The speed of the car is 60.9 km/h.
+D) At a speed lower than this, the friction force on the tyres is directed down the slope.
+E) The horizontal component of the normal force provides the centripetal force.
+F) The normal force from the road is larger than the weight of the car.
+G) The speed of the car would be larger if the car had a larger mass.
+H) Don't know`, ["B","C","E","F"]],
+  ["num", "multiple", `A block of mass 2.0 kg lies on a rough plane that makes an angle of 30° with the horizontal. The coefficient of static friction is 0.70, and g = 9.82 m/s².
+Which statements are correct?
+A) The friction force on the block is 9.82 N.
+B) The normal force on the block is 19.6 N.
+C) The friction force on the block points up the slope.
+D) The friction force on the block is 11.9 N.
+E) The friction force is larger than the component of the weight along the slope.
+F) The block stays at rest.
+G) The normal force on the block is 17.0 N.
+H) Don't know`, ["A","C","F","G"]],
+  ["stat", "multiple", `A book lies at rest on a horizontal table.
+Which of the following statements are true?
+A) The reaction to the normal force on the book is the force from the book on the table.
+B) The table exerts a larger force on the book than the book exerts on the table.
+C) The normal force on the book has the same magnitude as the weight of the book.
+D) The net force on the book is zero.
+E) The reaction to the weight of the book is the gravitational force from the book on the Earth.
+F) The normal force on the book and the weight of the book are an action–reaction pair.
+G) Don't know`, ["A","C","D","E"]],
+  ["num", "multiple", `A person of mass 70 kg swings on a rope of length 8.0 m. She starts from rest with the rope making an angle of 40° with the vertical. Air resistance is neglected, and g = 9.82 m/s².
+Which statements are correct?
+A) The kinetic energy at the lowest point equals the decrease of gravitational potential energy.
+B) The tension in the rope at the lowest point is 1.01 kN.
+C) The net force on the person at the lowest point is directed upwards.
+D) The speed at the lowest point is 6.06 m/s.
+E) The tension in the rope at the lowest point is 687 N.
+F) The acceleration of the person at the lowest point is zero.
+G) The speed at the lowest point is 7.9 m/s.`, ["A","B","C","D"]],
+  ["num", "multiple", `A helicopter flies horizontally at the constant speed 20 m/s at a height of 80 m above level ground. A package is released from the helicopter. Air resistance is neglected, and g = 9.82 m/s².
+Which statements are correct?
+A) The horizontal velocity of the package increases during the fall.
+B) The package stays directly below the helicopter during the fall if the helicopter keeps its velocity.
+C) The speed of the package just before impact is 39.6 m/s.
+D) The time of the fall depends on the horizontal speed of the helicopter.
+E) The speed of the package just before impact is 44.4 m/s.
+F) The package lands 80.7 m horizontally from the point of release.
+G) The package reaches the ground after 4.04 s.
+H) Don't know`, ["B","E","F","G"]],
+  ["num", "multiple", `An astronaut of mass 60 kg floats at rest in space. She throws a 2.0 kg tool away with the speed 5.0 m/s, measured in the frame in which she was initially at rest.
+Which statements are correct?
+A) The astronaut moves in the direction opposite to that of the tool.
+B) The total kinetic energy after the throw is zero.
+C) The tool and the astronaut get equal kinetic energies.
+D) The speed of the astronaut after the throw is 0.17 m/s.
+E) The total momentum of the astronaut and the tool after the throw is zero.
+F) The speed of the astronaut after the throw is 0.60 m/s.
+G) The kinetic energy of the tool is 25 J.`, ["A","D","E","G"]],
+  ["num", "multiple", `A force of 80 N is applied to the end of a wrench of length 0.30 m. The force makes an angle of 30° with the wrench, and the wrench is attached to a bolt at its other end.
+Which statements are correct?
+A) The torque would be larger if the force were perpendicular to the wrench.
+B) The torque does not depend on the length of the wrench.
+C) The component of the force perpendicular to the wrench is 40 N.
+D) Applying the same force at the same angle 0.60 m from the bolt gives a torque of 24 N m.
+E) The torque about the bolt is 12 N m.
+F) The torque about the bolt is 2.4 N m.
+G) The torque about the bolt is 20.8 N m.
+H) Don't know`, ["A","C","D","E"]],
+  ["num", "multiple", `A potter's wheel is a uniform disc of mass 2.0 kg and radius 0.30 m. It rotates at 20 rad/s about its axis. A brake gives a constant braking torque, and the wheel stops after 4.0 s.
+Which statements are correct?
+A) The initial angular momentum of the wheel is 3.6 kg m²/s.
+B) The magnitude of the angular acceleration is 5.0 rad/s².
+C) The initial kinetic energy of the wheel is 18 J.
+D) The wheel turns through 40 rad before it stops.
+E) The braking torque is 0.45 N m.
+F) The braking torque is 0.90 N m.
+G) The wheel makes 40 revolutions before it stops.`, ["B","C","D","E"]],
+  ["stat", "multiple", `Two moons, M1 and M2, orbit the same planet in circular orbits. The orbital radius of M2 is 4 times that of M1, and the mass of M2 is twice the mass of M1.
+Which of the following statements are correct?
+A) The centripetal acceleration of M2 is 1/16 of that of M1.
+B) The orbital speed of M2 is half that of M1.
+C) The orbital period of M2 is 4 times that of M1.
+D) The orbital period depends on the mass of the moon.
+E) The orbital speed of M2 is 1/4 of that of M1.
+F) The orbital period of M2 is 8 times that of M1.
+G) The gravitational force from the planet on M2 is 1/8 of that on M1.
+H) Don't know`, ["A","B","F","G"]],
+  ["num", "multiple", `An astronaut with a total mass of 90 kg (including the suit) jumps straight up on the Moon with the initial speed 3.0 m/s. On the Moon g = 1.62 m/s², and on the Earth g = 9.82 m/s².
+Which statements are correct?
+A) The mass of the astronaut on the Moon is 90 kg.
+B) The time in the air is 7.41 s.
+C) The mass of the astronaut on the Moon is 15 kg.
+D) The weight of the astronaut on the Moon is 884 N.
+E) With the same initial speed on the Earth, the maximum height would be 0.46 m.
+F) The maximum height of the jump is 2.78 m.
+G) The weight of the astronaut on the Moon is 146 N.`, ["A","E","F","G"]],
+  ["num", "multiple", `A child sits on a playground swing with chains of length 3.0 m. The swing can be treated as a simple pendulum that swings with a small amplitude. Use g = 9.82 m/s².
+Which statements are correct?
+A) The frequency of the swing is 0.288 Hz.
+B) If the chains were 4 times as long, the period would be twice as long.
+C) The period is 3.47 s only if the amplitude is large.
+D) The period would be longer on the Moon.
+E) If the chains were twice as long, the period would be 6.95 s.
+F) The period does not change if the child is replaced by a heavier child.
+G) The period of the swing is 3.47 s.
+H) Don't know`, ["A","B","D","F","G"]],
+  ["num", "multiple", `A particle moves along the x-axis with the position x(t) = (0.12 m)·cos(5.0 s⁻¹·t), where t is time.
+Which of the following statements are correct?
+A) The frequency of the motion is 5.0 Hz.
+B) The maximum acceleration of the particle is 0.60 m/s².
+C) The period of the motion is 1.26 s.
+D) The acceleration of the particle is zero when it passes x = 0.
+E) The speed of the particle at t = 0 is 0.60 m/s.
+F) The maximum speed of the particle is 0.60 m/s.
+G) The amplitude of the motion is 0.12 m.`, ["C","D","F","G"]],
+  ["num", "multiple", `A car of mass 1400 kg skids to a stop on a horizontal road with locked wheels. The coefficient of kinetic friction is 0.80, the initial speed is 24 m/s, and g = 9.82 m/s².
+Which statements are correct?
+A) The stopping distance depends on the mass of the car.
+B) The car stops after 18.3 m.
+C) The work done by the friction force on the car is −403 kJ.
+D) The car stops after 36.7 m.
+E) The friction force on the car is 11.0 kN.
+F) The car stops after 3.05 s.
+G) The stopping distance would be four times as long if the initial speed were doubled.
+H) Don't know`, ["C","D","E","F","G"]],
+  ["num", "multiple", `A person of mass 70 kg climbs a staircase with a vertical height of 12 m in 20 s at constant speed. Use g = 9.82 m/s².
+Which of the following statements are correct?
+A) The gravitational potential energy of the person increases by 8.25 kJ.
+B) The average power of the person is 412 W.
+C) The average power of the person is 4.12 kW.
+D) If the climb took 40 s, the person would do 16.5 kJ of work.
+E) The person does 8.25 kJ of work against gravity.
+F) The net work done on the person is 8.25 kJ.
+G) The change in kinetic energy of the person is zero.`, ["A","B","E","G"]],
+  ["num", "multiple", `A bullet of mass 20 g moving horizontally at 300 m/s hits a block of mass 1.98 kg that hangs at rest from a long light string. The bullet stays in the block, and the block with the bullet swings up. Use g = 9.82 m/s².
+Which statements are correct?
+A) The block rises 4.6 m.
+B) The momentum of the bullet and the block is conserved during the impact.
+C) The momentum of the system just after the impact is 3.0 kg m/s.
+D) The speed of the block and bullet just after the impact is 3.0 m/s.
+E) About 99 % of the initial kinetic energy is converted into other forms of energy.
+F) The mechanical energy of the bullet and the block is conserved during the impact.
+G) The block rises 0.46 m.
+H) Don't know`, ["B","D","E","G"]],
+  ["num", "multiple", `A uniform seesaw plank of mass 20 kg and length 4.0 m is pivoted at its centre. A child of mass 30 kg sits at one end. Another child of mass 45 kg sits on the other half of the plank so that the plank is balanced and horizontal. Use g = 9.82 m/s².
+Which statements are correct?
+A) The force from the pivot on the plank is 933 N.
+B) The weight of the plank gives a torque about the pivot.
+C) The 45 kg child sits 1.50 m from the pivot.
+D) If the 45 kg child moves farther from the pivot, the end with the 30 kg child moves up.
+E) The torque of the 30 kg child about the pivot is 589 N m.
+F) The force from the pivot on the plank is 735 N.
+G) The 45 kg child sits 1.33 m from the pivot.`, ["A","D","E","G"]],
+  ["num", "multiple", `A rotor ride is a vertical cylinder of radius 3.0 m that rotates about its vertical axis. A person stands against the inner wall, and the floor drops away. The coefficient of static friction between the person and the wall is 0.40, and g = 9.82 m/s². The person does not slide down.
+Which statements are correct?
+A) The normal force from the wall is the centripetal force on the person.
+B) The cylinder must rotate at least 8.18 rad/s.
+C) The cylinder must rotate at least 2.86 rad/s.
+D) The required angular speed is smaller for a person with a larger mass.
+E) The friction force on the person equals the weight of the person.
+F) The friction force on the person is directed towards the axis.
+G) The speed of the person must be at least 8.58 m/s.
+H) Don't know`, ["A","C","E","G"]],
+  ["num", "multiple", `A train of length 150 m moves east at 30 m/s on a straight track. A train of length 100 m moves west at 20 m/s on the parallel track. The fronts of the trains are level with each other at t = 0, and the trains then pass each other.
+Which statements are correct?
+A) The relative speed of the trains depends on their lengths.
+B) A passenger on the first train sees the other train move at 10 m/s.
+C) The speed of one train relative to the other is 50 m/s.
+D) The trains need 2.0 s to pass each other completely.
+E) The trains have passed each other completely after 5.0 s.
+F) If the second train instead moved east at 20 m/s, the speed of one train relative to the other would be 10 m/s.
+G) Don't know`, ["C","E","F"]],
+  ["stat", "multiple", `A skydiver falls through the air. The drag force is proportional to the square of the speed. After some time the skydiver reaches terminal velocity. Then she opens her parachute, which increases the drag coefficient to a much larger value.
+Which statements are correct?
+A) Just after the parachute opens, the speed of the skydiver starts to decrease.
+B) Just after the parachute opens, the net force on the skydiver is directed upwards.
+C) After a long time, the speed of the skydiver is lower than before the parachute opened.
+D) The weight of the skydiver changes when the parachute opens.
+E) Just before the parachute opens, the acceleration of the skydiver is g downwards.
+F) Just before the parachute opens, the drag force equals the weight of the skydiver.
+G) After a long time, the speed of the skydiver is the same as before the parachute opened.`, ["A","B","C","F"]],
+  ["num", "multiple", `A child of mass 25 kg slides down a playground slide from rest at a height of 2.5 m. At the bottom of the slide her speed is 4.0 m/s. Use g = 9.82 m/s².
+Which statements are correct?
+A) The work done by gravity on the child is 614 J.
+B) Without friction, the speed at the bottom would be 7.01 m/s.
+C) The normal force from the slide does work on the child.
+D) The work done by the friction force on the child is +414 J.
+E) The thermal energy generated by friction is 414 J.
+F) The kinetic energy at the bottom is 200 J.
+G) The mechanical energy of the child is conserved.
+H) Don't know`, ["A","B","E","F"]],
+  ["num", "multiple", `A hockey puck slides on a horizontal ice surface with the initial speed 12 m/s. It slides 60 m before it stops, with constant deceleration. Use g = 9.82 m/s².
+Which statements are correct?
+A) The puck stops after 10 s.
+B) The magnitude of the deceleration is 1.2 m/s².
+C) The coefficient of kinetic friction is 0.12.
+D) If the mass of the puck were halved, the puck would slide 30 m.
+E) If the initial speed were 24 m/s, the puck would slide 120 m.
+F) The friction force on the puck is constant during the slide.
+G) The coefficient of kinetic friction is 1.2.`, ["A","B","C","F"]],
+  ["stat", "multiple", `A locomotive pulls two wagons along a level straight track. Wagon 1, of mass 20 t, is coupled directly to the locomotive, and wagon 2, of mass 10 t, is coupled to wagon 1. The train accelerates forwards, and friction is neglected.
+Which statements are correct?
+A) The net force on wagon 2 equals the force from the coupling to wagon 1.
+B) The coupling between the wagons exerts a larger force on wagon 2 than wagon 2 exerts on it.
+C) The net force on wagon 1 is larger than the net force on wagon 2.
+D) The coupling forces on wagon 1 and wagon 2 from each other are equal in magnitude.
+E) The force in the coupling between the locomotive and wagon 1 is larger than the force in the coupling between the wagons.
+F) The force in the coupling between the locomotive and wagon 1 equals the net force on wagon 1.
+G) The two wagons have the same acceleration.
+H) Don't know`, ["A","C","D","E","G"]],
+  ["num", "multiple", `A golf club hits a stationary golf ball of mass 46 g. The contact lasts 1.0 ms, and the ball leaves the club with the speed 60 m/s.
+Which statements are correct?
+A) The average force on the ball during the contact is 2.76 N.
+B) The average acceleration of the ball during the contact is 6.0×10⁴ m/s².
+C) The force on the ball is constant during the contact.
+D) The average force on the ball during the contact is 2.76 kN.
+E) The impulse on the ball is 2.76 N s.
+F) The kinetic energy of the ball just after the contact is 82.8 J.
+G) The club exerts a larger force on the ball than the ball exerts on the club.`, ["B","D","E","F"]],
+  ["num", "multiple", `A uniform solid sphere rolls without slipping from rest down a ramp. The sphere starts at a height of 0.90 m above the bottom of the ramp. Use g = 9.82 m/s².
+Which statements are correct?
+A) 2/7 of the kinetic energy of the sphere at the bottom is rotational kinetic energy.
+B) The speed of the sphere at the bottom depends on the mass of the sphere.
+C) A block that slides without friction from the same height reaches the bottom with the speed 4.20 m/s.
+D) The speed of the sphere at the bottom does not depend on the radius of the sphere.
+E) The speed of the sphere at the bottom is 4.20 m/s.
+F) The speed of the sphere at the bottom is 3.55 m/s.
+G) The static friction force converts mechanical energy into thermal energy.
+H) Don't know`, ["A","C","D","F"]],
+  ["num", "multiple", `A model rocket is launched vertically. The motor burns for 2.0 s and gives the rocket a constant upward acceleration of 14 m/s² during this time. After burnout the rocket moves freely. Air resistance is neglected, and g = 9.82 m/s².
+Which statements are correct?
+A) The maximum altitude of the rocket is 67.9 m.
+B) The rocket reaches its maximum altitude 4.85 s after launch.
+C) The speed of the rocket at burnout is 28 m/s.
+D) The acceleration of the rocket after burnout is 9.82 m/s² downwards.
+E) The maximum altitude of the rocket is 39.9 m.
+F) The acceleration of the rocket after burnout is zero.
+G) The altitude of the rocket at burnout is 28 m.`, ["A","B","C","D","G"]],
+];
+
+module.exports = { X, Y, Z, W, V, U, T7, S8, S9, B10, E11, F12, G13, H14, I15, J16, K17, L18, M19, N20, O21, P22, Q23, R24, S25, T26, U27, V28, W29, X30, Y31, Z32, A33, B34, C35, D36, E37, F38, G39, H40, I41, J42, K43, L44, M45, N46, O47, P48, Q49, R50, S51, T52, U53, V54, W55, X56, Y57, Z58, A59, B60, C61, D62, E63, E64, F65, G66, H67, I68, J69, K70, L71, M72, N73, O74, P75, Q76 };
 if(require.main === module){
   const v = process.argv.includes("-v"), only = process.argv.find(a => a === "first" || a === "hold-out" || a === "third" || a === "fourth" || a === "fifth" || a === "sixth" || a === "seventh" || a === "eighth" || a === "ninth" || a === "tenth" || a === "eleventh" || a === "twelfth" || a === "thirteenth" || a === "fourteenth" || a === "fifteenth" || a === "sixteenth" || a === "seventeenth" || a === "eighteenth" || a === "nineteenth" || a === "twentieth" || a === "twenty-first" || a === "twenty-second" || a === "twenty-third" || a === "twenty-fourth" || a === "twenty-fifth" || a === "twenty-sixth" || a === "twenty-seventh" || a === "twenty-eighth" || a === "twenty-ninth" || a === "thirtieth" || a === "thirty-first" || a === "thirty-second" || a === "thirty-third" || a === "thirty-fourth" || a === "thirty-fifth" || a === "thirty-sixth" || a === "thirty-seventh" || a === "thirty-eighth" || a === "thirty-ninth" || a === "fortieth" || a === "forty-first" || a === "forty-second" || a === "forty-third" || a === "forty-fourth" || a === "forty-fifth" || a === "forty-sixth" || a === "forty-seventh" || a === "forty-eighth" || a === "forty-ninth" || a === "fiftieth" || a === "fifty-first" || a === "fifty-second" || a === "fifty-third" || a === "fifty-fourth" || a === "fifty-fifth" || a === "fifty-sixth" || a === "fifty-seventh" || a === "fifty-eighth" || a === "fifty-ninth" || a === "sixtieth" || a === "sixty-first" || a === "sixty-second" || a === "sixty-third");
   let wrong = 0, h = 0, n = 0, sj = 0; const parts = [], P = require("../tools/par")(__filename);
-  for(const [set, name, key] of [[X, "Exam-style set", "first"], [Y, "Hold-out set", "hold-out"], [Z, "Third set", "third"], [W, "Fourth set", "fourth"], [V, "Fifth set", "fifth"], [U, "Sixth set", "sixth"], [T7, "Seventh set", "seventh"], [S8, "Eighth set", "eighth"], [S9, "Ninth set", "ninth"], [B10, "Tenth set", "tenth"], [E11, "Eleventh set", "eleventh"], [F12, "Twelfth set", "twelfth"], [G13, "Thirteenth set", "thirteenth"], [H14, "Fourteenth set", "fourteenth"], [I15, "Fifteenth set", "fifteenth"], [J16, "Sixteenth set", "sixteenth"], [K17, "Seventeenth set", "seventeenth"], [L18, "Eighteenth set (hold-out)", "eighteenth"], [M19, "Nineteenth set", "nineteenth"], [N20, "Twentieth set", "twentieth"], [O21, "Twenty-first set", "twenty-first"], [P22, "Twenty-second set (hold-out)", "twenty-second"], [Q23, "Twenty-third set", "twenty-third"], [R24, "Twenty-fourth set", "twenty-fourth"], [S25, "Twenty-fifth set", "twenty-fifth"], [T26, "Twenty-sixth set (hold-out)", "twenty-sixth"], [U27, "Twenty-seventh set", "twenty-seventh"], [V28, "Twenty-eighth set", "twenty-eighth"], [W29, "Twenty-ninth set", "twenty-ninth"], [X30, "Thirtieth set (hold-out)", "thirtieth"], [Y31, "Thirty-first set", "thirty-first"], [Z32, "Thirty-second set", "thirty-second"], [A33, "Thirty-third set", "thirty-third"], [B34, "Thirty-fourth set (hold-out)", "thirty-fourth"], [C35, "Thirty-fifth set", "thirty-fifth"], [D36, "Thirty-sixth set", "thirty-sixth"], [E37, "Thirty-seventh set", "thirty-seventh"], [F38, "Thirty-eighth set (hold-out)", "thirty-eighth"], [G39, "Thirty-ninth set", "thirty-ninth"], [H40, "Fortieth set", "fortieth"], [I41, "Forty-first set", "forty-first"], [J42, "Forty-second set (hold-out)", "forty-second"], [K43, "Forty-third set", "forty-third"], [L44, "Forty-fourth set", "forty-fourth"], [M45, "Forty-fifth set", "forty-fifth"], [N46, "Forty-sixth set (hold-out)", "forty-sixth"], [O47, "Forty-seventh set", "forty-seventh"], [P48, "Forty-eighth set", "forty-eighth"], [Q49, "Forty-ninth set", "forty-ninth"], [R50, "Fiftieth set (hold-out)", "fiftieth"], [S51, "Fifty-first set", "fifty-first"], [T52, "Fifty-second set (hold-out)", "fifty-second"], [U53, "Fifty-third set", "fifty-third"], [V54, "Fifty-fourth set (hold-out)", "fifty-fourth"], [W55, "Fifty-fifth set", "fifty-fifth"], [X56, "Fifty-sixth set", "fifty-sixth"], [Y57, "Fifty-seventh set", "fifty-seventh"], [Z58, "Fifty-eighth set (hold-out)", "fifty-eighth"], [A59, "Fifty-ninth set", "fifty-ninth"], [B60, "Sixtieth set", "sixtieth"], [C61, "Sixty-first set", "sixty-first"], [D62, "Sixty-second set (hold-out)", "sixty-second"], [E63, "Sixty-third set (hold-out)", "sixty-third"], [E64, "Sixty-fourth set (hold-out)", "sixty-fourth"], [F65, "Sixty-fifth set (hold-out)", "sixty-fifth"], [G66, "Sixty-sixth set (hold-out)", "sixty-sixth"], [H67, "Sixty-seventh set", "sixty-seventh"], [I68, "Sixty-eighth set", "sixty-eighth"], [J69, "Sixty-ninth set", "sixty-ninth"], [K70, "Seventieth set (hold-out)", "seventieth"], [L71, "Seventy-first set", "seventy-first"], [M72, "Seventy-second set", "seventy-second"], [N73, "Seventy-third set (Danish)", "seventy-third"], [O74, "Seventy-fourth set (hold-out)", "seventy-fourth"]]){
+  for(const [set, name, key] of [[X, "Exam-style set", "first"], [Y, "Hold-out set", "hold-out"], [Z, "Third set", "third"], [W, "Fourth set", "fourth"], [V, "Fifth set", "fifth"], [U, "Sixth set", "sixth"], [T7, "Seventh set", "seventh"], [S8, "Eighth set", "eighth"], [S9, "Ninth set", "ninth"], [B10, "Tenth set", "tenth"], [E11, "Eleventh set", "eleventh"], [F12, "Twelfth set", "twelfth"], [G13, "Thirteenth set", "thirteenth"], [H14, "Fourteenth set", "fourteenth"], [I15, "Fifteenth set", "fifteenth"], [J16, "Sixteenth set", "sixteenth"], [K17, "Seventeenth set", "seventeenth"], [L18, "Eighteenth set (hold-out)", "eighteenth"], [M19, "Nineteenth set", "nineteenth"], [N20, "Twentieth set", "twentieth"], [O21, "Twenty-first set", "twenty-first"], [P22, "Twenty-second set (hold-out)", "twenty-second"], [Q23, "Twenty-third set", "twenty-third"], [R24, "Twenty-fourth set", "twenty-fourth"], [S25, "Twenty-fifth set", "twenty-fifth"], [T26, "Twenty-sixth set (hold-out)", "twenty-sixth"], [U27, "Twenty-seventh set", "twenty-seventh"], [V28, "Twenty-eighth set", "twenty-eighth"], [W29, "Twenty-ninth set", "twenty-ninth"], [X30, "Thirtieth set (hold-out)", "thirtieth"], [Y31, "Thirty-first set", "thirty-first"], [Z32, "Thirty-second set", "thirty-second"], [A33, "Thirty-third set", "thirty-third"], [B34, "Thirty-fourth set (hold-out)", "thirty-fourth"], [C35, "Thirty-fifth set", "thirty-fifth"], [D36, "Thirty-sixth set", "thirty-sixth"], [E37, "Thirty-seventh set", "thirty-seventh"], [F38, "Thirty-eighth set (hold-out)", "thirty-eighth"], [G39, "Thirty-ninth set", "thirty-ninth"], [H40, "Fortieth set", "fortieth"], [I41, "Forty-first set", "forty-first"], [J42, "Forty-second set (hold-out)", "forty-second"], [K43, "Forty-third set", "forty-third"], [L44, "Forty-fourth set", "forty-fourth"], [M45, "Forty-fifth set", "forty-fifth"], [N46, "Forty-sixth set (hold-out)", "forty-sixth"], [O47, "Forty-seventh set", "forty-seventh"], [P48, "Forty-eighth set", "forty-eighth"], [Q49, "Forty-ninth set", "forty-ninth"], [R50, "Fiftieth set (hold-out)", "fiftieth"], [S51, "Fifty-first set", "fifty-first"], [T52, "Fifty-second set (hold-out)", "fifty-second"], [U53, "Fifty-third set", "fifty-third"], [V54, "Fifty-fourth set (hold-out)", "fifty-fourth"], [W55, "Fifty-fifth set", "fifty-fifth"], [X56, "Fifty-sixth set", "fifty-sixth"], [Y57, "Fifty-seventh set", "fifty-seventh"], [Z58, "Fifty-eighth set (hold-out)", "fifty-eighth"], [A59, "Fifty-ninth set", "fifty-ninth"], [B60, "Sixtieth set", "sixtieth"], [C61, "Sixty-first set", "sixty-first"], [D62, "Sixty-second set (hold-out)", "sixty-second"], [E63, "Sixty-third set (hold-out)", "sixty-third"], [E64, "Sixty-fourth set (hold-out)", "sixty-fourth"], [F65, "Sixty-fifth set (hold-out)", "sixty-fifth"], [G66, "Sixty-sixth set (hold-out)", "sixty-sixth"], [H67, "Sixty-seventh set", "sixty-seventh"], [I68, "Sixty-eighth set", "sixty-eighth"], [J69, "Sixty-ninth set", "sixty-ninth"], [K70, "Seventieth set (hold-out)", "seventieth"], [L71, "Seventy-first set", "seventy-first"], [M72, "Seventy-second set", "seventy-second"], [N73, "Seventy-third set (Danish)", "seventy-third"], [O74, "Seventy-fourth set (hold-out)", "seventy-fourth"], [P75, "Seventy-fifth set (mechanics statements)", "seventy-fifth"], [Q76, "Seventy-sixth set (hold-out, mechanics statements)", "seventy-sixth"]]){
     const j = sj++;
     if(only && only !== key) continue;
     if(!P.take(j)) continue;

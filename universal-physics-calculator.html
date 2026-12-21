@@ -10695,7 +10695,7 @@ var RECIPES = [
     var s = c.stem, Nm = s.match(/(\d[\d\s]*?)\s*(turns|windings|vindinger)/gi); if(!Nm || Nm.length !== 2) return null;
     var N = Nm.map(function(x){ return parseFloat(x.replace(/\s/g, "")); }), pi = /primary|primær/i.test(s.slice(s.indexOf(Nm[0]), s.indexOf(Nm[0]) + 40) + s.slice(Math.max(0, s.indexOf(Nm[0]) - 30), s.indexOf(Nm[0]))) ? 0 : /secondary|sekundær/i.test(s.slice(s.indexOf(Nm[0]), s.indexOf(Nm[0]) + 40)) ? 1 : 0;
     var Np = N[pi], Ns = N[1 - pi], V = qWith(c.qty, /^(V|kV|mV)$/), R = qWith(c.qty, /^(Ω|kΩ|mΩ)$/), I = qWith(c.qty, /^(A|mA)$/), a = c.ask; if(V.length !== 1) return null;
-    var vNear = s.slice(Math.max(0, V[0].pos - 60), V[0].pos + 10), onP = /primary|supply|mains|connected to|primær|net/i.test(vNear) && !/secondary|sekundær/i.test(vNear);
+    var vNear = s.slice(Math.max(0, V[0].pos - 60), V[0].pos).split(/[.;]\s/).pop() + s.slice(V[0].pos, V[0].pos + 10), onP = /primary|supply|mains|connected to|primær|net/i.test(vNear) && !/secondary|sekundær/i.test(vNear);
     var Vp = onP ? qSI(V[0], "volt") : qSI(V[0], "volt") * Np / Ns, Vs = Vp * Ns / Np, how = "V_s = V_p·N_s/N_p = " + sciHTML(Vs, 3) + " V";
     if(/voltage|spænding|emf/i.test(a) && /secondary|output|sekundær/i.test(a)) return {values:[Vs], kind:"volt", how:how};
     if(R.length !== 1) return null; var Is = Vs / qSI(R[0], "res"), Ip = Is * Ns / Np; how += ", I_s = V_s/R = " + sciHTML(Is, 3) + " A, I_p = I_s·N_s/N_p = " + sciHTML(Ip, 3) + " A";
@@ -12940,6 +12940,8 @@ var RECIPES = [
   }},
   {id:"horiz", test:/(horizontally|vandret)|\boff (a|the|an) (horizontal |flat |level )?(ledge|edge|cliff|table|roof|ramp|platform|bench|shelf|balcony|wall)|ud over (en |et |kanten)/i, run:function(c){
     if(!/(launch|shot|shoots|thrown|fired|kick|skydes|skyder|kastes|sendes|sparkes|(rolls?|rides?|drives?|runs?|jumps?|skates?|slides?|skis?|cycles?|goes|leaves?|flies) off|leaves (a|the)|triller ud over|kører ud over|løber ud over|hopper ud over)/i.test(c.stem)) return null;
+    /* launched at an angle above or below the horizontal ("(horizontally)" was only how the distance is measured) */
+    if(/(?<![\d.])(?!0+(?:\.0+)?\s*°)\d+(?:\.\d+)?\s*°\s*(above|below|over|under|with|to|from)\b/i.test(c.stem)) return null;
     /* "12 m horizontally from the launch point" on a path from the ground to its highest point is not a horizontal throw */
     if(/highest point|top of (its|the) (path|trajectory|flight)|apex|maximum height|max(imum)? height|toppunkt|højeste punkt/i.test(c.stem) && !/(thrown|launched|fired|kicked|shot|kastes|skydes|sendes)\s+(\w+\s+)?(horizontally|vandret)/i.test(c.stem)) return null;
     if(!c.sx) return horizNum(c);
@@ -13747,6 +13749,10 @@ function rbRead1(text){
 function rbRead2(text){
   var t = " " + text.replace(/\s+/g, " ").trim() + " ", qual = null;
   if(RB_QUAL[0][1].test(t)){ qual = "_max"; t = t.replace(RB_QUAL[0][1], " "); }
+  /* "the centripetal force must be drawn as an extra force": a claim about the diagram, for the general facts */
+  if(/\b(extra|additional|separate)\b(?:[^.]|\.\d)*\bforce\b|\bcentripetal force\b(?:[^.]|\.\d)*\b(extra|additional|separate|drawn)\b/i.test(t)) return null;
+  /* "the two cylinders have the same total kinetic energy": a comparison of two bodies, not a quantity that stays the same */
+  if(/\b(the two|both|each of the)\b(?:[^.]|\.\d)*\b(the same|equal|identical)\b/i.test(t)) return null;
   /* a race between bodies ("X reaches the bottom before Y") is for the general facts */
   if(/\b(reach\w*|arriv\w*|gets?|når)\b[^.]*\b(bottom|end|bunden)\b[^.]*\b(before|first|earlier|later|after|same time|simultaneously|før|først)\b/i.test(t)) return null;
   /* a claim about what friction does to the energy is not a claim about which kind of friction acts: leave it to the general facts */
@@ -15596,6 +15602,797 @@ var CMP_OBJ = [
 var CMP_QUAL = [/translation/i, /rotation/i, /\btotal\b/i, /\baverage\b|\bmean\b/i, /\brms\b/i, /internal/i, /potential/i, /most probable/i, /per (atom|molecule)/i];
 var CMP_BOX = {molar:function(v){ return v.kind === "molar"; }, dof:function(v){ return /degrees? of freedom/i.test(v.name); }, shape:function(v){ return /shape factor/i.test(v.name); }};
 var CMP_FILLER = /\b(the|a|an|its|their|is|are|was|were|be|has|have|had|than|that|those|of|for|in|on|at|to|by|with|both|two|three|all|each|one|other|gases?|atoms?|molecules?|bodies|body|objects?|containers?|per|does|do|also|same|equal|equally|greater|higher|larger|bigger|more|faster|smaller|lower|less|slower|largest|greatest|highest|biggest|most|smallest|lowest|least|fastest|slowest|reach\w*|bottom|first|last|time|simultaneously|together|the incline|incline|slope|ramp|and|s|centre|center|its centre|mass centre)\b/g;
+/* ---- Mechanics statement lists: a set-up (a stone dropped from a bridge, a block pushed across a rough floor, a sled
+   sliding down a slope, a catch on ice, a mass on a spring, a ball on a string in a vertical circle, a car on a curve,
+   an orbit, an elevator, …) is solved once from the numbers in the text, and every claim is checked against it: number
+   claims ("the friction force on the block is 19.6 N", "the stone has fallen 9.82 m after 1.0 s") by the quantity they
+   name, plain claims ("at the highest point the acceleration is zero") by the facts of that set-up. A claim the model
+   cannot read is left unjudged, and the list is answered only when every claim is judged. ---- */
+var MK_U = [["kg·m²", "I", 1], ["kg⋅m²", "I", 1], ["kg m²", "I", 1], ["kg·m^2", "I", 1], ["N·s", "p", 1], ["N⋅s", "p", 1], ["N s", "p", 1], ["Ns", "p", 1], ["kg·m/s", "p", 1], ["kg m/s", "p", 1],
+  ["m/s²", "a", 1], ["m/s^2", "a", 1], ["m/s2", "a", 1], ["rad/s²", "al", 1], ["rad/s^2", "al", 1], ["rad/s", "w", 1], ["km/h", "v", 1 / 3.6], ["km/s", "v", 1000], ["m/s", "v", 1],
+  ["N/m", "k", 1], ["kN", "F", 1000], ["MN", "F", 1e6], ["N", "F", 1], ["MJ", "E", 1e6], ["kJ", "E", 1000], ["mJ", "E", 1e-3], ["J", "E", 1], ["MW", "P", 1e6], ["kW", "P", 1000], ["W", "P", 1],
+  ["kg", "m", 1], ["g", "m", 1e-3], ["km", "L", 1000], ["cm", "L", 0.01], ["mm", "L", 0.001], ["m", "L", 1], ["min", "t", 60], ["ms", "t", 1e-3], ["hours", "t", 3600], ["hour", "t", 3600], ["h", "t", 3600], ["days", "t", 86400], ["day", "t", 86400], ["s", "t", 1],
+  ["°", "deg", 1], ["Hz", "f", 1]];
+var MK_RX = new RegExp("(?<![\\w.,])([-−]?\\d+(?:[.,]\\d+)?(?:\\s*[×x·]\\s*10\\s*\\^?\\s*[-−⁻]?[\\d⁰¹²³⁴⁵⁶⁷⁸⁹]+)?)\\s*(" + MK_U.map(function(u){ return u[0].replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&"); }).join("|") + ")(?![A-Za-z²³\\/^])", "g");
+function mkNums(s){
+  var out = [], m, sup = {"⁰":"0", "¹":"1", "²":"2", "³":"3", "⁴":"4", "⁵":"5", "⁶":"6", "⁷":"7", "⁸":"8", "⁹":"9", "⁻":"-"};
+  s = String(s); MK_RX.lastIndex = 0;
+  while((m = MK_RX.exec(s))){
+    var t = m[1].replace(",", ".").replace(/[−⁻]/g, "-").replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, function(c){ return sup[c]; });
+    var e = /^(-?[\d.]+)\s*[×x·]\s*10\s*\^?\s*(-?\d+)$/.exec(t), v = e ? +e[1] * Math.pow(10, +e[2]) : +t;
+    var u = MK_U.filter(function(x){ return x[0] === m[2]; })[0];
+    /* "g = 9.82" is the free-fall acceleration, not a mass in grams */
+    if(u[0] === "g" && /\bg\s*=\s*$/.test(s.slice(Math.max(0, m.index - 6), m.index))) continue;
+    /* "(1 day = 86400 s)": a unit conversion, not a value of the set-up */
+    if(/^\s*=\s*\d/.test(s.slice(m.index + m[0].length, m.index + m[0].length + 4)) || /\d\s*[A-Za-z]*\s*=\s*$/.test(s.slice(Math.max(0, m.index - 12), m.index))) continue;
+    out.push({v:v * u[2], d:u[1], raw:m[1], i:m.index, end:m.index + m[0].length, sig:(m[1].replace(/^[-−]?0*\.?0*/, "").replace(/[×x·].*$/, "").replace(".", "").length) || 1});
+  }
+  return out;
+}
+/* the text just before a number (same sentence) */
+function mkPre(s, n, len){ var a = s.slice(Math.max(0, n.i - (len || 50)), n.i); return a.split(/[.;](?=\s)/).pop().toLowerCase(); }
+function mkPost(s, n, len){ return s.slice(n.end, n.end + (len || 30)).split(/[.;](?=\s)/)[0].toLowerCase(); }
+/* the one number of a dimension whose context fits, or the only one of that dimension */
+function mkGet(s, ns, d, rx, post){
+  var c = ns.filter(function(n){ return n.d === d; }); if(!c.length) return null;
+  if(rx){ var f = c.filter(function(n){ return rx.test(mkPre(s, n)) || post && post.test(mkPost(s, n)); }); if(f.length === 1) return f[0].v; if(f.length > 1) return null; return null; }
+  return c.length === 1 ? c[0].v : null;
+}
+function mkG(s){ var m = /\bg\s*=\s*(\d+(?:[.,]\d+)?)/.exec(s); return m ? +m[1].replace(",", ".") : (K.g || 9.82); }
+/* a claimed value against the model's: true within the claim's rounding, false when clearly off, else unsure */
+function mkCmp(claim, x){
+  if(x === null || x === undefined || !isFinite(x)) return null;
+  var c = claim.v, d = Math.abs(c - x) / Math.max(Math.abs(x), 1e-300), av = Math.abs(c) || 1;
+  /* half a unit in the claim's last digit, relative to it */
+  var half = 0.5 * Math.pow(10, Math.floor(Math.log10(av)) - (claim.sig || 2) + 1) / av, tol = Math.min(Math.max(1.3 * half, 0.012), 0.05);
+  if(claim.v < 0 !== x < 0 && Math.abs(x) > 1e-9 && Math.abs(c) > 1e-9) return false;
+  if(d <= tol) return true; if(d >= Math.max(0.04, 2.5 * tol)) return false; return null;
+}
+/* "after 3.0 s", "when it is 10.0 m below", "at a height of 1.00 m": numbers in a claim that set a condition, not its value */
+function mkClaim(c){
+  var ns = mkNums(c); if(!ns.length) return null;
+  var t = c.toLowerCase(), val = null, cond = [];
+  var isCond = function(n){ var pre = mkPre(c, n, 40), post = mkPost(c, n, 14);
+    return /\b(after|in|during|within|for|at|when|once|has fallen|fallen|falls|displacement is|is displaced|at a height of|height of|in the first|the first)\s*(the\s*)?$/.test(pre) || /^\s*(below|above|from the|down|up the|in the barrel)\b/.test(post); };
+  for(var i = ns.length - 1; i >= 0; i--){ if(!val && !isCond(ns[i])) val = ns[i]; else cond.unshift(ns[i]); }
+  if(!val){ val = ns[0]; cond = ns.slice(1); }
+  return {t:t, val:val, cond:cond, nums:ns};
+}
+function mkCond(cl, d){ var c = cl.cond.filter(function(n){ return n.d === d; }); return c.length === 1 ? c[0].v : null; }
+/* plain claims: a list of [claim pattern, verdict]; the first pattern that matches decides */
+/* a claim about work is judged only by rules about work ("the work done by the net force is zero" is no claim that the
+   net force is zero) */
+function mkWorkOK(rx, c){ return !/\bwork\b/i.test(c) || /work/i.test(rx.source); }
+function mkFacts(list, c){ for(var i = 0; i < list.length; i++) if(mkWorkOK(list[i][0], c) && list[i][0].test(c)) return list[i][1]; return null; }
+var MK_TOP = "(?:at|in) the (?:highest|top|maximum|uppermost) (?:point|position)|at the top(?! of the (?:slope|ramp|incline|hill|circle))|at its highest";
+var MK_SIT = [
+  /* a stone dropped from rest from a height (no air resistance) */
+  {id:"drop", test:/\b(dropped|let go|released|falls?)\b(?:[^.]|\.\d)*\bfrom\b|\bfalls? freely\b/i, model:function(s, ns){
+    if(/\b(thrown|launched|kicked|fired|shot|rolls?|slides?|runs?|drives?) (off|horizontally)|\b(thrown|launched|kicked|fired|shot)\b|incline|slope|ramp|spring|parachut|air resistance (is|must be) (included|taken)|terminal/i.test(s) || ns.some(function(n){ return n.d === "v"; })) return null;
+    var h = mkGet(s, ns, "L", /(height|high|above|from|bridge|tower|roof|cliff|building|top)/, /^\s*(above|high|tall|up|over)\b/); if(!h) return null; var g = mkG(s);
+    return {g:g, h:h, T:Math.sqrt(2 * h / g), V:Math.sqrt(2 * g * h)};
+  }, num:function(M, cl){
+    var d = cl.val.d, t = cl.t, ct = mkCond(cl, "t"), cl2 = mkCond(cl, "L");
+    if(d === "t" && !cl.cond.length && /\b(hits?|reach(es)?|lands?|strikes?|takes?|time|falls?|fall)\b/.test(t)) return mkCmp(cl.val, M.T);
+    if(d === "v"){ if(/average/.test(t)) return mkCmp(cl.val, M.V / 2);
+      if(ct !== null) return ct <= M.T ? mkCmp(cl.val, M.g * ct) : null;
+      if(cl2 !== null && /below|fallen|falls?|dropped/.test(t)) return cl2 <= M.h ? mkCmp(cl.val, Math.sqrt(2 * M.g * cl2)) : null;
+      if(!cl.cond.length && /(just )?before (it )?(hits|reaches|lands|strikes)|impact|hits|when it (reaches|hits|lands)/.test(t)) return mkCmp(cl.val, M.V); }
+    if(d === "L" && ct !== null && /fallen|falls|dropped|moved|travelled|traveled/.test(t)) return ct <= M.T ? mkCmp(cl.val, 0.5 * M.g * ct * ct) : null;
+    return null;
+  }},
+  /* a body leaving a table or a cliff horizontally (rolls off, thrown horizontally), no air resistance */
+  {id:"hlaunch", test:/\b(rolls?|slides?|runs?|drives?|moves?|thrown|launched|kicked|fired|shot)\b(?:[^.]|\.\d)*\b(off|over) the (edge|end)|\b(thrown|launched|kicked|fired|shot|leaves)\b(?:[^.]|\.\d)*\bhorizontally\b/i, model:function(s, ns){
+    if(/\b(angle|above the horizontal|below the horizontal)\b/i.test(s)) return null;
+    var v0 = mkGet(s, ns, "v"), h = mkGet(s, ns, "L", /(high|height|above|tall|table|cliff|roof|edge)/, /^\s*(high|above|tall)\b/), g = mkG(s); if(v0 === null || h === null) return null;
+    var T = Math.sqrt(2 * h / g), vy = g * T;
+    return {v0:v0, h:h, g:g, T:T, X:v0 * T, vy:vy, V:Math.sqrt(v0 * v0 + vy * vy)};
+  }, num:function(M, cl){ var t = cl.t, d = cl.val.d;
+    if(d === "t" && /(in the air|fall|flight|lands|reach|hits)/.test(t) && !cl.cond.length) return mkCmp(cl.val, M.T);
+    if(d === "L" && /(lands|from the (foot|base|edge)|horizontal(ly)? distance|range|from the table|from the cliff)/.test(t)) return mkCmp(cl.val, M.X);
+    if(d === "v" && /horizontal/.test(t)) return mkCmp(cl.val, M.v0);
+    if(d === "v" && /vertical/.test(t)) return mkCmp(cl.val, M.vy);
+    if(d === "v" && /(speed|velocity)/.test(t) && /(landing|lands|hits|impact|before)/.test(t)) return mkCmp(cl.val, M.V);
+    return null;
+  }, qual:function(M, c){ return mkFacts([
+    [/(fall|flight) time(?:[^.]|\.\d)*\b(shorter|longer)\b|\btime(?:[^.]|\.\d)*\b(shorter|longer)\b(?:[^.]|\.\d)*\bfaster\b/i, false],
+    [/horizontal (velocity )?component(?:[^.]|\.\d)*\bzero\b|horizontal (component of the )?velocity(?:[^.]|\.\d)*\bzero\b/i, false]], c); }},
+  /* a ball hitting a wall (or the floor) and bouncing straight back */
+  {id:"bounce", test:/\b(bounces?|rebounds?)\b(?:[^.]|\.\d)*\b(back|straight back|off)\b/i, model:function(s, ns){
+    var m = mkGet(s, ns, "m"), vs = ns.filter(function(n){ return n.d === "v"; }); if(m === null || vs.length > 2 || !vs.length) return null;
+    var u = vs[0].v, w = vs.length === 2 ? vs[1].v : /elastic|same speed/i.test(s) ? u : null; if(w === null) return null;
+    var tc = mkGet(s, ns, "t");
+    return {m:m, u:u, w:w, J:m * (u + w), dK:0.5 * m * (u * u - w * w), tc:tc};
+  }, num:function(M, cl){ var t = cl.t, d = cl.val.d;
+    if(d === "p" && /(impulse|change (of|in) (the )?momentum)/.test(t)) return mkCmp({v:Math.abs(cl.val.v), sig:cl.val.sig}, M.J);
+    if(d === "E" && /(loses|lost|converted|dissipated|decrease)/.test(t)) return mkCmp(cl.val, M.dK);
+    if(d === "F" && /(average )?force/.test(t) && M.tc !== null) return mkCmp(cl.val, M.J / M.tc);
+    return null;
+  }, qual:function(M, c){ return mkFacts([
+    [/\bmomentum of the (ball|body|object)\b(?:[^.]|\.\d)*\b(conserved|constant|unchanged)\b/i, false],
+    [/\bimpulse on the (wall|floor)\b(?:[^.]|\.\d)*\b(same|equal)\b(?:[^.]|\.\d)*\b(magnitude|size)\b/i, true],
+    [/\bkinetic energy\b(?:[^.]|\.\d)*\b(conserved|unchanged|the same)\b/i, Math.abs(M.u - M.w) < 1e-9]], c); }},
+  /* a ball thrown straight up (and caught at the same height) */
+  {id:"vthrow", test:/\b(thrown|launched|shot|kicked|fired|tossed)\b(?:[^.]|\.\d)*\b(vertically|straight)\s+up|\bupwards?\b(?:[^.]|\.\d)*\b(thrown|launched)\b/i, model:function(s, ns){
+    if(/air resistance (is|must be) (included|taken)/i.test(s)) return null; var v0 = mkGet(s, ns, "v"), g = mkG(s);
+    return {g:g, v0:v0, H:v0 ? v0 * v0 / (2 * g) : null, T:v0 ? v0 / g : null};
+  }, num:function(M, cl){ var t = cl.t, d = cl.val.d; if(M.v0 === null) return null;
+    if(d === "L" && /maximum height|highest|max(imum)? height|how high|rises/.test(t)) return mkCmp(cl.val, M.H);
+    if(d === "t" && /(highest|top|maximum height)/.test(t) && !/back|return|total|whole|lands|ground/.test(t)) return mkCmp(cl.val, M.T);
+    if(d === "t" && /(back|return|total|whole flight|lands|in the air)/.test(t)) return mkCmp(cl.val, 2 * M.T);
+    return null;
+  }, qual:function(M, c){ return mkFacts([
+    [new RegExp("(" + MK_TOP + ")(?:[^.]|\\.\\d)*\\b(velocity|speed)\\b(?:[^.]|\\.\\d)*\\bzero|\\b(velocity|speed)\\b(?:[^.]|\\.\\d)*(" + MK_TOP + ")(?:[^.]|\\.\\d)*\\bzero", "i"), true],
+    [new RegExp("(" + MK_TOP + ")(?:[^.]|\\.\\d)*\\b(acceleration|net force|force)\\b(?:[^.]|\\.\\d)*\\bzero|\\b(acceleration|net force)\\b(?:[^.]|\\.\\d)*(" + MK_TOP + ")(?:[^.]|\\.\\d)*\\bzero", "i"), false],
+    [/^(?=(?:[^.]|\.\d)*\b(acceleration|net force)\b)(?=(?:[^.]|\.\d)*\bzero\b)(?=(?:[^.]|\.\d)*\b(highest|top)\b)/i, false],
+    [/^(?=(?:[^.]|\.\d)*\b(velocity|speed)\b)(?=(?:[^.]|\.\d)*\bzero\b)(?=(?:[^.]|\.\d)*\b(highest|top)\b)/i, true],
+    [/\bacceleration\b(?:[^.]|\.\d)*\b(is|equals)\s+g\b(?:[^.]|\.\d)*\b(down|downwards?|directed down)/i, true],
+    [/\bacceleration\b(?:[^.]|\.\d)*\b(up|upwards?)\b/i, false],
+    [/time(?:[^.]|\.\d)*(rise|go up|reach)(?:[^.]|\.\d)*(equals?|same as|is equal to)(?:[^.]|\.\d)*(fall|come down|return)/i, true],
+    [/time(?:[^.]|\.\d)*(rise|go up)(?:[^.]|\.\d)*(longer|shorter) than/i, false],
+    [/(returns?|comes back|back at|back to)(?:[^.]|\.\d)*\bspeed\b(?:[^.]|\.\d)*(equals?|same as|is equal to)(?:[^.]|\.\d)*(launch|initial|start)/i, true],
+    [/half (of )?the maximum height(?:[^.]|\.\d)*\bspeed\b(?:[^.]|\.\d)*\bhalf\b/i, false]], c); }},
+  /* a block pushed or pulled across a level rough floor by a horizontal force */
+  {id:"push", test:/\b(push|pull)(ed|es|s)?\b|\bforce of\b/i, model:function(s, ns){
+    if(!/(horizontal|level|flat)\s+(floor|surface|table|ground|road|ice)|on a (rough )?floor|across a (rough )?floor/i.test(s) || /incline|slope|ramp|angle|°|degrees?\b/i.test(s)) return null;
+    if(!/\bhorizontal\b(?:[^.]|\.\d)*\bforce|\bforce\b(?:[^.]|\.\d)*\bhorizontal|pushed horizontally|pulled horizontally|pushes horizontally|pulls horizontally/i.test(s)) return null;
+    var m = mkGet(s, ns, "m"), F = mkGet(s, ns, "F"), g = mkG(s);
+    var mu = /coefficient of (kinetic|sliding)? ?friction[^.\d]*?(\d+(?:[.,]\d+)?)/i.exec(s) || /μ\s*(?:_?k)?\s*=\s*(\d+(?:[.,]\d+)?)/.exec(s);
+    var muv = mu ? +(mu[2] || mu[1]).replace(",", ".") : null;
+    if(/static/i.test(s) && !/kinetic/i.test(s)) return null;
+    if(m === null || F === null || muv === null) return null;
+    var f = muv * m * g; if(F <= f) return null;
+    var a = (F - f) / m, T = mkGet(s, ns, "t");
+    return {m:m, F:F, f:f, N:m * g, a:a, T:T, rest:/from rest|at rest|is at rest|starts from rest|initially at rest/i.test(s)};
+  }, num:function(M, cl){ var t = cl.t, d = cl.val.d, T = mkCond(cl, "t"); if(T === null) T = M.T;
+    if(d === "F" && /friction/.test(t)) return mkCmp(cl.val, M.f);
+    if(d === "F" && /normal/.test(t)) return mkCmp(cl.val, M.N);
+    if(d === "F" && /net|resultant/.test(t)) return mkCmp(cl.val, M.F - M.f);
+    if(d === "a") return mkCmp(cl.val, M.a);
+    if(!M.rest || T === null) return null;
+    var v = M.a * T, x = 0.5 * M.a * T * T;
+    if(d === "v") return mkCmp(cl.val, v);
+    if(d === "L") return mkCmp(cl.val, x);
+    if(d === "E" && /work(?:[^.]|\.\d)*friction/.test(t)) return /^\s*[-−]/.test(cl.val.raw) ? mkCmp(cl.val, -M.f * x) : null;
+    if(d === "E" && /work(?:[^.]|\.\d)*(push|pull|applied|the force|person)/.test(t)) return mkCmp(cl.val, M.F * x);
+    if(d === "E" && /kinetic energy/.test(t)) return mkCmp(cl.val, 0.5 * M.m * v * v);
+    if(d === "E" && /(thermal|heat|internal)/.test(t)) return mkCmp(cl.val, M.f * x);
+    return null;
+  }},
+  /* a crate pushed horizontally that does not move (static friction) */
+  {id:"stuck", test:/(does not|doesn'?t|do not|fails to|without) (move|moving|budge|slide)|remains? at rest|stays? at rest/i, model:function(s){
+    if(!/\b(push|pull)/i.test(s) || /incline|slope|ramp/i.test(s)) return null; return {};
+  }, num:function(){ return null; }, qual:function(M, c){ return mkFacts([
+    [/static friction(?:[^.]|\.\d)*(same|equal) (magnitude|size)(?:[^.]|\.\d)*(push|pull|applied)|static friction(?:[^.]|\.\d)*equals?(?:[^.]|\.\d)*(push|pull|applied force)/i, true],
+    [/static friction(?:[^.]|\.\d)*(maximum|largest|greatest) (possible )?value/i, false],
+    [/(push|pull)(?:[^.]|\.\d)*(and|cancel)(?:[^.]|\.\d)*reaction force|reaction force(?:[^.]|\.\d)*cancel/i, false],
+    [/\bnet force\b(?:[^.]|\.\d)*\bzero\b/i, true],
+    [/force of the person on the crate(?:[^.]|\.\d)*force of the crate on the person(?:[^.]|\.\d)*(equal|same)|equal in magnitude(?:[^.]|\.\d)*(newton'?s third|action)/i, true],
+    [/friction force(?:[^.]|\.\d)*(kinetic|sliding) (friction )?coefficient|μ_?k\s*(times|·)?\s*(the )?normal/i, false],
+    [/floor exerts(?:[^.]|\.\d)*forward(?:[^.]|\.\d)*friction(?:[^.]|\.\d)*(shoes|feet)|forward friction force on the (shoes|feet)/i, true],
+    [/work done by the (person|push)(?:[^.]|\.\d)*crate(?:[^.]|\.\d)*\bzero\b/i, true],
+    [/work done by the (person|push)(?:[^.]|\.\d)*crate(?:[^.]|\.\d)*\b(positive|negative)\b/i, false]], c); }},
+  /* a body sliding down a straight slope from rest, with or without friction */
+  {id:"slide", test:/\b(slides?|sliding|glides?|released|starts)\b(?:[^.]|\.\d)*\b(down|from rest)\b(?:[^.]|\.\d)*\b(slope|incline|ramp|hill)|\b(slope|incline|ramp)\b(?:[^.]|\.\d)*\bslides?\b/i, model:function(s, ns){
+    if(/\b(push|pull)(ed|es|s)?\b(?:[^.]|\.\d)*\b(up|along)|rope|string|pulley|roll(s|ing)? (without|down)|spring/i.test(s)) return null;
+    var m = mkGet(s, ns, "m"), th = mkGet(s, ns, "deg"), g = mkG(s); if(th === null) return null;
+    var mu = /coefficient of (kinetic|sliding)? ?friction[^.\d]*?(\d+(?:[.,]\d+)?)/i.exec(s) || /μ\s*(?:_?k)?\s*=\s*(\d+(?:[.,]\d+)?)/.exec(s);
+    var muv = mu ? +(mu[2] || mu[1]).replace(",", ".") : /frictionless|smooth|no friction|friction (is|can be) (neglected|ignored)/i.test(s) ? 0 : null; if(muv === null) return null;
+    var r = th * Math.PI / 180, a = g * (Math.sin(r) - muv * Math.cos(r)); if(a <= 0) return null;
+    var L = mkGet(s, ns, "L", /(long|length|slope is|incline is|ramp is|distance|travels|slides)/, /^\s*(long|along|down)\b/);
+    if(L === null){ var ls = ns.filter(function(n){ return n.d === "L"; }); if(ls.length === 1 && /long/.test(mkPost(s, ls[0]))) L = ls[0].v; }
+    return {m:m, g:g, r:r, mu:muv, a:a, L:L, N:m !== null ? m * g * Math.cos(r) : null};
+  }, num:function(M, cl){ var t = cl.t, d = cl.val.d;
+    if(d === "a") return mkCmp(cl.val, M.a);
+    if(d === "F" && /normal/.test(t)) return mkCmp(cl.val, M.N);
+    if(d === "F" && /friction/.test(t)) return M.N === null ? null : mkCmp(cl.val, M.mu * M.N);
+    if(M.L === null) return null;
+    var vB = Math.sqrt(2 * M.a * M.L), tB = Math.sqrt(2 * M.L / M.a);
+    if(d === "v" && /(bottom|end|foot|leaves)/.test(t) && !cl.cond.length) return mkCmp(cl.val, vB);
+    if(d === "t" && /(bottom|end|foot|reach|take)/.test(t)) return mkCmp(cl.val, tB);
+    if(d === "E" && /(thermal|heat|internal|work(?:[^.]|\.\d)*friction)/.test(t) && M.N !== null){ var q = M.mu * M.N * M.L; return /work/.test(t) ? (/^\s*[-−]/.test(cl.val.raw) ? mkCmp(cl.val, -q) : null) : mkCmp(cl.val, q); }
+    if(d === "E" && /kinetic/.test(t) && /(bottom|end|foot)/.test(t) && M.m !== null) return mkCmp(cl.val, 0.5 * M.m * vB * vB);
+    return null;
+  }},
+  /* one body catches or sticks to another (perfectly inelastic, on frictionless ice or track) */
+  {id:"catch", test:/\b(catches|catch|sticks?|stick together|couple[sd]?|embeds?|lands on|jumps onto|grabs|holds on)\b/i, model:function(s, ns){
+    var ms = ns.filter(function(n){ return n.d === "m"; }), vs = ns.filter(function(n){ return n.d === "v"; }); if(ms.length !== 2 || vs.length < 1 || vs.length > 2) return null;
+    if(/spring|incline|slope|pendulum|string|rope|friction(?! (between|is|can be) (negligible|neglected|ignored))/i.test(s.replace(/frictionless|negligible friction|friction(?:[^.]|\.\d)*(negligible|neglected|ignored)/gi, ""))) return null;
+    /* who moves: the mass named with the speed in the same sentence */
+    var sent = function(n){ var a = s.lastIndexOf(".", n.i - 1); var b = s.indexOf(". ", n.i); return [a, b < 0 ? s.length : b]; };
+    var v1 = vs[0], i1 = ms.filter(function(m){ var a = sent(m), b = sent(v1); return a[0] === b[0]; });
+    if(vs.length === 1 && !/(stationary|at rest|standing still|still)\b/i.test(s)) return null;
+    var A = i1.length === 1 ? i1[0] : ms[0], B = ms[0] === A ? ms[1] : ms[0];
+    var u1 = v1.v, u2 = vs.length === 2 ? vs[1].v : 0;
+    if(vs.length === 2 && /opposite|towards each other|head.on|toward each other/i.test(s)) u2 = -Math.abs(u2);
+    var V = (A.v * u1 + B.v * u2) / (A.v + B.v), K0 = 0.5 * A.v * u1 * u1 + 0.5 * B.v * u2 * u2, K1 = 0.5 * (A.v + B.v) * V * V;
+    return {mA:A.v, mB:B.v, u1:u1, u2:u2, V:V, K0:K0, K1:K1, A:A, B:B};
+  }, num:function(M, cl){ var t = cl.t, d = cl.val.d;
+    if(d === "v" && /(final|common|together|afterwards|after the (catch|collision)|of the (two|pair))/.test(t)) return mkCmp(cl.val, M.V);
+    if(d === "E" && /(lost|converted|dissipated|transformed|turned into|other forms|heat|thermal)/.test(t) && !/gains/.test(t)) return mkCmp(cl.val, M.K0 - M.K1);
+    if(d === "E" && /(child|second|stationary|smaller|lighter|block|target)(?:[^.]|\.\d)*gains/.test(t)) return M.u2 === 0 ? mkCmp(cl.val, 0.5 * M.mB * M.V * M.V) : null;
+    if(d === "E" && /kinetic energy(?:[^.]|\.\d)*(before)/.test(t)) return mkCmp(cl.val, M.K0);
+    if(d === "E" && /kinetic energy(?:[^.]|\.\d)*(after)/.test(t)) return mkCmp(cl.val, M.K1);
+    if(d === "p" && /impulse/.test(t)){
+      var onB = /(child|second|stationary|target|block|smaller|lighter|the one at rest)/.test(t), onA = /(skater|first|moving|man|woman|player|person|he|she|her|him)\b/.test(t) && !onB;
+      if(onB === onA) return null; var J = onB ? M.mB * (M.V - M.u2) : M.mA * (M.V - M.u1);
+      var dir = /in the (same )?direction of (her|his|its|the) (original|initial)? ?motion|forwards?\b|same direction/.test(t) ? 1 : /opposite|backwards?|against/.test(t) ? -1 : 0;
+      if(dir && J * dir < 0) return false; return mkCmp({v:Math.abs(cl.val.v), sig:cl.val.sig}, Math.abs(J)); }
+    if(d === "p" && /momentum/.test(t) && /total/.test(t)) return mkCmp(cl.val, M.mA * M.u1 + M.mB * M.u2);
+    return null;
+  }, qual:function(M, c){ return mkFacts([
+    [/total momentum(?:[^.]|\.\d)*(same|conserved|unchanged|equal)(?:[^.]|\.\d)*before and after|momentum is conserved/i, true],
+    [/total (kinetic )?energy(?:[^.]|\.\d)*(same|conserved|unchanged)(?:[^.]|\.\d)*before and after|kinetic energy is conserved/i, M.K0 === M.K1],
+    [/(all|the whole|the total) (the )?kinetic energy(?:[^.]|\.\d)*(lost|converted)/i, Math.abs(M.K1) < 1e-9]], c); }},
+  /* a gun or a cannon fires, a person throws or jumps off a cart: equal and opposite momenta */
+  {id:"recoil", test:/\b(rifle|gun|cannon|pistol)\b(?:[^.]|\.\d)*\bfires?\b|\brecoil/i, model:function(s, ns){
+    var ms = ns.filter(function(n){ return n.d === "m"; }), vs = ns.filter(function(n){ return n.d === "v"; }); if(ms.length !== 2 || vs.length !== 1) return null;
+    var gun = ms.filter(function(n){ return /(rifle|gun|cannon|pistol)/.test(mkPre(s, n, 30)); }), bul = ms.filter(function(n){ return /(bullet|shell|ball|projectile)/.test(mkPre(s, n, 30)); });
+    if(gun.length !== 1 || bul.length !== 1) return null;
+    var M = gun[0].v, m = bul[0].v, vb = vs[0].v, tb = mkGet(s, ns, "t"), Lb = mkGet(s, ns, "L", /(barrel|long)/);
+    return {M:M, m:m, vb:vb, V:m * vb / M, p:m * vb, tb:tb, Lb:Lb};
+  }, num:function(M, cl){ var t = cl.t, d = cl.val.d;
+    if(d === "v" && /(recoil|rifle|gun|cannon)/.test(t)) return mkCmp(cl.val, M.V);
+    if(d === "E" && /kinetic energy(?:[^.]|\.\d)*(bullet|shell|projectile)/.test(t)) return mkCmp(cl.val, 0.5 * M.m * M.vb * M.vb);
+    if(d === "E" && /kinetic energy(?:[^.]|\.\d)*(rifle|gun|cannon)/.test(t)) return mkCmp(cl.val, 0.5 * M.M * M.V * M.V);
+    if(d === "p" && /(impulse|momentum)(?:[^.]|\.\d)*(bullet|shell|projectile|rifle|gun)/.test(t)) return mkCmp(cl.val, M.p);
+    if(d === "F" && /(average )?force(?:[^.]|\.\d)*(bullet|barrel|rifle)/.test(t)){ if(M.tb !== null) return mkCmp(cl.val, M.p / M.tb); if(M.Lb !== null) return mkCmp(cl.val, 0.5 * M.m * M.vb * M.vb / M.Lb); }
+    return null;
+  }, qual:function(M, c){ return mkFacts([
+    [/magnitudes? of the momenta(?:[^.]|\.\d)*(equal|same)|momenta(?:[^.]|\.\d)*(equal|same) (in )?magnitude|same magnitude of momentum/i, true],
+    [/same kinetic energy|kinetic energ(y|ies)(?:[^.]|\.\d)*(equal|same)/i, Math.abs(M.M - M.m) < 1e-12],
+    [/total momentum(?:[^.]|\.\d)*(zero|conserved|same)/i, true]], c); }},
+  /* a mass on a spring (horizontal, frictionless): simple harmonic motion */
+  {id:"shm", test:/\bspring\b(?:[^.]|\.\d)*\b(oscillat|vibrat|back and forth|simple harmonic|shm)|\b(oscillat|back and forth)\w*(?:[^.]|\.\d)*\bspring\b/i, model:function(s, ns){
+    var m = mkGet(s, ns, "m"), k = mkGet(s, ns, "k"), A = mkGet(s, ns, "L", /(amplitude|pulled|displaced|stretched)/, /^\s*(from|and released)/), g = mkG(s);
+    if(/damp|friction(?! ?less)(?!(?:[^.]|\.\d)*(neglect|ignor|negligible))/i.test(s.replace(/frictionless/gi, ""))) return null;
+    var w = m !== null && k !== null ? Math.sqrt(k / m) : null;
+    return {m:m, k:k, A:A, w:w};
+  }, num:function(M, cl){ var t = cl.t, d = cl.val.d; if(M.w === null) return null;
+    var T = 2 * Math.PI / M.w;
+    if(d === "t" && /period/.test(t)) return mkCmp(cl.val, T);
+    if(d === "f" && /frequency/.test(t)) return mkCmp(cl.val, 1 / T);
+    if(d === "w" && /angular frequency/.test(t)) return mkCmp(cl.val, M.w);
+    if(M.A === null) return null;
+    var x = mkCond(cl, "L");
+    if(d === "v" && x !== null && /(displacement|position|at x|is displaced)/.test(t)) return x <= M.A ? mkCmp(cl.val, M.w * Math.sqrt(M.A * M.A - x * x)) : null;
+    if(d === "v" && /max(imum)?|greatest|largest|equilibrium/.test(t)) return mkCmp(cl.val, M.A * M.w);
+    if(d === "a" && /max(imum)?|greatest|largest|turning|end/.test(t)) return mkCmp(cl.val, M.A * M.w * M.w);
+    if(d === "E" && /(total|mechanical|energy of the (system|oscillat))/.test(t) && !cl.cond.length) return mkCmp(cl.val, 0.5 * M.k * M.A * M.A);
+    if(d === "F" && /max(imum)?/.test(t)) return mkCmp(cl.val, M.k * M.A);
+    return null;
+  }, qual:function(M, c){ return mkFacts([
+    [/speed(?:[^.]|\.\d)*(greatest|largest|maximum|max)(?:[^.]|\.\d)*(equilibrium|middle|centre|center)/i, true],
+    [/speed(?:[^.]|\.\d)*(greatest|largest|maximum)(?:[^.]|\.\d)*(turning|end|extreme|amplitude)/i, false],
+    [/(acceleration|force)(?:[^.]|\.\d)*(greatest|largest|maximum)(?:[^.]|\.\d)*(turning|end|extreme|amplitude|maximum displacement)/i, true],
+    [/(acceleration|force)(?:[^.]|\.\d)*(greatest|largest|maximum)(?:[^.]|\.\d)*(equilibrium|middle|centre|center)/i, false],
+    [/(total )?mechanical energy(?:[^.]|\.\d)*(constant|conserved|unchanged|stays the same)|total energy(?:[^.]|\.\d)*(constant|conserved)/i, true],
+    [/period(?:[^.]|\.\d)*(increases|decreases|depends|changes)(?:[^.]|\.\d)*amplitude/i, false],
+    [/period(?:[^.]|\.\d)*(independent|does not depend|doesn'?t depend)(?:[^.]|\.\d)*amplitude/i, true],
+    [/displacement is A\/2(?:[^.]|\.\d)*kinetic energy(?:[^.]|\.\d)*half|A\/2(?:[^.]|\.\d)*kinetic energy is half/i, false],
+    [/displacement is A\/2(?:[^.]|\.\d)*kinetic energy(?:[^.]|\.\d)*(three.quarters|3\/4|75 ?%)/i, true],
+    [/mass is doubled(?:[^.]|\.\d)*period(?:[^.]|\.\d)*(√2|sqrt\(?2|square root of 2|1\.41)/i, true],
+    [/mass is doubled(?:[^.]|\.\d)*period(?:[^.]|\.\d)*(doubled|twice|halved)/i, false],
+    [/amplitude is doubled(?:[^.]|\.\d)*max(imum)? speed(?:[^.]|\.\d)*(doubled|twice)/i, true],
+    [/amplitude is doubled(?:[^.]|\.\d)*(period|frequency)(?:[^.]|\.\d)*(doubled|halved|twice)/i, false],
+    [/amplitude is doubled(?:[^.]|\.\d)*(total )?energy(?:[^.]|\.\d)*(four|4)/i, true],
+    [/amplitude is doubled(?:[^.]|\.\d)*(total )?energy(?:[^.]|\.\d)*(doubled|twice)/i, false]], c); }},
+  /* a ball on a string swung in a vertical circle */
+  {id:"vcirc", test:/vertical circle|swung(?:[^.]|\.\d)*circle|loop/i, model:function(s, ns){
+    if(!/string|rope|cord|rod|track|loop/i.test(s)) return null;
+    var m = mkGet(s, ns, "m"), r = mkGet(s, ns, "L", /(length|long|radius)/, /^\s*(long)/), g = mkG(s);
+    var vt = mkGet(s, ns, "v", /(top|highest)/), vb = mkGet(s, ns, "v", /(bottom|lowest)/);
+    if(r === null || vt === null && vb === null) return null;
+    if(vt === null) vt = Math.sqrt(vb * vb - 4 * g * r); if(vb === null) vb = Math.sqrt(vt * vt + 4 * g * r); if(!isFinite(vt)) return null;
+    return {m:m, r:r, g:g, vt:vt, vb:vb, rod:/\brod\b/i.test(s)};
+  }, num:function(M, cl){ var t = cl.t, d = cl.val.d;
+    if(d === "v" && /(smallest|minimum|lowest|least)(?:[^.]|\.\d)*speed(?:[^.]|\.\d)*top|top(?:[^.]|\.\d)*(smallest|minimum) speed|taut/.test(t)) return M.rod ? null : mkCmp(cl.val, Math.sqrt(M.g * M.r));
+    if(d === "v" && /bottom|lowest/.test(t)) return mkCmp(cl.val, M.vb);
+    if(d === "v" && /top|highest/.test(t)) return mkCmp(cl.val, M.vt);
+    if(M.m === null) return null;
+    if(d === "F" && /(tension|string force|force (in|of) the (string|rope))/.test(t) && /top|highest/.test(t)) return mkCmp(cl.val, M.m * M.vt * M.vt / M.r - M.m * M.g);
+    if(d === "F" && /(tension|string force|force (in|of) the (string|rope))/.test(t) && /bottom|lowest/.test(t)) return mkCmp(cl.val, M.m * M.vb * M.vb / M.r + M.m * M.g);
+    if(d === "a" && /centripetal/.test(t) && /top/.test(t)) return mkCmp(cl.val, M.vt * M.vt / M.r);
+    if(d === "a" && /centripetal/.test(t) && /bottom/.test(t)) return mkCmp(cl.val, M.vb * M.vb / M.r);
+    return null;
+  }, qual:function(M, c){ return mkFacts([
+    [/speed(?:[^.]|\.\d)*(constant|the same|unchanged)(?:[^.]|\.\d)*(motion|circle|all the way|everywhere)|constant speed/i, false],
+    [/tension(?:[^.]|\.\d)*(greatest|largest|maximum)(?:[^.]|\.\d)*bottom/i, true],
+    [/tension(?:[^.]|\.\d)*(greatest|largest|maximum)(?:[^.]|\.\d)*top/i, false]], c); }},
+  /* a car (or a bike) round a flat curve, friction holding it on */
+  {id:"curve", test:/\b(curve|bend|roundabout|circular (track|road|path))\b/i, model:function(s, ns){
+    if(!/\b(car|bike|bicycle|cyclist|truck|lorry|motorcycle|vehicle|bus|runner)\b/i.test(s) || /banked|vertical|loop|hill|crest|over the top/i.test(s)) return null;
+    var m = mkGet(s, ns, "m"), r = mkGet(s, ns, "L", /(radius)/), v = mkGet(s, ns, "v"), g = mkG(s);
+    var mu = /coefficient of (static )?friction[^.\d]*?(\d+(?:[.,]\d+)?)/i.exec(s), muv = mu ? +mu[2].replace(",", ".") : null;
+    return {m:m, r:r, v:v, g:g, mu:muv, constV:/constant speed|steady speed|same speed/i.test(s)};
+  }, num:function(M, cl){ var t = cl.t, d = cl.val.d;
+    if(d === "a" && /(centripetal|acceleration)/.test(t) && M.v !== null && M.r !== null) return mkCmp(cl.val, M.v * M.v / M.r);
+    if(d === "F" && /(friction|centripetal|net)/.test(t) && M.v !== null && M.r !== null && M.m !== null) return mkCmp(cl.val, M.m * M.v * M.v / M.r);
+    if(d === "v" && /(max(imum)?|greatest|highest) speed/.test(t) && M.mu !== null && M.r !== null) return mkCmp(cl.val, Math.sqrt(M.mu * M.g * M.r));
+    return null;
+  }, qual:function(M, c){ return mkFacts([
+    [/net force(?:[^.]|\.\d)*(towards?|points? (towards?|to)) the cent(re|er)/i, true],
+    [/\bwork\b(?:[^.]|\.\d)*\b(net|resultant) force\b(?:[^.]|\.\d)*\bzero\b|\b(net|resultant) force (does no work|does zero work)/i, true],
+    [/net force(?:[^.]|\.\d)*\bzero\b/i, false],
+    [/friction(?:[^.]|\.\d)*(provides|supplies|is) the centripetal|centripetal force is (provided|supplied) by (the )?friction/i, true],
+    [/(in )?equilibrium/i, false],
+    [/speed is doubled(?:[^.]|\.\d)*friction(?:[^.]|\.\d)*(four|4) times/i, true],
+    [/speed is doubled(?:[^.]|\.\d)*friction(?:[^.]|\.\d)*(doubled|twice|two times)/i, false],
+    [/centripetal force(?:[^.]|\.\d)*(extra|additional|separate) force|draw(n)?(?:[^.]|\.\d)*centripetal force(?:[^.]|\.\d)*(extra|addition)/i, false],
+    [/acceleration(?:[^.]|\.\d)*\bzero\b/i, !M.constV ? null : false],
+    [/\bwork\b(?:[^.]|\.\d)*\b(net|resultant) force\b(?:[^.]|\.\d)*\bzero\b|\b(net|resultant) force (does no work|does zero work)/i, true],
+    [/max(imum)? speed(?:[^.]|\.\d)*(does not|doesn'?t) depend(?:[^.]|\.\d)*mass|max(imum)? speed(?:[^.]|\.\d)*independent of(?:[^.]|\.\d)*mass/i, true],
+    [/max(imum)? speed(?:[^.]|\.\d)*depends on(?:[^.]|\.\d)*mass/i, false],
+    [/centrifugal force(?:[^.]|\.\d)*(acts|pushes)/i, false]], c); }},
+  /* gravity at a height above a planet: g ∝ 1/r², weight, escape speed */
+  {id:"gheight", test:/\b(height|altitude)\b(?:[^.]|\.\d)*\babove\b(?:[^.]|\.\d)*\bsurface|\babove the (earth|surface|planet)|1\/r²|1\/r\^2|proportional to 1\/r/i, model:function(s, ns){
+    var g0 = mkG(s), R = mkGet(s, ns, "L", /(radius|r\s*=)/), h = mkGet(s, ns, "L", /(height|altitude|is at)/, /^\s*(above)/), m = mkGet(s, ns, "m");
+    if(R === null || h === null) return null; var gh = g0 * R * R / Math.pow(R + h, 2);
+    return {g0:g0, R:R, h:h, m:m, gh:gh, ve:Math.sqrt(2 * g0 * R), vo:Math.sqrt(gh * (R + h))};
+  }, num:function(M, cl){ var t = cl.t, d = cl.val.d;
+    if(d === "a" && /(gravitational acceleration|acceleration due to gravity|free.fall acceleration|value of g|\bg\b)/.test(t)) return /surface/.test(t) && !/(position|height|altitude|there)/.test(t) ? mkCmp(cl.val, M.g0) : mkCmp(cl.val, M.gh);
+    if(d === "F" && /(gravitational force|weight|force of gravity)/.test(t) && M.m !== null) return /surface/.test(t) && !/(position|height|altitude|there)/.test(t) ? mkCmp(cl.val, M.m * M.g0) : mkCmp(cl.val, M.m * M.gh);
+    if(d === "v" && /escape/.test(t) && /surface/.test(t)) return mkCmp(cl.val, M.ve);
+    if(d === "v" && /escape/.test(t) && /(height|altitude|position|there)/.test(t)) return mkCmp(cl.val, Math.sqrt(2 * M.gh * (M.R + M.h)));
+    if(d === "m" && /mass/.test(t) && M.m !== null) return mkCmp(cl.val, M.m);
+    return null;
+  }, qual:function(M, c){ return mkFacts([
+    [/escape speed(?:[^.]|\.\d)*(does not|doesn'?t) depend(?:[^.]|\.\d)*mass|escape speed(?:[^.]|\.\d)*independent of(?:[^.]|\.\d)*mass/i, true],
+    [/escape speed(?:[^.]|\.\d)*depends on(?:[^.]|\.\d)*mass of the (object|body|rocket)/i, false],
+    [/mass(?:[^.]|\.\d)*(smaller|less|changes|decreases)(?:[^.]|\.\d)*(height|altitude|there)/i, false]], c); }},
+  /* a person on a scale in an elevator: the direction of the acceleration from the motion */
+  {id:"lift", test:/\b(elevator|lift)\b/i, model:function(s){
+    var up = /moving up|moves up|going up|travel(l)?ing up|upwards?|ascend/i.test(s), dn = /moving down|moves down|going down|travel(l)?ing down|downwards?|descend/i.test(s);
+    var slow = /slow(s|ing)? down|decelerat|brak|comes? to (a )?(stop|rest)|approaches the (top|bottom)/i.test(s), fast = /speed(s|ing)? up|accelerat(es|ing) (up|down)|starts? (moving|from rest)/i.test(s) && !slow;
+    var conv = /constant (speed|velocity)|steady/i.test(s);
+    if(up === dn || !(slow || fast || conv) || /free.?fall|cable (breaks|snaps)/i.test(s)) return null;
+    var aUp = conv ? 0 : (up ? 1 : -1) * (fast ? 1 : -1);
+    return {aUp:aUp, vUp:up ? 1 : -1};
+  }, num:function(){ return null; }, qual:function(M, c){
+    var cmpW = M.aUp > 0 ? "larger" : M.aUp < 0 ? "smaller" : "equal";
+    return mkFacts([
+    [/acceleration(?:[^.]|\.\d)*(directed |points? )?\bup(wards?)?\b/i, M.aUp > 0],
+    [/acceleration(?:[^.]|\.\d)*(directed |points? )?\bdown(wards?)?\b/i, M.aUp < 0],
+    [/acceleration(?:[^.]|\.\d)*\bzero\b/i, M.aUp === 0],
+    [/velocity(?:[^.]|\.\d)*(directed |points? )?\bup(wards?)?\b/i, M.vUp > 0],
+    [/velocity(?:[^.]|\.\d)*(directed |points? )?\bdown(wards?)?\b/i, M.vUp < 0],
+    [/(reading|scale|normal force)(?:[^.]|\.\d)*\bzero\b/i, false],
+    [/(reading|scale|normal force)(?:[^.]|\.\d)*(smaller|less|lower) than(?:[^.]|\.\d)*(weight|gravitational force|mg)/i, cmpW === "smaller"],
+    [/(reading|scale|normal force)(?:[^.]|\.\d)*(larger|greater|more|higher) than(?:[^.]|\.\d)*(weight|gravitational force|mg)/i, cmpW === "larger"],
+    [/(reading|scale|normal force)(?:[^.]|\.\d)*(equal|same)(?:[^.]|\.\d)*(weight|gravitational force|mg)/i, cmpW === "equal"],
+    [/tension(?:[^.]|\.\d)*(smaller|less) than(?:[^.]|\.\d)*(total )?weight/i, cmpW === "smaller"],
+    [/tension(?:[^.]|\.\d)*(larger|greater|more) than(?:[^.]|\.\d)*(total )?weight/i, cmpW === "larger"],
+    [/gravitational force(?:[^.]|\.\d)*(smaller|larger|less|greater|changes)(?:[^.]|\.\d)*(than when|at rest)/i, false],
+    [/normal force(?:[^.]|\.\d)*gravitational force(?:[^.]|\.\d)*action.?reaction|action.?reaction pair(?:[^.]|\.\d)*normal(?:[^.]|\.\d)*gravit/i, false]], c); }},
+  /* carrying a load horizontally at constant speed */
+  {id:"carry", test:/\b(carries|carrying|holds?|holding)\b(?:[^.]|\.\d)*\b(horizontally|along|across|level)|\bwalks?\b(?:[^.]|\.\d)*\b(carrying|holding)/i, model:function(s){
+    if(!/constant (speed|velocity)|steady/i.test(s)) return null; return {};
+  }, num:function(){ return null; }, qual:function(M, c){ return mkFacts([
+    [/work done by gravity(?:[^.]|\.\d)*\bzero\b|gravity does no work/i, true],
+    [/work done by gravity(?:[^.]|\.\d)*depends on the path/i, false],
+    [/work done by the hand(?:[^.]|\.\d)*\bzero\b|hand does no work/i, true],
+    [/hand does (positive|negative) work/i, false],
+    [/force of the hand(?:[^.]|\.\d)*(equal|same)(?:[^.]|\.\d)*(magnitude|size)?(?:[^.]|\.\d)*weight/i, true],
+    [/net work(?:[^.]|\.\d)*\bzero\b/i, true],
+    [/power(?:[^.]|\.\d)*hand(?:[^.]|\.\d)*\bmgv\b/i, false]], c); }},
+  /* a skater (or a stool) spinning, pulling arms in: angular momentum conserved */
+  {id:"spin", test:/\b(spins?|spinning|rotat(es|ing)|pirouette)\b(?:[^.]|\.\d)*\b(arms|pulls|draws)|\bpulls her arms|\bpulls his arms|\barms (in|close)/i, model:function(s){
+    var inw = /pulls?(?:[^.]|\.\d)*(arms|weights)(?:[^.]|\.\d)*(in|close|towards)|draws? (in|her arms|his arms)/i.test(s), out = /(stretches|extends|moves)(?:[^.]|\.\d)*arms(?:[^.]|\.\d)*out|arms out(wards)?\b(?:[^.]|\.\d)*(then|after)/i.test(s) && !inw;
+    if(inw === out) return null; return {inw:inw};
+  }, num:function(){ return null; }, qual:function(M, c){ var I = M.inw ? -1 : 1;
+    return mkFacts([
+    [/angular momentum(?:[^.]|\.\d)*(increases|decreases)(?:[^.]|\.\d)*because/i, false],
+    [/angular momentum(?:[^.]|\.\d)*(constant|conserved|unchanged|stays the same)/i, true],
+    [/angular momentum(?:[^.]|\.\d)*(increases|decreases)/i, false],
+    [/angular (velocity|speed)(?:[^.]|\.\d)*increases|spins faster|rotates faster/i, I < 0],
+    [/angular (velocity|speed)(?:[^.]|\.\d)*decreases|spins slower|rotates slower/i, I > 0],
+    [/rotational kinetic energy(?:[^.]|\.\d)*(constant|conserved|unchanged)|kinetic energy(?:[^.]|\.\d)*(constant|conserved)/i, false],
+    [/(rotational )?kinetic energy(?:[^.]|\.\d)*increases/i, I < 0],
+    [/(rotational )?kinetic energy(?:[^.]|\.\d)*decreases/i, I > 0],
+    [/moment of inertia(?:[^.]|\.\d)*increases/i, I > 0],
+    [/moment of inertia(?:[^.]|\.\d)*decreases/i, I < 0],
+    [/(net )?external torque(?:[^.]|\.\d)*\bzero\b/i, true]], c); }},
+  /* a projectile launched at an angle that lands at the launch height, no air resistance */
+  {id:"proj", test:/\b(shot|launched|thrown|kicked|fired|hit)\b(?:[^.]|\.\d)*\bat an angle\b|\b\d+(?:[.,]\d+)?\s*°\s*above the horizontal/i, model:function(s, ns){
+    if(/air resistance (is|must be) (included|taken)|drag/i.test(s) && !/air resistance (is|can be) (neglected|ignored)/i.test(s)) return null;
+    var same = /(lands|returns|comes down) (on|to) (the )?(ground|level ground|same (height|level))|from (level|flat) ground|lands on the ground/i.test(s) && !/(cliff|roof|building|tower|table|balcony|above the ground|height of)/i.test(s);
+    return {same:same};
+  }, num:function(){ return null; }, qual:function(M, c){
+    var rg = /range(?:[^.]|\.\d)*(largest|greatest|maximum|longest)(?:[^.]|\.\d)*angle of (\d+(?:[.,]\d+)?)\s*°/i.exec(c); if(rg && M.same) return +rg[2].replace(",", ".") === 45;
+    return mkFacts([
+    [/horizontal (component of the )?(velocity|speed)(?:[^.]|\.\d)*(constant|unchanged|the same)/i, true],
+    [/vertical (component of the )?(velocity|speed)(?:[^.]|\.\d)*(constant|unchanged)/i, false],
+    [new RegExp("acceleration(?:[^.]|\\.\\d)*(" + MK_TOP + ")(?:[^.]|\\.\\d)*\\bzero|(" + MK_TOP + ")(?:[^.]|\\.\\d)*acceleration(?:[^.]|\\.\\d)*\\bzero", "i"), false],
+    [/acceleration(?:[^.]|\.\d)*(constant|g directed down|always g|equal to g)/i, true],
+    [/^(?=(?:[^.]|\.\d)*\bacceleration\b)(?=(?:[^.]|\.\d)*\bzero\b)(?=(?:[^.]|\.\d)*\b(highest|top)\b)/i, false],
+    [/^(?=(?:[^.]|\.\d)*\b(velocity|speed)\b)(?=(?:[^.]|\.\d)*\bzero\b)(?=(?:[^.]|\.\d)*\b(highest|top)\b)/i, false],
+    [new RegExp("speed(?:[^.]|\\.\\d)*(smallest|lowest|minimum|least)(?:[^.]|\\.\\d)*(" + MK_TOP + ")", "i"), true],
+    [new RegExp("(velocity|speed)(?:[^.]|\\.\\d)*(" + MK_TOP + ")(?:[^.]|\\.\\d)*\\bzero|(" + MK_TOP + ")(?:[^.]|\\.\\d)*(velocity|speed)(?:[^.]|\\.\\d)*\\bzero", "i"), false],
+    [/speed(?:[^.]|\.\d)*(just )?before (landing|it lands|hitting|it hits)(?:[^.]|\.\d)*(equals?|same as|equal to)(?:[^.]|\.\d)*(launch|initial)/i, M.same ? true : null],
+    [/time(?:[^.]|\.\d)*(rise|go up|reach the top)(?:[^.]|\.\d)*(longer|shorter) than(?:[^.]|\.\d)*(fall|come down)/i, M.same ? false : null],
+    [/time(?:[^.]|\.\d)*(rise|go up)(?:[^.]|\.\d)*(equals?|same as|equal to)(?:[^.]|\.\d)*(fall|come down)/i, M.same ? true : null],
+    [/kinetic energy(?:[^.]|\.\d)*(constant|conserved|the same)(?:[^.]|\.\d)*(flight|motion|throughout)/i, false],
+    [/(mechanical|total) energy(?:[^.]|\.\d)*(constant|conserved)/i, true]], c); }},
+  /* a train (car, runner) that speeds up, cruises and brakes: phases with constant acceleration */
+  {id:"phases", test:/\baccelerates?\b(?:[^.]|\.\d)*\bfor\b(?:[^.]|\.\d)*\b(then|after that)\b|\bthen\b(?:[^.]|\.\d)*\bconstant (speed|velocity)\b(?:[^.]|\.\d)*\b(brak|decelerat|slows?)/i, model:function(s, ns){
+    if(!/from rest/i.test(s)) return null;
+    var a1 = mkGet(s, ns, "a"), ts = ns.filter(function(n){ return n.d === "t"; }); if(a1 === null || ts.length !== 3) return null;
+    if(!/(brak|decelerat|slows?|to a (stop|halt)|comes? to rest)/i.test(s)) return null;
+    var t1 = ts[0].v, t2 = ts[1].v, t3 = ts[2].v, v = a1 * t1;
+    var x1 = 0.5 * v * t1, x2 = v * t2, x3 = 0.5 * v * t3;
+    return {v:v, a1:a1, a3:v / t3, x1:x1, x2:x2, x3:x3, X:x1 + x2 + x3, T:t1 + t2 + t3};
+  }, num:function(M, cl){ var t = cl.t, d = cl.val.d;
+    if(d === "v" && /(max(imum)?|top|cruising|constant) speed/.test(t)) return mkCmp(cl.val, M.v);
+    if(d === "v" && /average/.test(t)) return mkCmp(cl.val, M.X / M.T);
+    if(d === "a" && /brak|decelerat|slow/.test(t)) return mkCmp({v:Math.abs(cl.val.v), sig:cl.val.sig}, M.a3);
+    if(d === "L" && /(total|whole|in all)/.test(t)) return mkCmp(cl.val, M.X);
+    if(d === "L" && /(during|while) (the )?(accelerat|speeding)/.test(t)) return mkCmp(cl.val, M.x1);
+    if(d === "L" && /(during|while) (the )?(brak|decelerat|slow)/.test(t)) return mkCmp(cl.val, M.x3);
+    if(d === "L" && /constant speed|cruis/.test(t)) return mkCmp(cl.val, M.x2);
+    return null;
+  }},
+  /* a compressed spring launches a ball, which then runs up a smooth ramp */
+  {id:"springLaunch", test:/\bspring\b(?:[^.]|\.\d)*\b(compressed|launch|shoot|fires)|\bcompressed\b(?:[^.]|\.\d)*\bspring\b/i, model:function(s, ns){
+    if(/friction(?!less)(?!(?:[^.]|\.\d)*(neglect|ignor|negligible))/i.test(s.replace(/frictionless/gi, ""))) return null;
+    var k = mkGet(s, ns, "k"), x = mkGet(s, ns, "L", /(compressed|compression|pushed in|squeezed)/), m = mkGet(s, ns, "m"), g = mkG(s);
+    if(k === null || x === null || m === null) return null; var E = 0.5 * k * x * x;
+    return {E:E, v:Math.sqrt(2 * E / m), H:E / (m * g), m:m, g:g};
+  }, num:function(M, cl){ var t = cl.t, d = cl.val.d, h = mkCond(cl, "L");
+    if(d === "E" && /(stored|elastic|spring)/.test(t)) return mkCmp(cl.val, M.E);
+    if(d === "v" && h !== null && /height/.test(t)) return h <= M.H ? mkCmp(cl.val, Math.sqrt(M.v * M.v - 2 * M.g * h)) : false;
+    if(d === "v" && /(leaves|leaving|launch|released|off the spring|bottom)/.test(t)) return mkCmp(cl.val, M.v);
+    if(d === "L" && /(max(imum)? height|highest|how high)/.test(t)) return mkCmp(cl.val, M.H);
+    return null;
+  }},
+  /* planets on ellipses: Kepler's laws */
+  {id:"kepler", test:/\belliptical orbit|\bellipse\b|\bkepler/i, model:function(){ return {}; }, num:function(){ return null; }, qual:function(M, c){ return mkFacts([
+    [/speed(?:[^.]|\.\d)*(greatest|largest|highest|maximum)(?:[^.]|\.\d)*(closest|nearest|perihel)/i, true],
+    [/speed(?:[^.]|\.\d)*(greatest|largest|highest|maximum)(?:[^.]|\.\d)*(farthest|furthest|aphel)/i, false],
+    [/speed(?:[^.]|\.\d)*(constant|the same)/i, false],
+    [/angular momentum(?:[^.]|\.\d)*(constant|conserved)/i, true],
+    [/kinetic energy(?:[^.]|\.\d)*(constant|the same everywhere)/i, false],
+    [/(total|mechanical) energy(?:[^.]|\.\d)*(constant|conserved)/i, true],
+    [/gravitational force(?:[^.]|\.\d)*(does no work|work is zero)(?:[^.]|\.\d)*(any|every|all)/i, false],
+    [/equal areas in equal times/i, true],
+    [/(net|gravitational) force(?:[^.]|\.\d)*(always )?points? (towards?|to) the sun|always directed towards the sun/i, true],
+    [/period(?:[^.]|\.\d)*proportional to the semi.?major axis(?!(?:[^.]|\.\d)*(3\/2|1\.5|power|cubed))/i, false],
+    [/(period(?:[^.]|\.\d)*squared|t²|t\^2)(?:[^.]|\.\d)*proportional(?:[^.]|\.\d)*(cube|a³|a\^3)/i, true]], c); }},
+  /* two moons (planets) on circular orbits about one body: radius and period of one given */
+  {id:"orbits", test:/\borbits?\b(?:[^.]|\.\d)*\bradius\b(?:[^.]|\.\d)*\bperiod\b|\bperiod of\b(?:[^.]|\.\d)*\borbit/i, model:function(s, ns){
+    var Ls = ns.filter(function(n){ return n.d === "L"; }), ts = ns.filter(function(n){ return n.d === "t"; });
+    if(Ls.length < 1 || Ls.length > 2 || ts.length !== 1) return null; var r1 = Ls[0].v, T1 = ts[0].v, G = 6.674e-11;
+    var M = 4 * Math.PI * Math.PI * r1 * r1 * r1 / (G * T1 * T1), v1 = 2 * Math.PI * r1 / T1;
+    var names = (s.match(/\b(?:moon|planet|satellite)s?,?\s+([A-Z][a-z]+)|\b([A-Z][a-z]+),?\s+orbits/g) || []);
+    var n1 = (/\b(?:moon|satellite|planet)\s+([A-Z][a-z]+)/.exec(s) || [])[1], n2 = (/\b(?:another|a second|the other) (?:moon|satellite|planet),?\s+([A-Z][a-z]+)/i.exec(s) || [])[1];
+    var cen = (/\borbits\s+([A-Z][a-z]+)/.exec(s) || [])[1];
+    var o = {M:M, r1:r1, T1:T1, v1:v1, a1:v1 * v1 / r1, n1:n1, n2:n2, cen:cen};
+    if(Ls.length === 2){ o.r2 = Ls[1].v; o.T2 = T1 * Math.pow(o.r2 / r1, 1.5); o.v2 = 2 * Math.PI * o.r2 / o.T2; }
+    return o;
+  }, num:function(M, cl){ var t = cl.t, d = cl.val.d, has = function(n){ return !!n && new RegExp("\\b" + n + "\\b", "i").test(t); }, sec = has(M.n2), fst = has(M.n1);
+    if(d === "m" && has(M.cen)) return mkCmp(cl.val, M.M);
+    if(sec === fst) return null;
+    if(d === "v") return mkCmp(cl.val, sec ? M.v2 : M.v1);
+    if(d === "t" && /period/.test(t)) return mkCmp(cl.val, sec ? M.T2 : M.T1);
+    if(d === "a" && /(centripetal|acceleration)/.test(t)) return mkCmp(cl.val, sec ? M.v2 * M.v2 / M.r2 : M.a1);
+    return null;
+  }, qual:function(M, c){ if(!M.n2 || !M.n1) return null; var t = c.toLowerCase(), pos = function(n){ var m = new RegExp("\\b" + n + "\\b", "i").exec(t); return m ? m.index : -1; }, a = pos(M.n2), b = pos(M.n1);
+    if(a < 0 || b < 0 || !/(orbital )?speed/.test(t)) return null; var secFirst = a < b, outer = M.r2 > M.r1;
+    if(/(larger|greater|higher|faster)/.test(t)) return secFirst ? !outer : outer; if(/(smaller|lower|slower)/.test(t)) return secFirst ? outer : !outer; return null; }},
+  /* a mass hanging from a rope wound round a pulley (a disc) with mass */
+  {id:"pulleyDisc", test:/\b(wound|wrapped)\b(?:[^.]|\.\d)*\b(pulley|cylinder|disc|disk|wheel|drum)\b|\bpulley\b(?:[^.]|\.\d)*\bmass of\b/i, model:function(s, ns){
+    var ms = ns.filter(function(n){ return n.d === "m"; }); if(ms.length !== 2) return null;
+    var P = ms.filter(function(n){ return /(pulley|cylinder|disc|disk|wheel|drum)/.test(mkPre(s, n, 60)); }), H = ms.filter(function(n){ return /(hangs|hanging|mass of|block|weight|attached)/.test(mkPre(s, n, 30)) && P.indexOf(n) < 0; });
+    if(P.length !== 1) return null; if(H.length !== 1) H = ms.filter(function(n){ return n !== P[0]; });
+    var R = mkGet(s, ns, "L", /(radius)/), g = mkG(s); if(R === null) return null;
+    var c = /hollow|thin.walled|ring|hoop/i.test(s) ? 1 : /solid|uniform|disc|disk/i.test(s) ? 0.5 : null; if(c === null) return null;
+    var Mp = P[0].v, m = H[0].v, I = c * Mp * R * R, a = m * g / (m + I / (R * R));
+    return {I:I, a:a, T:m * (g - a), al:a / R, R:R, m:m, g:g};
+  }, num:function(M, cl){ var t = cl.t, d = cl.val.d, h = mkCond(cl, "L");
+    if(d === "I") return mkCmp(cl.val, M.I);
+    if(d === "a") return mkCmp(cl.val, M.a);
+    if(d === "al") return mkCmp(cl.val, M.al);
+    if(d === "F" && /tension|rope|string/.test(t)) return mkCmp(cl.val, M.T);
+    if(d === "v" && h !== null) return mkCmp(cl.val, Math.sqrt(2 * M.a * h));
+    return null;
+  }},
+  /* two round bodies (a solid and a hollow cylinder, a sphere and a ring) rolling without slipping down the same slope */
+  {id:"race", test:/\broll(s|ing)?\b(?:[^.]|\.\d)*\b(without slipping|down)\b/i, model:function(s){
+    var SH = [[/solid (sphere|ball)/i, 0.4], [/hollow (sphere|ball)|thin.walled sphere|spherical shell/i, 2 / 3], [/solid (cylinder|disc|disk|wheel)|\bdisc\b|\bdisk\b/i, 0.5], [/hollow (cylinder|pipe)|thin.walled (hollow )?cylinder|\bring\b|\bhoop\b|cylindrical shell/i, 1]];
+    var f = []; SH.forEach(function(x){ var m = x[0].exec(s); if(m) f.push({i:m.index, c:x[1]}); }); if(f.length !== 2) return null;
+    f.sort(function(a, b){ return a.i - b.i; });
+    return {c1:f[0].c, c2:f[1].c, sameM:/same mass|equal mass(es)?|the same mass/i.test(s), sameH:/same (slope|incline|height|ramp|hill)|from (the )?same height/i.test(s)};
+  }, num:function(){ return null; }, qual:function(M, c){ if(!M.sameH) return null; return mkFacts([
+    [/(reach|arrive at|get to)(?:[^.]|\.\d)*(bottom|end)(?:[^.]|\.\d)*(same time|simultaneously)|at the same time/i, M.c1 === M.c2],
+    [/(the two|both)(?:[^.]|\.\d)*same (total )?kinetic energy|same (total )?kinetic energy(?:[^.]|\.\d)*(the two|both)/i, M.sameM ? true : null],
+    [/(the two|both)(?:[^.]|\.\d)*same speed|same speed(?:[^.]|\.\d)*(the two|both)/i, M.c1 === M.c2]], c); }},
+  /* a car driving at constant speed up a slope, against a resistive force */
+  {id:"uphill", test:/\b(up|uphill)\b(?:[^.]|\.\d)*\b(road|slope|hill|incline)\b/i, model:function(s, ns){
+    if(!/constant speed|steady speed|constant velocity/i.test(s)) return null;
+    var m = mkGet(s, ns, "m"), v = mkGet(s, ns, "v"), th = mkGet(s, ns, "deg"), g = mkG(s); if(m === null || v === null || th === null) return null;
+    var Fr = mkGet(s, ns, "F", /(resist|drag|friction|air)/) || (/(resist|drag|friction)/i.test(s) && !/(neglect|ignor)/i.test(s) ? null : 0); if(Fr === null) return null;
+    var r = th * Math.PI / 180, Fd = m * g * Math.sin(r) + Fr;
+    return {m:m, v:v, g:g, r:r, Fd:Fd, P:Fd * v, Pp:m * g * Math.sin(r) * v};
+  }, num:function(M, cl){ var t = cl.t, d = cl.val.d;
+    if(d === "F" && /(driving|engine|forward|traction)/.test(t)) return mkCmp(cl.val, M.Fd);
+    if(d === "P" && /(potential energy|gravitational energy)/.test(t)) return mkCmp(cl.val, M.Pp);
+    if(d === "P" && /kinetic energy/.test(t)) return false;
+    if(d === "P" && /(power|engine)/.test(t)) return mkCmp(cl.val, M.P);
+    return null;
+  }, qual:function(M, c){ return mkFacts([[/net force(?:[^.]|\.\d)*\bzero\b/i, true], [/kinetic energy(?:[^.]|\.\d)*(constant|unchanged)/i, true], [/kinetic energy(?:[^.]|\.\d)*increases/i, false]], c); }}
+];
+/* general facts about collisions that hold in any set-up */
+var MK_GEN = [
+  [/perfectly inelastic(?:[^.]|\.\d)*(common|same) velocity|perfectly inelastic(?:[^.]|\.\d)*move together/i, true],
+  [/perfectly inelastic(?:[^.]|\.\d)*all (the )?kinetic energy(?:[^.]|\.\d)*lost/i, false],
+  [/(total )?momentum(?:[^.]|\.\d)*conserved(?:[^.]|\.\d)*\bany collision|\bin (any|all|every) collisions?(?:[^.]|\.\d)*momentum(?:[^.]|\.\d)*conserved/i, true],
+  [/momentum(?:[^.]|\.\d)*conserved only if(?:[^.]|\.\d)*kinetic energy/i, false],
+  [/elastic collision(?:[^.]|\.\d)*(total )?kinetic energy(?:[^.]|\.\d)*(is )?conserved/i, true],
+  [/elastic collision(?:[^.]|\.\d)*equal mass(?:[^.]|\.\d)*(one|other)(?:[^.]|\.\d)*at rest(?:[^.]|\.\d)*exchange velocities/i, true],
+  [/elastic collision(?:[^.]|\.\d)*relative speed of approach equals(?:[^.]|\.\d)*relative speed of separation/i, true],
+  [/inelastic collision(?:[^.]|\.\d)*kinetic energy(?:[^.]|\.\d)*conserved/i, false]];
+/* ---- General mechanics facts: claims that hold in any set-up of a kind, whatever the bodies are. The set-up's words
+   give its kind (moves at constant velocity, at rest, round a circle at constant speed, only gravity acts, no friction,
+   rolls without slipping, collides with nothing else acting, orbits, is damped); each fact names the kinds it needs.
+   A claim with one "not" is judged without it and turned round. ---- */
+var MKX = "(?:[^.]|\\.\\d)*";
+function mkFlags(s){
+  var t = String(s).replace(/\s+/g, " "), f = {};
+  f.constV = /\b(constant|steady|uniform) (velocity|speed)\b|\bat constant speed\b|\bwith constant velocity\b/i.test(t) && !/\b(circle|circular|curve|bend|round|orbit|rotat|turntable|wheel|spins?)\b/i.test(t) && !/\baccelerat/i.test(t.replace(/\bno acceleration\b/gi, ""));
+  f.slow = /\b(slowly|very slowly)\b/i.test(t);
+  f.rest = /\b(at rest|does not (move|slip|slide)|doesn'?t (move|slip|slide)|remains? at rest|stays? at rest|in equilibrium|hangs at rest|stationary)\b/i.test(t) && !/\b(starts?|released|from rest|then|after)\b/i.test(t);
+  f.circ0 = /\b(circle|circular|curve|bend|turntable|carousel|ferris wheel|merry.go.round|loop|orbit|rotat\w*|spins?|revolution)\b/i.test(t);
+  if(f.circ0) f.rest = false;
+  f.circ = /\b(circle|circular|round a curve|curve|bend|turntable|carousel|ferris wheel|merry.go.round|loop|orbit)\b/i.test(t) && /\b(constant|uniform|steady) (speed|angular (speed|velocity))\b|\bat constant (angular )?speed\b|\bconstant angular\b|\bone revolution in\b/i.test(t);
+  f.orbit = /\borbit/i.test(t);
+  f.elastic = /\b(spring|cord|elastic|bungee|rope|string|chain|rubber)\b/i.test(t);
+  f.grav = !f.elastic && /\b(free fall|falls freely|dropped|thrown|launched|projectile|kicked|fired|shot|rolls? off|leaves the|jumps?)\b/i.test(t) && /\b(air resistance|drag)\b[^.]*\b(neglect|ignor|negligible|can be neglected)|\bneglect(ing)? air resistance|without air resistance|no air resistance/i.test(t);
+  f.noFric = /\b(frictionless|smooth|no friction|friction (is|can be) (neglected|ignored|negligible))\b/i.test(t) && !/\b(rough|coefficient of (kinetic |sliding )?friction|kinetic friction)\b/i.test(t);
+  f.fric = /\b(rough|friction|coefficient)\b/i.test(t) && !f.noFric;
+  f.roll = /\brolls?\b[^.]*\bwithout slipping|\brolling without slipping/i.test(t);
+  f.coll = /\b(collide|collision|crash|bounces?|hits)\b/i.test(t) && /\b(no external|isolated|friction[^.]*(ignored|neglected)|frictionless|short)\b/i.test(t) || /\bcollide|collision\b/i.test(t);
+  f.damp = /\b(damp|damping|damped|air resistance|friction)\b/i.test(t) && /\b(oscillat|swing|pendulum|spring)\b/i.test(t);
+  f.osc = /\b(oscillat|simple harmonic|shm|back and forth|vibrat)/i.test(t);
+  f.pullAngle = /\b(pulled|pulls|pushed|pushes)\b[^.]*\b(angle|above the horizontal|below the horizontal|upwards? at)\b/i.test(t) && !/\b(incline|slope|ramp)\b/i.test(t);
+  f.pullUp = f.pullAngle && /\b(above the horizontal|upwards?|angle above)\b/i.test(t);
+  f.pushDown = f.pullAngle && /\b(below the horizontal|downwards?)\b/i.test(t);
+  f.horizontal = /\b(horizontal|level|flat)\b/i.test(t);
+  f.incline = /\b(incline|slope|ramp|hill)\b/i.test(t);
+  f.breaks = /\b(string|rope|cord)\b[^.]*\b(breaks|snaps|is cut|is released)\b/i.test(t);
+  f.noslip = /\b(does not|doesn'?t|without) (slip|slipping|slide|sliding)\b/i.test(t);
+  f.light = /\b(small|slight|light|weak) (air resistance|damping|friction)|lightly damped|light damping|weakly damped/i.test(t);
+  var hkm = /(\d+(?:\.\d+)?)\s*km\s*(above|over|altitude|height)/i.exec(t); f.low = !!(hkm && +hkm[1] < 2000);
+  f.banked = /\b(bank|banked|tilted|cambered)\b/i.test(t);
+  f.wall = /\b(wall|vertical cylinder|rotor|drum)\b/i.test(t);
+  f.accel = /\baccelerat(es|ing)\b/i.test(t) && !f.constV;
+  return f;
+}
+var MK_GENX = [
+  /* Newton's third law: always */
+  [{}, new RegExp("\\b(force|pull|push)" + MKX + "\\bof\\b" + MKX + "\\bon\\b" + MKX + "\\b(equal|same)\\b" + MKX + "(magnitude|size)" + MKX + "\\bof\\b" + MKX + "\\bon\\b|\\b(equal|same) (in )?magnitude\\b" + MKX + "\\b(action|reaction|newton'?s third)", "i"), true],
+  [{}, /\b(pulls?|pushes?|exerts?)\b(?:[^.]|\.\d)*\b(harder|a larger force|a greater force|more force|a bigger force)\b(?:[^.]|\.\d)*\bthan\b(?:[^.]|\.\d)*\b(pulls?|pushes?|exerts?|on)\b/i, false],
+  [{}, /\b(action|reaction)(?:[^.]|\.\d)*\b(cancel|balance)\b|\bcancel(?:[^.]|\.\d)*\b(action|reaction)\b/i, false],
+  [{}, /\baction.?reaction pair(?:[^.]|\.\d)*\b(act|acts|work) on (two |different|the different)/i, true],
+  [{}, /\baction.?reaction pair(?:[^.]|\.\d)*\b(act|acts) on the same/i, false],
+  [{}, /\bnormal force\b(?:[^.]|\.\d)*\b(and|og)\b(?:[^.]|\.\d)*\b(gravitational force|weight|gravity)\b(?:[^.]|\.\d)*\baction.?reaction|\b(gravitational force|weight)\b(?:[^.]|\.\d)*\bnormal force\b(?:[^.]|\.\d)*\baction.?reaction/i, false],
+  /* Newton's third law in words */
+  [{}, /\bnormal force\b(?:[^.]|\.\d)*\breaction (force )?to the (weight|gravitational force)\b/i, false],
+  [{}, /\bforce of the (\w+) on the (\w+) and the force of the \2 on the \1\b(?:[^.]|\.\d)*\bact on the same\b/i, false],
+  [{}, /\bforce of the (\w+) on the (\w+) and the force of the \2 on the \1\b(?:[^.]|\.\d)*\bact on different\b/i, true],
+  [{}, /\bforce of the (\w+) on the (\w+)\b(?:[^.]|\.\d)*\b(equal|same)\b(?:[^.]|\.\d)*\bforce of the \2 on the \1\b/i, true],
+  [{}, /\bforce of the (\w+) on the (\w+)\b(?:[^.]|\.\d)*\b(larger|greater|bigger|smaller)\b(?:[^.]|\.\d)*\bforce of the \2 on the \1\b/i, false],
+  /* tension in a string pulls along the string */
+  [{circ0:1}, /\btension\b(?:[^.]|\.\d)*\b(along the tangent|tangential|tangent to)\b/i, false],
+  [{circ0:1}, /\btension\b(?:[^.]|\.\d)*\b(towards?|points? (towards?|to)|directed (towards?|to))\b(?:[^.]|\.\d)*\bcent(re|er)\b/i, true],
+  /* a body that does not slip: static friction */
+  [{noslip:1}, /\bfriction\b(?:[^.]|\.\d)*\bis (a )?kinetic (friction)?\b|\bkinetic friction\b(?:[^.]|\.\d)*\bacts\b/i, false],
+  [{noslip:1}, /\bfriction\b(?:[^.]|\.\d)*\bis (a )?static (friction)?\b/i, true],
+  [{noslip:1, circ0:1, wall:0}, /\bfriction\b(?:[^.]|\.\d)*\b(towards?|points? (towards?|to)|directed (towards?|to))\b(?:[^.]|\.\d)*\b(cent(re|er)|axis)\b/i, true],
+  [{noslip:1, circ0:1, wall:0}, /\bfriction\b(?:[^.]|\.\d)*\b(in the direction of (its|the) (velocity|motion)|along (its|the) (velocity|motion)|tangent)/i, false],
+  [{noslip:1, circ0:1, wall:0}, /\b(whether|if)\b(?:[^.]|\.\d)*\bslips?\b(?:[^.]|\.\d)*\bdepends? on (its|the) mass\b/i, false],
+  [{noslip:1, circ0:1, wall:0}, /\b(farther|further) (from|out from) the (axis|cent(re|er))\b(?:[^.]|\.\d)*\bmore likely to (slip|slide)\b/i, true],
+  [{noslip:1, circ0:1, wall:0}, /\b(closer|nearer) to the (axis|cent(re|er))\b(?:[^.]|\.\d)*\bmore likely to (slip|slide)\b/i, false],
+  /* collisions between a light and a heavy body: equal forces and impulses, the light one changes velocity more */
+  [{coll:1}, /\b(force|impulse)\b(?:[^.]|\.\d)*\b(larger|greater|bigger)\b(?:[^.]|\.\d)*\bbecause\b(?:[^.]|\.\d)*\b(smaller|larger|lighter|heavier) mass\b/i, false],
+  [{coll:1}, /\b(impulse|force) on the \w+\b(?:[^.]|\.\d)*\b(larger|greater|bigger|smaller) than\b(?:[^.]|\.\d)*\b(impulse|force) on the\b/i, false],
+  [{coll:1}, /\bchanges? (of|in) momentum\b(?:[^.]|\.\d)*\b(equal|same)\b(?:[^.]|\.\d)*\b(magnitudes?|sizes?)\b/i, true],
+  /* in orbit: weightless because in free fall, not because gravity is gone */
+  [{orbit:1}, /\b(floats?|weightless)\b(?:[^.]|\.\d)*\bbecause\b(?:[^.]|\.\d)*\b(no net force|net force is zero|forces balance)\b/i, false],
+  [{orbit:1}, /\b(astronaut|person|crew)\b(?:[^.]|\.\d)*\band the (station|spacecraft|shuttle|satellite)\b(?:[^.]|\.\d)*\bsame acceleration\b/i, true],
+  [{orbit:1, low:1}, /\bgravitational force\b(?:[^.]|\.\d)*\b(nearly|almost|about) (as large|the same|equal)\b(?:[^.]|\.\d)*\b(ground|surface|on earth)\b/i, true],
+  /* a rope pulling at an angle while the body moves */
+  [{pullAngle:1, constV:1}, /\b(rope|tension|pull)\b(?:[^.]|\.\d)*\b(does no work|work (is|equals) zero)\b/i, false],
+  [{pullAngle:1}, /\bvertical component\b(?:[^.]|\.\d)*\b(does not affect|has no effect on)\b(?:[^.]|\.\d)*\bfriction\b/i, false],
+  [{pullAngle:1}, /\bvertical component\b(?:[^.]|\.\d)*\b(affects|changes|reduces|increases)\b(?:[^.]|\.\d)*\bfriction\b/i, true],
+  [{pullAngle:1, constV:1}, /^(?!(?:[^.]|\.\d)*\bcomponent\b)(?:[^.]|\.\d)*\bfriction\b(?:[^.]|\.\d)*\b(equal|equals|same)\b(?:[^.]|\.\d)*\b(magnitude of the )?(tension|pull|force in the rope)\b/i, false],
+  [{horizontal:1}, /\bnormal force\b(?:[^.]|\.\d)*\bdoes (positive|negative) work\b/i, false],
+  [{fric:1}, /\bwork (done )?by (kinetic )?friction\b(?:[^.]|\.\d)*\bnegative\b/i, true],
+  [{fric:1}, /\bwork (done )?by (kinetic )?friction\b(?:[^.]|\.\d)*\bpositive\b/i, false],
+  /* oscillations */
+  [{osc:1}, /\b(restoring force|spring force|net force|acceleration)\b(?:[^.]|\.\d)*\b(largest|greatest|maximum)\b(?:[^.]|\.\d)*\bequilibrium\b/i, false],
+  [{osc:1}, /\b(restoring force|net force|acceleration)\b(?:[^.]|\.\d)*\b(largest|greatest|maximum)\b(?:[^.]|\.\d)*\b(turning points?|extreme|maximum displacement|amplitude|end points?)\b/i, true],
+  [{osc:1, damp:1}, /\b(continues|goes on)\b(?:[^.]|\.\d)*\bforever\b|\bconstant amplitude\b/i, false],
+  [{osc:1, damp:1, light:1}, /\bperiod\b(?:[^.]|\.\d)*\b(noticeably|much|clearly)\b(?:[^.]|\.\d)*\b(shorter|longer)\b/i, false],
+  [{osc:1, damp:1, light:1}, /\bperiod\b(?:[^.]|\.\d)*\b(almost|nearly|approximately) (the same|unchanged|constant)\b/i, true],
+  /* work by gravity and by a normal force */
+  [{}, /\bwork (done )?by gravity\b(?:[^.]|\.\d)*\bdepends? on the (path|route)\b|\bgravitational work\b(?:[^.]|\.\d)*\bdepends? on the path/i, false],
+  [{horizontal:1, incline:0}, /\b(normal force|gravity|gravitational force|weight)\b(?:[^.]|\.\d)*\b(does no work|does zero work|work (done )?(is|equals) zero)\b|\bwork (done )?by (the )?(normal force|gravity|gravitational force)\b(?:[^.]|\.\d)*\bzero\b/i, true],
+  [{}, /\bnormal force\b(?:[^.]|\.\d)*\b(does no work|work (done )?(is|equals) zero)\b|\bwork (done )?by the normal force\b(?:[^.]|\.\d)*\bzero\b/i, true],
+  /* constant velocity in a straight line, or at rest */
+  [{constV:1}, /\b(net|resultant|total) force\b(?:[^.]|\.\d)*\bzero\b/i, true],
+  [{rest:1}, /\b(net|resultant|total) force\b(?:[^.]|\.\d)*\bzero\b/i, true],
+  [{constV:1}, /\b(net|resultant|total) work\b(?:[^.]|\.\d)*\bzero\b|\bwork done by the (net|resultant) force\b(?:[^.]|\.\d)*\bzero\b/i, true],
+  [{constV:1}, /\bkinetic energy\b(?:[^.]|\.\d)*\b(constant|unchanged|does not change|stays the same|remains the same)\b/i, true],
+  [{constV:1}, /\bkinetic energy\b(?:[^.]|\.\d)*\b(increases|decreases)\b/i, false],
+  [{constV:1}, /\bacceleration\b(?:[^.]|\.\d)*\bzero\b/i, true],
+  [{constV:1, fric:1, horizontal:1, incline:0, pullAngle:0}, /\b(friction|frictional force)\b(?:[^.]|\.\d)*\b(equal|same)\b(?:[^.]|\.\d)*\b(magnitude|size)?\b(?:[^.]|\.\d)*\b(pull|push|applied force|tension)\b/i, true],
+  [{constV:1, pullAngle:1}, /\b(friction|frictional force)\b(?:[^.]|\.\d)*\b(equal|same)\b(?:[^.]|\.\d)*\bhorizontal component\b/i, true],
+  [{pullUp:1, horizontal:1}, /\bnormal force\b(?:[^.]|\.\d)*\b(smaller|less|lower) than\b(?:[^.]|\.\d)*\b(weight|mg|gravitational force)\b/i, true],
+  [{pullUp:1, horizontal:1}, /\bnormal force\b(?:[^.]|\.\d)*\b(equal to|equals|the same as|larger than|greater than)\b(?:[^.]|\.\d)*\b(weight|mg|gravitational force)\b/i, false],
+  [{pushDown:1, horizontal:1}, /\bnormal force\b(?:[^.]|\.\d)*\b(larger|greater|more) than\b(?:[^.]|\.\d)*\b(weight|mg|gravitational force)\b/i, true],
+  [{pushDown:1, horizontal:1}, /\bnormal force\b(?:[^.]|\.\d)*\b(equal to|equals|the same as|smaller than|less than)\b(?:[^.]|\.\d)*\b(weight|mg|gravitational force)\b/i, false],
+  [{pullAngle:0, horizontal:1, incline:0, accel:0, circ0:0, banked:0}, /\bnormal force\b(?:[^.]|\.\d)*\b(equal|same)\b(?:[^.]|\.\d)*\b(weight|mg|gravitational force)\b/i, true],
+  /* uniform circular motion */
+  [{circ:1}, /\b(net|resultant) force\b(?:[^.]|\.\d)*\b(towards?|points? (towards?|to)|directed (towards?|to))\b(?:[^.]|\.\d)*\bcent(re|er)\b/i, true],
+  [{circ:1}, /\b(net|resultant) force\b(?:[^.]|\.\d)*\bzero\b/i, false],
+  [{circ:1}, /\bacceleration\b(?:[^.]|\.\d)*\bzero\b/i, false],
+  [{circ:1}, /\bacceleration\b(?:[^.]|\.\d)*\b(towards?|points? (towards?|to)|directed (towards?|to))\b(?:[^.]|\.\d)*\bcent(re|er)\b/i, true],
+  [{circ:1}, /\bacceleration\b(?:[^.]|\.\d)*\b(away from|outwards?)\b/i, false],
+  [{circ:1}, /\b(velocity)\b(?:[^.]|\.\d)*\b(constant|unchanged|does not change)\b/i, false],
+  [{circ:1}, /\bspeed\b(?:[^.]|\.\d)*\b(constant|unchanged|does not change)\b/i, true],
+  [{circ:1}, /\bkinetic energy\b(?:[^.]|\.\d)*\b(constant|unchanged|does not change)\b/i, true],
+  [{circ:1}, /\b(net|resultant) force\b(?:[^.]|\.\d)*\b(does no work|work (is|equals) zero)\b|\bwork (done )?by the (net|resultant|centripetal) force\b(?:[^.]|\.\d)*\bzero\b/i, true],
+  [{circ:1}, /\bvelocity\b(?:[^.]|\.\d)*\b(tangent|tangential|along the tangent|perpendicular to the radius)\b/i, true],
+  [{circ:1}, /\b(in )?equilibrium\b/i, false],
+  [{}, /\bcentrifugal force\b(?:[^.]|\.\d)*\b(acts|pushes|pulls|balances)\b/i, false],
+  [{}, /\bcentripetal force\b(?:[^.]|\.\d)*\b(extra|additional|separate|its own)\b/i, false],
+  [{circ:1, fric:0}, /\bstatic friction\b(?:[^.]|\.\d)*\b(towards?|points? (towards?|to)|directed (towards?|to))\b(?:[^.]|\.\d)*\bcent(re|er)\b|\bfriction\b(?:[^.]|\.\d)*\b(provides|supplies|gives)\b(?:[^.]|\.\d)*\bcentripetal\b/i, true],
+  [{circ:1}, /\bfriction\b(?:[^.]|\.\d)*\b(tangent|tangential|along the (direction of )?(motion|velocity)|opposite to the (motion|velocity))\b/i, false],
+  /* a string breaks: the body moves off along the tangent */
+  [{breaks:1}, /\b(moves?|flies|continues|goes)\b(?:[^.]|\.\d)*\b(tangent|tangentially|along the tangent|in the direction of (its|the) velocity)\b/i, true],
+  [{breaks:1}, /\b(moves?|flies|continues|goes)\b(?:[^.]|\.\d)*\b(radially|outwards?|away from the cent(re|er)|straight out)\b/i, false],
+  [{breaks:1}, /\b(continues|keeps)\b(?:[^.]|\.\d)*\b(in a circle|circular|on the circle)\b/i, false],
+  /* only gravity acts (no air resistance) */
+  [{grav:1}, /\bacceleration\b(?:[^.]|\.\d)*\b(is )?(g|9\.8\d?)\b(?:[^.]|\.\d)*\b(down|downwards?|directed down)\b|\bacceleration\b(?:[^.]|\.\d)*\b(constant|the same) (during|throughout|all)\b/i, true],
+  [{grav:1}, /\bhorizontal (component of the )?(velocity|speed)\b(?:[^.]|\.\d)*\b(constant|unchanged|the same|does not change)\b/i, true],
+  [{grav:1}, /\bhorizontal (component of the )?(velocity|speed)\b(?:[^.]|\.\d)*\b(zero|increases|decreases)\b/i, false],
+  [{grav:1}, /\b(fall|flight) time\b(?:[^.]|\.\d)*\b(shorter|longer|depends)\b(?:[^.]|\.\d)*\b(faster|horizontal speed|speed)\b|\btime\b(?:[^.]|\.\d)*\b(shorter|longer)\b(?:[^.]|\.\d)*\b(rolled|thrown|launched) faster\b/i, false],
+  [{grav:1}, /\b(mechanical|total) energy\b(?:[^.]|\.\d)*\b(constant|conserved|unchanged)\b/i, true],
+  /* no friction, no drag: mechanical energy kept */
+  [{noFric:1, damp:0}, /\b(total )?mechanical energy\b(?:[^.]|\.\d)*\b(constant|conserved|unchanged|the same)\b/i, true],
+  [{damp:1}, /\b(total )?mechanical energy\b(?:[^.]|\.\d)*\b(decreases|is lost|is converted|is dissipated)\b/i, true],
+  [{damp:1}, /\b(total )?mechanical energy\b(?:[^.]|\.\d)*\b(constant|conserved|unchanged)\b/i, false],
+  [{damp:1, osc:1}, /\bamplitude\b(?:[^.]|\.\d)*\b(decreases|gets smaller|dies (out|away)|decays)\b/i, true],
+  [{damp:1, osc:1}, /\bamplitude\b(?:[^.]|\.\d)*\b(constant|increases|unchanged)\b/i, false],
+  [{}, /\bdriving force\b(?:[^.]|\.\d)*\bfrequency\b(?:[^.]|\.\d)*\b(equal to|equals|the same as)\b(?:[^.]|\.\d)*\bnatural frequency\b(?:[^.]|\.\d)*\b(largest|larger|greatest|maximum|resonance)\b/i, true],
+  /* rolling without slipping */
+  [{roll:1}, /\b(contact point|point (of contact|in contact|touching the (road|ground|floor)))\b(?:[^.]|\.\d)*\b(at rest|zero (velocity|speed)|instantaneously at rest|does not move)\b/i, true],
+  [{roll:1}, /\b(top|highest point)\b(?:[^.]|\.\d)*\b(twice|2v|two times|double)\b/i, true],
+  [{roll:1}, /\b(static )?friction\b(?:[^.]|\.\d)*\b(does no work|work (is|equals) zero)\b/i, true],
+  [{roll:1}, /\bkinetic friction\b(?:[^.]|\.\d)*\b(acts|is)\b/i, false],
+  [{roll:1}, /\b(all points|every point)\b(?:[^.]|\.\d)*\b(same speed|same velocity)\b/i, false],
+  /* collisions with no external force */
+  [{coll:1}, /\b(total )?momentum\b(?:[^.]|\.\d)*\b(conserved|constant|the same before and after|unchanged)\b/i, true],
+  [{coll:1}, /\b(forces?|impulses?)\b(?:[^.]|\.\d)*\b(equal|same)\b(?:[^.]|\.\d)*\b(magnitude|size)\b|\b(equal|same) (magnitude|size)\b(?:[^.]|\.\d)*\b(force|impulse)/i, true],
+  [{coll:1}, /\bchange (of|in) momentum\b(?:[^.]|\.\d)*\b(equal|same)\b(?:[^.]|\.\d)*\b(magnitude|size)\b|\b(equal|same) (magnitude|size)\b(?:[^.]|\.\d)*\bchange (of|in) momentum/i, true],
+  [{coll:1}, /\b(larger|greater|bigger|smaller) force\b(?:[^.]|\.\d)*\bon\b|\bforce on the\b(?:[^.]|\.\d)*\b(larger|greater|bigger|smaller) than\b(?:[^.]|\.\d)*\bforce on\b/i, false],
+  /* orbits */
+  [{orbit:1}, /\b(weightless|floats?)\b(?:[^.]|\.\d)*\bbecause\b(?:[^.]|\.\d)*\b(no gravity|gravity is zero|outside (the )?(earth'?s )?gravity|no gravitational)\b/i, false],
+  [{orbit:1}, /\b(gravitational force|gravity|weight)\b(?:[^.]|\.\d)*\b(on the astronaut|on him|on her)?\b(?:[^.]|\.\d)*\bzero\b/i, false],
+  [{orbit:1}, /\b(free fall|falling freely|in free fall)\b/i, true],
+  [{orbit:1}, /\b(orbital )?(speed|period)\b(?:[^.]|\.\d)*\b(does not depend|independent of|is independent)\b(?:[^.]|\.\d)*\bmass of the (satellite|station|astronaut|moon|planet|body)\b/i, true],
+  /* friction laws */
+  [{}, /\bstatic friction\b(?:[^.]|\.\d)*\b(always|is always)\b(?:[^.]|\.\d)*\b(μs|μ_s|μ ?s|coefficient)\b/i, false],
+  [{}, /\b(maximum|largest) (possible )?static friction\b(?:[^.]|\.\d)*\b(μs|μ_s|coefficient of static friction)\b(?:[^.]|\.\d)*\b(normal|N)\b/i, true],
+  [{}, /\bkinetic friction\b(?:[^.]|\.\d)*\b(depends on|proportional to)\b(?:[^.]|\.\d)*\bspeed\b/i, false],
+  /* quasi-static lift: the work done equals the gain in potential energy, whatever the path */
+  [{slow:1, noFric:1}, /\bwork (done )?by the (rope|person|force|pull)\b(?:[^.]|\.\d)*\b(equals|equal to|is equal to)\b(?:[^.]|\.\d)*\b(increase|gain|change) (of|in) (the )?(gravitational )?potential energy\b/i, true],
+  [{noFric:1, incline:1}, /\bwork\b(?:[^.]|\.\d)*\b(larger|greater|smaller|more|less)\b(?:[^.]|\.\d)*\b(steeper|less steep|longer ramp|shorter ramp)\b(?:[^.]|\.\d)*\b(same (height|h)|(height|h) is the same)\b/i, false],
+  [{constV:1, noFric:1, incline:1}, /\b(tension|force (in|of) the rope|pull)\b(?:[^.]|\.\d)*\b(equal to|equals|is)\b\s*mg\s*sin\s*θ/i, true],
+  [{constV:1, noFric:1, incline:1}, /\b(tension|force (in|of) the rope|pull)\b(?:[^.]|\.\d)*\b(equal to|equals|is)\b\s*mg\s*\.?$/i, false],
+  [{slow:1, constV:1}, /\bkinetic energy\b(?:[^.]|\.\d)*\bincreases\b/i, false]
+];
+function mkGenJudge(f, c){
+  for(var i = 0; i < MK_GENX.length; i++){
+    var w = MK_GENX[i][0], ok = true;
+    for(var k in w){ if(!!f[k] !== !!w[k]){ ok = false; break; } }
+    if(ok && mkWorkOK(MK_GENX[i][1], c) && MK_GENX[i][1].test(c)) return MK_GENX[i][2];
+  }
+  return null;
+}
+/* a claim with one "not": judged without it and turned round; a claim with more is left */
+function mkGenClaim(f, c){
+  if(NEG_ANY.test(c)){ if(!negSimple(c)) return null; var c0 = negStrip(c); if(c0 === c) return null; var v0 = mkGenJudge(f, c0); return v0 === null ? null : !v0; }
+  return mkGenJudge(f, c);
+}
+var MK_MECH_RX = /\b(block|box|crate|ball|stone|car|truck|cart|sled|skier|cyclist|bicycle|train|rocket|satellite|planet|moon|astronaut|pendulum|spring|wheel|disc|disk|cylinder|rod|pulley|rope|string|projectile|bullet|person|man|woman|child|skater|coin|elevator|lift)\b/i;
+var MK_NONMECH_RX = /\b(charge[sd]?|electric|magnetic|current|voltage|resistor|capacitor|battery|gas|heat|temperature|thermal|entropy|pressure|fluid|water flows|pipe|coil|wire|field lines|ions?|electron|proton)\b/i;
+/* a body moving in a straight line with constant acceleration: any three of start speed, end speed, time, acceleration
+   and distance give the rest (read from "from 18 m/s to rest in 6.0 s", "accelerates from rest at 2.0 m/s² for 5.0 s") */
+var MK_SUVAT = {id:"suvat", test:/\b(constant|uniform)(ly)? (acceleration|deceleration|accelerat|decelerat)|\b(accelerates|decelerates|brakes|slows down|speeds up)\b[^.]*\b(uniformly|constant|steadily|evenly)\b|\b(uniformly|steadily|constantly) (accelerat|decelerat|brak)/i, model:function(s, ns){
+  if(/\b(incline|slope|ramp|circle|circular|orbit|spring|pendulum|thrown|dropped|launched|falls)\b/i.test(s)) return null;
+  var vs = ns.filter(function(n){ return n.d === "v"; }), v0 = null, v1 = null;
+  vs.forEach(function(n){ var pre = mkPre(s, n, 25); if(/\bfrom\s*$/.test(pre)) v0 = n.v; else if(/\bto\s*$/.test(pre)) v1 = n.v; else if(/\b(at|of|with|speed|velocity|moving|travell?ing|driving|is|has)\s*$/.test(pre) && v0 === null) v0 = n.v; });
+  if(vs.length && v0 === null && v1 === null) return null;
+  if(/from rest|starts? from rest|at rest initially|initially at rest/i.test(s) && v0 === null) v0 = 0;
+  if(/\b(to rest|to a (stop|halt|standstill)|comes? to rest|stops)\b/i.test(s) && v1 === null) v1 = 0;
+  var ts = ns.filter(function(n){ return n.d === "t"; }), as = ns.filter(function(n){ return n.d === "a" && !/\bg\s*=\s*$/.test(mkPre(s, n, 8)); }), Ls = ns.filter(function(n){ return n.d === "L"; });
+  if(ts.length > 1 || as.length > 1 || Ls.length > 1) return null;
+  var t = ts.length ? ts[0].v : null, a = as.length ? as[0].v : null, d = Ls.length ? Ls[0].v : null, m = mkGet(s, ns, "m");
+  if(a !== null && v0 !== null && v1 !== null && v1 < v0 || a !== null && /decelerat|brak|slow/i.test(s)) a = -Math.abs(a);
+  for(var it = 0; it < 3; it++){
+    if(a === null && v0 !== null && v1 !== null && t) a = (v1 - v0) / t;
+    if(a === null && v0 !== null && v1 !== null && d) a = (v1 * v1 - v0 * v0) / (2 * d);
+    if(v1 === null && v0 !== null && a !== null && t !== null) v1 = v0 + a * t;
+    if(v0 === null && v1 !== null && a !== null && t !== null) v0 = v1 - a * t;
+    if(t === null && v0 !== null && v1 !== null && a) t = (v1 - v0) / a;
+    if(d === null && v0 !== null && v1 !== null && t !== null) d = (v0 + v1) / 2 * t;
+    if(v1 === null && v0 !== null && a !== null && d !== null){ var q = v0 * v0 + 2 * a * d; if(q >= 0) v1 = Math.sqrt(q); }
+  }
+  if(v0 === null || v1 === null || a === null || t === null || d === null || t <= 0) return null;
+  return {v0:v0, v1:v1, a:a, t:t, d:d, m:m, s:s};
+}, num:function(M, cl){ var t = cl.t, d = cl.val.d, tc = mkCond(cl, "t");
+  if(d === "v" && /average/.test(t)) return mkCmp(cl.val, M.d / M.t);
+  if(d === "v" && tc !== null) return tc <= M.t * 1.0001 ? mkCmp(cl.val, M.v0 + M.a * tc) : null;
+  if(d === "a") return mkCmp({v:Math.abs(cl.val.v), sig:cl.val.sig}, Math.abs(M.a));
+  if(d === "L" && tc !== null) return tc <= M.t * 1.0001 ? mkCmp(cl.val, M.v0 * tc + 0.5 * M.a * tc * tc) : null;
+  if(d === "L" && !cl.cond.length && /(travels|moves|covers|distance|goes|braking distance|stopping distance)/.test(t)) return mkCmp(cl.val, M.d);
+  if(d === "t" && !cl.cond.length && /(takes|time|stops|reaches)/.test(t)) return mkCmp(cl.val, M.t);
+  if(M.m !== null){
+    var noRes = !/(resist|friction|drag|air)/i.test(M.s || "");
+    if(d === "P" && tc !== null && /power/.test(t) && noRes) return tc <= M.t * 1.0001 ? mkCmp(cl.val, Math.abs(M.m * M.a * (M.v0 + M.a * tc))) : null;
+    if(d === "E" && /\bwork\b/.test(t) && /(engine|motor|driving force|net|total|resultant)/.test(t) && noRes) return mkCmp(cl.val, 0.5 * M.m * (M.v1 * M.v1 - M.v0 * M.v0));
+    if(d === "F" && /(net|resultant|braking|driving|average) force|force (on|needed)/.test(t)) return mkCmp({v:Math.abs(cl.val.v), sig:cl.val.sig}, Math.abs(M.m * M.a));
+    if(d === "E" && /kinetic energy/.test(t) && /(start|initial|before|beginning)/.test(t)) return mkCmp(cl.val, 0.5 * M.m * M.v0 * M.v0);
+    if(d === "E" && /kinetic energy/.test(t) && /(end|final|after|reaches)/.test(t)) return mkCmp(cl.val, 0.5 * M.m * M.v1 * M.v1);
+    if(d === "E" && /\bwork\b/.test(t) && /(net|total|resultant)/.test(t)) return mkCmp(cl.val, 0.5 * M.m * (M.v1 * M.v1 - M.v0 * M.v0));
+    if(d === "P" && /average power/.test(t)) return mkCmp(cl.val, Math.abs(0.5 * M.m * (M.v1 * M.v1 - M.v0 * M.v0)) / M.t);
+  }
+  return null;
+}, qual:function(M, c){
+  if(/\bpower\b(?:[^.]|\.\d)*\b(constant|the same|unchanged)\b/i.test(c) && !/(resist|friction|drag|air)/i.test(M.s)) return Math.abs(M.a) < 1e-12;
+  if(/\bpower\b(?:[^.]|\.\d)*\bincreases\b/i.test(c) && !/(resist|friction|drag|air)/i.test(M.s)) return M.a > 0 && M.v0 >= 0;
+  var h = /\bhalf (of )?the (braking |stopping |total )?distance\b/i.test(c), tm = /(?:^|\D)(\d+(?:\.\d+)?)\s*s\b/.exec(c);
+  if(h && tm){ var tc = +tm[1]; if(Math.abs(tc - M.t / 2) < 0.01 * M.t){ var x = M.v0 * tc + 0.5 * M.a * tc * tc; return Math.abs(x - M.d / 2) < 0.01 * M.d; } }
+  return null; }};
+
+function mechFacts(stem, opts){
+  /* statement lists only: a list of bare values is a number question for the tools and recipes */
+  if((opts || []).filter(function(o){ return String(o.text || "").trim().split(/\s+/).length >= 4; }).length < 2) return null;
+  var s = String(stem).replace(/\s+/g, " "), ns = mkNums(s), hits = [], fl = mkFlags(s);
+  MK_SIT.concat([MK_SUVAT]).forEach(function(S){ if(!S.test.test(s)) return; var M = null; try { M = S.model(s, ns); } catch(e){ M = null; } if(M) hits.push({S:S, M:M}); });
+  var dk = function(o){ return /^\s*((i\s+)?(don[’'`]?t|do not) know|ved ikke)\b/i.test(o.text || ""); };
+  var gen = /\bcollision|collide/i.test(s) && !hits.length;
+  /* any mechanics set-up: the general facts */
+  var mech = !MK_NONMECH_RX.test(s);
+  if(!hits.length && !gen && !mech) return null;
+  /* plain claims the set-up models do not cover: the situation rules and the general facts, as in the clause check */
+  var s2 = typeof sxNorm === "function" ? sxNorm(stem) : stem, F = null;
+  RB_SIT2.concat(RB_SIT).some(function(x){ if(!x.test(s2)) return false; try { F = x.facts(s2); } catch(e){ F = null; } return !!F; });
+  var rest = function(c){
+    if(/\d/.test(c)) return null;
+    if(F){ try { var r = rbRead(c), rv = r ? rbJudge(r, F) : null; if(rv !== null && rv !== undefined) return rv; } catch(e){} }
+    try { var gv = genFactJudge(stem, c); if(gv !== null && gv !== undefined) return gv; } catch(e){}
+    return null; };
+  var n = 0, grades = opts.map(function(o){
+    if(dk(o)) return {o:o, conf:0};
+    var c = String(o.text || "").replace(/\s+/g, " ").trim().replace(/\.$/, ""), v = null;
+    if(/\d/.test(c)){
+      var cl = mkClaim(c);
+      if(cl && cl.val){ hits.forEach(function(h){ if(v === false) return; var w = null; try { w = h.S.num(h.M, cl); } catch(e){ w = null; } if(w !== null && w !== undefined) v = v === null ? w : v && w; }); }
+      /* a number claim the model did not read: the qualitative rules below may still read the sentence (an angle in it) */
+    }
+    if(v === null){
+      for(var i = 0; i < hits.length && v === null; i++){ if(!hits[i].S.qual) continue; var w = null; try { w = hits[i].S.qual(hits[i].M, c); } catch(e){ w = null; } if(typeof w === "boolean") v = w; }
+      if(v === null && (gen || /collision|collide/i.test(s))) v = mkFacts(MK_GEN, c);
+      if(v === null && !/\d/.test(c) && (mech || hits.length)) v = mkGenClaim(fl, c);
+      if(v !== null) n++; else v = rest(c);
+    } else n++;
+    return {o:o, conf:v === null ? null : v ? 1 : 0};
+  });
+  if(!n) return null;
+  return {grades:grades, method:"rule", id:"mechFacts", how:"the set-up (" + hits.map(function(h){ return h.S.id; }).join(", ") + ") worked out from the numbers given, and each statement checked against it"};
+}
+
 function compareFacts(stem, opts, hits){
   var s = stem.replace(/\s+/g, " ");
   /* the objects, in the order they are named */
@@ -16452,7 +17249,16 @@ function massSyms(stem){
 }
 /* "What are the current through the 15 Ω resistor and the power in the 10 Ω resistor?" with an "I = …" group and a "P = …" group:
    each half of the question is solved on its own and the two answers put together */
+var EX_MISS = [];
+/* why a plain tool match is not taken: a worked set-up recognised the question, and its answer is in no option.
+   The tool is then a simpler model of the same set-up, and its numbers are the usual wrong options. */
+function exMissWhy(miss){
+  miss = miss || EX_MISS; if(!miss.length) return null;
+  var m = miss[0];
+  return "the worked set-up (" + m.id + ") gives " + (m.values || []).slice(0, 2).map(function(v){ return sciHTML(v, 3); }).join(" or ") + ", which no option matches";
+}
 function solveExtra(stem, opts, qty, hits){
+  EX_MISS = [];
   var r0 = solveExtra1(stem, opts, qty, hits);
   try {
     /* "v = 0.80 m/s" or a label in words, "Kinetic energy lost: 2.94 J" */
@@ -16542,7 +17348,10 @@ function solveExtra1(stem, opts, qty, hits, sciDone){
     else if(r.grades) res = {grades:r.grades, how:r.how, method:"rule", id:R.id};
     else if(r.values && !c.noValues){ var gr = sxMatchNumeric(opts, r, stem); gr = multiValueOpts(gr, r);
       /* the recipe knows the direction: an option naming the opposite one is out */
-      if(r.dir){ var oppD = {up:/\bdown(ward)?s?\b|nedad|\bned\b/i, down:/\bup(ward)?s?\b|opad|\bop\b/i}[r.dir]; if(oppD) gr = gr.map(function(g){ return g.conf > 0 && oppD.test(g.o.text) ? {o:g.o, conf:0} : g; }); } if(gr.some(function(x){ return x.conf > 0.3; })) res = {grades:gr, how:r.how, method:"worked", id:R.id, vals:r.values}; }
+      if(r.dir){ var oppD = {up:/\bdown(ward)?s?\b|nedad|\bned\b/i, down:/\bup(ward)?s?\b|opad|\bop\b/i}[r.dir]; if(oppD) gr = gr.map(function(g){ return g.conf > 0 && oppD.test(g.o.text) ? {o:g.o, conf:0} : g; }); } if(gr.some(function(x){ return x.conf > 0.3; })) res = {grades:gr, how:r.how, method:"worked", id:R.id, vals:r.values};
+      /* the set-up was recognised and worked out, but no option holds its answer: remembered, so a plain tool match
+         (a simpler model of the same set-up) is not taken as the answer instead */
+      else if(gr.some(function(x){ return x.conf !== null; })) EX_MISS.push({id:R.id, values:r.values}); }
   }
   if(!res || res.grades.some(function(g){ return g.conf === null; })){ var cf = null; try { cf = clauseFacts(stem, opts, qty, hits); } catch(err){ cf = null; }
     /* a rule that judged only some options: the clause check may complete it, if it agrees on every option the rule judged */
@@ -16591,6 +17400,13 @@ function solveExtra1(stem, opts, qty, hits, sciDone){
       else { var cb = {}; cf.grades.forEach(function(g){ cb[g.o.label] = g; });
         var cagree = res.grades.every(function(g){ var h = cb[g.o.label]; return g.conf === null || !h || h.conf === null || (g.conf > 0.5) === (h.conf > 0.5); });
         if(cagree) res.grades = res.grades.map(function(g){ var h = cb[g.o.label]; return g.conf === null && h && h.conf !== null ? h : g; }); } } }
+  /* a mechanics set-up worked out from its numbers: number claims and plain claims about it */
+  if(!res || res.grades.some(function(g){ return g.conf === null; })){ var mf = null; try { mf = mechFacts(stem, opts); } catch(err){ mf = null; }
+    if(mf && mf.grades.some(function(g){ return g.conf > 0.5; })){
+      if(!res) res = mf;
+      else { var mb = {}; mf.grades.forEach(function(g){ mb[g.o.label] = g; });
+        var magree = res.grades.every(function(g){ var h = mb[g.o.label]; return g.conf === null || !h || h.conf === null || (g.conf > 0.5) === (h.conf > 0.5); });
+        if(magree) res.grades = res.grades.map(function(g){ var h = mb[g.o.label]; return g.conf === null && h && h.conf !== null ? h : g; }); } } }
   var nf = needsFigure(stem, opts);
   if(!res && sx && hits && hits.length && !(nf && nf.hard)){ var tt = sxToolTruth(stem, sx, hits); if(tt){ res = tt; res.method = "formula"; res.id = res.id || "tool:" + hits[0].t.id; } }
   if(!res && sx && !(nf && nf.hard)){ var s2 = null; try { s2 = symToNum(stem, opts, sx); } catch(e){ s2 = null; } if(s2){ res = s2; res.method = "formula"; res.id = "symToNum"; } }
@@ -17536,6 +18352,7 @@ function answerOf(full, type){
     return {pick:sc.filter(function(r){ return r.conf >= 0.3 && r.conf >= 0.75 * mx; }).map(function(r){ return r.o.label; }), conf:mx};
   };
   var ex = null; try { ex = solveExtra(sp.stem, sp.opts, qty, hits); } catch(e){}
+  var miss = EX_MISS.slice();
   var type0 = type;
   if(ex){ if(type0 === "auto") type = ex.method === "worked" ? "single" : "multiple"; var p0 = type === "multiple" && unreadOpts(ex.grades) ? null : pick(ex.grades.filter(function(g){ return g.conf !== null; })); type = type0; if(p0 && p0.pick) return {pick:p0.pick, conf:p0.conf, how:ex.method === "formula" ? "formula options" : ex.method === "rule" ? "physics rules" : ex.method === "dimensions" ? "units" : "worked situation"}; }
   if(type !== "single" && !fig){ var sl = null; try { sl = sentListGrades(sp.stem, sp.opts, ex); } catch(e){ sl = null; }
@@ -17545,6 +18362,7 @@ function answerOf(full, type){
   if(type !== "single" && plainStatements(sp.opts)) return {why:"statements without numbers: the tools cannot judge them", kind:"none"};
   if(type !== "single" && claimStatements(sp.opts)) return {why:"statements with relations but no values: the tools cannot judge them", kind:"none"};
   if(type !== "single" && condStatements(sp.opts)) return {why:"statements about a changed set-up: the tools cannot judge them", kind:"none"};
+  if(miss.length) return {why:exMissWhy(miss), kind:"none"};
   var sc = scoreOptions(sp.opts, hits, qty, sp.stem).filter(function(r){ return r.conf !== null; });
   if(!sc.length) return {why:"options are not numbers", kind:"none"};
   var p1 = pick(sc);
@@ -17946,6 +18764,7 @@ function runQuestion(){
   hv += valRowsHTML() + optEditHTML(optsRaw);
   var extra = null, fig = null;
   if(sp.opts.length){ try { extra = solveExtra(text, sp.opts, qty, hits); } catch(err){ console.error(err); } }
+  var exMiss = extra ? [] : EX_MISS.slice();
   try { fig = needsFigure(text, sp.opts); } catch(err){ fig = null; }
   if(extra) html += extraHTML(extra);
   try { hv += dataHTML(readData(text)); } catch(err){ console.error(err); }
@@ -17969,6 +18788,9 @@ function runQuestion(){
   var head = null;
   if(extra){ var eg = extra.grades.filter(function(g){ return g.conf !== null; }), emx = Math.max.apply(null, eg.map(function(g){ return g.conf; }).concat([0]));
     var ebest = eg.filter(function(g){ return g.conf > 0.5 && g.conf >= 0.95 * emx; }); if(ebest.length) head = {opts:ebest, conf:emx, how:"worked out"}; }
+  /* a worked set-up recognised the question but its answer is in no option: the tool's match is shown, not given as the answer
+     (unless the formula was picked by hand) */
+  if(!head && toolBest.length && exMiss.length && !Q_TOOL){ html = "<div class='hint warn'>No answer: " + exMissWhy(exMiss) + ". The best tool match below uses a simpler model of this set-up, which is how the wrong options are usually made. Check the values, or pick the formula by hand.</div>" + html; toolBest = []; }
   if(!head && toolBest.length){ var tmx = Math.max.apply(null, toolBest.map(function(r){ return r.conf; })); head = {opts:toolBest.filter(function(r){ return r.conf >= 0.9 * tmx; }), conf:tmx, how:"from " + esc(hits[0].t.name.replace(/\s*\(.*$/, ""))}; }
   /* a drawing of the set-up, with every number in the text: the figure is not needed when the tools already agree on one option */
   var figSoft = !!(fig && fig.kind === "figure" && !fig.hard && !fig.graph && toolBest.some(function(r){ return r.conf >= 0.8; }));

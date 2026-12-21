@@ -324,7 +324,7 @@ in the original order, the same output as one process). `-j 1` runs them in one 
 instead of 12, sgen about a third of the time. `node tests/esq.js` prints one line per exam-style question (right, wrong or
 not answered, and the tool or rule used), to diff two versions question by question.
 
-`node tests/exam_style.js` runs 1758 more questions in the exam's own mix, in seventy-four batches: numbers,
+`node tests/exam_style.js` runs 1808 more questions in the exam's own mix, in seventy-six batches: numbers,
 options with symbols, statements, several correct answers, Danish, uncertainties, and questions that
 need their figure (these count as handled when the app says so and does not guess). Each batch after
 the first was written after the earlier ones were tuned and run once blind, to see how the fixes carry
@@ -669,6 +669,33 @@ sentence; a room or lab temperature in a question with no heat in it is not a gi
 Options written loosely are read as plain values: "r ≈ 0.64 m", "x = about 1.0 m", "12 cm approximately", "1.0 m (to
 3 s.f.)", "1.50e1 m/s" (of 166 such rewrites that had broken, 32 wrong became 9, mostly hunter artefacts). Options with a
 close wrong value (±4 %, ±8 %) never changed an answer in about 2,000 runs.
+
+**Tool-match guard and mechanics statement lists** (2026-12-21). With the right option taken out of every question the
+app answers right, the app picked a wrong option 204 times; 160 of those had a worked set-up as their usual route. The
+set-up was recognised and worked out, its answer was in no option, and the plain tool (a simpler model of the same
+set-up, which is how the wrong options are made) matched a wrong one. Now, when a worked set-up recognised the question
+but matches no option, neither the tool match nor the two-tool chain answers (164 of the 204 wrong picks are gone); the
+Home page says which set-up gave which value and still shows the tools, and a formula picked by hand still answers. Two
+set-ups that fired where they should not were fixed on the way (a horizontal throw read into a 30° launch, a
+transformer voltage read from the wrong sentence). No answer changed on the real exams, exam_style or the benchmarks.
+Mechanics statement lists get their own model (`mechFacts`): about 25 set-ups (free fall, throw up, horizontal launch,
+push on a rough floor, crate that does not move, incline with friction, catch on ice, recoil, bounce off a wall, mass on
+a spring, vertical circle, car on a curve, gravity at a height, elevator, carrying a load, spinning skater, projectile,
+train phases, spring launch, Kepler and two moons, pulley with a disc, rolling race, car uphill, braking or speeding up
+with constant acceleration) are worked out from the numbers given, and each sentence is checked against them: the value
+is the sentence's last number, other numbers are conditions ("after 3.0 s", "when the displacement is 0.050 m"), and a
+number agrees when it is within half a unit of its last digit. Plain sentences are checked against general facts that
+hold for a kind of set-up whatever the bodies are (Newton's third law, constant velocity, uniform circular motion, only
+gravity acting, no friction, damping, rolling without slipping, collisions, orbits, ropes pulling at an angle, static
+friction), with "not" turned round; a claim about work is judged only by rules about work. It runs only on lists of
+sentences, never on bare values. Set 71 (24 questions) went from 0 to 24 right. Two new mechanics statement sets were
+written and key-checked independently (25/25 keys agreed each), avoiding set 71's set-ups: both scored 0 of 25 blind
+with the old and the new code alike. On the first one, tuned afterwards, 9 of 25 are now right (83 sentences judged, all
+right); on the second, kept as a hold-out, the general facts judged 9 sentences, 4 wrongly (banked curve, rotor wall,
+"g = 9.82 m/s²" read as the deceleration); after fixing those it judges 7, all right, and answers none of its 25: most
+of its set-ups (banked curve, wrench torque, seesaw, swing, ballistic pendulum, skydiver with drag) are not modelled.
+Saved as exam_style sets 75 and 76: exam_style 1451 of 1808 right, 0 wrong; real exams and figures unchanged question by
+question; benchmarks 64/5 and 32/2; statements, realvar and rewrites unchanged.
 
 **Magnetism and induction statement models** (2026-12-20, in-syllabus topics only). Per claim, inside `clauseFacts`:
 a rod on rails or a loop moving out of a field (emf, current, force, power, heat, opposes the motion, ∝ speed, external force
