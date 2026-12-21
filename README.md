@@ -700,6 +700,13 @@ exams 42 right, 1 misread (a formula key the check reads as a value), 9 without 
 0 misread, 37 without a box (30 of them answered by worked rules; 5 unanswered in syllabus: turntable walk to the
 centre, orbit period from a drop time, spring balance under water, spring launch with friction, weight stopped by soft
 ground).
+Five worked situations for those gaps (each checks the conditions its formula needs): `turnWalk` (person walks to
+the centre or the rim of a turntable: I₁ω₁ = I₂ω₂, work = ΔK), `dropOrbit` (g = 2h/t² from a drop, then orbit just
+above the surface: T = 2π√(R/g), v = √(gR), escape √(2gR)), `balanceSub` (spring balance with the body fully under a
+liquid: W(1 − ρ_liquid/ρ_body)), `springSlide` (block launched by a spring on a rough floor: ½kx² = μmg·d, from the
+release point or from the natural length), `groundStop` (dropped body stopped by sand or soft ground: mg(h + d) = F·d).
+exam_style 1450 → 1456 right, 0 wrong; 7 reworded checks (one Danish) right; real exams and figure sets identical.
+When no formula tool has a box for what is asked, "Read as" quotes the question sentence and names the options' unit.
 
 **Read a pV diagram by hand** (2026-12-21). Every pV or cycle question (with a diagram, a figure or named states;
 not T–S diagrams) gets a folded "Read it by hand" box under the answer on the Home page, with the rules that fit

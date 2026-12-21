@@ -12394,6 +12394,92 @@ var RECIPES = [
     return {values:[J / qSI(t[0], "time")], kind:"force", how:how + "; F = Δp/Δt"};
   }},
   /* down a slope with friction, then stopped on the flat: ½mv² = mgL(sinθ − μcosθ) = F·d */
+  /* a person walks on a turntable towards the centre (or the rim): L = Iω kept, W = ΔK */
+  {id:"turnWalk", test:/(turntable|merry-go-round|roundabout|rotating platform|platform|karrusel|drejeskive|drejeplatform)[\s\S]*(walk|move|crawl|går|bevæger|kravler)/i, run:function(c){
+    var m = qWith(c.qty, /^(kg|g)$/), L = qWith(c.qty, /^(m|cm)$/), w = qWith(c.qty, /^(rad\/s|rpm|rev\/s|rev\/min|omdr\/min|Hz)$/), I = qWith(c.qty, /^(kg·m²|kg m²|kg\*m²|kg m\^2|kg·m\^2)$/);
+    if(m.length < 1 || m.length > 2 || w.length !== 1 || L.length !== 1 && !(I.length === 1 && L.length === 1)) return null;
+    if(!/(cent(re|er)|middle|midten|centrum)/i.test(c.stem) || !/(rim|edge|kant(en)?)/i.test(c.stem)) return null;
+    if(/friction|torque|motor|brake|gnidning|kraftmoment|bremse/i.test(c.stem)) return null;
+    var toC = /(to|towards|toward|til|mod)\s+(the\s+)?(cent(re|er)|middle|midten|centrum)/i.test(c.stem), toR = /(to|towards|toward|til|mod)\s+(the\s+)?(rim|edge|kant(en)?)/i.test(c.stem);
+    if(toC === toR) return null;
+    var R = qSI(L[0], "len"), w1 = qSI(w[0], "angvel"), Id, mp;
+    if(I.length === 1){ if(m.length !== 1) return null; Id = qSI(I[0], "inertia") || I[0].v; mp = qSI(m[0], "mass"); }
+    else {
+      if(m.length !== 2) return null;
+      /* which mass is the disc: the one next to turntable/disc/platform words */
+      var near = function(q){ var i = c.stem.indexOf(q.txt); return /turntable|disc|disk|platform|merry|roundabout|karrusel|skive|plade/i.test(c.stem.slice(Math.max(0, i - 60), i + 40)); };
+      var id = near(m[0]) && !near(m[1]) ? 0 : near(m[1]) && !near(m[0]) ? 1 : -1; if(id < 0) return null;
+      var k = /\b(ring|hoop)\b/i.test(c.stem) ? 1 : /(uniform|solid|massive|homogen)[\s\S]{0,20}(disc|disk|cylinder|skive)|(disc|disk)/i.test(c.stem) ? 0.5 : null; if(k === null) return null;
+      Id = k * qSI(m[id], "mass") * R * R; mp = qSI(m[1 - id], "mass");
+    }
+    var I1 = Id + mp * R * R * (toC ? 1 : 0), I2 = Id + mp * R * R * (toC ? 0 : 1), w2 = I1 * w1 / I2, K1 = 0.5 * I1 * w1 * w1, K2 = 0.5 * I2 * w2 * w2;
+    var how = "angular momentum is kept: I₁ω₁ = I₂ω₂ with I = I_disc + mr² (person at r = " + (toC ? "R, then 0" : "0, then R") + "): ω₂ = " + +w2.toPrecision(4) + " rad/s; K₁ = " + +K1.toPrecision(4) + " J, K₂ = " + +K2.toPrecision(4) + " J";
+    if(/work|arbejde/i.test(c.ask)) return {values:[K2 - K1], kind:"energy", how:how + "; the work done by the person W = K₂ − K₁"};
+    if(/kinetic energy|kinetisk energi/i.test(c.ask) && /(change|increase|decrease|ændring|stige|falde)/i.test(c.ask)) return {values:[K2 - K1], kind:"energy", how:how};
+    if(/kinetic energy|kinetisk energi/i.test(c.ask)) return {values:[K2], kind:"energy", how:how};
+    if(/angular (speed|velocity)|vinkelhastighed|rotat|rpm|how fast|omdrejning/i.test(c.ask)) return {values:[w2], kind:"angvel", how:how};
+    return null;
+  }},
+  /* g from a drop on a planet, then an orbit just above its surface: g = 2h/t², T = 2π√(R/g), v = √(gR) */
+  {id:"dropOrbit", test:/(dropped|drops|falls|released|let go|tabes|falder|slippes)[\s\S]*(orbit|satellite|escape|bane|satellit|undslip)/i, run:function(c){
+    var L = qWith(c.qty, /^(m|km|cm)$/), t = qWith(c.qty, /^(s|ms)$/);
+    if(L.length !== 2 || t.length !== 1 || !/(from rest|dropped|released|let go|fra hvile|tabes|slippes)/i.test(c.stem)) return null;
+    if(/air resistance|drag/i.test(c.stem) && !/(negligible|neglect|no air|without|ignore|uden)/i.test(c.stem)) return null;
+    var a = qSI(L[0], "len"), b = qSI(L[1], "len"), R = Math.max(a, b), h = Math.min(a, b); if(R < 1e4 * h || R < 1e5) return null;
+    if(!/(just above|near|close to|at the|low|lige over|tæt på|nær)[\s\S]{0,25}(surface|overflade)|surface orbit|grazing/i.test(c.stem + " " + c.ask) && !/escape|undslip/i.test(c.ask)) return null;
+    var g = 2 * h / Math.pow(qSI(t[0], "time"), 2), how = "from the drop g = 2h/t² = " + +g.toPrecision(4) + " m/s²";
+    if(/period|omløbstid|how long|time for one|tid for et/i.test(c.ask)) return {values:[2 * Math.PI * Math.sqrt(R / g)], kind:"time", how:how + "; just above the surface mg = mv²/R, so T = 2π√(R/g)"};
+    if(/escape|undslip/i.test(c.ask)) return {values:[Math.sqrt(2 * g * R)], kind:"speed", how:how + "; escape speed v = √(2gR)"};
+    if(/speed|velocity|fart|hastighed/i.test(c.ask)) return {values:[Math.sqrt(g * R)], kind:"speed", how:how + "; just above the surface v = √(gR)"};
+    if(/mass|masse/i.test(c.ask)) return {values:[g * R * R / K.G], kind:"mass", how:how + "; M = gR²/G"};
+    return null;
+  }},
+  /* a body hanging from a spring balance, lowered fully into a liquid: reading W(1 − ρ_liquid/ρ_body) */
+  {id:"balanceSub", test:/(spring balance|spring scale|newton ?meter|balance|scale|kraftmåler|fjedervægt|vægt)[\s\S]*(water|liquid|oil|vand|væske|olie)|(water|liquid|oil|vand|væske|olie)[\s\S]*(spring balance|spring scale|newton ?meter|kraftmåler|fjedervægt)/i, run:function(c){
+    var F = qWith(c.qty, /^(N|kN)$/), D = qWith(c.qty, /^(kg\/m³|kg\/m\^3|g\/cm³|g\/cm\^3|kg\/L|g\/mL)$/);
+    if(!/(completely|fully|totally|entirely|whole|wholly|helt|fuldstændig|hele)/i.test(c.stem) || /\b(half|partly|partially|halvt|delvist|floats|flyder)\b/i.test(c.stem)) return null;
+    if(D.length < 1 || D.length > 2 || F.length < 1 || F.length > 2) return null;
+    var fluid = function(q){ var i = c.stem.indexOf(q.txt); return /water|liquid|oil|vand|væske|olie|sea|hav/i.test(c.stem.slice(Math.max(0, i - 40), i + 10)) && !/(block|body|stone|metal|alumin|iron|steel|copper|lead|gold|klods|sten|jern|stål|kobber|bly|guld)[^.,;]{0,20}$/i.test(c.stem.slice(Math.max(0, i - 40), i)); };
+    var rf, rb;
+    if(D.length === 2){ var fi = fluid(D[0]) && !fluid(D[1]) ? 0 : fluid(D[1]) && !fluid(D[0]) ? 1 : -1; if(fi < 0) return null; rf = qSI(D[fi], "dens"); rb = qSI(D[1 - fi], "dens"); }
+    else { if(fluid(D[0]) || !/\b(water|vand)\b/i.test(c.stem)) return null; rf = 1000; rb = qSI(D[0], "dens"); }
+    if(!(rb > rf)) return null;
+    var W = qSI(F[0], "force"), how = "fully under the liquid the buoyancy is ρ_liquid·V·g = W·ρ_liquid/ρ_body = " + +(W * rf / rb).toPrecision(4) + " N";
+    if(F.length !== 1) return null;
+    if(/buoyan|upthrust|opdrift/i.test(c.ask)) return {values:[W * rf / rb], kind:"force", how:how};
+    if(/(show|read|reading|tension|indicate|viser|aflæs)/i.test(c.ask)) return {values:[W * (1 - rf / rb)], kind:"force", how:how + "; the balance shows W − buoyancy = W(1 − ρ_liquid/ρ_body)"};
+    return null;
+  }},
+  /* a block pushed off by a compressed spring slides on a rough horizontal surface: ½kx² = μmg·d */
+  {id:"springSlide", test:/spring|fjeder/i, run:function(c){
+    var k = qWith(c.qty, /^(N\/m|kN\/m|N\/cm)$/), m = qWith(c.qty, /^(kg|g)$/), L = qWith(c.qty, /^(m|cm|mm)$/), mu = c.qty.filter(function(q){ return !q.u && q.v > 0 && q.v < 1.5; });
+    if(k.length !== 1 || m.length !== 1 || L.length !== 1 || mu.length !== 1) return null;
+    if(!/(compress|pressed|pushed against|sammenpres|presset)/i.test(c.stem) || !/(horizontal|level|flat|vandret)/i.test(c.stem) || !/friction|gnidning|friktion/i.test(c.stem)) return null;
+    if(/incline|slope|ramp|vertical|skråplan|lodret|collid|hits|stød|pulley|trisse|attached to the spring|fastgjort til fjederen/i.test(c.stem) && !/not attached|ikke fastgjort/i.test(c.stem)) return null;
+    var K = qSI(k[0], "spring"), M = qSI(m[0], "mass"), x = qSI(L[0], "len"), U = 0.5 * K * x * x, fr = mu[0].v * M * c.g, d = U / fr;
+    if(d <= x) return null;
+    var how = "spring energy ½kx² = " + +U.toPrecision(4) + " J is used up by friction μmg·d over the whole slide";
+    if(/how far|distance|stop|afstand|hvor langt/i.test(c.ask)){
+      if(/(leav|loses contact|forlader|slipper)[^?]{0,20}(spring|fjeder)|(natural|relaxed|unstretched|equilibrium|naturlige?|hvile)[ -]?(length|position|længde|stilling)/i.test(c.ask)) return {values:[d - x], kind:"len", how:how + ": d = kx²/(2μmg), minus the x it slid while touching the spring"};
+      return {values:[d], kind:"len", how:how + ": d = kx²/(2μmg) from the release point"};
+    }
+    if(/(speed|velocity|fart)[^?]*(leav|loses contact|forlader)/i.test(c.ask)) return {values:[Math.sqrt(2 * (U - fr * x) / M)], kind:"speed", how:"½mv² = ½kx² − μmg·x while it is pushed"};
+    return null;
+  }},
+  /* a body falls from height h into soft ground (sand, mud) and stops over d: mg(h + d) = F·d */
+  {id:"groundStop", test:/(sand|mud|soft ground|soil|snow|jord|mudder|sne|mattress|madras)/i, run:function(c){
+    var L = qWith(c.qty, /^(m|cm|mm)$/), m = qWith(c.qty, /^(kg|g|t)$/);
+    if(L.length !== 2 || m.length !== 1) return null;
+    if(!/(falls|dropped|drops|released|free fall|falder|tabes|slippes|frit fald)/i.test(c.stem) || /(thrown|kastes|launched|bounce|spring|fjeder)/i.test(c.stem)) return null;
+    var near = function(q, rx){ var i = c.stem.indexOf(q.txt); return rx.test(c.stem.slice(Math.max(0, i - 50), i + q.txt.length + 40)); };
+    var dRx = /(penetrat|sinks|sank|digs|deep|depth|trænger|synker|dybt|før det stopper|before (it )?(comes to )?(a )?(stop|rest))/i;
+    var i0 = near(L[0], dRx), i1 = near(L[1], dRx), di = i0 && !i1 ? 0 : i1 && !i0 ? 1 : (qSI(L[0], "len") < qSI(L[1], "len") ? 0 : 1);
+    var d = qSI(L[di], "len"), h = qSI(L[1 - di], "len"); if(!(h > d)) return null;
+    var M = qSI(m[0], "mass"), how = "gravity does work over h + d, the ground only over d: mg(h + d) = F·d";
+    if(/(force|kraft)/i.test(c.ask) && !/net|resulterende/i.test(c.ask)) return {values:[M * c.g * (h + d) / d], kind:"force", how:how + ", F = mg(h + d)/d (constant force)"};
+    if(/(time|how long|tid|hvor lang tid)/i.test(c.ask) && /stop|bremse|brake/i.test(c.ask)) return {values:[2 * d / Math.sqrt(2 * c.g * h)], kind:"time", how:"it hits at v = √(2gh) and stops over d at constant deceleration: t = 2d/v"};
+    return null;
+  }},
   {id:"slopeStop", test:/(slope|incline|ramp|hill|skråplan|bakke)[\s\S]*(horizontal|level|flat|vandret)/i, run:function(c){
     var m = qWith(c.qty, /^(kg|g)$/), L = qWith(c.qty, /^(m|km|cm)$/), th = qWith(c.qty, /^°$/), mu = c.qty.filter(function(q){ return !q.u && q.v > 0 && q.v < 1.5; });
     if(L.length !== 2 || th.length !== 1 || mu.length > 1) return null;
@@ -19351,7 +19437,7 @@ function readAsHTML(c){
   var m = /\b(?:what|find|calculate|determine|hvad|hvor stor|beregn|bestem)\b\s+(?:is|was|are|will be|er|var|bliver)?\s*(?:then\s+|så\s+)?(?:(?:the|den|det|de)\b)?\s*([a-zæøå][a-zæøå \-]{2,40}?)\s*(?=\b(?:of(?! (?:inertia|friction|motion|gravity|state|restitution|elasticity))|at|in|on|for|when|if|after|that|between|from|during|do|does|did|is|are|was|were|will|can|must|should|has|have|the|a|an|af|ved|i|når|hvis|efter|under)\b|[?,]|$)/i.exec(last);
   var where = (last.slice(m ? m.index : 0).match(/\b(?:at|in|of|i|ved)\s+(?:the\s+)?(point|state|position|punkt(?:et)?|tilstand(?:en)?)\s+([A-Da-d1-4])\b/i) || []);
   var loc = where[2] ? " at " + (/^(state|tilstand)/i.test(where[1]) ? "state " : "point ") + where[2] : "";
-  var phrase = m && !/^(of|following|statements?|options?|følgende|udsagn|is|are)\b/i.test(m[1]) ? m[1].trim().toLowerCase() : "";
+  var phrase = m && !/^(of|following|statements?|options?|følgende|udsagn|is|are|was|were|do|does|did|can|could|will|would|should|must|may|might|happens?|kind|way|sker|gør|kan|vil|skal)\b/i.test(m[1]) ? m[1].trim().toLowerCase() : "";
   function words(x){ var o = {}; String(x).toLowerCase().split(/[^a-zæøå]+/).forEach(function(w){ if(w.length > 3) o[w.replace(/s$/, "")] = 1; }); return o; }
   var boxName = ask ? ask.name.replace(/\s*\([^)]*\)/g, "").replace(/\s+(after|at|of what)\b.*$/i, "").trim() : "";
   if(ask && !/[A-Z]{2}/.test(boxName)) boxName = boxName.replace(/\b([A-Za-zÆØÅæøå]{2,})\b/g, function(w){ return w.toLowerCase(); });
@@ -19364,7 +19450,7 @@ function readAsHTML(c){
   if(opts.length && wordOpts >= Math.max(2, opts.length / 2)) what = "Judge " + opts.length + " statements" + (several ? "; several can be true" : "") + ".";
   else if(ask && opts.length && symOpts >= Math.max(2, opts.length / 2)) what = "Pick the expression for the " + (shared ? phrase : boxName) + " " + ask.d + loc + ".";
   else if(ask) what = "Find the " + (shared ? phrase : boxName) + " " + ask.d + loc + (several ? " (several answers can be right)" : "") + ".";
-  else if(ra.want && (phrase || last)) what = (phrase ? "Find the " + phrase + loc : "“" + esc(last) + "”") + ", given in " + esc(ra.want.u) + " by the options. <span class='alt'>(None of the best formula tools has a box for it: the answer, if any, comes from the worked rules.)</span>";
+  else if(ra.want && (last || phrase)) what = (last ? "“" + esc(last) + "”" : "Find the " + phrase + loc) + ", given in " + esc(ra.want.u) + " by the options. <span class='alt'>(None of the best formula tools has a box for it: the answer, if any, comes from the worked rules.)</span>";
   else if(last) what = "“" + esc(last) + "” <span class='alt'>(no formula box matches what is asked; the answer, if any, comes from the worked rules)</span>";
   else what = "Not sure what is asked. Check the question's last sentence and the values in step 2.";
   h.push("<div class='readas'><b>Read as:</b> " + what + "</div>");
