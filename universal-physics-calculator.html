@@ -3261,6 +3261,9 @@ function graphKind(s){
   if(/\bB\s*\(\s*t\s*\)|\bB as a function of time|magnetic field.{0,40}(function of time|against time|varies (in|with) time)|magnetfelt.{0,30}funktion af tiden/i.test(s)) return "Bt";
   return null;
 }
+/* the pV page of the graph reader offers the legs form, for a diagram without numbers on its axes */
+document.addEventListener("change", function(ev){ if(ev.target && ev.target.id === "gr_k"){ /* capture: the graph kind's change event is sent without bubbling */ var h = document.getElementById("gr_pvlegs"); if(h) h.style.display = ev.target.value === "pV" ? "" : "none"; } }, true);
+document.addEventListener("click", function(ev){ var a = ev.target && ev.target.closest && ev.target.closest("[data-pvlegs]"); if(!a) return; ev.preventDefault(); try { homeFigShow("figdesc", true); FD_SET("legs"); } catch(err){} });
 function setGraphKind(k){
   var el = document.getElementById("gr_k");
   if(!el || !k || el.value === k) return;
@@ -3384,6 +3387,7 @@ CUSTOM({id:"graph", tab:"home", name:"Graph reader (v–t, a–t, F–t, F–x, 
   da:"graf, figur, aflæs, aflæs grafen, arealet under kurven, areal under grafen, hældning, hastighed som funktion af tiden, acceleration som funktion af tiden, position til tiden, accelerationen er vist på figuren, graf over hastigheden, pv-diagram, kredsproces, bane, nedslagspunkt",
   hint:"Paste a screenshot, give two numbers on each axis, click along the line",
   html:"<div class='picks'><label>The graph shows <select class='pick' id='gr_k'>" + GKINDS.map(function(k){ return "<option value='" + k[0] + "'>" + k[1] + "</option>"; }).join("") + "</select></label></div>" +
+    "<div class='hint' id='gr_pvlegs' style='display:none'>No numbers on the axes of the pV diagram? <a href='#' data-pvlegs='1'>Pick which way each leg goes instead</a> (straight up, to the right, a curve down to the right …).</div>" +
     "<ol class='grsteps' id='gr_steps'><li>1. Paste the graph</li><li>2. Horizontal axis</li><li>3. Vertical axis</li><li>4. Click along the line</li><li>5. Result</li></ol>" +
     "<div class='grstep' id='gr_inst' data-s='0'><svg viewBox='0 0 230 130' width='200' height='113' font-family='inherit' style='flex:none'><g><line x1='30' y1='110' x2='220' y2='110' stroke='currentColor'/><line x1='30' y1='110' x2='30' y2='8' stroke='currentColor'/></g><g class='gx'><line x1='30' y1='110' x2='30' y2='115' stroke='currentColor'/><line x1='190' y1='110' x2='190' y2='115' stroke='currentColor'/><text x='27' y='126' font-size='11' fill='currentColor'>0</text><text x='183' y='126' font-size='11' fill='currentColor'>10</text><circle cx='30' cy='112' r='7' fill='none' stroke='#C0392B' stroke-width='2.5'/><circle cx='190' cy='112' r='7' fill='none' stroke='#C0392B' stroke-width='2.5'/></g><g class='gy'><line x1='25' y1='30' x2='30' y2='30' stroke='currentColor'/><text x='8' y='34' font-size='11' fill='currentColor'>20</text><text x='16' y='114' font-size='11' fill='currentColor'>0</text><circle cx='30' cy='30' r='7' fill='none' stroke='#2E7D4F' stroke-width='2.5'/><circle cx='22' cy='110' r='7' fill='none' stroke='#2E7D4F' stroke-width='2.5'/></g><g class='gl'><polyline points='30,110 94,30 158,30 190,70' fill='none' stroke='#E08A00' stroke-width='2'/><circle cx='30' cy='110' r='4' fill='#E08A00'/><circle cx='94' cy='30' r='4' fill='#E08A00'/><circle cx='158' cy='30' r='4' fill='#E08A00'/><circle cx='190' cy='70' r='4' fill='#E08A00'/><text x='58' y='80' font-size='9.5' fill='#8A4B00'>start, every bend, end</text></g></svg><div style='flex:1;min-width:16em'><div class='gt' id='gr_it'></div><div class='gd' id='gr_id'></div><div class='gs' id='gr_is'></div>" +
     "<div class='rowb' id='gr_modes' style='margin-top:8px'><button type='button' class='tbtn' id='gr_back'>← Back</button><button type='button' class='tbtn' data-gm='u'>Undo last click</button><button type='button' class='tbtn pri' id='gr_next'>Next</button></div></div></div>" +
@@ -3855,6 +3859,8 @@ function pkGuess(stem){
 var FDKINDS = [
   ["pick", "Which arrow is it: acceleration, forces in a free-body diagram, velocity after a collision"],
   ["arrows", "Arrows or vectors labelled A, B, C … (directions)"],
+  ["legs", "A pV diagram (cycle or process) without numbers on the axes: which way each leg goes"],
+  ["shapes", "Option graphs A, B, C … of different shapes (straight, curving up, levelling off …)"],
   ["steps", "Option graphs made of flat levels (step graphs)"],
   ["deriv", "Which graph is the slope (derivative) of the given graph"],
   ["twoxt", "Two x–t curves that meet at a time t₀"],
@@ -3862,14 +3868,70 @@ var FDKINDS = [
   ["field", "Electric field lines and marked points"],
   ["orbit", "An orbit (ellipse) with marked points or velocity arrows"],
   ["spring", "A spring held at both ends, both ends move"],
-  ["text", "Something else: write it yourself"]
+  ["text", "Something else: build it from ready-made sentences, or write it yourself"]
 ];
+/* pV legs: the words the cycle reader knows for each direction (kept in this form on purpose) */
+var LEG_PV = [["", "—"], ["up", "goes straight up (constant V, p rises)"], ["down", "goes straight down (constant V, p falls)"],
+  ["right", "goes to the right at constant p (V grows)"], ["left", "goes to the left at constant p (V shrinks)"],
+  ["cdr", "is a curve down to the right"], ["cul", "is a curve up to the left"], ["cur", "is a curve up to the right"], ["cdl", "is a curve down to the left"],
+  ["lul", "goes up and to the left in a straight line"], ["ldr", "goes down and to the right in a straight line"],
+  ["lur", "goes up and to the right in a straight line"], ["ldl", "goes down and to the left in a straight line"]];
+var LEG_PROC = [["", "—"], ["isothermal", "an isotherm (T constant)"], ["adiabatic", "an adiabat (no heat)"]];
+/* the path "abcd" (closed: back to a) as its legs */
+function fdLegs(path, closed){ var p = String(path || "").replace(/[^A-Za-z]/g, "").split(""); if(p.length < 2) return [];
+  var out = []; for(var i = 0; i + 1 < p.length; i++) out.push([p[i], p[i + 1]]); if(closed && p.length > 2 && p[0] !== p[p.length - 1]) out.push([p[p.length - 1], p[0]]); return out; }
+/* option graph shapes, worded as the option-graph readers know them */
+var SHAPES = [["", "—"], ["lin0", "a straight line through the origin"], ["linoff", "a straight line that does not start at zero"], ["linfall", "a straight falling line"],
+  ["const", "constant (flat)"], ["zero", "zero"], ["zerothen", "zero at first and then a straight rising line"],
+  ["flatten", "rises steeply at first and then flattens (like a square root)"], ["steeper", "grows faster and faster (like a parabola)"],
+  ["scurve", "S-shaped"], ["exp", "flat and then shoots up (exponential)"], ["fallflat", "falls steeply at first and then flattens (decays)"],
+  ["psin", "+sin"], ["msin", "-sin"], ["pcos", "+cos"], ["mcos", "-cos"]];
+/* ready-made sentences for figures no picker covers, in the wording the app reads: {a|b} is a menu, {word} a box */
+var FD_PHRASES = [
+  ["vals", "Values", "Values in the figure: {m = 2.00 kg, h = 1.80 m}."],
+  ["table", "Values", "Table: {l = 0.25, 0.50, 0.75 m} and {T = 1.04, 1.43, 1.74 s}."],
+  ["impact", "Values", "The point of impact is on the ground at x = {10.6 m}."],
+  ["pos", "Positions and motion", "{X} is {to the right of|to the left of|above|below} {Y}."],
+  ["around", "Positions and motion", "The {electron} is {to the right of|to the left of|above|below} {C} and moves {counterclockwise|clockwise} around {C}."],
+  ["spiral", "Positions and motion", "The {electron} goes {up|down|right|left} into the shaded area, curves to the {right (clockwise)|left (counterclockwise)} and spirals {inward with smaller and smaller radius|outward with larger and larger radius}."],
+  ["enters", "Positions and motion", "The {ion} enters moving {right|left|up|down} through the middle of the {left|right|top|bottom} edge."],
+  ["exits", "Positions and motion", "Exit points on the {left|right|top|bottom} edge measured from the entry point: {D 1 cm above, E 2 cm above, C 1 cm below}."],
+  ["moves", "Positions and motion", "{A} at {(-1, 1)} moves {up|down|right|left|up-right at 45°|up-left at 45°|down-right at 45°|down-left at 45°} with speed {v}."],
+  ["currents", "Currents and loops", "The currents {I1} and {I2} circulate in {opposite|the same} directions."],
+  ["cur", "Currents and loops", "The current runs {counterclockwise|clockwise} ({up|down} on the left side)."],
+  ["wire", "Currents and loops", "The current in the {bottom|top|left|right} side of the loop, nearest the wire, runs in the {same|opposite} direction as I in the wire."],
+  ["infield", "Currents and loops", "The {bottom|top} side of the loop is in the field; the {top|bottom} side is outside it."],
+  ["theta", "Rods, angles and contacts", "θ is measured from the {downward vertical|upward vertical|horizontal}."],
+  ["tilt", "Rods, angles and contacts", "The {stick} points up from {A}, tilted θ from the {vertical|horizontal}."],
+  ["push", "Rods, angles and contacts", "The {finger} pushes {horizontally|vertically} at its {top|bottom} end."],
+  ["lean", "Rods, angles and contacts", "The {side wall} leans {outward|inward}, at angle θ from the vertical."],
+  ["attach", "Rods, angles and contacts", "The {horizontal rod} is attached at its {middle|end} to the {lower|upper} end of the {vertical rod} (a T shape upside down)."],
+  ["endis", "Rods, angles and contacts", "{A} is the {upper|lower} end of the {vertical rod}."],
+  ["hits", "Rods, angles and contacts", "The {bullet} hits the {bottom|top} of the {cylinder} (its {lowest|highest} point) moving {horizontally|vertically}."],
+  ["sits", "Rods, angles and contacts", "The {child} (the rod of length {L/3}) sits at the {lower|upper} end of the {swing}, from {L - L/3} to {L} from O."],
+  ["swing", "Rods, angles and contacts", "The string starts {perpendicular|parallel} to the field E with the block at rest, and the block swings {90°} about O until the string is {parallel|perpendicular} to E."],
+  ["masses", "Rods, angles and contacts", "{A} has {four} masses m {on a cross}, each at distance {r} from the axis."],
+  ["pulley1", "Pulleys", "The {loop} hangs from a movable pulley held up by two string segments."],
+  ["pulley2", "Pulleys", "{m} hangs on a movable pulley held by the rope on both sides; each end of the rope goes over a fixed pulley to one of the boxes {M}, one on the left and one on the right."],
+  ["pulley3", "Pulleys", "The pulley is at the {left|right} end of the table, so the string pulls the block to the {left|right}."]];
+/* a capital first letter, but never on a symbol: "m hangs …" is not "M hangs …", θ stays θ */
+function fdCap(s){ s = String(s || ""); return /^[a-z][a-z]+\b/.test(s) ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+function fdPhrase(id, vals){
+  var ph = FD_PHRASES.filter(function(p){ return p[0] === id; })[0]; if(!ph) return ""; var i = 0;
+  return ph[2].replace(/\{([^}]*)\}/g, function(z, a){ var v = vals && vals[i] !== undefined && vals[i] !== "" ? vals[i] : a.split("|")[0]; i++; return v; });
+}
 function fdLetters(s){ var t = String(s || "").toUpperCase().replace(/[^A-Z]/g, ""); return t ? t.split("") : []; }
 function figDescText(kind, d){
   d = d || {};
   var R = d.rows || {}, L = fdLetters(d.letters), num = function(x){ var v = parseFloat(String(x).replace(/[−–]/g, "-").replace(",", ".")); return isNaN(v) ? null : v; };
   var list = function(x){ return String(x || "").replace(/[−–]/g, "-").split(/[,;\s]+/).map(num).filter(function(v){ return v !== null; }); };
   if(kind === "pick") return pkText(d);
+  if(kind === "legs"){ var lg = fdLegs(d.path || "abcd", d.closed !== false), lw = function(k){ for(var i = 0; i < LEG_PV.length; i++) if(LEG_PV[i][0] === k) return LEG_PV[i][1]; return ""; };
+    var ls = lg.map(function(l, i){ var r = (d.rows || {})[i] || {}; if(!r.dir) return null; return l[0] + "→" + l[1] + " " + lw(r.dir) + (r.proc ? " (" + r.proc + ")" : ""); }).filter(Boolean);
+    return ls.length ? "pV diagram: " + ls.join("; ") + "." : ""; }
+  if(kind === "shapes"){ var sw = function(k){ for(var i = 0; i < SHAPES.length; i++) if(SHAPES[i][0] === k) return SHAPES[i][1]; return ""; };
+    var sh = L.filter(function(k){ return R[k] && R[k].s; }).map(function(k){ var n = String(R[k].n || "").trim(); var w = sw(R[k].s); return k + (/^(rises|grows|falls)\b/.test(w) ? " " : " is ") + w + (n ? " (" + n + ")" : ""); });
+    return sh.length ? "Graphs of " + (String(d.y || "").trim() || "y") + " against " + (String(d.x || "").trim() || "x") + ": " + sh.join("; ") + "." : ""; }
   if(kind === "arrows"){ var a = L.filter(function(k){ return R[k]; }).map(function(k){ return k + " " + (R[k] === "up" ? "straight up" : R[k] === "down" ? "straight down" : R[k] === "right" ? "horizontal right" : R[k] === "left" ? "horizontal left" : R[k]); });
     return a.length ? "Arrows: " + a.join(", ") + "." : ""; }
   if(kind === "steps"){ var q = d.q || "a", st = L.filter(function(k){ return list(R[k]).length > 1; }).map(function(k){ return k + " is " + list(R[k]).join(", then "); });
@@ -3934,6 +3996,13 @@ function fdForm(kind, d){
     h += cell("The lettered arrows", sel("fdp_lay", [["ucw", "8 arrows: A up, then clockwise"], ["rccw", "8 arrows: A right, then counter-clockwise"], ["uccw", "8 arrows: A up, then counter-clockwise"], ["rcw", "8 arrows: A right, then clockwise"], ["own", "I give each arrow"]], lay));
     if(lay === "own") h += letters + L.map(function(k){ return row(k, "Arrow " + k + " points", sel("fdp_r_" + k, mode === "fbd" ? all : cmp, R[k] || "")); }).join("") + more("arrow");
   }
+  if(kind === "legs"){ var lg = fdLegs(d.path || "abcd", d.closed !== false);
+    h = cell("The states in order around the diagram", inp("fdp_path", d.path || "abcd", "e.g. abcd or ABC")) +
+      "<div class='conv-cell' style='align-self:end;grid-column:span 2'><label class='prchk'><input type='checkbox' id='fdp_closed'" + (d.closed !== false ? " checked" : "") + "> a closed cycle (the last leg goes back to the first state)</label></div>" +
+      lg.map(function(l, i){ var r = R[i] || {}; return "<div class='conv-cell' style='grid-column:span 2'><label>Leg " + l[0] + "→" + l[1] + "</label>" + sel("fdp_ld_" + i, LEG_PV, r.dir || "") + " " + sel("fdp_lp_" + i, LEG_PROC, r.proc || "") + "</div>"; }).join("") +
+      "<div class='hint' style='grid-column:1/-1;margin:0'>Up = pressure rises, right = volume grows. A curve that is an isotherm or an adiabat: pick it in the second menu if the figure or text says so. Numbers on the axes? “A graph to read numbers from” gets more out of them.</div>"; }
+  if(kind === "shapes") h = cell("The graphs show", inp("fdp_y", d.y || "", "y, e.g. a") + " against " + inp("fdp_x", d.x || "", "x, e.g. t")) + letters +
+    L.map(function(k){ var r = R[k] || {}; return row(k, "Graph " + k, sel("fdp_s_" + k, SHAPES, r.s || "") + inp("fdp_n_" + k, r.n || "", "optional note, e.g. a = 0.2 at t = 0, or max at π/2")); }).join("") + more("graph");
   if(kind === "arrows") h = letters + L.map(function(k){ return row(k, "Arrow " + k + " points", sel("fdp_r_" + k, FD_DIRS, R[k] || "")); }).join("") + more("arrow");
   if(kind === "steps") h = letters + cell("The graphs show", sel("fdp_q", [["a", "acceleration a"], ["v", "velocity v"], ["F", "force F"], ["x", "position x"]], d.q || "a")) +
     L.map(function(k){ return row(k, "Graph " + k + ": its levels from left to right", inp("fdp_r_" + k, R[k] || "", "e.g. -2, -1")); }).join("") + more("graph");
@@ -3954,13 +4023,17 @@ function fdForm(kind, d){
     h = "<div class='hint' style='grid-column:1/-1;margin:0'>Find where the body moves <b>fastest</b>: the <b>longest velocity arrow</b>, or, if the figure shows the positions at equal time steps, where the dots are <b>farthest apart</b>. Pick the marked letter nearest that spot. The slowest spot (shortest arrow, dots closest together) is optional; it helps when the fastest spot has no letter.</div>" +
       cell("Moves fastest near point", sel("fdp_p", OL, String(d.p || "").toUpperCase())) + cell("Moves slowest near point (optional)", sel("fdp_s", OL, String(d.s || "").toUpperCase())); }
   if(kind === "spring") h = cell("A (left end) moves", sel("fdp_a", [["", "—"], ["left", "left"], ["right", "right"]], d.a || "")) + cell("B (right end) moves", sel("fdp_b", [["", "—"], ["left", "left"], ["right", "right"]], d.b || ""));
-  if(kind === "text") h = cell("Describe the figure in a sentence or two", "<textarea id='fdp_t' rows='3' placeholder='e.g. Arrows: A up, B left. or: v-t graph: v = 4 m/s from t = 0 to t = 4 s, then …'>" + esc(d.t || "") + "</textarea>");
+  if(kind === "text") h = "<div class='conv-cell' style='grid-column:1/-1'><label>A ready-made sentence</label><select class='pick' id='fdp_ph' style='max-width:100%'><option value=''>— pick one, fill in its menus, then “Add” —</option>" +
+      ["Values", "Positions and motion", "Currents and loops", "Rods, angles and contacts", "Pulleys"].map(function(g){ return "<optgroup label='" + esc(g) + "'>" + FD_PHRASES.filter(function(p){ return p[1] === g; }).map(function(p){ return "<option value='" + p[0] + "'>" + esc(p[2].replace(/\{([^}|]*)(\|[^}]*)?\}/g, "$1")) + "</option>"; }).join("") + "</optgroup>"; }).join("") + "</select></div>" +
+    "<div class='conv-cell' id='fdp_slots' style='grid-column:1/-1'></div>" + "<div class='conv-cell' style='grid-column:1/-1'><label>Describe the figure in a sentence or two</label>" + ("<textarea id='fdp_t' rows='3' style='width:100%' placeholder='e.g. Arrows: A up, B left. or: v-t graph: v = 4 m/s from t = 0 to t = 4 s, then …'>" + esc(d.t || "") + "</textarea>") + "</div>";
   return "<div class='sol-grid'>" + h + "</div>";
 }
 function fdRead(kind){
   var v = function(id){ var e = document.getElementById(id); return e ? (e.type === "checkbox" ? e.checked : e.value) : undefined; };
   var d = {letters:v("fdp_letters"), rows:{}}, L = fdLetters(d.letters);
   if(kind === "arrows") L.forEach(function(k){ d.rows[k] = v("fdp_r_" + k) || ""; });
+  if(kind === "legs"){ d.path = v("fdp_path"); d.closed = v("fdp_closed"); fdLegs(d.path || "abcd", d.closed !== false).forEach(function(l, i){ d.rows[i] = {dir:v("fdp_ld_" + i) || "", proc:v("fdp_lp_" + i) || ""}; }); }
+  if(kind === "shapes"){ d.y = v("fdp_y"); d.x = v("fdp_x"); L.forEach(function(k){ d.rows[k] = {s:v("fdp_s_" + k) || "", n:v("fdp_n_" + k) || ""}; }); }
   if(kind === "pick"){ ["mode:fdp_pm", "v:fdp_v", "sp:fdp_sp", "turn:fdp_tn", "v1:fdp_v1", "s1:fdp_s1", "v2:fdp_v2", "s2:fdp_s2", "ask:fdp_ask", "mA:fdp_mA", "mB:fdp_mB", "va:fdp_va", "sa:fdp_sa", "vb:fdp_vb", "sb:fdp_sb", "va2:fdp_va2", "sa2:fdp_sa2", "surf:fdp_surf", "rise:fdp_rise", "th:fdp_th", "rough:fdp_rough", "mv:fdp_mv", "p1:fdp_p1", "p2:fdp_p2", "lay:fdp_lay"].forEach(function(p){ var q = p.split(":"), x = v(q[1]); if(x !== undefined) d[q[0]] = x; });
     if(d.lay && d.lay !== "own"){ d.rows = pkLayout(d.lay); d.letters = "ABCDEFGH"; } else L.forEach(function(k){ d.rows[k] = v("fdp_r_" + k) || ""; }); }
   if(kind === "steps"){ d.q = v("fdp_q"); L.forEach(function(k){ d.rows[k] = v("fdp_r_" + k) || ""; }); }
@@ -3977,13 +4050,20 @@ function fdRead(kind){
 function fdGuess(stem){
   var s = String(stem || "");
   if(/field lines|feltlinjer/i.test(s)) return "field";
+  /* option graphs (no arrows): flat levels when the motion changes suddenly ("after some time it begins to move left"),
+     otherwise told apart by their shape ("which graph best represents the acceleration") */
+  if(/\b(graphs?|curves?|grafer|kurver|grafen|kurven)\b/i.test(s) && !/arrows?|pile|vectors?|vektor|free.body|kraftdiagram|top figure shows|øverste figur|remaining (four )?figures/i.test(s) &&
+     /\bwhich (of the )?(graphs?|curves?)\b|hvilken (af )?(graf(erne)?|kurve(rne)?)|(graphs?|curves?|grafer|kurver) [A-F]\s*[-–]\s*[A-F]|best (shows|describes|represents)|bedst (viser|beskriver)|(graphs?|grafer) (below|nedenfor)|different graphs|forskellige grafer/i.test(s))
+    return /after (some|a) (time|while)|begins to|starts to move|suddenly|is cut|stops? (pushing|pulling)|efter (noget|et stykke) tid|begynder at/i.test(s) ? "steps" : "shapes";
   if(pkGuess(s).mode && /figure|figur|shown|vist|arrows?|pile|vectors?|vektor|directions?|retning/i.test(s) && /\b(which|what|hvilke?n?)\b/i.test(s) && (/^\s*[A-H]\)\s*[A-H]\s*$/m.test(s) || /arrows?|pile|vectors?|vektor/i.test(s))) return "pick";
   if(/free.body|kraftdiagram/i.test(s) && /pulley|trisse/i.test(s)) return "fbd";
   if(/orbit|bane/i.test(s) && /ellip/i.test(s)) return "orbit";
   if(/spring|fjeder/i.test(s) && /\bA\b[^.]*\bB\b[^.]*(each end|both ends|hver sin ende)|hold each end|holder i hver/i.test(s)) return "spring";
   if(/position of the two|two particles|to partikler/i.test(s) && /t\s*_?0|t₀/i.test(s)) return "twoxt";
   if(/top figure shows|øverste figur|remaining (four )?figures/i.test(s)) return "deriv";
-  if(/(graphs?|grafer) of (acceleration|velocity|force)|graphs below|different graphs|grafer nedenfor/i.test(s)) return "steps";
+  if(/(graphs?|grafer) of (acceleration|velocity|force)|graphs below|different graphs|grafer nedenfor/i.test(s) && !/shape|form(en)?\b|curv|kurve/i.test(s)) return "steps";
+  /* a gas cycle or process in a diagram whose states have no values in the text: the direction of each leg */
+  if(graphKind(s) === "pV" && !/\b[pVT]\s*_?[a-dA-D1-4]?\s*=\s*\d/.test(s)) return "legs";
   return "arrows";
 }
 var FD_SET = function(){};
@@ -3994,6 +4074,8 @@ function figToolGuess(stem, fg){
   var s = String(stem || ""), k = fdGuess(s);
   /* "Values are given in the figure": the numbers go in the values box, nothing to draw */
   if(/\b(?:values?|data|numbers|quantities)\s+(?:are\s+|is\s+)?(?:given|shown|stated|indicated|written|marked)\s+(?:in|on)\s+the\s+(?:figure|drawing|sketch)|(?:værdier(?:ne)?|data|tal(?:lene)?|størrelser(?:ne)?)\s+(?:er\s+)?(?:givet|angivet|vist|opgivet)\s+(?:i|på)\s+(?:figuren|tegningen|skitsen)/i.test(s)) return "values";
+  /* a pV diagram opens the graph reader (most have numbers on the axes); its pV page links to the legs form for one without */
+  if(k === "legs") return fg && fg.graph ? "graph" : "figdesc";
   if(k !== "arrows") return "figdesc";
   if(fg && fg.graph) return "graph";
   /* particles with their velocity vectors drawn: placed as points with arrows on the drawing board */
@@ -4040,7 +4122,18 @@ CUSTOM({id:"figdesc", tab:"home", name:"Describe the figure (arrows, option grap
       if(a){ d.letters = L.join("") + String.fromCharCode(65 + L.length); }
       else { var i = L.indexOf(x.getAttribute("data-fdx")), rows = {}; L.slice(0, -1).forEach(function(k, j){ rows[k] = d.rows[j < i ? k : L[j + 1]]; }); d.rows = rows; d.letters = L.slice(0, -1).join(""); }
       keep[kind] = d; build(); if(a){ var last = $("fdp_form").querySelectorAll("select, input[type=text]"); var el = Array.prototype.filter.call(last, function(e){ return /^fdp_(r|s|hu)_/.test(e.id); }).pop(); if(el) el.focus(); } });
-    $("fdp_form").addEventListener("change", function(ev){ if(kind === "pick" && /^fdp_(pm|lay|surf)$/.test(ev.target.id)){ keep[kind] = fdRead(kind); if(ev.target.id === "fdp_pm") delete keep[kind].lay; build(); } else show(); });
+    /* a ready-made sentence: its menus and boxes, and "Add" puts it at the end of the description */
+    $("fdp_form").addEventListener("change", function(ev){ if(ev.target.id !== "fdp_ph") return; var ph = FD_PHRASES.filter(function(p){ return p[0] === ev.target.value; })[0], box = $("fdp_slots"); if(!box) return;
+      if(!ph){ box.innerHTML = ""; return; } var i = 0;
+      box.innerHTML = "<div class='hint' style='margin:0 0 4px'>" + esc(ph[2]).replace(/\{([^}]*)\}/g, function(z, a){ var id = "fdp_sl_" + (i++), al = a.split("|");
+        return al.length > 1 ? "<select class='pick' id='" + id + "'>" + al.map(function(x){ return "<option>" + x + "</option>"; }).join("") + "</select>" : "<input type='text' autocomplete='off' spellcheck='false' id='" + id + "' value='" + a + "' style='width:" + Math.max(5, a.length + 4) + "ch'>"; }) +
+        " <button type='button' class='tbtn pri' data-fdph='" + ph[0] + "'>Add</button></div>"; });
+    $("fdp_form").addEventListener("click", function(ev){ var b = ev.target.closest("[data-fdph]"); if(!b) return; var vals = [], j = 0, e;
+      while((e = document.getElementById("fdp_sl_" + j))){ vals.push(e.value); j++; }
+      var t = $("fdp_t"), sen = fdCap(fdPhrase(b.getAttribute("data-fdph"), vals));
+      t.value = (t.value.trim() ? t.value.trim() + " " : "") + sen; show(); });
+    $("fdp_form").addEventListener("change", function(ev){ if(kind === "legs" && /^fdp_(path|closed)$/.test(ev.target.id)){ keep[kind] = fdRead(kind); build(); return; }
+      if(kind === "pick" && /^fdp_(pm|lay|surf)$/.test(ev.target.id)){ keep[kind] = fdRead(kind); if(ev.target.id === "fdp_pm") delete keep[kind].lay; build(); } else show(); });
     $("fdp_res").addEventListener("change", function(ev){ if(ev.target.id === "fdp_use") show(); });
     build();
     FIG_STATE.figdesc = {
@@ -7263,7 +7356,9 @@ function cycleFromText(c){
   var tsd = /\bT[\s-]*S[\s-]*(diagram|graph)|temperature[\s-]entropy|temperature and entropy/i.test(s);
   /* legs typed in any form: "a to b", "from a to b", "a-b", "a->b" all become a→b */
   s = s.replace(/\b(?:from\s+)?([A-Fa-f])\s*(?:-|–|\s+to\s+)\s*([A-Fa-f])\b(?![-–]?\w)/g, function(z, a, b){ return (a === a.toUpperCase()) === (b === b.toUpperCase()) ? a + "→" + b : z; });
-  var pvd = /\bp[\s-]*V[\s-]*(diagram|graph)|pressure[\s-]volume/i.test(s) || /\b(cycle|cyclic|kredsproces|kredsløb)\b/i.test(s) && (s.match(/\b[A-Fa-f]→[A-Fa-f]\b/g) || []).length >= 3;
+  var pvd = /\bp[\s-]*V[\s-]*(diagram|graph)|pressure[\s-]volume/i.test(s) || /\b(cycle|cyclic|kredsproces|kredsløb)\b/i.test(s) && (s.match(/\b[A-Fa-f]→[A-Fa-f]\b/g) || []).length >= 3
+    /* "a→b: straight down, constant volume; b→c: to the right" with "the diagram" in the question: legs typed without "pV diagram" */
+    || /\b(diagram|diagrammet|cycle|kredsproces)\b/i.test(s) && (s.match(/\b[A-Fa-f]→[A-Fa-f]\b/g) || []).length >= 2 && /straight (up|down)|to the (right|left)|constant (volume|pressure)|isochor|isobar|lodret|vandret/i.test(s);
   if(!tsd && !pvd) return null;
   var lowerCase = !/\b[A-F]\s*\(\s*(?:[A-Za-z]\s*=\s*)?-?\d/.test(s) && !/[A-F]→[A-F]/.test(s), L = function(x){ return lowerCase ? x.toLowerCase() : x.toUpperCase(); };
   var st = {}, order = [], seg = {};
@@ -18498,6 +18593,15 @@ function figTextEnough(sp, qty, hits, miss){
   if(good.length !== 1 || gr.filter(function(g){ return g.conf !== null && g.conf > 0.3; }).length !== 1) return null;
   return {pick:[good[0].o.label], conf:good[0].conf, how:t.name + " (every value it needs is in the text)"};
 }
+/* a graph against time described in words ("v-t: … 2.0 m/s at 5 s, … 0 at 24.5 s") that no worked set-up could read:
+   a plain tool match would take one of its points as the whole motion, so it does not answer */
+var GRAPH_UNREAD = "a graph is described in the text, but it could not be read: enter it in “A graph to read numbers from” (click its points)";
+function graphUnread(stem){
+  var k = null; try { k = graphKind(stem); } catch(e){}
+  if(!/^(vt|at|xt|Ft|Pt|It|Tt)$/.test(k || "")) return false;
+  var ts = (String(stem).match(/\b(?:t\s*=\s*)?\d+(?:[.,]\d+)?\s*s\b(?!\/|\s*\^|²)/g) || []);
+  return ts.length >= 2;
+}
 function answerOf(full, type){
   var clean = canonText(cleanPaste(full)), sp = splitOptions(clean);
   var fig = null; try { fig = needsFigure(sp.stem, sp.opts); } catch(e){}
@@ -18521,6 +18625,7 @@ function answerOf(full, type){
   if(type !== "single" && claimStatements(sp.opts)) return {why:"statements with relations but no values: the tools cannot judge them", kind:"none"};
   if(type !== "single" && condStatements(sp.opts)) return {why:"statements about a changed set-up: the tools cannot judge them", kind:"none"};
   if(miss.length) return {why:exMissWhy(miss), kind:"none"};
+  if(graphUnread(sp.stem)) return {why:GRAPH_UNREAD, kind:"figure"};
   var sc = scoreOptions(sp.opts, hits, qty, sp.stem).filter(function(r){ return r.conf !== null; });
   if(!sc.length) return {why:"options are not numbers", kind:"none"};
   var p1 = pick(sc);
@@ -18942,6 +19047,7 @@ function runQuestion(){
   /* a formula picked by hand: only that tool scores the options */
   var scored = null; if(sp.opts.length){ try { scored = scoreOptions(sp.opts, Q_TOOL && hits[0] && hits[0].t.id === Q_TOOL ? hits.slice(0, 1) : hits, qty, text); } catch(err){ console.error(err); } }
   var toolBest = scored ? scored.filter(function(r){ return r.conf !== null && r.conf > 0.3; }) : [];
+  var grUn = !extra && !Q_TOOL && toolBest.length && graphUnread(plainStem); if(grUn) toolBest = []; if(grUn) html += "<div class='hint warn'>No answer: " + GRAPH_UNREAD + ".</div>";
   /* a worked answer's confidence goes into the usual options table, beside what the tools found */
   if(scored && extra && extra.method === "worked") scored.forEach(function(r){
     var w = extra.grades.filter(function(g){ return g.o.label === r.o.label; })[0];

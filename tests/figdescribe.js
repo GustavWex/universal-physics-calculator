@@ -148,6 +148,61 @@ for(const [ex, n, kind, d] of EXAM){
   const q = exams.find(e => e.id === ex).questions.find(q => q.n === n);
   check(ex + " Q" + n + " " + kind, app.figDescText(kind, d) + "\n" + q.text, q.key, q.type);
 }
+/* pV legs, option graph shapes and the ready-made sentences: every real exam figure that had only typed wording,
+   rebuilt from the panel's picks; [exam, n, kind, data, text typed in the values box (optional)] */
+const P = (id, ...v) => app.fdCap(app.fdPhrase(id, v));
+const T = (...parts) => ({ t: parts.join(" ") });
+const legs = (path, closed, ...dirs) => ({ path, closed, rows: Object.fromEntries(dirs.map((x, i) => [i, { dir: x }])) });
+const EXAM2 = [
+  ["2024-12-training", 15, "legs", legs("abcd", true, "down", "right", "lul", "lul")],
+  ["2024-12-training", 16, "legs", legs("abc", false, "down", "right")],
+  ["2024-12-training", 17, "legs", legs("abc", false, "down", "right"), "Va = 1.10 L, Ta = 77.0 °C, Tb = 17.0 °C, Tc = 62.0 °C"],
+  ["2017-08", 12, "legs", legs("abcd", true, "right", "cdr", "down", "cul")],
+  ["2017-08", 14, "legs", legs("abcd", true, "right", "cdr", "down", "cul")],
+  ["2017-08", 15, "legs", legs("abcd", true, "right", "cdr", "down", "cul"), "Tb = 120 °C, Vc = 2.50 L"],
+  ["2026-06", 7, "shapes", { y: "a", x: "t", letters: "ABCDEF", rows: { A: { s: "lin0" }, B: { s: "linoff", n: "a = 0.2 at t = 0" }, C: { s: "const" }, D: { s: "zerothen" }, E: { s: "flatten" }, F: { s: "steeper" } } }],
+  ["2024-05", 12, "shapes", { y: "ω", x: "y", letters: "ABCDE", rows: { A: { s: "lin0" }, B: { s: "steeper" }, C: { s: "flatten" }, D: { s: "scurve" }, E: { s: "exp" } } }],
+  ["2017-08", 11, "shapes", { y: "angular acceleration", x: "angle (0 to 2π)", letters: "ABCD", rows: { A: { s: "psin", n: "max at π/2" }, B: { s: "msin", n: "min at π/2" }, C: { s: "mcos", n: "min at π" }, D: { s: "pcos", n: "max at π" } } }, "The stick points up from A, tilted θ from the vertical."],
+  ["2026-06", 6, "text", T(P("table", "l = 0.25, 0.50, 0.75, 1.0 m", "T = 1.04, 1.43, 1.74, 2.01 s"))],
+  ["2026-06", 11, "text", T(P("masses", "A", "four", "on a cross", "r"), P("masses", "B", "three", "", "r"), "C has one mass m at distance 2r from the axis.", "D has two masses m, one at each end of a bar, each at distance 3/2 r from the axis in the middle.")],
+  ["2026-06", 12, "text", T(P("vals", "m = 2.00 kg, h = 1.80 m, M = 12.0 kg, L = 4.00 m"), "The pivot is at the middle of the rod.")],
+  ["2025-06", 10, "text", T(P("vals", "R = 1.00 m, m = 1.00 kg, v = 10.0 m/s at the bottom, where the string is vertical"))],
+  ["2024-12", 20, "text", T(P("swing", "perpendicular", "90°", "parallel"))],
+  ["2024-12", 21, "text", T(P("around", "electron", "to the right of", "C", "counterclockwise", "C"))],
+  ["2024-12", 22, "text", T(P("currents", "I1", "I2", "opposite"))],
+  ["2024-12", 24, "text", T(P("pulley1", "loop"), P("infield", "bottom", "top"), P("cur", "counterclockwise", "up"))],
+  ["2024-12", 25, "text", T(P("spiral", "electron", "up", "right (clockwise)", "inward with smaller and smaller radius"))],
+  ["2024-12-training", 4, "text", T(P("impact", "10.6 m"))],
+  ["2024-05", 5, "text", T(P("impact", "10.6 m"))],
+  ["2024-12-training", 9, "text", T(P("pulley2", "m", "M"))],
+  ["2024-12-training", 19, "text", T(P("wire", "bottom", "same"))],
+  ["2024-12-training", 20, "text", T(P("enters", "ion", "right", "left"), P("exits", "left", "D 1 cm above, E 2 cm above, F 4 cm above, C 1 cm below, B 2 cm below, A 4 cm below"), "G is on the top edge and H is straight across on the right edge.")],
+  ["2017-05", 8, "text", T(P("attach", "horizontal rod", "middle", "lower", "vertical rod"), P("endis", "A", "upper", "vertical rod"))],
+  ["2017-05", 9, "text", T(P("attach", "horizontal rod", "middle", "lower", "vertical rod"), P("endis", "A", "upper", "vertical rod"))],
+  ["2017-05", 11, "text", T(P("hits", "bullet", "bottom", "cylinder", "lowest", "horizontally"), P("theta", "downward vertical"))],
+  ["2017-05", 12, "text", T(P("hits", "bullet", "bottom", "cylinder", "lowest", "horizontally"), P("theta", "downward vertical"))],
+  ["2017-08", 6, "text", T(P("lean", "side wall", "outward"))],
+  ["2017-08", 9, "text", T(P("sits", "child", "L/3", "lower", "swing", "L - L/3", "L"))],
+  ["2017-08", 10, "text", T(P("tilt", "stick", "A", "vertical"), P("push", "finger", "horizontally", "top"))]
+];
+for(const [ex, n, kind, d, extra] of EXAM2){
+  const E = exams.find(e => e.id === ex), i = E.questions.findIndex(q => q.n === n), q = E.questions[i];
+  let prev = ""; for(let j = i; j > 0 && E.questions[j].cont; j--) prev = E.questions[j - 1];
+  const stem = prev && !prev.cont ? app.splitOptions(app.cleanPaste(prev.text)).stem + "\n" : "";
+  check(ex + " Q" + n + " " + kind, (extra ? extra + "\n" : "") + app.figDescText(kind, d) + "\n" + stem + q.text, q.key, q.type);
+}
+/* the shapes moved to other letters: the answer must move with them (the panel is read, not matched) */
+let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+for(const [ex, n, kind, d, extra] of EXAM2.filter(r => r[2] === "shapes")){
+  const E = exams.find(e => e.id === ex), i = E.questions.findIndex(q => q.n === n), q = E.questions[i];
+  let prev = ""; for(let j = i; j > 0 && E.questions[j].cont; j--) prev = E.questions[j - 1];
+  const stem = prev && !prev.cont ? app.splitOptions(app.cleanPaste(prev.text)).stem + "\n" : "";
+  const L = d.letters.split("");
+  for(let t = 0; t < 4; t++){
+    const Pm = L.slice().sort(() => rnd() - 0.5), rows = {}; L.forEach((k, j) => rows[Pm[j]] = d.rows[k]);
+    check(ex + " Q" + n + " shapes moved " + Pm.join(""), (extra ? extra + "\n" : "") + app.figDescText(kind, { ...d, rows }) + "\n" + stem + q.text, q.key.map(k => Pm[L.indexOf(k)]), q.type);
+  }
+}
 NEW.forEach(([text, kind, d, key], i) => check("new " + (i + 1) + " " + kind, app.figDescText(kind, d) + "\n" + text, key));
 const sets = {};
 for(const n of [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]){

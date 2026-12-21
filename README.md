@@ -215,6 +215,17 @@ double-click it.
   up to the answer. A figure read or drawn before the question is pasted into an empty box is kept.
   The orbit picker asks where the body moves fastest (longest velocity arrow, or dots farthest apart at equal time
   steps) and, optionally, slowest; either one is enough for statements about the near and far ends.
+  - **pV legs** (a pV diagram without numbers on the axes): type the states in order ("abcd", ticked for a closed
+    cycle) and pick for each leg which way it goes (straight up, to the right at constant p, a curve down to the
+    right …) and, if known, isotherm or adiabat. The graph reader's p–V page links to it. The wording it writes is the
+    one the cycle reader is built on.
+  - **Option graph shapes** (opened for "which of the graphs best shows …" with no arrows): one menu per lettered
+    graph (straight through the origin, constant, levelling off like a square root, growing like a parabola,
+    S-shaped, exponential, ±sin, ±cos) with an optional note ("a = 0.2 at t = 0", "max at π/2"). Option graphs made
+    of flat levels open the "step graphs" picker instead when the motion changes suddenly ("after some time it begins").
+  - **Something else** has ready-made sentences (values in the figure, a table, positions and motion, currents and
+    loops, rods, angles and contacts, pulleys): pick one, set its menus and boxes, "Add" puts it in the text box,
+    which can still be edited. The sentences are the wording the app already reads.
   - **Which arrow is it** (first in the list, and opened by itself when the question asks for an arrow or the
     forces of a free-body diagram): the physics is worked out from a few clicks and the matching lettered arrow is
     the answer. The question text fills what it can (braking, rough or smooth, sliding down, pulled up the incline),
@@ -669,6 +680,21 @@ sentence; a room or lab temperature in a question with no heat in it is not a gi
 Options written loosely are read as plain values: "r ≈ 0.64 m", "x = about 1.0 m", "12 cm approximately", "1.0 m (to
 3 s.f.)", "1.50e1 m/s" (of 166 such rewrites that had broken, 32 wrong became 9, mostly hunter artefacts). Options with a
 close wrong value (±4 %, ±8 %) never changed an answer in about 2,000 runs.
+
+**Figure wording and pick-list forms** (2026-12-21). Test first: the 50 figure descriptions of the real exams were
+retold in four ways with the same facts (quick notes, own full sentences, simple non-native English, one item per
+line; `tests/figwords.json`, written by a separate writer that saw only the descriptions). Typed freely they were read
+for only 14–32 of the 57 questions, and gave 1 wrong answer, where the original wording gave 57. So the
+describe panel got pick-list forms that write the wording the readers know: pV legs, option graph shapes and ready-made
+sentences for the rest (above). `node tests/figdescribe.js` now also rebuilds every real figure question that had only
+typed wording from the forms (6 pV-leg questions, 3 shape questions, 20 one-off set-ups: all 29 right) and moves the
+shapes to other letters to check the answer follows (12 of 12). Free typing must never be wrong: a graph against time
+described in words that no worked set-up reads ("v-t: … 2.0 m/s at 5 s … 0 at 24.5 s") no longer lets the plain tool
+match take one of its points (it picked μ from the first 5 s), and legs typed without "pV diagram" ("a→b: straight
+down, constant volume") are read when the question names a diagram. `node tests/figwords.js`: 15, 26, 32, 17 of 57
+right by style, 0 wrong (it fails on any wrong). The form opened for a pasted question changed for 3 real questions,
+each to the right form (Jun 2026 Q7 and May 2024 Q12 shapes, Dec 2024 Q5 step graphs); pV questions still open the
+graph reader.
 
 **Fixes from the study session's list** (2026-12-21, `Eksamen/Study plans/calculator-suggestions.md`).
 First law along paths: heat and work given on some paths, asked on another ("along AB it does 20 J of work and absorbs

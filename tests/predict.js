@@ -41,7 +41,16 @@ function predict(app, text, type){
   if(type !== "single" && app.condStatements && app.condStatements(sp.opts)) return { why: figWhy || "statements about a changed set-up", tool: hits[0].t.id, figure: !!fig };
   /* a worked set-up recognised the question but matched no option: the plain tool match is not trusted */
   if(miss.length) return { why: figWhy || (app.exMissWhy ? app.exMissWhy(miss) : "worked set-up matched no option"), tool: hits[0].t.id, figure: !!fig, miss: true };
+  /* a graph against time described in words that no worked set-up read: no plain tool match */
+  if(app.graphUnread && app.graphUnread(sp.stem)) return { why: figWhy || app.GRAPH_UNREAD, tool: hits[0].t.id, figure: !!fig };
   const sc = app.scoreOptions(sp.opts, hits, qty, sp.stem).filter(r => r.conf !== null);
+  /* the Home page: past the figure check only a set-up sketch (not hard, not a graph) lets a plain tool match answer;
+     otherwise only the strict "every value is in the text" pass (figTextEnough) does */
+  if(fig && process.env.FIG_STRICT && !(fig.kind === "figure" && !fig.hard && !fig.graph)){
+    let fe = null; try { fe = app.figTextEnough ? app.figTextEnough(sp, qty, hits, miss) : null; } catch(e){ fe = null; }
+    if(fe && fe.pick) return { pick: fe.pick, tool: hits[0].t.id, conf: fe.conf, top: hits[0].t.id };
+    return { why: figWhy, tool: hits[0].t.id, figure: true };
+  }
   if(!sc.length) return { why: figWhy || "options are not numbers", tool: hits[0].t.id, figure: !!fig };
   const p = pickFrom(sc, type, app, sp.opts);
   if(!p){
