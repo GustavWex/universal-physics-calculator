@@ -335,7 +335,7 @@ in the original order, the same output as one process). `-j 1` runs them in one 
 instead of 12, sgen about a third of the time. `node tests/esq.js` prints one line per exam-style question (right, wrong or
 not answered, and the tool or rule used), to diff two versions question by question.
 
-`node tests/exam_style.js` runs 1965 more questions in the exam's own mix, in eighty-three batches: numbers,
+`node tests/exam_style.js` runs 2040 more questions in the exam's own mix, in eighty-six batches: numbers,
 options with symbols, statements, several correct answers, Danish, uncertainties, and questions that
 need their figure (these count as handled when the app says so and does not guess). Each batch after
 the first was written after the earlier ones were tuned and run once blind, to see how the fixes carry
@@ -764,6 +764,72 @@ one PDF-copied symbolic question unanswered (lost fraction bars), none wrong.
 Those questions now pass the figure gate when every named point is placed in words. The sheet tool fills q = e for
 an electron or proton (force on it), and the wire tool has a resistance-per-metre box (Ω/m). The study session's 8
 E&M exercises: 0 → 8 right, 0 wrong; 5 new variants right.
+
+**Checked by hand and nothing stale** (2026-12-22). About 550 short everyday questions, typed through the real page, showed two weak
+spots: easy questions misread because of the wording, and old values that stayed on screen.
+
+- **Every answer shows how it was worked out**, amber ones and tool answers included: the values used, the formula and each step.
+- **Nothing stays behind.** Editing a tool box after "Use for the Home answer" updates Home. Pasting or typing a new question over an
+  old one, or into an emptied box, starts a new question; the old one stays in the list with its figure and values. Practice →
+  "Solve with the calculator" no longer replaces the open question. `tests/stale.browser.js` checks 24 such steps.
+- **Tools no longer invent values.** With too few values given (kinematics with only v and Δx) the other boxes stay empty.
+- **Reading:** "each" and "halfway" no longer multiply or halve values they do not belong to; a heading "Question 3" is not a value; the
+  body, device or process named in the question sentence decides between two in the text; braking points against the motion; a
+  slope can be given by its height, or by length and height; "J/(kg K)" with a space; "half a minute".
+- **Figures:** graphs with vertical steps, the greatest speed, distance or kinetic energy along a graph, pV and T–S diagrams without
+  numbers (signs of W, Q and ΔU, leg by leg), drawn charges with the sizes and grid given in the text. The arrow picker is right on
+  inclines that rise to the left, and gives no answer when a force it needs is not filled in.
+- A simple one-step formula is always shown in amber, since one extra condition in the question makes it wrong.
+- A right-hand-rule card gives the direction of F, v or B step by step.
+- `node tests/everyday.js` runs 544 of these questions: 492 right, 13 wrong, 39 not answered (the version before: 287 right, 154 wrong).
+  They were used for the fixes, so this is not an unseen score. On 100 unseen questions of the same kind Home gives 42 right and 3 wrong
+  in green and 24 right and 4 wrong in amber; an earlier version gave 64 right and 6 wrong without a warning.
+
+**Wrong answers first** (2026-12-22). On 251 questions made from the course exercises the app went from 102 right and 28 wrong to
+152 right and 0 wrong. On fresh exam-weighted questions that nobody had tuned on, about a third to half of the answers it gave
+were wrong, so the round was about answers that look surer than they are.
+
+- **Home shows how sure it is.** A single-tool answer below 65 % is framed in amber as "Possible answer … Not sure" (on the exercises:
+  9 right and 10 wrong below 65 %, 34 right and 0 wrong above). A worked answer that does not change when one of the given
+  numbers is changed says which number it did not use ("Not sure: the answer does not use 2.00 s"), and is shown at 60 % at most.
+  The same goes for a single-tool answer, for two options shown when only one can be right, and for a statement list where some
+  statements could not be judged. `tests/home.browser.js` scores what Home shows: on the 182 past exam questions 77 green answers
+  equal the key and 1 does not (May 2017 Q14, whose key is doubtful); 20 are amber, 3 of them not the full key.
+- Models from the course exercises: bodies in a row on ropes, work to a speed, lifting and winding, heat balance of several
+  bodies, and figure models for charges, graphs, pV steps, wires, dipoles and tracks (with new ready-made sentences and arrow
+  lengths in the forms); throws given by lengths only, clearing a wall, thrown from a height, picked up and thrown, a gas with a
+  temperature change and no named process, an unknown charge with its sign, half a circle, a wire in a field, a string let go
+  from level, a head start before catching up.
+- Formula reader: minus signs in formula options were lost in some cases; μk and μs are symbols. A formula found by test numbers
+  is dropped when it leaves out an angle most options use, or a second speed such as v/2.
+- The two-tool solver (used by the tests, not by Home) counts equations instead of seconds, so it gives the same answer on every
+  computer, and every given number must lie on the way to its answer.
+- "Ignore heat loss …" or "Neglect …" alone on the last line (a line break from the PDF) is no longer read as the question.
+- Four reading rules (`readStates`): of two points with a height and a speed each, the first is the start; a stated angle beats the
+  word "horizontally" for a wire in a field; the smaller of two g values belongs to the height; "below the horizontal" is a
+  negative launch angle.
+- `tableFacts`: a set-up with two bodies (pushed apart, coupled, a collision, two particles in a field, two gases) fills a table of
+  speed, momentum, energy, force and so on for each, and one reader checks the claims against it ("larger than", "2/3 of", "60 % of
+  the total", a value, the totals). Elliptical orbits have near/far claims.
+- Every single verdict on a statement is checked, because Home also shows them for a list it can't finish: `node tests/verdicts.js`
+  gives 2165 right and 3 wrong. It first showed 16 wrong, most from "A is unchanged, B increases and C decreases" being judged on its
+  first part.
+- A formula tool that matches one number in a list of statements is shown in amber.
+- A formula answer that stays the same when a fraction or a multiple in the text is changed ("L/4", "one quarter", "3V1") has not
+  used it, so it is shown in amber (1 of about 270 right answers on the saved and past questions is flagged too).
+- Options for two quantities ("a = …", "S = …") show one of each on Home.
+- 150 new questions, split in two: three sets read while working, three only ever scored. On the unread half the app answered 6
+  right and 9 wrong. Of its 42 number questions 27 need more than one tool. Home there: 5 of 9 green answers right, 1 of 13 amber
+  ones. Reading rules made from the first half helped only that half, so they were left out.
+- An option of exactly 0 no longer matches a zero that only comes from a start value.
+- New Theory card with drawings: the right-hand rules and the usual mistakes.
+
+Unseen scores of 25 questions each, before any fix for them: set 84 4 right 4 wrong, set 85 2 right 1 wrong, set 86 (written after
+the fixes for the first two) 6 right 3 wrong. After fixing: 8, 3 and 6 right, 0 wrong. A fourth set, run after all of this, got 6
+right and 4 wrong, the same as the version before the round: the new models do not carry over to new questions. The amber frame was
+extended after reading that set; on it Home now shows no wrong answer in green, but that is no longer an unseen score. A last
+unseen set of 25, run once at the end: 4 right and 4 wrong, the same as before the round, and on Home 3 of its 6 green answers
+were wrong. Green means that nothing looked wrong, not that the answer is right.
 
 **The course's weekly problem sets** (2026-12-22). The multiple-choice parts of the spring sets (OpenStax chapters 3–11) and the
 fall electromagnetism sets, pasted as raw PDF text: 63 questions written by the course's own teachers, 31 of them solvable from the
