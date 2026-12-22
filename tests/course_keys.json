@@ -1,0 +1,267 @@
+{
+ "spring_ch03-1": {
+  "key": "B",
+  "kind": "figure"
+ },
+ "spring_ch03-1.2": {
+  "key": "C",
+  "kind": "figure"
+ },
+ "spring_ch03-1.3": {
+  "key": "C",
+  "kind": "figure"
+ },
+ "spring_ch03-1.4": {
+  "key": "B",
+  "kind": "figure"
+ },
+ "spring_ch03-2": {
+  "key": "A",
+  "kind": "figure"
+ },
+ "spring_ch03-3": {
+  "key": "DE",
+  "kind": "figure"
+ },
+ "spring_ch03-5": {
+  "key": "BH",
+  "kind": "text"
+ },
+ "spring_ch03-6": {
+  "key": "B",
+  "kind": "text"
+ },
+ "spring_ch03-7": {
+  "key": "ADE",
+  "kind": "figure"
+ },
+ "spring_ch03-8": {
+  "key": "G",
+  "kind": "text"
+ },
+ "spring_ch03-10": {
+  "key": "D",
+  "kind": "text"
+ },
+ "spring_ch04-1": {
+  "key": "E",
+  "kind": "figure",
+  "figure": "Figure: point 1 is the lowest, point 2 is the highest and point 3 is in between."
+ },
+ "spring_ch04-2": {
+  "key": "E",
+  "kind": "figure",
+  "figure": "Figure: the staircase has three steps."
+ },
+ "spring_ch04-7": {
+  "key": "D",
+  "kind": "text"
+ },
+ "spring_ch05-4": {
+  "key": "F",
+  "kind": "text"
+ },
+ "spring_ch06-2": {
+  "key": "C",
+  "kind": "figure"
+ },
+ "spring_ch06-3": {
+  "key": "BCEF",
+  "kind": "figure"
+ },
+ "spring_ch06-4": {
+  "key": "D",
+  "kind": "figure"
+ },
+ "spring_ch06-6": {
+  "key": "C",
+  "kind": "text"
+ },
+ "spring_ch06-7": {
+  "key": "C",
+  "kind": "text"
+ },
+ "spring_ch06-7.2": {
+  "key": "C",
+  "kind": "text"
+ },
+ "spring_ch06-8": {
+  "key": "A",
+  "kind": "text"
+ },
+ "spring_ch07-1": {
+  "key": "A",
+  "kind": "figure"
+ },
+ "spring_ch07-5": {
+  "key": "F",
+  "kind": "text"
+ },
+ "spring_ch07-5.2": {
+  "key": "D",
+  "kind": "text"
+ },
+ "spring_ch08-1": {
+  "key": "C",
+  "kind": "figure"
+ },
+ "spring_ch08-2": {
+  "key": "D",
+  "kind": "text"
+ },
+ "spring_ch08-2.2": {
+  "key": "C",
+  "kind": "text"
+ },
+ "spring_ch08-3": {
+  "key": "A",
+  "kind": "text"
+ },
+ "spring_ch08-6": {
+  "key": "D",
+  "kind": "figure"
+ },
+ "spring_ch09-2": {
+  "key": "D",
+  "kind": "figure"
+ },
+ "spring_ch09-3": {
+  "key": "AE",
+  "kind": "text"
+ },
+ "spring_ch09-4": {
+  "key": "D",
+  "kind": "figure",
+  "figure": "Figure: the ball hits the wall at 30° to the normal and leaves at the same angle."
+ },
+ "spring_ch09-5": {
+  "key": "B",
+  "kind": "text"
+ },
+ "spring_ch09-8": {
+  "key": "A",
+  "kind": "text"
+ },
+ "spring_ch09-9": {
+  "key": "D",
+  "kind": "text"
+ },
+ "spring_ch10-1": {
+  "key": "A",
+  "kind": "text"
+ },
+ "spring_ch10-2": {
+  "key": "C",
+  "kind": "text"
+ },
+ "spring_ch10-4": {
+  "key": "BE",
+  "kind": "text"
+ },
+ "spring_ch11-1": {
+  "key": "C",
+  "kind": "text"
+ },
+ "spring_ch11-2": {
+  "key": "B",
+  "kind": "text"
+ },
+ "spring_ch11-3": {
+  "key": "E",
+  "kind": "figure",
+  "figure": "Figure: F1 acts at the rim of the large cylinder and F2 at the rim of the small cylinder."
+ },
+ "spring_ch11-7": {
+  "key": "AD",
+  "kind": "figure"
+ },
+ "spring_ch11-7.2": {
+  "key": "AC",
+  "kind": "figure"
+ },
+ "fall_em1-1": {
+  "key": "D",
+  "kind": "figure",
+  "figure": "Figure: −q at (0, 0), +q at (0, a), +q at (a, 0), −q at (a, a); the dot is at (a, a/2)."
+ },
+ "fall_em1-2": {
+  "key": "F",
+  "kind": "figure",
+  "figure": "Figure: the electron at x = 0, q1 = 1 nC at x = 1 cm and q2 at x = 3 cm."
+ },
+ "fall_em1-3": {
+  "key": "D",
+  "kind": "text"
+ },
+ "fall_em1-5": {
+  "key": "E",
+  "kind": "figure",
+  "figure": "Figure: −q1 at (0, 0.50 m), +q1 at (0.50 m, 0.50 m), +q1 at (0, 0), −q1 at (0.50 m, 0); A is at (0, 0.25 m)."
+ },
+ "fall_em1-7": {
+  "key": "D",
+  "kind": "text"
+ },
+ "fall_em1-8": {
+  "key": "D",
+  "kind": "text"
+ },
+ "fall_em2-1": {
+  "key": "F",
+  "kind": "figure",
+  "figure": "Figure: +q at (0, a) and (a, a), −q at (0, 0) and (a, 0); A is at (0, a/2), B at (a/2, a), C at (a/2, a/2), D at (a/2, 0)."
+ },
+ "fall_em2-2": {
+  "key": "BE",
+  "kind": "figure",
+  "figure": "Figure: +Q at x = 0, −q at x = d and +Q at x = 2d."
+ },
+ "fall_em2-5": {
+  "key": "BDE",
+  "kind": "figure",
+  "figure": "Figure: +q at (0, 0), +q at (a, 0) and −q at (a/2, 0.866a)."
+ },
+ "fall_em2-6": {
+  "key": "F",
+  "kind": "figure"
+ },
+ "fall_em3-1": {
+  "key": "AH",
+  "kind": "text"
+ },
+ "fall_em3-2": {
+  "key": "C",
+  "kind": "text"
+ },
+ "fall_em4-3": {
+  "key": "B",
+  "kind": "text"
+ },
+ "fall_em4-4": {
+  "key": "B",
+  "kind": "figure",
+  "figure": "Figure: the current in the wire is up, the electron is to the right of the wire and moves up."
+ },
+ "fall_em4-5": {
+  "key": "F",
+  "kind": "figure"
+ },
+ "fall_em4-6": {
+  "key": "A",
+  "kind": "figure"
+ },
+ "fall_em5-1": {
+  "key": "AE",
+  "kind": "text"
+ },
+ "fall_em5-2": {
+  "key": "A",
+  "kind": "figure",
+  "figure": "Figure: dipole A points against the field and dipole B along the field."
+ },
+ "fall_em5-5": {
+  "key": "F",
+  "kind": "figure",
+  "figure": "Figure: both currents circulate in the same direction."
+ }
+}

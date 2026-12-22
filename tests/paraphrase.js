@@ -1,11 +1,12 @@
 /* Does the reader still find the right formula when the story changes? Every question answered
    right today is asked again with its people, vehicles and objects swapped (a ski jumper becomes a
    bike rider, a ball becomes a parcel, a car becomes a scooter). The physics and numbers are the same,
-   so the answer must not change. node tests/paraphrase.js [-v] */
+   so the answer must not change. node tests/paraphrase.js [-v]   (runs on 4 processes, tools/par.js; -j N for more, -j 1 for one) */
 "use strict";
 const { load } = require("./load");
 const { predict } = require("./predict");
-const app = load();
+const P = require("../tools/par")(__filename);
+const app = P.worker || P.jobs === 1 ? load() : null;
 const { QS, HS } = require("./generated");
 const ES = require("./exam_style");
 
@@ -46,21 +47,22 @@ for(const q of QS.concat(HS)) pool.push({ name: "generated " + q.topic + " " + q
 for(const [set, rows] of Object.entries(ES)) rows.forEach((r, i) => { if(r[3][0] !== "fig") pool.push({ name: set + " Q" + (i + 1), text: r[2], key: r[3], type: r[1] }); });
 
 const verbose = process.argv.includes("-v");
-let n = 0, kept = 0, lost = [];
-for(const q of pool){
-  let p0; try { p0 = predict(app, q.text, q.type); } catch(e){ continue; }
-  if(!same(p0, q.key)) continue;            /* only questions answered right as written */
+const rows = [];
+pool.forEach((q, j) => {
+  if(!P.take(j)) return;
+  let p0; try { p0 = predict(app, q.text, q.type); } catch(e){ return; }
+  if(!same(p0, q.key)) return;            /* only questions answered right as written */
+  const row = { i: j, n: 0, kept: 0, lost: [] };
   for(let k = 0; k < SWAPS.length; k++){
     const t = retell(q.text, k);
     if(t === q.text) continue;
-    n++;
+    row.n++;
     let p; try { p = predict(app, t, q.type); } catch(e){ p = { why: "error " + e.message }; }
-    if(same(p, q.key)) kept++;
-    else lost.push(q.name + " (retelling " + (k + 1) + "): " + (p.pick ? "picked " + p.pick.join("") + " key " + q.key.join("") : p.why) + (p.tool ? " [" + p.tool + " was " + p0.tool + "]" : " [was " + p0.tool + "]") + (verbose ? "\n      " + t.split("\n")[0].slice(0, 150) : ""));
+    if(same(p, q.key)) row.kept++;
+    else row.lost.push(q.name + " (retelling " + (k + 1) + "): " + (p.pick ? "picked " + p.pick.join("") + " key " + q.key.join("") : p.why) + (p.tool ? " [" + p.tool + " was " + p0.tool + "]" : " [was " + p0.tool + "]") + (verbose ? "\n      " + t.split("\n")[0].slice(0, 150) : ""));
   }
-}
-lost.forEach(l => console.log("LOST " + l));
-console.log("\nRetold questions: " + kept + " of " + n + " still answered right (" + Math.round(100 * kept / n) + " %).");
+  rows.push(row);
+});
 
 /* new stories: bodies the tools never name, written blind */
 const NEW = [
@@ -120,10 +122,18 @@ B) 2.1 m
 C) 4.1 m
 D) 8.2 m`, ["C"]],
 ];
-let nk = 0;
-NEW.forEach(([t, key], i) => {
+NEW.forEach(([t, key], k) => {
+  if(!P.take(pool.length + k)) return;
   let p; try { p = predict(app, t, "single"); } catch(e){ p = { why: "error " + e.message }; }
-  if(same(p, key)) nk++;
-  else console.log("NEW  story " + (i + 1) + ": " + (p.pick ? "picked " + p.pick.join("") + " key " + key.join("") : p.why) + (p.tool ? " [" + p.tool + "]" : "") + "  " + t.split("\n")[0].slice(0, 70));
+  rows.push({ i: pool.length + k, story: true, ok: same(p, key),
+    line: "NEW  story " + (k + 1) + ": " + (p.pick ? "picked " + p.pick.join("") + " key " + key.join("") : p.why) + (p.tool ? " [" + p.tool + "]" : "") + "  " + t.split("\n")[0].slice(0, 70) });
 });
-console.log("New stories: " + nk + " of " + NEW.length + " right.");
+if(P.worker) P.send(rows);
+else P.gather(rows).then(all => {
+  const ret = all.filter(r => !r.story), st = all.filter(r => r.story);
+  let n = 0, kept = 0;
+  ret.forEach(r => { n += r.n; kept += r.kept; r.lost.forEach(l => console.log("LOST " + l)); });
+  console.log("\nRetold questions: " + kept + " of " + n + " still answered right (" + Math.round(100 * kept / n) + " %).");
+  st.filter(r => !r.ok).forEach(r => console.log(r.line));
+  console.log("New stories: " + st.filter(r => r.ok).length + " of " + NEW.length + " right.");
+});

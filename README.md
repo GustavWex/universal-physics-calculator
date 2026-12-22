@@ -765,6 +765,23 @@ Those questions now pass the figure gate when every named point is placed in wor
 an electron or proton (force on it), and the wire tool has a resistance-per-metre box (Ω/m). The study session's 8
 E&M exercises: 0 → 8 right, 0 wrong; 5 new variants right.
 
+**The course's weekly problem sets** (2026-12-22). The multiple-choice parts of the spring sets (OpenStax chapters 3–11) and the
+fall electromagnetism sets, pasted as raw PDF text: 63 questions written by the course's own teachers, 31 of them solvable from the
+text alone. `node tests/course.js` runs them; the text itself is not in the repository (`tools/build_course.js` makes it from the
+course folder), only the keys and, for 13 figure questions, one line that says what the figure shows.
+
+- First run of the pushed version: spring 1 of 24 text questions right; the fall sets (kept unread until then) 1 right and 1 wrong
+  of 13. Fixes made on the spring sets changed nothing on the fall sets. After fixing both: 30 of 31 text questions and 13 of 13
+  with one typed figure line, 0 wrong. These numbers are after tuning on the same questions, not a forecast.
+- Reading math copied from Word PDFs (`wordMath`): the root sign ඥ/ට, stacked fractions of any size ("1295/72", "F/m", "√(R/(2μg))"),
+  units as fractions, and lost letters ("𝑚𝑚𝑚𝑚" is mg). It also reads five real exam questions better (Dec 2024 Q16, Q20, Q24).
+- "Mg + 2m(a + g)" was read as (Mg + 2m)(a + g); a bracket now belongs to its own term. "√(3gd)/√2" is read.
+- 29 short set-ups in symbols or numbers, e.g. a late start with equal acceleration, a cart cannon, a load lifted on a floor, two
+  hills with a rough stretch, a ramp jump, head-on collisions with masses in m, wings of a revolving door, which rolling shape
+  fits a speed range, a wheel braked at its rim, braking to an obstacle, a charge moving in a field (statements), nuclei that
+  meet, wires in a triangle, a magnetic moment turned round, stairs, a ball bouncing off a wall.
+- When a size fits two options that differ only in direction and the direction is only in the figure, there is no answer.
+
 **The course's Formula Booklet** (2026-12-22). Every formula of the booklet, and of the lecturer's course review of 2 December
 2026, was compared with the app; 57 were not on the list in `tools/formulas.js` and were added there (chapters "bk-…",
 `node tools/coverage.js --ch=bk`). `node tests/booklet.js` asks one exam-style question for each, with the booklet's symbols
